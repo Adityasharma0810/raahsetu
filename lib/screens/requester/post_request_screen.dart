@@ -1,0 +1,1601 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/constants/app_colors.dart';
+import '../../core/utils/formatters.dart';
+import '../../core/utils/mock_geo.dart';
+import '../../models/app_location.dart';
+import '../../models/freight_request_model.dart';
+import '../../providers/freight_provider.dart';
+import '../../widgets/common.dart';
+import '../../widgets/pickers.dart';
+import '../../widgets/route_map.dart';
+
+class PostRequestScreen extends ConsumerStatefulWidget {
+  const PostRequestScreen({super.key});
+
+  @override
+  ConsumerState<PostRequestScreen> createState() => _PostRequestScreenState();
+}
+
+class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
+  final GlobalKey<FormState> _cargoFormKey = GlobalKey<FormState>();
+  final GlobalKey<FormState> _prefsFormKey = GlobalKey<FormState>();
+
+  final TextEditingController _cargoName = TextEditingController();
+  final TextEditingController _quantity = TextEditingController(text: '500');
+  final TextEditingController _weight = TextEditingController(text: '500');
+  final TextEditingController _volume = TextEditingController(text: '2');
+  final TextEditingController _handling = TextEditingController();
+  final TextEditingController _instructions = TextEditingController();
+  final TextEditingController _budget = TextEditingController();
+  final TextEditingController _harvestTime = TextEditingController();
+  final TextEditingController _shelfLife = TextEditingController(text: '36');
+  final TextEditingController _maxTransit = TextEditingController(text: '8');
+
+  int _step = 0;
+  CargoCategory _category = CargoCategory.agricultural;
+  WeightUnit _unit = WeightUnit.kilograms;
+  Urgency _urgency = Urgency.standard;
+  bool _perishable = false;
+
+  AppLocation? _pickup;
+  AppLocation? _delivery;
+  DateTime _pickupDate = _tomorrow();
+  String _pickupWindow = '9:00 AM – 12:00 PM';
+  DateTime _deadline = _tomorrowAt(18);
+  bool _flexiblePickup = true;
+  double _maxWaiting = 3;
+  String? _routeError;
+
+  String _vehiclePreference = 'Any available vehicle';
+  bool _allowPooling = true;
+  int _discount = 15;
+  bool _multipleStops = true;
+  bool _terms = false;
+  bool _publishing = false;
+
+  static DateTime _tomorrow() {
+    final DateTime now = DateTime.now();
+    return DateTime(now.year, now.month, now.day).add(const Duration(days: 1));
+  }
+
+  static DateTime _tomorrowAt(int hour) {
+    final DateTime date = _tomorrow();
+    return DateTime(date.year, date.month, date.day, hour);
+  }
+
+  static const List<String> _windows = <String>[
+    '7:00 AM – 10:00 AM',
+    '9:00 AM – 12:00 PM',
+    '12:00 PM – 3:00 PM',
+    '3:00 PM – 6:00 PM',
+  ];
+
+  static const List<String> _vehicles = <String>[
+    'Any available vehicle',
+    'Mini truck',
+    'Pickup',
+    'Tempo',
+    '5-tonne truck',
+    'Closed container',
+    'Tractor + trailer',
+  ];
+
+  @override
+  void dispose() {
+    _cargoName.dispose();
+    _quantity.dispose();
+    _weight.dispose();
+    _volume.dispose();
+    _handling.dispose();
+    _instructions.dispose();
+    _budget.dispose();
+    _harvestTime.dispose();
+    _shelfLife.dispose();
+    _maxTransit.dispose();
+    super.dispose();
+  }
+
+  double get _distanceKm {
+    if (_pickup == null || _delivery == null) return 0;
+    return MockGeo.distanceKm(_pickup!, _delivery!);
+  }
+
+  double get _weightKg => double.tryParse(_weight.text.trim()) ?? 0;
+
+  PriceBreakdown get _breakdown => PriceBreakdown.illustrative(
+    distanceKm: _distanceKm,
+    weightKg: _weightKg,
+    pooled: _allowPooling,
+    discountPercent: _discount,
+    extraStops: _allowPooling ? 1 : 0,
+  );
+
+  void _next() {
+    FocusScope.of(context).unfocus();
+    if (_step == 0) {
+      if (!(_cargoFormKey.currentState?.validate() ?? false)) return;
+      setState(() => _step = 1);
+      return;
+    }
+    if (_step == 1) {
+      final String? error = _validateRoute();
+      if (error != null) {
+        setState(() => _routeError = error);
+        return;
+      }
+      setState(() {
+        _routeError = null;
+        _step = 2;
+      });
+      return;
+    }
+    if (_step == 2) {
+      if (!(_prefsFormKey.currentState?.validate() ?? false)) return;
+      setState(() => _step = 3);
+      return;
+    }
+    _publish();
+  }
+
+  String? _validateRoute() {
+    if (_pickup == null) return 'Choose a pickup location to continue.';
+    if (_delivery == null) return 'Choose a delivery location to continue.';
+    if (_pickup!.id == _delivery!.id) {
+      return 'Pickup and delivery must be different locations.';
+    }
+    if (_distanceKm <= 0) {
+      return 'A valid route distance could not be estimated.';
+    }
+    final DateTime today = DateTime.now();
+    final DateTime todayStart = DateTime(today.year, today.month, today.day);
+    if (_pickupDate.isBefore(todayStart)) {
+      return 'Pickup date cannot be in the past.';
+    }
+    if (_deadline.isBefore(_pickupDate)) {
+      return 'Delivery deadline must be on or after the pickup date.';
+    }
+    return null;
+  }
+
+  void _back() {
+    FocusScope.of(context).unfocus();
+    if (_step == 0) {
+      _close();
+      return;
+    }
+    setState(() => _step -= 1);
+  }
+
+  Future<void> _close() async {
+    final bool hasData =
+        _cargoName.text.trim().isNotEmpty ||
+        _pickup != null ||
+        _delivery != null;
+    if (!hasData) {
+      context.pop();
+      return;
+    }
+    final bool discard = await showConfirmDialog(
+      context,
+      title: 'Discard this request?',
+      message: 'Your draft is kept only on this screen. Leaving now will clear the details you entered.',
+      confirmLabel: 'Discard draft',
+      cancelLabel: 'Keep editing',
+      destructive: true,
+    );
+    if (discard && mounted) context.pop();
+  }
+
+  Future<void> _publish() async {
+    if (_publishing) return;
+    if (!_terms) {
+      showAppSnackBar(
+        context,
+        'Please accept the illustrative-pricing notice before publishing.',
+        icon: Icons.info_outline_rounded,
+      );
+      return;
+    }
+    final String? routeError = _validateRoute();
+    if (routeError != null) {
+      setState(() {
+        _step = 1;
+        _routeError = routeError;
+      });
+      return;
+    }
+    setState(() => _publishing = true);
+    await simulateDelay(duration: const Duration(milliseconds: 950));
+    if (!mounted) return;
+    final FreightRequestDraft draft = FreightRequestDraft(
+      cargoName: _cargoName.text.trim(),
+      category: _category,
+      quantity: double.tryParse(_quantity.text.trim()) ?? _weightKg,
+      unit: _unit,
+      weightKg: _weightKg,
+      volumeM3: double.tryParse(_volume.text.trim()) ?? 0,
+      specialHandling: _handling.text.trim().isEmpty
+          ? 'Standard handling'
+          : _handling.text.trim(),
+      isPerishable: _perishable,
+      harvestTime: _perishable ? _harvestTime.text.trim() : null,
+      shelfLifeHours: _perishable ? int.tryParse(_shelfLife.text.trim()) : null,
+      maxTransitHours: _perishable
+          ? int.tryParse(_maxTransit.text.trim())
+          : null,
+      urgency: _urgency,
+      pickup: _pickup!,
+      delivery: _delivery!,
+      distanceKm: _distanceKm,
+      pickupDate: _pickupDate,
+      pickupWindow: _pickupWindow,
+      deliveryDeadline: _deadline,
+      flexiblePickup: _flexiblePickup,
+      maxWaitingHours: _maxWaiting.round(),
+      budget: double.tryParse(_budget.text.trim()),
+      vehiclePreference: _vehiclePreference,
+      instructions: _instructions.text.trim(),
+      allowPooling: _allowPooling,
+      expectedDiscountPercent: _allowPooling ? _discount : 0,
+      multipleStopsAllowed: _allowPooling && _multipleStops,
+    );
+    final String id = ref.read(freightProvider.notifier).postRequest(draft);
+    if (!mounted) return;
+    setState(() => _publishing = false);
+    showAppSnackBar(
+      context,
+      '$id published. It is now visible to porters on your corridor.',
+    );
+    context.pushReplacement('/requester/request/$id');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final List<String> titles = <String>[
+      'Cargo details',
+      'Route & schedule',
+      'Preferences',
+      'Review & publish',
+    ];
+    final TextTheme text = Theme.of(context).textTheme;
+    return Scaffold(
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        title: const Text('Post freight request'),
+        leading: IconButton(
+          tooltip: 'Close',
+          onPressed: _close,
+          icon: const Icon(Icons.close_rounded),
+        ),
+        actions: <Widget>[
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Center(
+              child: Text(
+                'Step ${_step + 1} of 4',
+                style: text.labelSmall?.copyWith(
+                  color: AppColors.textSecondary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: Stack(
+        children: <Widget>[
+          Column(
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      titles[_step],
+                      style: text.titleMedium?.copyWith(fontSize: 15),
+                    ),
+                    const SizedBox(height: 8),
+                    StepDots(total: 4, current: _step),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  switchInCurve: Curves.easeOut,
+                  switchOutCurve: Curves.easeIn,
+                  child: KeyedSubtree(
+                    key: ValueKey<int>(_step),
+                    child: _buildStep(),
+                  ),
+                ),
+              ),
+              _BottomBar(
+                step: _step,
+                publishing: _publishing,
+                onBack: _back,
+                onNext: _next,
+              ),
+            ],
+          ),
+          if (_publishing)
+            Positioned.fill(
+              child: ColoredBox(
+                color: AppColors.textPrimary.withValues(alpha: 0.22),
+                child: Center(
+                  child: AppCard(
+                    padding: const EdgeInsets.all(22),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        const SizedBox(
+                          width: 30,
+                          height: 30,
+                          child: CircularProgressIndicator(strokeWidth: 2.6),
+                        ),
+                        const SizedBox(height: 14),
+                        Text('Publishing request…', style: text.titleSmall),
+                        const SizedBox(height: 3),
+                        Text(
+                          'Adding your load to the shared porter feed.',
+                          style: text.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStep() {
+    switch (_step) {
+      case 0:
+        return _buildCargoStep();
+      case 1:
+        return _buildRouteStep();
+      case 2:
+        return _buildPreferencesStep();
+      default:
+        return _buildReviewStep();
+    }
+  }
+
+  Widget _buildCargoStep() {
+    final TextTheme text = Theme.of(context).textTheme;
+    return Form(
+      key: _cargoFormKey,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+        children: <Widget>[
+          FormCard(
+            title: 'What are you moving?',
+            subtitle: 'Basic cargo details help match the right vehicle.',
+            icon: Icons.inventory_2_outlined,
+            children: <Widget>[
+              TextFormField(
+                controller: _cargoName,
+                textInputAction: TextInputAction.next,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(
+                  labelText: 'Cargo name',
+                  hintText: 'e.g. Tomato crates, machine parts',
+                  prefixIcon: Icon(Icons.category_outlined, size: 20),
+                ),
+                validator: (String? value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Enter a cargo name.';
+                  }
+                  if (value.trim().length < 3) {
+                    return 'Use at least 3 characters.';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 11),
+              DropdownButtonFormField<CargoCategory>(
+                initialValue: _category,
+                isExpanded: true,
+                decoration: const InputDecoration(
+                  labelText: 'Cargo category',
+                  prefixIcon: Icon(Icons.sell_outlined, size: 20),
+                ),
+                items: CargoCategory.values
+                    .map(
+                      (CargoCategory category) =>
+                          DropdownMenuItem<CargoCategory>(
+                            value: category,
+                            child: Text(category.label),
+                          ),
+                    )
+                    .toList(),
+                onChanged: (CargoCategory? value) {
+                  if (value != null) setState(() => _category = value);
+                },
+              ),
+              const SizedBox(height: 11),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Expanded(
+                    flex: 3,
+                    child: TextFormField(
+                      controller: _quantity,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      inputFormatters: <TextInputFormatter>[
+                        FilteringTextInputFormatter.allow(
+                          RegExp(r'^\d*\.?\d{0,2}'),
+                        ),
+                      ],
+                      decoration: const InputDecoration(
+                        labelText: 'Quantity',
+                        prefixIcon: Icon(Icons.numbers_rounded, size: 20),
+                      ),
+                      validator: (String? value) {
+                        final double? parsed = double.tryParse(
+                          value?.trim() ?? '',
+                        );
+                        if (parsed == null || parsed <= 0) {
+                          return 'Enter a quantity above 0.';
+                        }
+                        return null;
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    flex: 2,
+                    child: DropdownButtonFormField<WeightUnit>(
+                      initialValue: _unit,
+                      isExpanded: true,
+                      decoration: const InputDecoration(labelText: 'Unit'),
+                      items: WeightUnit.values
+                          .map(
+                            (WeightUnit unit) => DropdownMenuItem<WeightUnit>(
+                              value: unit,
+                              child: Text(
+                                unit.shortLabel,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (WeightUnit? value) {
+                        if (value != null) setState(() => _unit = value);
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 11),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Expanded(
+                    child: TextFormField(
+                      controller: _weight,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      inputFormatters: <TextInputFormatter>[
+                        FilteringTextInputFormatter.allow(
+                          RegExp(r'^\d*\.?\d{0,2}'),
+                        ),
+                      ],
+                      decoration: const InputDecoration(
+                        labelText: 'Total weight',
+                        suffixText: 'kg',
+                        prefixIcon: Icon(Icons.scale_outlined, size: 20),
+                      ),
+                      onChanged: (_) => setState(() {}),
+                      validator: (String? value) {
+                        final double? parsed = double.tryParse(
+                          value?.trim() ?? '',
+                        );
+                        if (parsed == null || parsed <= 0) {
+                          return 'Weight must be above 0 kg.';
+                        }
+                        if (parsed > 15000) {
+                          return 'Demo limit is 15,000 kg.';
+                        }
+                        return null;
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: TextFormField(
+                      controller: _volume,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      inputFormatters: <TextInputFormatter>[
+                        FilteringTextInputFormatter.allow(
+                          RegExp(r'^\d*\.?\d{0,2}'),
+                        ),
+                      ],
+                      decoration: const InputDecoration(
+                        labelText: 'Volume',
+                        suffixText: 'm³',
+                        prefixIcon: Icon(Icons.view_in_ar_outlined, size: 20),
+                      ),
+                      validator: (String? value) {
+                        final double? parsed = double.tryParse(
+                          value?.trim() ?? '',
+                        );
+                        if (parsed == null || parsed <= 0) {
+                          return 'Volume must be above 0.';
+                        }
+                        return null;
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 11),
+              TextFormField(
+                controller: _handling,
+                textInputAction: TextInputAction.next,
+                decoration: const InputDecoration(
+                  labelText: 'Special handling (optional)',
+                  hintText: 'e.g. Keep dry, stackable, fragile',
+                  prefixIcon: Icon(Icons.spa_outlined, size: 20),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          FormCard(
+            title: 'Perishability & urgency',
+            subtitle: 'Helps the demo prioritise time-sensitive loads.',
+            icon: Icons.timer_outlined,
+            children: <Widget>[
+              _SwitchRow(
+                title: 'Perishable cargo',
+                subtitle: 'Adds harvest and shelf-life details.',
+                value: _perishable,
+                onChanged: (bool value) => setState(() => _perishable = value),
+              ),
+              if (_perishable) ...<Widget>[
+                const SizedBox(height: 10),
+                TextFormField(
+                  controller: _harvestTime,
+                  decoration: const InputDecoration(
+                    labelText: 'Harvest / packing time',
+                    hintText: 'e.g. Packed today at 6 AM',
+                    prefixIcon: Icon(Icons.agriculture_outlined, size: 20),
+                  ),
+                ),
+                const SizedBox(height: 9),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Expanded(
+                      child: TextFormField(
+                        controller: _shelfLife,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(
+                          labelText: 'Shelf life',
+                          suffixText: 'hrs',
+                        ),
+                        validator: (String? value) {
+                          if (!_perishable) return null;
+                          final int? parsed = int.tryParse(value?.trim() ?? '');
+                          if (parsed == null || parsed <= 0) {
+                            return 'Enter shelf life.';
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: TextFormField(
+                        controller: _maxTransit,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(
+                          labelText: 'Max transit',
+                          suffixText: 'hrs',
+                        ),
+                        validator: (String? value) {
+                          if (!_perishable) return null;
+                          final int? parsed = int.tryParse(value?.trim() ?? '');
+                          if (parsed == null || parsed <= 0) {
+                            return 'Enter max transit.';
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+              const SizedBox(height: 12),
+              Text(
+                'How urgent is this load?',
+                style: text.labelMedium?.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 7),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: Urgency.values
+                    .map(
+                      (Urgency urgency) => ChoiceChip(
+                        label: Text(urgency.label),
+                        selected: _urgency == urgency,
+                        onSelected: (_) => setState(() => _urgency = urgency),
+                        selectedColor: AppColors.softGreen,
+                        side: BorderSide(
+                          color: _urgency == urgency
+                              ? AppColors.primary
+                              : AppColors.border,
+                        ),
+                        labelStyle: text.labelSmall?.copyWith(
+                          color: _urgency == urgency
+                              ? AppColors.primary
+                              : AppColors.textSecondary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    )
+                    .toList(),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const InfoBanner(
+            message: 'Weight, volume and handling values are illustrative and are used only for local capacity matching in this demo.',
+            tone: BannerTone.neutral,
+            icon: Icons.science_outlined,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRouteStep() {
+    final TextTheme text = Theme.of(context).textTheme;
+    final bool ready = _pickup != null && _delivery != null;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      children: <Widget>[
+        if (_routeError != null) ...<Widget>[
+          InfoBanner(
+            title: 'Check the route details',
+            message: _routeError!,
+            tone: BannerTone.error,
+            icon: Icons.error_outline_rounded,
+          ),
+          const SizedBox(height: 12),
+        ],
+        FormCard(
+          title: 'Pickup & delivery',
+          subtitle: 'Select two different demo locations.',
+          icon: Icons.route_outlined,
+          children: <Widget>[
+            LocationPickerField(
+              label: 'Pickup location',
+              value: _pickup,
+              pickerTitle: 'Select pickup location',
+              icon: Icons.trip_origin_rounded,
+              onChanged: (AppLocation location) {
+                setState(() {
+                  _pickup = location;
+                  _routeError = null;
+                });
+              },
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: <Widget>[
+                  const Expanded(child: Divider()),
+                  const SizedBox(width: 8),
+                  InkWell(
+                    onTap: () {
+                      setState(() {
+                        final AppLocation? oldPickup = _pickup;
+                        _pickup = _delivery;
+                        _delivery = oldPickup;
+                        _routeError = null;
+                      });
+                    },
+                    borderRadius: BorderRadius.circular(100),
+                    child: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: AppColors.softGreen,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: AppColors.primary.withValues(alpha: 0.16),
+                        ),
+                      ),
+                      child: const Icon(
+                        Icons.swap_vert_rounded,
+                        size: 16,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Expanded(child: Divider()),
+                ],
+              ),
+            ),
+            LocationPickerField(
+              label: 'Delivery location',
+              value: _delivery,
+              pickerTitle: 'Select delivery location',
+              icon: Icons.location_on_rounded,
+              onChanged: (AppLocation location) {
+                setState(() {
+                  _delivery = location;
+                  _routeError = null;
+                });
+              },
+            ),
+            const SizedBox(height: 12),
+            if (ready) ...<Widget>[
+              RouteMap(
+                route: <AppLocation>[_pickup!, _delivery!],
+                height: 156,
+                showLegend: false,
+                markers: <RouteMarker>[
+                  RouteMarker(
+                    location: _pickup!,
+                    kind: RouteMarkerKind.start,
+                    label: _pickup!.town,
+                  ),
+                  RouteMarker(
+                    location: _delivery!,
+                    kind: RouteMarkerKind.end,
+                    label: _delivery!.town,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: SoftChip(
+                      label:
+                          '${_distanceKm.round()} km illustrative road distance',
+                      icon: Icons.straighten_rounded,
+                      dense: true,
+                      foreground: AppColors.secondary,
+                      background: AppColors.softBlue,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  SoftChip(
+                    label: formatDuration((_distanceKm / 42 * 60).round() + 20),
+                    icon: Icons.schedule_rounded,
+                    dense: true,
+                    foreground: AppColors.textSecondary,
+                    background: AppColors.softGrey,
+                  ),
+                ],
+              ),
+            ] else
+              Container(
+                height: 120,
+                decoration: BoxDecoration(
+                  color: AppColors.softGrey,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.border),
+                ),
+                alignment: Alignment.center,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    const Icon(
+                      Icons.map_outlined,
+                      size: 26,
+                      color: AppColors.textMuted,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Choose both locations to preview the demo route.',
+                      style: text.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        FormCard(
+          title: 'When should it move?',
+          subtitle: 'All schedules are illustrative and editable later.',
+          icon: Icons.event_outlined,
+          children: <Widget>[
+            AppDateField(
+              label: 'Pickup date',
+              value: _pickupDate,
+              onChanged: (DateTime date) {
+                setState(() {
+                  _pickupDate = date;
+                  if (_deadline.isBefore(date)) {
+                    _deadline = DateTime(
+                      date.year,
+                      date.month,
+                      date.day,
+                      18,
+                    ).add(const Duration(days: 1));
+                  }
+                  _routeError = null;
+                });
+              },
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Preferred pickup window',
+              style: text.labelMedium?.copyWith(color: AppColors.textSecondary),
+            ),
+            const SizedBox(height: 7),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: _windows
+                  .map(
+                    (String window) => ChoiceChip(
+                      label: Text(window),
+                      selected: _pickupWindow == window,
+                      onSelected: (_) => setState(() => _pickupWindow = window),
+                      selectedColor: AppColors.softGreen,
+                      side: BorderSide(
+                        color: _pickupWindow == window
+                            ? AppColors.primary
+                            : AppColors.border,
+                      ),
+                      labelStyle: text.labelSmall?.copyWith(
+                        fontSize: 10.5,
+                        color: _pickupWindow == window
+                            ? AppColors.primary
+                            : AppColors.textSecondary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  )
+                  .toList(),
+            ),
+            const SizedBox(height: 12),
+            AppDateField(
+              label: 'Delivery deadline',
+              value: _deadline,
+              onChanged: (DateTime date) {
+                setState(() {
+                  _deadline = DateTime(date.year, date.month, date.day, 18);
+                  _routeError = null;
+                });
+              },
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Deadline is set to 6:00 PM on the chosen day.',
+              style: text.labelSmall?.copyWith(
+                color: AppColors.textMuted,
+                fontSize: 10,
+              ),
+            ),
+            const SizedBox(height: 10),
+            _SwitchRow(
+              title: 'Flexible pickup',
+              subtitle: 'Allow the porter to arrive within the window.',
+              value: _flexiblePickup,
+              onChanged: (bool value) =>
+                  setState(() => _flexiblePickup = value),
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    'Maximum waiting time',
+                    style: text.labelMedium?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+                Text(
+                  '${_maxWaiting.round()} hrs',
+                  style: text.labelMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ],
+            ),
+            Slider(
+              value: _maxWaiting,
+              min: 0,
+              max: 8,
+              divisions: 8,
+              label: '${_maxWaiting.round()} hrs',
+              activeColor: AppColors.primary,
+              onChanged: (double value) => setState(() => _maxWaiting = value),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        const InfoBanner(
+          message: 'Road distances are estimated from a small demo matrix. No live GPS, traffic service or geocoding is used.',
+          tone: BannerTone.neutral,
+          icon: Icons.map_outlined,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPreferencesStep() {
+    final TextTheme text = Theme.of(context).textTheme;
+    final PriceBreakdown breakdown = _breakdown;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      children: <Widget>[
+        Form(
+          key: _prefsFormKey,
+          child: FormCard(
+            title: 'Vehicle & instructions',
+            subtitle: 'Optional preferences for the transporter.',
+            icon: Icons.tune_rounded,
+            children: <Widget>[
+              DropdownButtonFormField<String>(
+                initialValue: _vehiclePreference,
+                isExpanded: true,
+                decoration: const InputDecoration(
+                  labelText: 'Vehicle preference',
+                  prefixIcon: Icon(Icons.local_shipping_outlined, size: 20),
+                ),
+                items: _vehicles
+                    .map(
+                      (String vehicle) => DropdownMenuItem<String>(
+                        value: vehicle,
+                        child: Text(vehicle),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (String? value) {
+                  if (value != null) {
+                    setState(() => _vehiclePreference = value);
+                  }
+                },
+              ),
+              const SizedBox(height: 11),
+              TextFormField(
+                controller: _instructions,
+                minLines: 3,
+                maxLines: 4,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(
+                  labelText: 'Instructions for the porter (optional)',
+                  hintText: 'Gate timings, loading help, stacking notes, contact details…',
+                  alignLabelWithHint: true,
+                ),
+              ),
+              const SizedBox(height: 11),
+              TextFormField(
+                controller: _budget,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                inputFormatters: <TextInputFormatter>[
+                  FilteringTextInputFormatter.digitsOnly,
+                ],
+                decoration: const InputDecoration(
+                  labelText: 'Target budget (optional)',
+                  prefixText: '₹ ',
+                  prefixIcon: Icon(Icons.currency_rupee_rounded, size: 20),
+                  helperText: 'The demo estimate is not limited by this value.',
+                ),
+                validator: (String? value) {
+                  if (value == null || value.trim().isEmpty) return null;
+                  final double? parsed = double.tryParse(value.trim());
+                  if (parsed == null || parsed < 500) {
+                    return 'Enter a budget of at least ₹500.';
+                  }
+                  return null;
+                },
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        FormCard(
+          title: 'Pooling & shared routes',
+          subtitle: 'Share space and pass the savings back to you.',
+          icon: Icons.groups_outlined,
+          children: <Widget>[
+            _SwitchRow(
+              title: 'Allow pooled loads',
+              subtitle: 'Nearby part-loads can join your corridor and reduce your price.',
+              value: _allowPooling,
+              onChanged: (bool value) => setState(() => _allowPooling = value),
+            ),
+            if (_allowPooling) ...<Widget>[
+              const SizedBox(height: 8),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      'Expected shared discount',
+                      style: text.labelMedium?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '$_discount%',
+                    style: text.labelMedium?.copyWith(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
+              Slider(
+                value: _discount.toDouble(),
+                min: 5,
+                max: 25,
+                divisions: 20,
+                label: '$_discount%',
+                activeColor: AppColors.primary,
+                onChanged: (double value) =>
+                    setState(() => _discount = value.round()),
+              ),
+              _SwitchRow(
+                title: 'Allow additional stops',
+                subtitle:
+                    'Enables pickups or deliveries that share your route.',
+                value: _multipleStops,
+                onChanged: (bool value) =>
+                    setState(() => _multipleStops = value),
+              ),
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.softBlue,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFD8E9F2)),
+                ),
+                child: Row(
+                  children: <Widget>[
+                    const Icon(
+                      Icons.savings_outlined,
+                      size: 20,
+                      color: AppColors.secondary,
+                    ),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: Text(
+                        'Dedicated trip ${formatRupees(breakdown.separateTotal)} → '
+                        'pooled ${formatRupees(breakdown.total)}. '
+                        'You save ${formatRupees(breakdown.saved)} in this illustration.',
+                        style: text.bodySmall?.copyWith(
+                          color: AppColors.secondary,
+                          height: 1.45,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ] else ...<Widget>[
+              const SizedBox(height: 8),
+              const InfoBanner(
+                message: 'This request will be priced as a dedicated trip. You can enable pooling later by editing the request before pickup.',
+                tone: BannerTone.info,
+                icon: Icons.lock_outline_rounded,
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: 12),
+        const InfoBanner(
+          message: 'Pooling, discounts and additional-stop logic are simulated with local rules. They do not represent a live matching engine.',
+          tone: BannerTone.neutral,
+          icon: Icons.science_outlined,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildReviewStep() {
+    final TextTheme text = Theme.of(context).textTheme;
+    final PriceBreakdown breakdown = _breakdown;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      children: <Widget>[
+        if (_pickup != null && _delivery != null) ...<Widget>[
+          AppCard(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              children: <Widget>[
+                RouteMap(
+                  route: <AppLocation>[_pickup!, _delivery!],
+                  height: 140,
+                  showLegend: false,
+                  markers: <RouteMarker>[
+                    RouteMarker(
+                      location: _pickup!,
+                      kind: RouteMarkerKind.start,
+                      label: _pickup!.town,
+                    ),
+                    RouteMarker(
+                      location: _delivery!,
+                      kind: RouteMarkerKind.end,
+                      label: _delivery!.town,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                RouteSummaryBar(
+                  from: _pickup!,
+                  to: _delivery!,
+                  distanceKm: _distanceKm,
+                  durationMin: (_distanceKm / 42 * 60).round() + 20,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
+        AppCard(
+          elevated: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text('Cargo summary', style: text.titleSmall),
+                  ),
+                  TextButton(
+                    onPressed: () => setState(() => _step = 0),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(0, 30),
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                    ),
+                    child: const Text('Edit'),
+                  ),
+                ],
+              ),
+              DetailRow(
+                label: 'Cargo',
+                value: _cargoName.text.trim(),
+                icon: Icons.inventory_2_outlined,
+              ),
+              DetailRow(
+                label: 'Category',
+                value: _category.label,
+                icon: Icons.category_outlined,
+              ),
+              DetailRow(
+                label: 'Quantity',
+                value:
+                    '${_quantity.text.trim()} ${_unit.shortLabel} • ${formatWeight(_weightKg)}',
+                icon: Icons.scale_outlined,
+              ),
+              DetailRow(
+                label: 'Volume',
+                value: '${_volume.text.trim()} m³',
+                icon: Icons.view_in_ar_outlined,
+              ),
+              DetailRow(
+                label: 'Handling',
+                value: _handling.text.trim().isEmpty
+                    ? 'Standard handling'
+                    : _handling.text.trim(),
+                icon: Icons.spa_outlined,
+              ),
+              DetailRow(
+                label: 'Urgency',
+                value: _urgency.label,
+                icon: Icons.bolt_outlined,
+              ),
+              if (_perishable)
+                DetailRow(
+                  label: 'Perishable',
+                  value:
+                      '${_shelfLife.text.trim()} h shelf life • max ${_maxTransit.text.trim()} h transit',
+                  icon: Icons.eco_outlined,
+                  valueColor: AppColors.success,
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        AppCard(
+          elevated: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text('Route & schedule', style: text.titleSmall),
+                  ),
+                  TextButton(
+                    onPressed: () => setState(() => _step = 1),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(0, 30),
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                    ),
+                    child: const Text('Edit'),
+                  ),
+                ],
+              ),
+              DetailRow(
+                label: 'Pickup',
+                value: _pickup?.shortLabel ?? 'Not selected',
+                icon: Icons.trip_origin_rounded,
+              ),
+              DetailRow(
+                label: 'Delivery',
+                value: _delivery?.shortLabel ?? 'Not selected',
+                icon: Icons.location_on_outlined,
+              ),
+              DetailRow(
+                label: 'Distance',
+                value: '${_distanceKm.round()} km (illustrative)',
+                icon: Icons.straighten_rounded,
+              ),
+              DetailRow(
+                label: 'Pickup',
+                value: '${formatDate(_pickupDate)} • $_pickupWindow',
+                icon: Icons.event_outlined,
+              ),
+              DetailRow(
+                label: 'Deadline',
+                value: formatDateTime(_deadline),
+                icon: Icons.timer_outlined,
+              ),
+              DetailRow(
+                label: 'Flexibility',
+                value: _flexiblePickup
+                    ? 'Flexible • up to ${_maxWaiting.round()} h wait'
+                    : 'Fixed pickup window',
+                icon: Icons.update_rounded,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        AppCard(
+          elevated: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Expanded(child: Text('Preferences', style: text.titleSmall)),
+                  TextButton(
+                    onPressed: () => setState(() => _step = 2),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(0, 30),
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                    ),
+                    child: const Text('Edit'),
+                  ),
+                ],
+              ),
+              DetailRow(
+                label: 'Vehicle',
+                value: _vehiclePreference,
+                icon: Icons.local_shipping_outlined,
+              ),
+              DetailRow(
+                label: 'Pooling',
+                value: _allowPooling
+                    ? 'Enabled • $_discount% target discount'
+                    : 'Dedicated trip',
+                icon: Icons.groups_outlined,
+              ),
+              DetailRow(
+                label: 'Additional stops',
+                value: _allowPooling && _multipleStops
+                    ? 'Allowed'
+                    : 'Not allowed',
+                icon: Icons.alt_route_rounded,
+              ),
+              DetailRow(
+                label: 'Budget',
+                value: _budget.text.trim().isEmpty
+                    ? 'No target budget'
+                    : formatRupees(double.tryParse(_budget.text.trim()) ?? 0),
+                icon: Icons.currency_rupee_rounded,
+              ),
+              if (_instructions.text.trim().isNotEmpty)
+                DetailRow(
+                  label: 'Instructions',
+                  value: _instructions.text.trim(),
+                  icon: Icons.notes_rounded,
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        AppCard(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  IconBubble(
+                    icon: Icons.receipt_long_outlined,
+                    size: 34,
+                    iconSize: 16,
+                  ),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          'Illustrative price estimate',
+                          style: text.titleSmall,
+                        ),
+                        Text(
+                          _allowPooling
+                              ? 'Shared-route estimate before final porter match.'
+                              : 'Dedicated-trip estimate before final porter match.',
+                          style: text.labelSmall?.copyWith(
+                            fontSize: 10,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              _PriceLine(
+                label: 'Base handling',
+                value: formatRupees(breakdown.baseCost),
+              ),
+              _PriceLine(
+                label: 'Distance share',
+                value: formatRupees(breakdown.distanceShare),
+              ),
+              _PriceLine(
+                label: 'Weight share',
+                value: formatRupees(breakdown.weightShare),
+              ),
+              if (breakdown.additionalStopCost > 0)
+                _PriceLine(
+                  label: 'Additional stops',
+                  value: formatRupees(breakdown.additionalStopCost),
+                ),
+              if (breakdown.detourContribution > 0)
+                _PriceLine(
+                  label: 'Detour contribution',
+                  value: formatRupees(breakdown.detourContribution),
+                ),
+              if (breakdown.sharedLoadDiscount > 0)
+                _PriceLine(
+                  label: 'Shared-load discount',
+                  value: '− ${formatRupees(breakdown.sharedLoadDiscount)}',
+                  color: AppColors.success,
+                ),
+              const Divider(height: 18),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      'Estimated total',
+                      style: text.titleSmall?.copyWith(fontSize: 14),
+                    ),
+                  ),
+                  Text(
+                    formatRupees(breakdown.total),
+                    style: text.titleLarge?.copyWith(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
+              if (_allowPooling && breakdown.saved > 0) ...<Widget>[
+                const SizedBox(height: 3),
+                Text(
+                  'Save ${formatRupees(breakdown.saved)} compared with a dedicated trip in this illustration.',
+                  style: text.labelSmall?.copyWith(
+                    color: AppColors.success,
+                    fontSize: 10,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        AppCard(
+          elevated: false,
+          padding: const EdgeInsets.all(13),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              SizedBox(
+                width: 24,
+                height: 24,
+                child: Checkbox(
+                  value: _terms,
+                  onChanged: (bool? value) =>
+                      setState(() => _terms = value ?? false),
+                ),
+              ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  'I understand that RaahSetu is a demonstration app. Prices, routes, transporter availability and tracking are illustrative and no real booking is created.',
+                  style: text.bodySmall?.copyWith(
+                    fontSize: 10.5,
+                    height: 1.5,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _BottomBar extends StatelessWidget {
+  const _BottomBar({
+    required this.step,
+    required this.publishing,
+    required this.onBack,
+    required this.onNext,
+  });
+
+  final int step;
+  final bool publishing;
+  final VoidCallback onBack;
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(top: BorderSide(color: AppColors.border)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+          child: Row(
+            children: <Widget>[
+              if (step > 0) ...<Widget>[
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: publishing ? null : onBack,
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 46),
+                    ),
+                    child: const Text('Back'),
+                  ),
+                ),
+                const SizedBox(width: 9),
+              ],
+              Expanded(
+                flex: step > 0 ? 2 : 1,
+                child: FilledButton(
+                  onPressed: publishing ? null : onNext,
+                  style: FilledButton.styleFrom(minimumSize: const Size(0, 46)),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      Text(step == 3 ? 'Publish request' : 'Continue'),
+                      const SizedBox(width: 5),
+                      Icon(
+                        step == 3
+                            ? Icons.check_rounded
+                            : Icons.arrow_forward_rounded,
+                        size: 16,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SwitchRow extends StatelessWidget {
+  const _SwitchRow({
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String title;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme text = Theme.of(context).textTheme;
+    return Row(
+      children: <Widget>[
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(title, style: text.titleSmall?.copyWith(fontSize: 12.5)),
+              const SizedBox(height: 1),
+              Text(
+                subtitle,
+                style: text.bodySmall?.copyWith(
+                  fontSize: 10,
+                  color: AppColors.textSecondary,
+                  height: 1.4,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        Switch(value: value, onChanged: onChanged),
+      ],
+    );
+  }
+}
+
+class _PriceLine extends StatelessWidget {
+  const _PriceLine({required this.label, required this.value, this.color});
+
+  final String label;
+  final String value;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3.5),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: AppColors.textSecondary),
+            ),
+          ),
+          Text(
+            value,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: color ?? AppColors.textPrimary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

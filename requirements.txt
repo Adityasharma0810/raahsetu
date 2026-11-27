@@ -1,0 +1,77 @@
+# ============================================================================
+# RaahSetu — complete requirements list
+# ============================================================================
+# Flutter projects do not use pip's requirements.txt, so this file lists
+# EVERYTHING the app needs: the toolchain to install once, and the exact
+# Dart/Flutter packages that `flutter pub get` downloads.
+#
+# Quick check after installing:  flutter doctor -v   (all checks should pass)
+# ============================================================================
+
+# ----------------------------------------------------------------------------
+# 1. TOOLCHAIN (install once on your machine)
+# ----------------------------------------------------------------------------
+# Flutter SDK (includes the Dart SDK)          3.50.1 stable  (Dart 3.14.0)
+#   https://docs.flutter.dev/get-started/install
+#
+# Java JDK                                     17 (tested with 17.0.21)
+#   https://adoptium.net/temurin/releases/?version=17
+#
+# Android SDK
+#   command-line tools + platform-tools
+#   platforms;android-35 and platforms;android-36
+#   build-tools;35.0.0 and build-tools;36.0.0
+#   (SDK licenses must be accepted: flutter doctor --android-licenses)
+#
+# Android Studio (optional but easiest way to get the SDK + emulators)
+#
+# A device: an Android phone with USB debugging ON, or an emulator
+#   created in Android Studio (Device Manager).
+#
+# Build tools used by the android/ folder:
+#   Gradle         9.5.0   (pinned in android/gradle/wrapper/gradle-wrapper.properties)
+#   Android Gradle Plugin (AGP)  9.3.1
+#   Kotlin         2.4.20
+#   Android NDK    r28c    (downloaded automatically by the first Gradle build)
+# ============================================================================
+
+# ----------------------------------------------------------------------------
+# 2. FLUTTER PACKAGES (runtime dependencies — from pubspec.yaml)
+# ----------------------------------------------------------------------------
+flutter_riverpod: 2.6.1          # state management (shared data between dashboards)
+go_router: 14.8.1                # navigation, deep links, bottom-nav shells
+intl: 0.20.3                     # Indian number / date formatting
+material_ui: 1.11.1              # Material 3 component library
+cupertino_icons: ^1.0.8          # icon set (resolved: 1.0.9)
+# flutter (sdk)                  # the framework itself
+
+# ----------------------------------------------------------------------------
+# 3. DEV PACKAGES (development / testing only)
+# ----------------------------------------------------------------------------
+flutter_lints: ^6.0.0            # lint rules (resolved: 6.0.0)
+flutter_test (sdk: flutter)      # widget + unit test framework
+
+# ----------------------------------------------------------------------------
+# 4. TRANSITIVE PACKAGES (installed automatically — listed for completeness)
+# ----------------------------------------------------------------------------
+# collection                     1.19.1
+# material_color_utilities       0.13.0
+# riverpod                       2.6.1
+# vector_math                    2.4.3
+# leak_tracker                   11.0.2
+# leak_tracker_flutter_testing   3.0.10
+# test_api                       0.7.14
+# vm_service                     15.4.0
+
+# ----------------------------------------------------------------------------
+# 5. APP ASSETS
+# ----------------------------------------------------------------------------
+# assets/fonts/Manrope.ttf       (declared in pubspec.yaml, used as the app font)
+
+# ----------------------------------------------------------------------------
+# 6. WHAT THE APP DOES *NOT* NEED
+# ----------------------------------------------------------------------------
+# - No backend server, database, API keys or accounts
+# - No internet connection at runtime (fully offline demo)
+# - No iOS/macOS tooling (Android-first project)
+# ============================================================================
