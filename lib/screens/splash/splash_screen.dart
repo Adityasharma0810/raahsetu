@@ -48,7 +48,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       final client = Supabase.instance.client;
       final session = client.auth.currentSession;
       if (session == null) {
-        if (mounted) context.go('/auth/login');
+        if (mounted) context.go('/welcome');
         return;
       }
       // Try to load profile
@@ -68,8 +68,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       }
     } catch (e) {
       if (!mounted) return;
-      // On error, go to login
-      context.go('/auth/login');
+      // On error, go to welcome
+      context.go('/welcome');
     }
   }
 
