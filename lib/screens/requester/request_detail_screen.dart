@@ -7,9 +7,8 @@ import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/app_location.dart';
 import '../../models/freight_request_model.dart';
-import '../../models/porter_model.dart';
+import '../../models/freight_state.dart';
 import '../../providers/freight_provider.dart';
-import '../../providers/requester_provider.dart';
 import '../../widgets/common.dart';
 import '../../widgets/pickers.dart';
 import '../../widgets/route_map.dart';
@@ -22,36 +21,60 @@ class RequestDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final FreightRequest? request = ref
+    final ShipmentModel? shipment = ref
         .watch(freightProvider)
         .valueOrNull
-        ?.requestById(requestId);
-    if (request == null) {
+        ?.shipmentById(requestId);
+    if (shipment == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Request details')),
         body: Padding(
           padding: const EdgeInsets.all(20),
           child: ErrorState(
             title: 'Request not found',
-            message: 'This request may have been removed. Return to My Requests to choose another one.',
+            message: 'This request may have been removed or is not yet loaded. Return to My Requests to choose another one.',
             onRetry: () => context.go('/requester/requests'),
           ),
         ),
       );
     }
-    // No API-backed porter lookup yet; use null
-    const PorterModel? porter = null;
+
+    final AppLocation pickup = AppLocation.fromCoordinates(
+      name: shipment.pickupLocation,
+      lat: shipment.pickupLatitude,
+      lng: shipment.pickupLongitude,
+    );
+    final AppLocation delivery = AppLocation.fromCoordinates(
+      name: shipment.destination,
+      lat: shipment.destinationLatitude,
+      lng: shipment.destinationLongitude,
+    );
+
+    final bool canEdit = shipment.statusEnum == ShipmentStatus.pending ||
+        shipment.statusEnum == ShipmentStatus.proposed;
+    final bool canCancel = shipment.statusEnum != ShipmentStatus.delivered &&
+        shipment.statusEnum != ShipmentStatus.cancelled;
+    final bool isCancelled = shipment.statusEnum == ShipmentStatus.cancelled;
+    final bool isDelivered = shipment.statusEnum == ShipmentStatus.delivered;
+    final bool isActive = shipment.statusEnum.isActive;
+
+    final PriceBreakdown priceBreakdown = PriceBreakdown.illustrative(
+      distanceKm: 0,
+      weightKg: shipment.quantityKg,
+      pooled: false,
+    );
+
     final TextTheme text = Theme.of(context).textTheme;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(request.id),
+        title: Text(shipment.id),
         actions: <Widget>[
           IconButton(
             tooltip: 'Copy request ID',
             onPressed: () {
-              Clipboard.setData(ClipboardData(text: request.id));
-              showAppSnackBar(context, '${request.id} copied to clipboard.');
+              Clipboard.setData(ClipboardData(text: shipment.id));
+              showAppSnackBar(context, '${shipment.id} copied to clipboard.');
             },
             icon: const Icon(Icons.copy_rounded, size: 19),
           ),
@@ -61,17 +84,17 @@ class RequestDetailScreen extends ConsumerWidget {
             onSelected: (String value) {
               switch (value) {
                 case 'edit':
-                  context.push('/requester/request/${request.id}/edit');
+                  context.push('/requester/request/${shipment.id}/edit');
                 case 'price':
-                  context.push('/requester/price/${request.id}');
+                  context.push('/requester/price/${shipment.id}');
                 case 'cancel':
-                  _cancel(context, ref, request);
+                  _cancel(context, ref, shipment);
                 case 'matches':
-                  context.push('/requester/matches/${request.id}');
+                  context.push('/requester/matches/${shipment.id}');
               }
             },
             itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
-              if (request.canEdit)
+              if (canEdit)
                 const PopupMenuItem<String>(
                   value: 'edit',
                   child: Text('Edit request'),
@@ -80,12 +103,12 @@ class RequestDetailScreen extends ConsumerWidget {
                 value: 'price',
                 child: Text('Price breakdown'),
               ),
-              if (request.status.isOpenForPorter)
+              if (shipment.statusEnum.isOpenForPorter)
                 const PopupMenuItem<String>(
                   value: 'matches',
                   child: Text('Find transporters'),
                 ),
-              if (request.canCancel)
+              if (canCancel)
                 const PopupMenuItem<String>(
                   value: 'cancel',
                   child: Text(
@@ -108,12 +131,12 @@ class RequestDetailScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      request.cargoName,
+                      shipment.goodsType,
                       style: text.headlineSmall?.copyWith(fontSize: 22),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${request.requesterBusiness} • posted ${relativeTime(request.createdAt)}',
+                      '${shipment.shipperId} • posted ${shipment.createdAt != null ? relativeTime(DateTime.tryParse(shipment.createdAt!) ?? DateTime.now()) : 'recently'}',
                       style: text.bodySmall?.copyWith(
                         color: AppColors.textSecondary,
                       ),
@@ -122,7 +145,12 @@ class RequestDetailScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              StatusChip(status: request.status),
+              SoftChip(
+                label: shipment.status ?? 'pending',
+                dense: false,
+                foreground: isActive ? AppColors.primary : AppColors.textSecondary,
+                background: isActive ? AppColors.softGreen : AppColors.softGrey,
+              ),
             ],
           ),
           const SizedBox(height: 8),
@@ -130,16 +158,15 @@ class RequestDetailScreen extends ConsumerWidget {
             spacing: 6,
             runSpacing: 6,
             children: <Widget>[
-              UrgencyChip(urgency: request.urgency),
-              if (request.isShared)
+              if (shipment.urgency != null)
                 SoftChip(
-                  label: request.poolId ?? 'Shared load',
-                  icon: Icons.groups_outlined,
+                  label: shipment.urgency!,
+                  icon: Icons.priority_high_rounded,
                   dense: true,
-                  foreground: AppColors.secondary,
-                  background: AppColors.softBlue,
+                  foreground: AppColors.textSecondary,
+                  background: AppColors.softGrey,
                 ),
-              if (request.isPerishable)
+              if (shipment.isPerishable == true)
                 const SoftChip(
                   label: 'Perishable',
                   icon: Icons.eco_outlined,
@@ -148,8 +175,8 @@ class RequestDetailScreen extends ConsumerWidget {
                   background: AppColors.successLight,
                 ),
               SoftChip(
-                label: '${request.distanceKm.round()} km',
-                icon: Icons.straighten_rounded,
+                label: '${shipment.quantityKg.round()} kg',
+                icon: Icons.scale_outlined,
                 dense: true,
                 foreground: AppColors.textSecondary,
                 background: AppColors.softGrey,
@@ -157,22 +184,22 @@ class RequestDetailScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 14),
-          if (request.status == RequestStatus.cancelled)
+          if (isCancelled)
             const Padding(
               padding: EdgeInsets.only(bottom: 12),
               child: InfoBanner(
                 title: 'This request was cancelled',
-                message: 'No charges apply in this demo. You can post a new request with the same route at any time.',
+                message: 'No charges apply. You can post a new request with the same route at any time.',
                 tone: BannerTone.error,
                 icon: Icons.block_rounded,
               ),
             ),
-          if (request.status == RequestStatus.delivered)
+          if (isDelivered)
             const Padding(
               padding: EdgeInsets.only(bottom: 12),
               child: InfoBanner(
                 title: 'Delivered',
-                message: 'The simulated proof of delivery is available below. All timestamps are demo values.',
+                message: 'The cargo has been delivered to its destination.',
                 tone: BannerTone.success,
                 icon: Icons.check_circle_outline_rounded,
               ),
@@ -182,151 +209,37 @@ class RequestDetailScreen extends ConsumerWidget {
             child: Column(
               children: <Widget>[
                 RouteMap(
-                  route: <AppLocation>[request.pickup, request.delivery],
+                  route: <AppLocation>[pickup, delivery],
                   height: 150,
                   showLegend: false,
-                  progress: request.isAssigned
-                      ? request.progress.clamp(0.05, 0.98)
-                      : null,
                   markers: <RouteMarker>[
                     RouteMarker(
-                      location: request.pickup,
+                      location: pickup,
                       kind: RouteMarkerKind.start,
-                      label: request.pickup.town,
+                      label: pickup.town,
                     ),
                     RouteMarker(
-                      location: request.delivery,
+                      location: delivery,
                       kind: RouteMarkerKind.end,
-                      label: request.delivery.town,
+                      label: delivery.town,
                     ),
                   ],
                 ),
                 const SizedBox(height: 10),
                 RouteSummaryBar(
-                  from: request.pickup,
-                  to: request.delivery,
-                  distanceKm: request.distanceKm,
-                  durationMin: (request.distanceKm / 42 * 60).round() + 20,
+                  from: pickup,
+                  to: delivery,
+                  distanceKm: 0,
+                  durationMin: 0,
                 ),
               ],
             ),
           ),
           const SizedBox(height: 10),
-          if (request.isAssigned) ...<Widget>[
-            AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Row(
-                    children: <Widget>[
-                      const Icon(
-                        Icons.local_shipping_outlined,
-                        size: 18,
-                        color: AppColors.primary,
-                      ),
-                      const SizedBox(width: 6),
-                      Text('Assigned transporter', style: text.titleSmall),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: <Widget>[
-                      AvatarCircle(
-                        name: porter?.name ?? request.porterName ?? 'Porter',
-                        initials: porter?.initials,
-                        size: 46,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              porter?.name ?? request.porterName ?? 'Porter',
-                              style: text.titleSmall,
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${request.vehicleType ?? 'Vehicle'} • ${request.vehicleNumber ?? ''}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: text.bodySmall?.copyWith(fontSize: 10.5),
-                            ),
-                            if (porter != null) ...<Widget>[
-                              const SizedBox(height: 3),
-                              Row(
-                                children: <Widget>[
-                                  const Icon(
-                                    Icons.star_rounded,
-                                    size: 12,
-                                    color: AppColors.warning,
-                                  ),
-                                  Text(
-                                    ' ${porter.rating.toStringAsFixed(1)} • ${porter.completedTrips} trips',
-                                    style: text.labelSmall?.copyWith(
-                                      fontSize: 9.5,
-                                      color: AppColors.textSecondary,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: 'Call transporter (simulated)',
-                        onPressed: () => showInfoDialog(
-                          context,
-                          title: 'Call ${porter?.name ?? request.porterName}',
-                          message:
-                              'Phone calls are simulated in this demo. The transporter number on file is ${porter?.phone ?? 'not available'}.\n\nNo real call will be placed.',
-                          icon: Icons.call_outlined,
-                          buttonLabel: 'Close',
-                        ),
-                        style: IconButton.styleFrom(
-                          backgroundColor: AppColors.softGreen,
-                          foregroundColor: AppColors.primary,
-                        ),
-                        icon: const Icon(Icons.call_outlined, size: 18),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () =>
-                              context.push('/requester/price/${request.id}'),
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(0, 40),
-                          ),
-                          child: const Text('Price breakdown'),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: FilledButton(
-                          onPressed: () =>
-                              context.push('/requester/tracking/${request.id}'),
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size(0, 40),
-                          ),
-                          child: const Text('Track shipment'),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 10),
-          ],
           _DetailSection(
             title: 'Shipment timeline',
             icon: Icons.timeline_rounded,
-            child: _StatusTimeline(request: request),
+            child: _StatusTimeline(shipment: shipment),
           ),
           const SizedBox(height: 10),
           _DetailSection(
@@ -335,52 +248,32 @@ class RequestDetailScreen extends ConsumerWidget {
             child: Column(
               children: <Widget>[
                 DetailRow(
-                  label: 'Category',
-                  value: request.category.label,
+                  label: 'Goods type',
+                  value: shipment.goodsType,
                   icon: Icons.category_outlined,
                 ),
                 DetailRow(
-                  label: 'Quantity',
-                  value:
-                      '${request.quantityLabel} • ${formatWeight(request.weightKg)}',
+                  label: 'Weight',
+                  value: '${shipment.quantityKg.round()} kg',
                   icon: Icons.scale_outlined,
                 ),
-                DetailRow(
-                  label: 'Volume',
-                  value: formatVolume(request.volumeM3),
-                  icon: Icons.view_in_ar_outlined,
-                ),
-                DetailRow(
-                  label: 'Handling',
-                  value: request.specialHandling,
-                  icon: Icons.spa_outlined,
-                ),
-                DetailRow(
-                  label: 'Vehicle preference',
-                  value: request.vehiclePreference,
-                  icon: Icons.local_shipping_outlined,
-                ),
-                if (request.isPerishable) ...<Widget>[
+                if (shipment.urgency != null)
                   DetailRow(
-                    label: 'Harvest / packing',
-                    value: request.harvestTime ?? 'Not specified',
-                    icon: Icons.agriculture_outlined,
+                    label: 'Urgency',
+                    value: shipment.urgency!,
+                    icon: Icons.priority_high_rounded,
                   ),
+                if (shipment.vehiclePreference != null)
                   DetailRow(
-                    label: 'Shelf life',
-                    value: '${request.shelfLifeHours ?? 0} hours',
-                    icon: Icons.eco_outlined,
+                    label: 'Vehicle preference',
+                    value: shipment.vehiclePreference!,
+                    icon: Icons.local_shipping_outlined,
                   ),
+                if (shipment.additionalNotes != null &&
+                    shipment.additionalNotes!.isNotEmpty)
                   DetailRow(
-                    label: 'Max transit',
-                    value: '${request.maxTransitHours ?? 0} hours',
-                    icon: Icons.timer_outlined,
-                  ),
-                ],
-                if (request.instructions.isNotEmpty)
-                  DetailRow(
-                    label: 'Instructions',
-                    value: request.instructions,
+                    label: 'Notes',
+                    value: shipment.additionalNotes!,
                     icon: Icons.notes_rounded,
                   ),
               ],
@@ -394,46 +287,23 @@ class RequestDetailScreen extends ConsumerWidget {
               children: <Widget>[
                 DetailRow(
                   label: 'Pickup',
-                  value: request.pickup.shortLabel,
+                  value: shipment.pickupLocation,
                   icon: Icons.trip_origin_rounded,
                 ),
                 DetailRow(
-                  label: 'Pickup address',
-                  value: request.pickup.address,
-                  icon: Icons.place_outlined,
-                ),
-                DetailRow(
-                  label: 'Delivery',
-                  value: request.delivery.shortLabel,
+                  label: 'Destination',
+                  value: shipment.destination,
                   icon: Icons.location_on_outlined,
                 ),
                 DetailRow(
-                  label: 'Delivery address',
-                  value: request.delivery.address,
-                  icon: Icons.place_outlined,
-                ),
-                DetailRow(
-                  label: 'Pickup date',
-                  value:
-                      '${formatDate(request.pickupDate)} • ${request.pickupWindow}',
+                  label: 'Pickup time',
+                  value: shipment.pickupTime,
                   icon: Icons.event_outlined,
                 ),
                 DetailRow(
                   label: 'Delivery deadline',
-                  value: formatDateTime(request.deliveryDeadline),
+                  value: shipment.deliveryDeadline,
                   icon: Icons.timer_outlined,
-                ),
-                DetailRow(
-                  label: 'Flexible pickup',
-                  value: request.flexiblePickup
-                      ? 'Yes • up to ${request.maxWaitingHours} h wait'
-                      : 'No',
-                  icon: Icons.update_rounded,
-                ),
-                DetailRow(
-                  label: 'Distance',
-                  value: '${request.distanceKm.round()} km illustrative',
-                  icon: Icons.straighten_rounded,
                 ),
               ],
             ),
@@ -455,7 +325,7 @@ class RequestDetailScreen extends ConsumerWidget {
                       child: Text('Price estimate', style: text.titleSmall),
                     ),
                     Text(
-                      formatRupees(request.estimatedPrice),
+                      formatRupees(priceBreakdown.total),
                       style: text.titleLarge?.copyWith(
                         color: AppColors.primary,
                         fontWeight: FontWeight.w800,
@@ -465,9 +335,7 @@ class RequestDetailScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  request.isShared
-                      ? 'Shared estimate • saving ${formatRupees(request.savedAmount)} vs dedicated'
-                      : 'Dedicated-trip illustrative estimate',
+                  'Illustrative estimate based on weight',
                   style: text.bodySmall?.copyWith(
                     color: AppColors.textSecondary,
                     fontSize: 10.5,
@@ -490,7 +358,7 @@ class RequestDetailScreen extends ConsumerWidget {
                       const SizedBox(width: 7),
                       Expanded(
                         child: Text(
-                          'Understand how distance, weight and pooling shape this amount.',
+                          'Understand how weight shapes this estimate.',
                           style: text.labelSmall?.copyWith(
                             color: AppColors.primary,
                             fontSize: 10.5,
@@ -500,52 +368,41 @@ class RequestDetailScreen extends ConsumerWidget {
                       ),
                       TextButton(
                         onPressed: () =>
-                            context.push('/requester/price/${request.id}'),
+                            context.push('/requester/price/${shipment.id}'),
                         style: TextButton.styleFrom(
                           minimumSize: const Size(0, 28),
                           padding: const EdgeInsets.symmetric(horizontal: 4),
                         ),
                         child: const Text(
-                          'Why?',
+                          'Details',
                           style: TextStyle(fontSize: 11.5),
                         ),
                       ),
                     ],
                   ),
                 ),
-                if (request.budget != null) ...<Widget>[
-                  const SizedBox(height: 8),
-                  DetailRow(
-                    label: 'Your target budget',
-                    value: formatRupees(request.budget!),
-                    icon: Icons.flag_outlined,
-                  ),
-                ],
               ],
             ),
           ),
           const SizedBox(height: 16),
           _Actions(
-            request: request,
-            onEdit: () => context.push('/requester/request/${request.id}/edit'),
-            onCancel: () => _cancel(context, ref, request),
-            onMatches: () => context.push('/requester/matches/${request.id}'),
-            onTrack: () => context.push('/requester/tracking/${request.id}'),
-            onReceipt: () => showInfoDialog(
-              context,
-              title: 'Proof of delivery',
-              message:
-                  '${request.id} was marked delivered in this demo.\n\nPorter: ${request.porterName ?? 'Demo transporter'}\nVehicle: ${request.vehicleNumber ?? 'KA 00 XX 0000'}\nAmount: ${formatRupees(request.estimatedPrice)}\n\nThis is a simulated receipt, not a legal document.',
-              icon: Icons.receipt_long_outlined,
-              buttonLabel: 'Close receipt',
-            ),
+            shipment: shipment,
+            canEdit: canEdit,
+            canCancel: canCancel,
+            onEdit: () =>
+                context.push('/requester/request/${shipment.id}/edit'),
+            onCancel: () => _cancel(context, ref, shipment),
+            onMatches: () =>
+                context.push('/requester/matches/${shipment.id}'),
+            onTrack: () =>
+                context.push('/requester/tracking/${shipment.id}'),
           ),
           const SizedBox(height: 12),
           const InfoBanner(
-            message: 'Request statuses, transporter assignments and delivery receipts are simulated in memory. Restarting the app restores the sample state.',
+            message: 'Request statuses are loaded from the backend API. Connect to the backend to see live status updates.',
             tone: BannerTone.neutral,
-            icon: Icons.science_outlined,
-            title: 'Demo notice',
+            icon: Icons.cloud_outlined,
+            title: 'Live data',
           ),
         ],
       ),
@@ -555,80 +412,87 @@ class RequestDetailScreen extends ConsumerWidget {
   Future<void> _cancel(
     BuildContext context,
     WidgetRef ref,
-    FreightRequest request,
+    ShipmentModel shipment,
   ) async {
     final bool confirmed = await showConfirmDialog(
       context,
-      title: 'Cancel ${request.id}?',
-      message: 'The request will be removed from the porter feed. Any active demo trip carrying this cargo will offer a self-healing route.',
+      title: 'Cancel ${shipment.id}?',
+      message: 'The request will be removed from the porter feed.',
       confirmLabel: 'Cancel request',
       cancelLabel: 'Keep request',
       destructive: true,
     );
     if (!confirmed || !context.mounted) return;
-    ref.read(freightProvider.notifier).cancelRequest(request.id);
+    ref.read(freightProvider.notifier).cancelRequest(shipment.id);
     if (!context.mounted) return;
     showAppSnackBar(
       context,
-      '${request.id} cancellation requested.',
+      '${shipment.id} cancellation requested.',
       icon: Icons.check_circle_outline_rounded,
     );
   }
 }
 
 class _StatusTimeline extends StatelessWidget {
-  const _StatusTimeline({required this.request});
+  const _StatusTimeline({required this.shipment});
 
-  final FreightRequest request;
+  final ShipmentModel shipment;
 
   @override
   Widget build(BuildContext context) {
-    final bool cancelled = request.status == RequestStatus.cancelled;
-    final bool delivered = request.status == RequestStatus.delivered;
-    final bool inTransit =
-        request.status == RequestStatus.inTransit || delivered;
-    final bool matched = request.isAssigned || inTransit;
+    final ShipmentStatus status = shipment.statusEnum;
+    final bool cancelled = status == ShipmentStatus.cancelled;
+    final bool delivered = status == ShipmentStatus.delivered;
+    final bool inTransit = status == ShipmentStatus.in_transit;
+    final bool booked = status == ShipmentStatus.booked || inTransit || delivered;
+
     final List<TimelineEntry> entries = <TimelineEntry>[
       TimelineEntry(
         title: 'Request published',
-        subtitle:
-            '${request.requesterName} posted this load • ${relativeTime(request.createdAt)}',
-        meta: formatDateShort(request.createdAt),
+        subtitle: 'Shipper posted this load',
+        meta: shipment.createdAt != null
+            ? formatDateShort(
+                DateTime.tryParse(shipment.createdAt!) ?? DateTime.now(),
+              )
+            : 'Done',
         tone: TimelineTone.success,
         completed: true,
       ),
       TimelineEntry(
-        title: matched ? 'Transporter matched' : 'Waiting for a transporter',
-        subtitle: matched
-            ? '${request.porterName ?? 'Transporter'} • ${request.vehicleNumber ?? 'vehicle assigned'}'
+        title: booked ? 'Transporter matched' : 'Waiting for a transporter',
+        subtitle: booked
+            ? 'Transporter assigned to this shipment'
             : 'Your request is visible to porters on this corridor.',
-        meta: matched ? 'Done' : 'Open',
-        tone: matched ? TimelineTone.primary : TimelineTone.warning,
-        completed: matched,
+        meta: booked ? 'Done' : 'Open',
+        tone: booked ? TimelineTone.primary : TimelineTone.warning,
+        completed: booked,
       ),
       TimelineEntry(
-        title: inTransit ? 'Cargo in transit' : 'Pickup scheduled',
+        title: inTransit || delivered ? 'Cargo in transit' : 'Pickup scheduled',
         subtitle: inTransit
-            ? 'Simulated live progress: ${(request.progress * 100).round()}%.'
-            : '${formatDate(request.pickupDate)} • ${request.pickupWindow}',
-        meta: inTransit ? 'Live' : 'Next',
-        tone: inTransit ? TimelineTone.secondary : TimelineTone.muted,
-        completed: inTransit,
+            ? 'Cargo is currently being transported.'
+            : delivered
+            ? 'Cargo was transported successfully.'
+            : 'Waiting for pickup at ${shipment.pickupLocation}.',
+        meta: inTransit ? 'Live' : delivered ? 'Done' : 'Next',
+        tone: inTransit || delivered
+            ? TimelineTone.secondary
+            : TimelineTone.muted,
+        completed: inTransit || delivered,
       ),
       TimelineEntry(
         title: delivered ? 'Delivered' : 'Delivery deadline',
         subtitle: delivered
-            ? 'Delivered to ${request.delivery.name}.'
-            : 'Due ${formatDateTime(request.deliveryDeadline)}.',
-        meta: delivered ? 'Done' : formatDateShort(request.deliveryDeadline),
+            ? 'Delivered to ${shipment.destination}.'
+            : 'Due ${shipment.deliveryDeadline}.',
+        meta: delivered ? 'Done' : 'Pending',
         tone: delivered ? TimelineTone.success : TimelineTone.muted,
         completed: delivered,
       ),
       if (cancelled)
-        TimelineEntry(
+        const TimelineEntry(
           title: 'Request cancelled',
-          subtitle:
-              'Cancelled by the requester. No charges apply in this demo.',
+          subtitle: 'Cancelled by the requester.',
           meta: 'Closed',
           tone: TimelineTone.error,
           completed: true,
@@ -672,25 +536,27 @@ class _DetailSection extends StatelessWidget {
 
 class _Actions extends StatelessWidget {
   const _Actions({
-    required this.request,
+    required this.shipment,
+    required this.canEdit,
+    required this.canCancel,
     required this.onEdit,
     required this.onCancel,
     required this.onMatches,
     required this.onTrack,
-    required this.onReceipt,
   });
 
-  final FreightRequest request;
+  final ShipmentModel shipment;
+  final bool canEdit;
+  final bool canCancel;
   final VoidCallback onEdit;
   final VoidCallback onCancel;
   final VoidCallback onMatches;
   final VoidCallback onTrack;
-  final VoidCallback onReceipt;
 
   @override
   Widget build(BuildContext context) {
     final List<Widget> actions = <Widget>[];
-    if (request.canEdit) {
+    if (canEdit) {
       actions.add(
         OutlinedButton.icon(
           onPressed: onEdit,
@@ -699,7 +565,7 @@ class _Actions extends StatelessWidget {
         ),
       );
     }
-    if (request.status.isOpenForPorter) {
+    if (shipment.statusEnum.isOpenForPorter) {
       actions.add(
         FilledButton.icon(
           onPressed: onMatches,
@@ -708,7 +574,7 @@ class _Actions extends StatelessWidget {
         ),
       );
     }
-    if (request.isAssigned && request.status.isActive) {
+    if (shipment.statusEnum.isActive) {
       actions.add(
         FilledButton.icon(
           onPressed: onTrack,
@@ -717,16 +583,22 @@ class _Actions extends StatelessWidget {
         ),
       );
     }
-    if (request.status == RequestStatus.delivered) {
+    if (shipment.statusEnum == ShipmentStatus.delivered) {
       actions.add(
         FilledButton.icon(
-          onPressed: onReceipt,
+          onPressed: () => showInfoDialog(
+            context,
+            title: 'Proof of delivery',
+            message: '${shipment.id} has been marked as delivered.',
+            icon: Icons.receipt_long_outlined,
+            buttonLabel: 'Close',
+          ),
           icon: const Icon(Icons.receipt_long_outlined, size: 17),
           label: const Text('View receipt'),
         ),
       );
     }
-    if (request.canCancel) {
+    if (canCancel) {
       actions.add(
         OutlinedButton.icon(
           onPressed: onCancel,

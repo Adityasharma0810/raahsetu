@@ -4,17 +4,16 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
-import '../../models/freight_request_model.dart';
+import '../../models/freight_state.dart';
+import '../../providers/freight_provider.dart';
 import '../../providers/requester_provider.dart';
 import '../../widgets/common.dart';
 import '../../widgets/pickers.dart';
-import '../../widgets/request_cards.dart';
 
 enum _RequestFilter {
   all('All'),
   active('Active'),
   waiting('Waiting'),
-  pooling('Pooling'),
   matched('Matched'),
   inTransit('In transit'),
   delivered('Delivered'),
@@ -24,24 +23,27 @@ enum _RequestFilter {
 
   final String label;
 
-  bool matches(FreightRequest request) {
+  bool matches(ShipmentModel shipment) {
     switch (this) {
       case _RequestFilter.all:
         return true;
       case _RequestFilter.active:
-        return request.status.isActive;
+        return shipment.statusEnum == ShipmentStatus.in_transit ||
+            shipment.statusEnum == ShipmentStatus.booked ||
+            shipment.statusEnum == ShipmentStatus.proposed ||
+            shipment.statusEnum == ShipmentStatus.pending;
       case _RequestFilter.waiting:
-        return request.status == RequestStatus.waiting;
-      case _RequestFilter.pooling:
-        return request.status == RequestStatus.pooling;
+        return shipment.statusEnum == ShipmentStatus.pending ||
+            shipment.statusEnum == ShipmentStatus.waiting;
       case _RequestFilter.matched:
-        return request.status == RequestStatus.matched;
+        return shipment.statusEnum == ShipmentStatus.booked ||
+            shipment.statusEnum == ShipmentStatus.matched;
       case _RequestFilter.inTransit:
-        return request.status == RequestStatus.inTransit;
+        return shipment.statusEnum == ShipmentStatus.in_transit;
       case _RequestFilter.delivered:
-        return request.status == RequestStatus.delivered;
+        return shipment.statusEnum == ShipmentStatus.delivered;
       case _RequestFilter.cancelled:
-        return request.status == RequestStatus.cancelled;
+        return shipment.statusEnum == ShipmentStatus.cancelled;
     }
   }
 }
@@ -65,26 +67,28 @@ class _MyRequestsScreenState extends ConsumerState<MyRequestsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final List<FreightRequest> all = ref.watch(requesterRequestsProvider);
+    final List<ShipmentModel> all = ref.watch(requesterRequestsProvider);
     final String query = _search.text.trim().toLowerCase();
-    final List<FreightRequest> filtered = all
+    final List<ShipmentModel> filtered = all
         .where(_filter.matches)
         .where(
-          (FreightRequest request) =>
+          (ShipmentModel shipment) =>
               query.isEmpty ||
-              request.cargoName.toLowerCase().contains(query) ||
-              request.id.toLowerCase().contains(query) ||
-              request.pickup.town.toLowerCase().contains(query) ||
-              request.delivery.town.toLowerCase().contains(query),
+              shipment.goodsType.toLowerCase().contains(query) ||
+              shipment.id.toLowerCase().contains(query) ||
+              shipment.pickupLocation.toLowerCase().contains(query) ||
+              shipment.destination.toLowerCase().contains(query),
         )
         .toList();
     final int active = all
-        .where((FreightRequest request) => request.status.isActive)
+        .where(
+          (ShipmentModel s) =>
+              s.statusEnum == ShipmentStatus.in_transit ||
+              s.statusEnum == ShipmentStatus.booked,
+        )
         .length;
     final int delivered = all
-        .where(
-          (FreightRequest request) => request.status == RequestStatus.delivered,
-        )
+        .where((ShipmentModel s) => s.statusEnum == ShipmentStatus.delivered)
         .length;
 
     return Scaffold(
@@ -92,9 +96,9 @@ class _MyRequestsScreenState extends ConsumerState<MyRequestsScreen> {
         bottom: false,
         child: RefreshIndicator(
           onRefresh: () async {
-            await Future<void>.delayed(const Duration(milliseconds: 600));
+            await ref.read(freightProvider.notifier).refresh();
             if (!context.mounted) return;
-            showAppSnackBar(context, 'Requests refreshed from demo state.');
+            showAppSnackBar(context, 'Requests refreshed from API.');
           },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -119,7 +123,7 @@ class _MyRequestsScreenState extends ConsumerState<MyRequestsScreen> {
               const SizedBox(height: 16),
               AppSearchField(
                 controller: _search,
-                hint: 'Search cargo, request ID or town',
+                hint: 'Search cargo, request ID or location',
                 onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: 10),
@@ -166,7 +170,7 @@ class _MyRequestsScreenState extends ConsumerState<MyRequestsScreen> {
                   icon: Icons.search_off_rounded,
                   title: 'No requests found',
                   message: query.isNotEmpty
-                      ? 'No request matches “${_search.text.trim()}”. Try another cargo name or town.'
+                      ? 'No request matches "${_search.text.trim()}". Try another cargo name or location.'
                       : 'There are no requests in this filter yet.',
                   actionLabel: 'Clear filters',
                   onAction: () {
@@ -176,30 +180,21 @@ class _MyRequestsScreenState extends ConsumerState<MyRequestsScreen> {
                 )
               else
                 ...filtered.map(
-                  (FreightRequest request) => Padding(
+                  (ShipmentModel shipment) => Padding(
                     padding: const EdgeInsets.only(bottom: 10),
-                    child: FreightRequestCard(
-                      request: request,
+                    child: _ShipmentCard(
+                      shipment: shipment,
                       onTap: () =>
-                          context.push('/requester/request/${request.id}'),
-                      footer: _RequestFooter(
-                        request: request,
-                        onOpen: () =>
-                            context.push('/requester/request/${request.id}'),
-                        onTrack: () =>
-                            context.push('/requester/tracking/${request.id}'),
-                        onPrice: () =>
-                            context.push('/requester/price/${request.id}'),
-                      ),
+                          context.push('/requester/request/${shipment.id}'),
                     ),
                   ),
                 ),
               const SizedBox(height: 8),
-              InfoBanner(
-                message: 'Requests are stored in memory for this demo. Restarting the app restores the original sample data.',
+              const InfoBanner(
+                message: 'Requests are loaded from the backend API. Connect to the backend to see your shipments.',
                 tone: BannerTone.neutral,
-                icon: Icons.storage_rounded,
-                title: 'In-memory demo',
+                icon: Icons.cloud_outlined,
+                title: 'Live data',
               ),
               const SizedBox(height: 12),
             ],
@@ -210,83 +205,170 @@ class _MyRequestsScreenState extends ConsumerState<MyRequestsScreen> {
   }
 }
 
-class _RequestFooter extends StatelessWidget {
-  const _RequestFooter({
-    required this.request,
-    required this.onOpen,
-    required this.onTrack,
-    required this.onPrice,
-  });
+class _ShipmentCard extends StatelessWidget {
+  const _ShipmentCard({required this.shipment, required this.onTap});
 
-  final FreightRequest request;
-  final VoidCallback onOpen;
-  final VoidCallback onTrack;
-  final VoidCallback onPrice;
+  final ShipmentModel shipment;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final TextTheme text = Theme.of(context).textTheme;
-    if (request.status.isActive) {
-      return Row(
+    final bool isActive = shipment.statusEnum == ShipmentStatus.in_transit ||
+        shipment.statusEnum == ShipmentStatus.booked;
+    return AppCard(
+      onTap: onTap,
+      elevated: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Expanded(
-            child: OutlinedButton(
-              onPressed: onPrice,
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(0, 38),
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                textStyle: text.labelLarge?.copyWith(fontSize: 11.5),
-              ),
-              child: const Text('Price details'),
-            ),
-          ),
-          const SizedBox(width: 7),
-          Expanded(
-            child: FilledButton(
-              onPressed: request.isAssigned ? onTrack : onOpen,
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(0, 38),
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                textStyle: text.labelLarge?.copyWith(
-                  color: Colors.white,
-                  fontSize: 11.5,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      shipment.goodsType,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.titleSmall?.copyWith(fontSize: 14.5),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      shipment.id,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodySmall?.copyWith(
+                        fontSize: 10.5,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              child: Text(request.isAssigned ? 'Track trip' : 'Find porter'),
-            ),
+              const SizedBox(width: 8),
+              SoftChip(
+                label: shipment.status ?? 'pending',
+                dense: true,
+                foreground: isActive ? AppColors.primary : AppColors.textSecondary,
+                background: isActive ? AppColors.softGreen : AppColors.softGrey,
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: <Widget>[
+              const Icon(
+                Icons.trip_origin_rounded,
+                size: 13,
+                color: AppColors.success,
+              ),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  shipment.pickupLocation,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.labelMedium?.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 6),
+                child: Icon(
+                  Icons.arrow_right_alt_rounded,
+                  size: 18,
+                  color: AppColors.textMuted,
+                ),
+              ),
+              Expanded(
+                child: Text(
+                  shipment.destination,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.right,
+                  style: text.labelMedium?.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 5),
+              const Icon(
+                Icons.location_on_rounded,
+                size: 13,
+                color: AppColors.primary,
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 5,
+            runSpacing: 5,
+            children: <Widget>[
+              SoftChip(
+                label: '${shipment.quantityKg.round()} kg',
+                icon: Icons.scale_outlined,
+                dense: true,
+                foreground: AppColors.textSecondary,
+                background: AppColors.softGrey,
+              ),
+              if (shipment.urgency != null)
+                SoftChip(
+                  label: shipment.urgency!,
+                  icon: Icons.priority_high_rounded,
+                  dense: true,
+                  foreground: AppColors.textSecondary,
+                  background: AppColors.softGrey,
+                ),
+              if (shipment.isPerishable == true)
+                const SoftChip(
+                  label: 'Perishable',
+                  icon: Icons.eco_outlined,
+                  dense: true,
+                  foreground: AppColors.success,
+                  background: AppColors.successLight,
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => context.push(
+                    '/requester/price/${shipment.id}',
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 38),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    textStyle: Theme.of(context).textTheme.labelLarge
+                        ?.copyWith(fontSize: 11.5),
+                  ),
+                  child: const Text('Price details'),
+                ),
+              ),
+              const SizedBox(width: 7),
+              Expanded(
+                child: FilledButton(
+                  onPressed: onTap,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 38),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    textStyle: Theme.of(context).textTheme.labelLarge
+                        ?.copyWith(color: Colors.white, fontSize: 11.5),
+                  ),
+                  child: const Text('View details'),
+                ),
+              ),
+            ],
           ),
         ],
-      );
-    }
-    return Row(
-      children: <Widget>[
-        Expanded(
-          child: OutlinedButton(
-            onPressed: onPrice,
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size(0, 38),
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              textStyle: text.labelLarge?.copyWith(fontSize: 11.5),
-            ),
-            child: const Text('Price breakdown'),
-          ),
-        ),
-        const SizedBox(width: 7),
-        Expanded(
-          child: FilledButton(
-            onPressed: onOpen,
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(0, 38),
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              textStyle: text.labelLarge?.copyWith(
-                color: Colors.white,
-                fontSize: 11.5,
-              ),
-            ),
-            child: const Text('View details'),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }

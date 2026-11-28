@@ -35,4 +35,29 @@ class AppLocation {
 
   @override
   String toString() => '$name ($town)';
+
+  /// Creates an [AppLocation] from raw coordinates and a name string.
+  /// Used when converting [ShipmentModel] lat/lng fields into an [AppLocation]
+  /// for widgets that expect this type (RouteMap, RouteSummaryBar, etc.).
+  factory AppLocation.fromCoordinates({
+    required String name,
+    required double lat,
+    required double lng,
+  }) {
+    // Approximate normalised map coordinates for the demo canvas.
+    // Karnataka bounding box: lat ~11.5-18.5, lng ~74-78.5.
+    final double mapX = ((lng - 74.0) / (78.5 - 74.0)).clamp(0.0, 1.0);
+    final double mapY =
+        (1.0 - (lat - 11.5) / (18.5 - 11.5)).clamp(0.0, 1.0);
+    return AppLocation(
+      id: name.toLowerCase().replaceAll(RegExp(r'\s+'), '-'),
+      name: name,
+      town: name,
+      address: name,
+      latitude: lat,
+      longitude: lng,
+      mapX: mapX,
+      mapY: mapY,
+    );
+  }
 }

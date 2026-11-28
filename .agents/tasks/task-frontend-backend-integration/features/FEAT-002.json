@@ -2,7 +2,7 @@
   "id": "FEAT-002",
   "type": "fix",
   "description": "Fix all Flutter compile errors and analyzer warnings. This is the central integration fix: repair router.dart (missing routes, broken syntax), fix FreightState/FreightNotifier (broken methods, wrong types), fix providers that reference non-existent FreightState members, and add missing API repositories (trips, bookings). Fix test/widget_test.dart which imports deleted mock files.",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "STEP 1 - Fix lib/app/router.dart completely:",
     "  - Add missing AppRoutes constants: login = '/login', signup = '/signup', onboarding = '/onboarding'",

@@ -243,6 +243,14 @@ enum ShipmentStatus {
   // Legacy aliases used by older provider code
   waiting,
   matched;
+
+  /// True when the shipment is visible to porters and can be accepted.
+  bool get isOpenForPorter =>
+      this == ShipmentStatus.pending || this == ShipmentStatus.proposed;
+
+  /// True when the shipment has an active carrier assignment.
+  bool get isActive =>
+      this == ShipmentStatus.in_transit || this == ShipmentStatus.booked;
 }
 
 // ---------------------------------------------------------------------------
