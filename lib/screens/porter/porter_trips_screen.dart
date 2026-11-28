@@ -27,7 +27,7 @@ enum _TripFilter {
       case _TripFilter.active:
         return trip.status == 'proposed' ||
             trip.status == 'accepted' ||
-            trip.status == 'started';
+            trip.status == 'in_transit';
       case _TripFilter.completed:
         return trip.status == 'completed';
       case _TripFilter.cancelled:
@@ -65,7 +65,7 @@ class _PorterTripsScreenState extends ConsumerState<PorterTripsScreen> {
         .where((TripModel t) =>
             t.status == 'proposed' ||
             t.status == 'accepted' ||
-            t.status == 'started')
+            t.status == 'in_transit')
         .length;
     final int completed =
         all.where((TripModel t) => t.status == 'completed').length;
@@ -204,7 +204,7 @@ class _TripModelCard extends StatelessWidget {
         return 'Proposed';
       case 'accepted':
         return 'Accepted';
-      case 'started':
+      case 'in_transit':
         return 'In progress';
       case 'completed':
         return 'Completed';
@@ -220,7 +220,7 @@ class _TripModelCard extends StatelessWidget {
       case 'proposed':
       case 'accepted':
         return AppColors.secondary;
-      case 'started':
+      case 'in_transit':
         return AppColors.primary;
       case 'completed':
         return AppColors.success;
@@ -236,7 +236,7 @@ class _TripModelCard extends StatelessWidget {
       case 'proposed':
       case 'accepted':
         return AppColors.softBlue;
-      case 'started':
+      case 'in_transit':
         return AppColors.softGreen;
       case 'completed':
         return AppColors.successLight;
