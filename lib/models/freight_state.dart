@@ -370,7 +370,7 @@ class TripModel {
       id: json['id'] as String,
       vehicleId: json['vehicle_id'] as String,
       optimizationRunId: json['optimization_run_id'] as String?,
-      status: json['status'] as String,
+      status: json['status'] as String? ?? 'proposed',
       description: json['description'] as String?,
       distanceKm: json['distance_km'] != null
           ? (json['distance_km'] as num).toDouble()
