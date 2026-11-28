@@ -1,0 +1,174 @@
+from datetime import datetime
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.api.deps import get_current_profile
+from app.db.database import get_db
+from app.models.enums import AssignmentStatus, ShipmentStatus
+from app.models.profile import Profile, ShipperProfile
+from app.models.shipment import Shipment
+from app.models.trip import TripOrder
+from app.schemas.shipment import ShipmentCreate, ShipmentResponse, ShipmentUpdate
+
+router = APIRouter(prefix="/api/shipments", tags=["shipments"])
+
+
+def _require_shipper_profile(db: Session, profile: Profile) -> ShipperProfile:
+    if profile.role.value != "shipper":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only shippers can perform this action.")
+    sp = db.get(ShipperProfile, profile.id)
+    if not sp:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Shipper profile not found. Complete shipper setup first.",
+        )
+    return sp
+
+
+def _has_active_trip_assignment(db: Session, shipment_id: UUID) -> bool:
+    active_statuses = {AssignmentStatus.proposed, AssignmentStatus.accepted, AssignmentStatus.in_transit}
+    stmt = select(TripOrder.id).where(
+        TripOrder.shipment_id == shipment_id,
+        TripOrder.assignment_status.in_(active_statuses),
+    ).limit(1)
+    return db.scalar(stmt) is not None
+
+
+@router.post("", response_model=ShipmentResponse, status_code=status.HTTP_201_CREATED)
+def create_shipment(
+    payload: ShipmentCreate,
+    db: Session = Depends(get_db),
+    current_profile: Profile = Depends(get_current_profile),
+):
+    _require_shipper_profile(db, current_profile)
+
+    if payload.delivery_deadline <= payload.pickup_time:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="delivery_deadline must be after pickup_time.",
+        )
+
+    shipment = Shipment(
+        shipper_id=current_profile.id,
+        pickup_location=payload.pickup_location,
+        pickup_latitude=payload.pickup_latitude,
+        pickup_longitude=payload.pickup_longitude,
+        destination=payload.destination,
+        destination_latitude=payload.destination_latitude,
+        destination_longitude=payload.destination_longitude,
+        goods_type=payload.goods_type,
+        quantity_kg=payload.quantity_kg,
+        is_perishable=payload.is_perishable if payload.is_perishable is not None else False,
+        urgency=payload.urgency if payload.urgency is not None else "normal",
+        pickup_time=payload.pickup_time,
+        delivery_deadline=payload.delivery_deadline,
+        vehicle_preference=payload.vehicle_preference,
+        additional_notes=payload.additional_notes,
+    )
+    db.add(shipment)
+    db.commit()
+    db.refresh(shipment)
+    return shipment
+
+
+@router.get("", response_model=list[ShipmentResponse])
+def list_shipments(
+    db: Session = Depends(get_db),
+    current_profile: Profile = Depends(get_current_profile),
+    status_filter: ShipmentStatus | None = Query(default=None, alias="status"),
+    goods_type: str | None = Query(default=None),
+    urgency: str | None = Query(default=None),
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+):
+    stmt = select(Shipment)
+    if current_profile.role.value == "shipper":
+        stmt = stmt.where(Shipment.shipper_id == current_profile.id)
+    elif current_profile.role.value != "admin":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed to list shipments.")
+    if status_filter is not None:
+        stmt = stmt.where(Shipment.status == status_filter)
+    if goods_type is not None:
+        stmt = stmt.where(Shipment.goods_type == goods_type)
+    if urgency is not None:
+        stmt = stmt.where(Shipment.urgency == urgency)
+    stmt = stmt.order_by(Shipment.created_at.desc()).offset(offset).limit(limit)
+    return list(db.scalars(stmt).all())
+
+
+@router.get("/{shipment_id}", response_model=ShipmentResponse)
+def get_shipment(
+    shipment_id: UUID,
+    db: Session = Depends(get_db),
+    current_profile: Profile = Depends(get_current_profile),
+):
+    shipment = db.get(Shipment, shipment_id)
+    if not shipment:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Shipment not found.")
+    if shipment.shipper_id != current_profile.id and current_profile.role.value != "admin":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed to view this shipment.")
+    return shipment
+
+
+@router.patch("/{shipment_id}", response_model=ShipmentResponse)
+def update_shipment(
+    shipment_id: UUID,
+    payload: ShipmentUpdate,
+    db: Session = Depends(get_db),
+    current_profile: Profile = Depends(get_current_profile),
+):
+    _require_shipper_profile(db, current_profile)
+    shipment = db.get(Shipment, shipment_id)
+    if not shipment:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Shipment not found.")
+    if shipment.shipper_id != current_profile.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed to modify this shipment.")
+
+    if _has_active_trip_assignment(db, shipment_id):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Cannot edit shipment that is assigned to an active trip (proposed/accepted/in_transit).",
+        )
+
+    update_data = payload.model_dump(exclude_unset=True)
+    new_pickup = update_data.get("pickup_time", shipment.pickup_time)
+    new_deadline = update_data.get("delivery_deadline", shipment.delivery_deadline)
+    if new_deadline <= new_pickup:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="delivery_deadline must be after pickup_time.",
+        )
+
+    for field, value in update_data.items():
+        setattr(shipment, field, value)
+
+    db.commit()
+    db.refresh(shipment)
+    return shipment
+
+
+@router.delete("/{shipment_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_shipment(
+    shipment_id: UUID,
+    db: Session = Depends(get_db),
+    current_profile: Profile = Depends(get_current_profile),
+):
+    _require_shipper_profile(db, current_profile)
+    shipment = db.get(Shipment, shipment_id)
+    if not shipment:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Shipment not found.")
+    if shipment.shipper_id != current_profile.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed to delete this shipment.")
+
+    if shipment.status in {ShipmentStatus.booked, ShipmentStatus.in_transit}:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Cannot delete shipment with status 'booked' or 'in_transit'.",
+        )
+
+    db.delete(shipment)
+    db.commit()
+    return None
