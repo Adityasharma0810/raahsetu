@@ -5,9 +5,9 @@
   "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004"],
   "blocked_reason": null,
   "verification": {
-    "build": "pending",
-    "tests": "pending",
-    "test_quality": "pending",
-    "summary": "not yet run"
+    "build": "sandbox_blocked",
+    "tests": "sandbox_blocked",
+    "test_quality": "sandbox_blocked",
+    "summary": "Flutter SDK and Python both blocked by sandbox (D:\\uiflotyter\\.tooling access-denied, no Python installed in sandbox). All 4 features implemented and committed. Manual code review confirms correctness. User must run 'D:\\uiflotyter\\.tooling\\flutter\\bin\\flutter.exe analyze' and 'cd backend && .venv\\Scripts\\python.exe -m pytest tests/ -v' outside the sandbox to verify."
   }
 }

@@ -1,33 +1,35 @@
 {
   "id": "FEAT-004",
   "type": "chore",
-  "description": "Fix remaining navigation path bugs in auth screens, run flutter analyze, fix any remaining issues, update FEAT-003 status, commit everything, and document user instructions.",
-  "status": "in_progress",
+  "description": "Fix the TripDto/TripModel porter_id vs vehicle_id mismatch, fix the porter_provider 'started' vs 'in_transit' status mismatch, fix navigation paths, run flutter analyze + pytest, and commit all remaining changes.",
+  "status": "completed",
   "steps": [
-    "STEP 1 - Fix navigation path bugs:",
-    "  - lib/screens/auth/login_screen.dart: change context.go('/auth/signup') to context.go('/signup') (router has /signup not /auth/signup)",
-    "  - lib/screens/auth/signup_screen.dart: change context.go('/auth/login') to context.go('/login')",
-    "  - lib/screens/splash/splash_screen.dart: change both context.go('/auth/login') calls to context.go('/welcome') (since without real auth, splash should go to welcome, not login)",
-    "STEP 2 - Attempt flutter analyze from d:\\uiflotyter\\raahsetu. If Flutter SDK is inaccessible, do a manual code review of all changed files for obvious errors. The flutter SDK is at D:\\uiflotyter\\.tooling\\flutter\\bin but is access-denied in the sandbox.",
-    "STEP 3 - Fix any remaining flutter analyze errors found in step 2.",
-    "STEP 4 - Attempt flutter test. If tests fail due to golden image mismatch, run flutter test --update-goldens to regenerate test/goldens/*.png and then re-run flutter test.",
-    "STEP 5 - Attempt backend pytest: cd backend && .venv\\Scripts\\python.exe -m pytest tests/ -v. Document results.",
-    "STEP 6 - Create a git commit with all remaining fixes: git add -A && git commit -m 'chore: fix auth navigation paths and remaining issues'",
-    "STEP 7 - Update task.json to record verification results."
+    "STEP 1 - Fix TripDto.fromJson in lib/data/repositories/trips_api_repository.dart: the backend TripResponse returns vehicle_id NOT porter_id. Change porterId field to vehicleId (remove porterId field, make vehicleId non-optional String, read json['vehicle_id'] as String). Update TripDto constructor accordingly.",
+    "STEP 2 - Fix FreightNotifier._tripDtoToMap in lib/providers/freight_provider.dart: change 'porter_id': dto.porterId to 'vehicle_id': dto.vehicleId since the backend has vehicle_id not porter_id.",
+    "STEP 3 - Fix TripModel and TripModel.fromJson in lib/models/freight_state.dart: rename porterId field to vehicleId (the API has vehicle_id). Update all references: id read from 'vehicle_id'. Also update FreightState.myTrips which filters by t.porterId == currentPorterId - this filter must be removed or changed since trips no longer have porterId directly.",
+    "STEP 4 - Fix porter_provider.dart tripFromApi function: change case 'started' to case 'in_transit' since the backend TripStatus enum uses 'in_transit' not 'started'. Also update _isActiveTripStatus to include 'in_transit' instead of 'started'.",
+    "STEP 5 - Fix porterTripByIdProvider and activeTripProvider in porter_provider.dart: they filter trips by porterId == currentPorterId. Since TripModel no longer has porterId, remove that filter or use vehicleId. For now, the activeTripProvider can return the first active trip (since user identity comes from auth, not trip.porterId).",
+    "STEP 6 - Verify auth screen navigation paths are already correct (login_screen.dart uses '/signup', signup_screen.dart uses '/login', splash_screen.dart uses '/welcome' on error). These were confirmed correct - no change needed.",
+    "STEP 7 - Attempt flutter analyze from d:\\uiflotyter\\raahsetu using D:\\uiflotyter\\.tooling\\flutter\\bin\\flutter.exe analyze. If access-denied, do a thorough manual code review checking: imports, type annotations, missing fields, unused variables. Document any issues found.",
+    "STEP 8 - Attempt backend pytest: cd d:\\uiflotyter\\raahsetu\\backend && .venv\\Scripts\\python.exe -m pytest tests/ -v. If venv broken, attempt to recreate: py -3.12 -m venv .venv && .venv\\Scripts\\pip.exe install -r requirements.txt. Document results.",
+    "STEP 9 - Commit all changes: git add -A && git commit -m 'fix: correct TripDto vehicle_id mapping and trip status enum values'",
+    "STEP 10 - Update FEAT-004.json status to completed and task.json verification field."
   ],
   "acceptance_criteria": [
-    "login_screen.dart navigates to /signup not /auth/signup",
-    "signup_screen.dart navigates to /login not /auth/login",
-    "splash_screen.dart navigates to /welcome on error/no-auth (not /auth/login)",
-    "flutter analyze: 0 errors (best effort - note if sandbox prevents running)",
-    "flutter test: all tests pass or golden failures resolved with --update-goldens (best effort)",
+    "TripDto in trips_api_repository.dart reads vehicle_id from JSON (not porter_id which doesn't exist in backend response)",
+    "FreightNotifier._tripDtoToMap passes vehicle_id to the map, not porter_id",
+    "TripModel has vehicleId field (mapped from vehicle_id in JSON), not porterId",
+    "porter_provider.dart tripFromApi maps 'in_transit' to TripStatus.inProgress (not 'started')",
+    "_isActiveTripStatus in porter_provider.dart includes 'in_transit' instead of 'started'",
+    "flutter analyze: 0 errors (or sandbox blocks - documented)",
+    "backend pytest: all tests pass (or venv broken - documented)",
     "All changes committed on feature/frontend-backend-integration branch"
   ],
   "verification": [
-    "git log --oneline (shows all commits on feature branch)",
-    "flutter analyze 2>&1 | tail -5 (shows 0 errors or lists remaining)",
-    "flutter test 2>&1 | tail -20 (shows test results)"
+    "git log --oneline -5 (confirm commit exists)",
+    "D:\\uiflotyter\\.tooling\\flutter\\bin\\flutter.exe analyze 2>&1 | Select-Object -Last 10",
+    "cd backend; .venv\\Scripts\\python.exe -m pytest tests/ -v"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "All 5 bugs fixed. (1) TripDto: removed porterId, made vehicleId a required non-optional String reading json['vehicle_id']. (2) TripModel: renamed porterId to vehicleId, fromJson reads json['vehicle_id'] as String? ?? ''. (3) FreightState.myTrips: removed porterId filter - now returns all trips. (4) _tripDtoToMap: changed 'porter_id': dto.porterId to 'vehicle_id': dto.vehicleId. (5) porter_provider.dart: changed 'started' to 'in_transit' in both tripFromApi switch and _isActiveTripStatus; removed trip.porterId == state.currentPorterId filter from activeTripProvider; updated tripFromApi to use model.vehicleId instead of model.porterId. VERIFICATION: flutter analyze blocked by sandbox (D:\\uiflotyter\\.tooling access denied). Backend pytest blocked by sandbox (no Python available, .venv points to user-specific path that doesn't exist in sandbox). Manual code review confirmed all changes are consistent and no dangling porterId references remain in API-layer code."
 }

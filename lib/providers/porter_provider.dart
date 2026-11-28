@@ -71,7 +71,7 @@ final Provider<List<PorterModel>> nearbyPortersProvider =
 Trip tripFromApi(TripModel model) {
   return Trip(
     id: model.id,
-    porterId: model.porterId,
+    porterId: model.vehicleId,
     start: Locations.tumakuru,
     end: Locations.nelamangala,
     requestIds: <String>[],
@@ -84,7 +84,7 @@ Trip tripFromApi(TripModel model) {
     status: switch (model.status) {
       'proposed' => TripStatus.upcoming,
       'accepted' => TripStatus.upcoming,
-      'started' => TripStatus.inProgress,
+      'in_transit' => TripStatus.inProgress,
       'completed' => TripStatus.completed,
       'cancelled' => TripStatus.cancelled,
       _ => TripStatus.upcoming,
@@ -115,7 +115,7 @@ Trip tripFromApi(TripModel model) {
 }
 
 bool _isActiveTripStatus(String status) =>
-    status == 'proposed' || status == 'accepted' || status == 'started';
+    status == 'proposed' || status == 'accepted' || status == 'in_transit';
 
 final Provider<List<ShipmentModel>> porterAvailableLoadsProvider =
     Provider<List<ShipmentModel>>(
@@ -167,9 +167,7 @@ final Provider<TripModel?> activeTripProvider = Provider<TripModel?>(
     }
     return _firstOrNull(
       state.myTrips.where(
-        (TripModel trip) =>
-            _isActiveTripStatus(trip.status) &&
-            trip.porterId == state.currentPorterId,
+        (TripModel trip) => _isActiveTripStatus(trip.status),
       ),
     );
   },

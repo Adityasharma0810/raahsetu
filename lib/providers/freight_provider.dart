@@ -120,7 +120,7 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
 
   Map<String, dynamic> _tripDtoToMap(TripDto dto) => {
         'id': dto.id,
-        'porter_id': dto.porterId,
+        'vehicle_id': dto.vehicleId,
         'optimization_run_id': null,
         'status': dto.status,
         'description': null,
