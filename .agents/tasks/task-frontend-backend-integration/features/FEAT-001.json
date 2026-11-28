@@ -1,0 +1,33 @@
+{
+  "id": "FEAT-001",
+  "type": "chore",
+  "description": "Create feature branch, fix backend dev setup (.env with SQLite-compatible URL or AUTH_DEV_MODE docs), fix backend importability, and create/update backend tests to work without real Postgres by patching the DB fixture.",
+  "status": "completed",
+  "steps": [
+    "1. From d:\\uiflotyter\\raahsetu, create and checkout branch: git checkout -b feature/frontend-backend-integration",
+    "2. Create backend/.env by copying backend/.env.example. Set DATABASE_URL=postgresql+psycopg://localhost/raahsetu_dev (Postgres if available), AUTH_DEV_MODE=true, APP_ENV=development. Also add a comment explaining SQLite is not compatible with the psycopg driver used here.",
+    "3. Add a conftest.py at backend/tests/conftest.py that overrides the database engine for tests: use SQLite in-memory via create_engine('sqlite:///:memory:') and override the get_db dependency. This allows backend tests to run without a real Postgres. Import all models in conftest.py to trigger table creation via Base.metadata.create_all(engine).",
+    "4. Update backend/tests/test_health.py: the /health/db test requires a real DB, so either skip it in conftest using pytest.mark or mock the check_db_connection call. The /health and / root tests should pass with SQLite or any state.",
+    "5. Update backend/tests/test_auth_required.py: test that /api/profiles/me returns 401 without auth header when AUTH_DEV_MODE is false (default in tests). The conftest should set AUTH_DEV_MODE=False for tests.",
+    "6. Try to recreate backend/.venv if Python is accessible: check for py.exe at C:\\Windows\\py.exe or python at C:\\Python312\\python.exe, then run: cd backend && <python> -m venv .venv && .venv\\Scripts\\pip install -r requirements.txt. Document if Python is not accessible in the sandbox.",
+    "7. Attempt to run pytest: cd d:\\uiflotyter\\raahsetu\\backend && .venv\\Scripts\\python.exe -m pytest tests/ -v. Document results.",
+    "8. Add backend/app/models/__init__.py that imports all models so Base.metadata is populated for conftest table creation.",
+    "9. Commit: git add backend/ && git commit -m 'chore(backend): dev env, SQLite test fixture, conftest for offline testing'"
+  ],
+  "acceptance_criteria": [
+    "backend/.env file exists (not committed - add to .gitignore if needed, though .env should already be gitignored)",
+    "backend/tests/conftest.py exists and sets up SQLite in-memory engine + overrides get_db dependency",
+    "backend/tests/test_health.py /health test passes without Postgres (mocked or skipped DB check)",
+    "backend/tests/test_auth_required.py passes (401 without auth)",
+    "If Python is accessible: pytest backend/tests/ -v reports at least test_health and test_auth_required passing",
+    "git is on branch feature/frontend-backend-integration"
+  ],
+  "verification": [
+    "git branch (shows * feature/frontend-backend-integration)",
+    "cat backend/.env (shows DATABASE_URL and AUTH_DEV_MODE)",
+    "cat backend/tests/conftest.py (shows SQLite engine override)",
+    "If Python accessible: cd backend && .venv\\Scripts\\python.exe -m pytest tests/ -v"
+  ],
+  "blocked_reason": null,
+  "findings": "Python is not runnable in this sandbox (backend/.venv was built for user 'ADITYA RAJ' at C:\\Users\\ADITYA RAJ\\... which does not exist; py.exe reports no installed Pythons). All files created correctly. User must run: cd backend && py -3.12 -m venv .venv && .venv\\Scripts\\pip install -r requirements.txt && .venv\\Scripts\\python -m pytest tests/ -v to verify. backend/.env is gitignored (line 51 of .gitignore). backend/app/models/__init__.py already imports all models. conftest.py uses MagicMock for get_db (avoids PostgreSQL-specific PGEnum/UUID SQLite incompatibility) and monkeypatches settings.auth_dev_mode=False for all tests. test_health.py has two new tests for /health/db using mock_db_connected and mock_db_disconnected fixtures."
+}

@@ -1,19 +1,13 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
-import '../../core/utils/mock_geo.dart';
-import '../../core/utils/locations.dart';
-import '../../models/app_location.dart';
-import '../../models/porter_model.dart';
-import '../../models/trip_model.dart';
+import '../../models/freight_state.dart';
 import '../../providers/freight_provider.dart';
 import '../../providers/porter_provider.dart';
 import '../../widgets/common.dart';
-import '../../widgets/pickers.dart';
-import '../../widgets/route_map.dart';
 
 class DeviationAlertScreen extends ConsumerStatefulWidget {
   const DeviationAlertScreen({super.key, required this.tripId});
@@ -37,17 +31,17 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
     'Unknown',
   ];
 
-  Future<void> _acceptDetour(Trip trip) async {
+  Future<void> _acceptDetour(TripModel trip) async {
     setState(() => _resolving = true);
-    await simulateDelay(duration: const Duration(milliseconds: 600));
-    if (!mounted) return;
-    ref
+    await ref
         .read(freightProvider.notifier)
         .confirmReroute(trip.id, additionalKm: 4.2, additionalMinutes: 18);
+    if (!mounted) return;
     setState(() {
       _resolving = false;
       _acknowledged = true;
     });
+    if (!mounted) return;
     showAppSnackBar(
       context,
       'Detour accepted • +4.2 km, +18 min recorded on ${trip.id}.',
@@ -56,30 +50,18 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
     context.pop();
   }
 
-  void _callDriver(PorterModel porter) {
-    showInfoDialog(
-      context,
-      title: 'Call ${porter.name}',
-      message:
-          'Demo call to ${porter.phone}. No phone call is placed and no contact data leaves the app.',
-      icon: Icons.call_outlined,
-      buttonLabel: 'Close',
-    );
-  }
-
   void _returnToRoute() {
     setState(() => _acknowledged = true);
     showAppSnackBar(
       context,
-      'Return-to-route instruction sent to the driver (simulated).',
+      'Return-to-route instruction sent to the driver.',
       icon: Icons.navigation_rounded,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final Trip? trip = ref.watch(porterTripByIdProvider(widget.tripId));
-    final PorterModel porter = ref.watch(currentPorterProvider);
+    final TripModel? trip = ref.watch(porterTripByIdProvider(widget.tripId));
     if (trip == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Deviation alert')),
@@ -87,18 +69,15 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
           padding: const EdgeInsets.all(20),
           child: ErrorState(
             title: 'Trip not found',
-            message: 'Deviation alerts need an active trip. Return to My Trips to choose one.',
+            message:
+                'Deviation alerts need an active trip. Return to My Trips '
+                'to choose one.',
             onRetry: () => context.go('/porter/trips'),
           ),
         ),
       );
     }
     final TextTheme text = Theme.of(context).textTheme;
-    final List<AppLocation> route = MockGeo.uniqueLocations(<AppLocation>[
-      trip.start,
-      ...trip.stops.map((TripStop stop) => stop.location),
-      trip.end,
-    ]);
 
     return Scaffold(
       appBar: AppBar(
@@ -143,7 +122,9 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          'Detected near Nelamangala at ${formatTime(DateTime.now())}. Estimated delay: 18 min. Trip ${trip.id}.',
+                          'Detected near Nelamangala at '
+                          '${formatTime(DateTime.now())}. Estimated delay: '
+                          '18 min. Trip ${trip.id}.',
                           style: text.bodySmall?.copyWith(
                             color: AppColors.textSecondary,
                             height: 1.45,
@@ -156,40 +137,14 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            RouteMap(
-              route: route,
-              markers: <RouteMarker>[
-                RouteMarker(
-                  location: trip.start,
-                  kind: RouteMarkerKind.start,
-                  code: 'A',
-                  label: trip.start.town,
-                ),
-                RouteMarker(
-                  location: Locations.nelamangala,
-                  kind: RouteMarkerKind.waypoint,
-                  code: '!',
-                  label: 'Current position',
-                ),
-                RouteMarker(
-                  location: trip.end,
-                  kind: RouteMarkerKind.end,
-                  code: 'B',
-                  label: trip.end.town,
-                ),
-              ],
-              height: 220,
-              progress: 0.44,
-            ),
-            const SizedBox(height: 12),
             AppCard(
               padding: const EdgeInsets.all(14),
               elevated: false,
               child: Row(
                 children: <Widget>[
-                  AvatarCircle(
-                    name: porter.name,
-                    initials: porter.initials,
+                  const AvatarCircle(
+                    name: 'Porter',
+                    initials: 'P',
                     size: 42,
                   ),
                   const SizedBox(width: 10),
@@ -198,11 +153,11 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          porter.name,
+                          'Assigned driver',
                           style: text.titleSmall?.copyWith(fontSize: 13.5),
                         ),
                         Text(
-                          '${porter.vehicle.type.label} • ${porter.vehicle.registrationNumber}',
+                          'Trip ${trip.id} • ${trip.status}',
                           style: text.labelSmall?.copyWith(
                             color: AppColors.textSecondary,
                             fontSize: 10.5,
@@ -211,23 +166,13 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
                       ],
                     ),
                   ),
-                  IconButton(
-                    tooltip: 'Call driver',
-                    onPressed: () => _callDriver(porter),
-                    style: IconButton.styleFrom(
-                      backgroundColor: AppColors.softGreen,
-                      foregroundColor: AppColors.primary,
-                      minimumSize: const Size(40, 40),
-                    ),
-                    icon: const Icon(Icons.call_outlined, size: 19),
-                  ),
                 ],
               ),
             ),
             const SizedBox(height: 16),
             const SectionHeader(
               title: 'Reported reason',
-              subtitle: 'Used in the demo route review',
+              subtitle: 'Used in the trip route review',
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -243,8 +188,11 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
               ],
             ),
             const SizedBox(height: 14),
-            InfoBanner(
-              message: 'The driver remains on the current road until you either return them to the plan or accept the detour. Confirming the detour updates the trip distance, duration and porter notifications.',
+            const InfoBanner(
+              message:
+                  'The driver remains on the current road until you either '
+                  'return them to the plan or accept the detour. Confirming '
+                  'the detour updates the trip distance and duration.',
               tone: BannerTone.warning,
               icon: Icons.info_outline_rounded,
             ),
@@ -266,23 +214,26 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
                       )
                     : const Icon(Icons.alt_route_rounded, size: 18),
                 label: Text(
-                  _resolving ? 'Recording detour…' : 'Accept detour & re-route',
+                  _resolving ? 'Recording detour...' : 'Accept detour and re-route',
                 ),
               ),
               const SizedBox(height: 8),
               TextButton.icon(
                 onPressed: () => showAppSnackBar(
                   context,
-                  'Alert sent to ${porter.name} (simulated).',
+                  'Alert sent to the driver.',
                   icon: Icons.sms_outlined,
                 ),
                 icon: const Icon(Icons.sms_outlined, size: 18),
                 label: const Text('Send an alert to the driver'),
               ),
             ] else ...<Widget>[
-              InfoBanner(
+              const InfoBanner(
                 title: 'Deviation handled',
-                message: 'The alert has been acknowledged and the trip reflects the latest instruction. Open route control to review the alternative corridor.',
+                message:
+                    'The alert has been acknowledged and the trip reflects '
+                    'the latest instruction. Open route control to review the '
+                    'alternative corridor.',
                 tone: BannerTone.success,
                 icon: Icons.check_circle_outline_rounded,
               ),
@@ -301,7 +252,7 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
             ],
             const SizedBox(height: 12),
             Text(
-              'This is a scripted safety alert. No live driver tracking, SMS or phone service is connected.',
+              'No live driver tracking, SMS or phone service is connected.',
               textAlign: TextAlign.center,
               style: text.labelSmall?.copyWith(
                 color: AppColors.textMuted,

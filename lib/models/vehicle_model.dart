@@ -1,3 +1,5 @@
+// Legacy demo vehicle types.
+
 enum VehicleType {
   miniTruck('Mini truck', 2000, 8),
   truck('Truck', 5000, 18),
@@ -12,8 +14,11 @@ enum VehicleType {
   final double defaultCapacityM3;
 }
 
-class VehicleModel {
-  const VehicleModel({
+/// Type alias kept for backward compatibility with screens that use VehicleModel.
+typedef VehicleModel = DemoVehicleModel;
+
+class DemoVehicleModel {
+  const DemoVehicleModel({
     required this.id,
     required this.type,
     required this.registrationNumber,
@@ -37,7 +42,7 @@ class VehicleModel {
 
   String get shortLabel => '${type.label} • $registrationNumber';
 
-  VehicleModel copyWith({
+  DemoVehicleModel copyWith({
     VehicleType? type,
     String? registrationNumber,
     double? capacityKg,
@@ -46,7 +51,7 @@ class VehicleModel {
     String? bodyType,
     String? dimensions,
   }) {
-    return VehicleModel(
+    return DemoVehicleModel(
       id: id,
       type: type ?? this.type,
       registrationNumber: registrationNumber ?? this.registrationNumber,

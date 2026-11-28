@@ -1,0 +1,31 @@
+{
+  "id": "FEAT-004",
+  "type": "chore",
+  "description": "Final verification pass: run flutter analyze and flutter test, fix any remaining issues, regenerate golden images if needed, run backend pytest, and push feature branch.",
+  "status": "pending",
+  "steps": [
+    "STEP 1 - Attempt flutter analyze from d:\\uiflotyter\\raahsetu. If Flutter SDK is accessible (via d:\\uiflotyter\\.tooling\\flutter\\bin), use it. Otherwise, document the sandbox limitation.",
+    "STEP 2 - Fix any remaining flutter analyze errors found in step 1.",
+    "STEP 3 - Attempt flutter test. If tests fail due to golden image mismatch, run flutter test --update-goldens to regenerate test/goldens/*.png and then re-run flutter test.",
+    "STEP 4 - Attempt backend pytest: cd backend && .venv\\Scripts\\python.exe -m pytest tests/ -v. Document results.",
+    "STEP 5 - If backend tests fail due to missing Python in sandbox, document clearly: 'User must run: cd backend && python -m pytest tests/ -v to verify backend tests'.",
+    "STEP 6 - Create a git commit with any remaining fixes: git add -A && git commit -m 'chore: fix remaining analyze errors, update golden images'.",
+    "STEP 7 - Update task.json to record verification results.",
+    "STEP 8 - Document in README.md's new section: which steps require real credentials (Supabase URL/key for auth, Postgres URL for DB), and which work in offline/dev mode (AUTH_DEV_MODE=true with any Postgres, or just flutter run with no backend for UI demo)."
+  ],
+  "acceptance_criteria": [
+    "flutter analyze: 0 errors (best effort - note if sandbox prevents running)",
+    "flutter test: all tests pass or golden failures resolved with --update-goldens (best effort)",
+    "backend pytest: test_health.py and test_auth_required.py pass with SQLite fixture (best effort)",
+    "All changes committed on feature/frontend-backend-integration branch",
+    "README.md clearly documents what requires real credentials vs what works in demo mode"
+  ],
+  "verification": [
+    "git log --oneline (shows all commits on feature branch)",
+    "flutter analyze 2>&1 | tail -5 (shows 0 errors or lists remaining)",
+    "flutter test 2>&1 | tail -20 (shows test results)",
+    "cd backend && .venv\\Scripts\\python.exe -m pytest tests/ -v (shows test results)"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

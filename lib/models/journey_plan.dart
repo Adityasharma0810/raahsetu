@@ -1,8 +1,11 @@
+// Journey plan used by the porter journey setup and optimiser screens.
+// Not yet persisted to the backend; kept locally in the provider state.
+
 import 'app_location.dart';
 import 'vehicle_model.dart';
 
 class JourneyPlan {
-  const JourneyPlan({
+  JourneyPlan({
     required this.from,
     required this.to,
     required this.departure,

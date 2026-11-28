@@ -5,33 +5,33 @@ import 'package:go_router/go_router.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/utils/formatters.dart';
-import '../../models/journey_plan.dart';
-import '../../models/porter_model.dart';
-import '../../models/trip_model.dart';
+import '../../models/freight_state.dart';
 import '../../providers/freight_provider.dart';
 import '../../providers/porter_provider.dart';
 import '../../widgets/common.dart';
-import '../../widgets/pickers.dart';
-import '../../widgets/request_cards.dart';
-import '../../widgets/route_map.dart';
-import '../../widgets/timeline.dart';
 
 class PorterDashboardScreen extends ConsumerWidget {
   const PorterDashboardScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final PorterModel porter = ref.watch(currentPorterProvider);
-    final List<ShipmentModel> availableLoads = ref.watch(porterAvailableLoadsProvider);
-    final List<TripModel> upcomingTrips = ref.watch(porterUpcomingTripsProvider);
-    final ({double todayEarnings, int completedTrips, int utilisation}) metrics = ref.watch(porterMetricsProvider);
+    final List<ShipmentModel> availableLoads =
+        ref.watch(porterAvailableLoadsProvider);
+    final List<TripModel> upcomingTrips =
+        ref.watch(porterUpcomingTripsProvider);
+    final ({
+      double todayEarnings,
+      int completedTrips,
+      int utilisation,
+    }) metrics = ref.watch(porterMetricsProvider);
+    final int unread = ref.watch(porterUnreadProvider);
     final TextTheme text = Theme.of(context).textTheme;
 
     return Scaffold(
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async {
-            await ref.read(freightProvider.notifier)._loadInitialState();
+            await ref.read(freightProvider.notifier).refresh();
             if (context.mounted) {
               showAppSnackBar(context, 'Porter dashboard refreshed.');
             }
@@ -39,7 +39,206 @@ class PorterDashboardScreen extends ConsumerWidget {
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: AppSpacing.screen,
-            children: <Widget>[\n              Row(\n                children: <Widget>[\n                  Expanded(\n                    child: Column(\n                      crossAxisAlignment: CrossAxisAlignment.start,\n                      children: <Widget>[\n                        Row(\n                          children: <Widget>[\n                            Text(\n                              'Hello,${porter.name.split(' ').first},\n                              style: text.bodySmall?.copyWith(\n                                color: AppColors.textSecondary,\n                              ),\n                            ),\n                            const SizedBox(width: 6),\n                            const SoftChip(\n                              label: 'Porter',\n                              dense: true,\n                              icon: Icons.directions_car_outlined,\n                            ),\n                          ],\n                        ),\n                        const SizedBox(height: 2),\n                        Text(\n                          'Ready for trips',\n                          style: text.headlineSmall?.copyWith(\n                            fontSize: 22,\n                            fontWeight: FontWeight.w800,\n                          ),\n                        ),\n                      ],\n                    ),\n                  ),\n                  IconButton(\n                    tooltip: 'Notifications',\n                    onPressed: () => context.push('/notifications'),\n                    style: IconButton.styleFrom(\n                      backgroundColor: Colors.white,\n                      side: const BorderSide(color: AppColors.border),\n                      minimumSize: const Size(42, 42),\n                    ),\n                    icon: Badge(\n                      isLabelVisible: ref.watch(porterUnreadProvider) > 0,\n                      label: Text('${ref.watch(porterUnreadProvider)}'),\n                      child: const Icon(\n                        Icons.notifications_none_rounded,\n                        size: 20,\n                      ),\n                    ),\n                  ),\n                  const SizedBox(width: 8),\n                  GestureDetector(\n                    onTap: () => context.go('/porter/profile'),\n                    child: AvatarCircle(\n                      name: porter.name,\n                      initials: porter.initials,\n                      size: 42,\n                    ),\n                  ),\n                ],\n              ),\n              const SizedBox(height: 18),\n              _PorterHero(\n                todayEarnings: metrics.todayEarnings,\n                completedTrips: metrics.completedTrips,\n                utilisation: metrics.utilisation,\n                onNewTrip: () => context.push('/journey/setup'),\n                onViewAllTrips: () => context.go('/porter/trips'),\n              ),\n              const SizedBox(height: 12),\n              Row(\n                children: <Widget>[\n                  Expanded(\n                    child: StatTile(\n                      label: 'Earnings today',\n                      value: formatRupees(metrics.todayEarnings),\n                      icon: Icons.monetization_on_outlined,\n                      accent: AppColors.success,\n                      background: AppColors.successLight,\n                    ),\n                  ),\n                  const SizedBox(width: 8),\n                  Expanded(\n                    child: StatTile(\n                      label: 'Completed trips',\n                      value: '${metrics.completedTrips}',\n                      icon: Icons.check_circle_outline_rounded,\n                      accent: AppColors.success,\n                      background: AppColors.successLight,\n                    ),\n                  ),\n                  const SizedBox(width: 8),\n                  Expanded(\n                    child: StatTile(\n                      label: 'Utilisation',\n                      value: '${metrics.utilisation}%',\n                      icon: Icons.widgets_outlined,\n                      accent: AppColors.secondary,\n                      background: AppColors.softBlue,\n                    ),\n                  ),\n                ],\n              ),\n              const SizedBox(height: 22),\n              SectionHeader(\n                title: 'Upcoming trips',\n                subtitle: 'Trips assigned and in progress.',\n                actionLabel: upcomingTrips.isNotEmpty ? 'View all' : null,\n              ),\n              const SizedBox(height: 10),\n              upcomingTrips.isEmpty\n                  ? const EmptyState(\n                      icon: Icons.schedule_outlined,\n                      title: 'No upcoming trips',\n                      message:\n                          'Trips will appear here once you accept assignments.',\n                      compact: true,\n                    )\n                  : ...upcomingTrips.map((TripModel trip) => Padding(\n                      padding: const EdgeInsets.only(bottom: 8),\n                      child: TripCard(\n                        trip: trip,\n                        onStatus: () => context.push('/porter/trip/${trip.id}'),\n                      ),\n                    ),\n              ),\n              const SizedBox(height: 22),\n              SectionHeader(\n                title: 'Available loads',\n                subtitle:\n                    'Shipments posted by requesters looking for porters.',\n              ),\n              const SizedBox(height: 10),\n              availableLoads.isEmpty\n                  ? const EmptyState(\n                      icon: Icons.inbox_outlined,\n                      title: 'No available loads',\n                      message:\n                          'Loads matching your route will appear here.',\n                      compact: true,\n                    )\n                  : ...availableLoads.map((ShipmentModel load) => Padding(\n                      padding: const EdgeInsets.only(bottom: 8),\n                      child: AvailableLoadCard(\n                        load: load,\n                        onAccept: () => _acceptLoad(context, ref, load),\n                      ),\n                    ),\n              ),\n              const SizedBox(height: 16),\n              const InfoBanner(\n                message:\n                    'Load and trip data is loaded from the backend API. Values are live.',\n                tone: BannerTone.neutral,\n                title: 'Live data',\n                icon: Icons.cloud_sync_outlined,\n              ),\n              const SizedBox(height: 12),\n            ],\n          ),\n        ),\n      ),\n    );\n  }\n\n  void _acceptLoad(BuildContext context, WidgetRef ref, ShipmentModel load) async {\n    // Show confirmation dialog\n    final confirmed = await showConfirmDialog(\n      context,\n      title: 'Accept shipment',\n      message:\n          'Accept this shipment: ${load.goodsType} from ${load.pickupLocation.town} to ${load.destination.town}?',\n      confirmLabel: 'Accept',\n      icon: Icons.check_circle,\n    );\n    if (!confirmed || !context.mounted) return;\n\n    // TODO: Call backend to accept shipment and create trip\n    // await ref.read(freightProvider.notifier).createTripFromLoad(load.id);\n\n    if (!context.mounted) return;\n    showAppSnackBar(context, 'Shipment accepted. Trip creation in progress.');\n    await ref.read(freightProvider.notifier)._loadInitialState();\n  }\n}
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Row(
+                          children: <Widget>[
+                            Text(
+                              'Hello, Porter',
+                              style: text.bodySmall?.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            const SoftChip(
+                              label: 'Porter',
+                              dense: true,
+                              icon: Icons.directions_car_outlined,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Ready for trips',
+                          style: text.headlineSmall?.copyWith(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Notifications',
+                    onPressed: () => context.push('/notifications'),
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      side: const BorderSide(color: AppColors.border),
+                      minimumSize: const Size(42, 42),
+                    ),
+                    icon: Badge(
+                      isLabelVisible: unread > 0,
+                      label: Text('$unread'),
+                      child: const Icon(
+                        Icons.notifications_none_rounded,
+                        size: 20,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  GestureDetector(
+                    onTap: () => context.go('/porter/profile'),
+                    child: const AvatarCircle(
+                      name: 'Porter',
+                      initials: 'P',
+                      size: 42,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              _PorterHero(
+                todayEarnings: metrics.todayEarnings,
+                completedTrips: metrics.completedTrips,
+                utilisation: metrics.utilisation,
+                onNewTrip: () => context.push('/porter/journey-setup'),
+                onViewAllTrips: () => context.go('/porter/trips'),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: StatTile(
+                      label: 'Earnings today',
+                      value: formatRupees(metrics.todayEarnings),
+                      icon: Icons.monetization_on_outlined,
+                      accent: AppColors.success,
+                      background: AppColors.successLight,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: StatTile(
+                      label: 'Completed trips',
+                      value: '${metrics.completedTrips}',
+                      icon: Icons.check_circle_outline_rounded,
+                      accent: AppColors.success,
+                      background: AppColors.successLight,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: StatTile(
+                      label: 'Utilisation',
+                      value: '${metrics.utilisation}%',
+                      icon: Icons.widgets_outlined,
+                      accent: AppColors.secondary,
+                      background: AppColors.softBlue,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 22),
+              SectionHeader(
+                title: 'Upcoming trips',
+                subtitle: 'Trips assigned and in progress.',
+                actionLabel: upcomingTrips.isNotEmpty ? 'View all' : null,
+              ),
+              const SizedBox(height: 10),
+              upcomingTrips.isEmpty
+                  ? const EmptyState(
+                      icon: Icons.schedule_outlined,
+                      title: 'No upcoming trips',
+                      message:
+                          'Trips will appear here once you accept assignments.',
+                      compact: true,
+                    )
+                  : Column(
+                      children: upcomingTrips
+                          .map(
+                            (TripModel trip) => Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: _TripSummaryCard(
+                                trip: trip,
+                                onTap: () =>
+                                    context.push('/porter/trips/${trip.id}'),
+                              ),
+                            ),
+                          )
+                          .toList(),
+                    ),
+              const SizedBox(height: 22),
+              const SectionHeader(
+                title: 'Available loads',
+                subtitle:
+                    'Shipments posted by requesters looking for porters.',
+              ),
+              const SizedBox(height: 10),
+              availableLoads.isEmpty
+                  ? const EmptyState(
+                      icon: Icons.inbox_outlined,
+                      title: 'No available loads',
+                      message: 'Loads matching your route will appear here.',
+                      compact: true,
+                    )
+                  : Column(
+                      children: availableLoads
+                          .map(
+                            (ShipmentModel load) => Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: _AvailableLoadCard(
+                                load: load,
+                                onAccept: () =>
+                                    _acceptLoad(context, ref, load),
+                              ),
+                            ),
+                          )
+                          .toList(),
+                    ),
+              const SizedBox(height: 16),
+              const InfoBanner(
+                message:
+                    'Load and trip data is loaded from the backend API. '
+                    'Values are live.',
+                tone: BannerTone.neutral,
+                title: 'Live data',
+                icon: Icons.cloud_sync_outlined,
+              ),
+              const SizedBox(height: 12),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _acceptLoad(
+    BuildContext context,
+    WidgetRef ref,
+    ShipmentModel load,
+  ) async {
+    final bool confirmed = await showConfirmDialog(
+      context,
+      title: 'Accept shipment',
+      message:
+          'Accept this shipment: ${load.goodsType} from '
+          '${load.pickupLocation} to ${load.destination}?',
+      confirmLabel: 'Accept',
+      icon: Icons.check_circle,
+    );
+    if (!confirmed || !context.mounted) return;
+
+    // TODO: Call backend to accept shipment and create trip
+    if (!context.mounted) return;
+    showAppSnackBar(context, 'Shipment accepted. Trip creation in progress.');
+    await ref.read(freightProvider.notifier).refresh();
+  }
+}
 
 class _PorterHero extends StatelessWidget {
   const _PorterHero({
@@ -68,12 +267,182 @@ class _PorterHero extends StatelessWidget {
           colors: <Color>[Color(0xFFE4F2E8), AppColors.primary],
         ),
         borderRadius: BorderRadius.circular(AppRadius.xl),
-        boxShadow: <BoxShadow>[\n          BoxShadow(\n            color: AppColors.primary.withValues(alpha: 0.18),\n            blurRadius: 24,\n            offset: const Offset(0, 10),\n          ),\n        ],\n      ),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.18),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
       child: Stack(
-        children: <Widget>[\n          Positioned(\n            right: -34,\n            top: -40,\n            child: Container(\n              width: 150,\n              height: 150,\n              decoration: BoxDecoration(\n                shape: BoxShape.circle,\n                color: Colors.white.withValues(alpha: 0.06),\n              ),\n            ),\n          ),\n          Positioned(\n            right: 16,\n            bottom: -50,\n            child: Container(\n              width: 110,\n              height: 110,\n              decoration: BoxDecoration(\n                shape: BoxShape.circle,\n                color: AppColors.logoMint.withValues(alpha: 0.09),\n              ),\n            ),\n          ),\n          Column(\n            crossAxisAlignment: CrossAxisAlignment.start,\n            children: <Widget>[\n              Row(\n                children: <Widget>[\n                  Container(\n                    padding: const EdgeInsets.symmetric(\n                      horizontal: 8,\n                      vertical: 4,\n                    ),\n                    decoration: BoxDecoration(\n                      color: Colors.white.withValues(alpha: 0.13),\n                      borderRadius: BorderRadius.circular(100),\n                    ),\n                    child: Row(\n                      mainAxisSize: MainAxisSize.min,\n                      children: <Widget>[\n                        Container(\n                          width: 5,\n                          height: 5,\n                          decoration: const BoxDecoration(\n                            color: AppColors.logoMint,\n                            shape: BoxShape.circle,\n                          ),\n                        ),\n                        const SizedBox(width: 5),\n                        Text(\n                          '${completedTrips} completed',\n                          style: text.labelSmall?.copyWith(\n                            color: Colors.white,\n                            fontSize: 9.5,\n                            fontWeight: FontWeight.w700,\n                          ),\n                        ),\n                      ],\n                    ),\n                  ),\n                ],\n              ),\n              const SizedBox(height: 12),\n              Text(\n                'Your journey today',\n                style: text.headlineMedium?.copyWith(\n                  color: AppColors.primary,\n                  fontSize: 24,\n                  height: 1.14,\n                  letterSpacing: -0.4,\n                ),\n              ),\n              const SizedBox(height: 6),\n              Text(\n                'Earn by moving loads along your route.',\n                style: text.bodySmall?.copyWith(\n                  color: AppColors.primary.withValues(alpha: 0.82),\n                  height: 1.45,\n                  fontSize: 11.5,\n                ),\n              ),\n              const SizedBox(height: 14),\n              SizedBox(\n                width: double.infinity,\n                child: OutlinedButton.icon(\n                  onPressed: onNewTrip,\n                  style: OutlinedButton.styleFrom(\n                    backgroundColor: Colors.white,\n                    foregroundColor: AppColors.primary,\n                    minimumSize: const Size(0, 46),\n                    padding: const EdgeInsets.symmetric(horizontal: 12),\n                    textStyle: text.labelLarge?.copyWith(\n                      color: AppColors.primary,\n                      fontSize: 12.5,\n                      fontWeight: FontWeight.w800,\n                    ),\n                  ),\n                  icon: const Icon(Icons.add_rounded, size: 18),\n                  label: const Text('Start New Trip'),\n                ),\n              ),\n              const SizedBox(height: 6),\n              Align(\n                alignment: Alignment.centerLeft,\n                child: TextButton(\n                  onPressed: onViewAllTrips,\n                  style: TextButton.styleFrom(\n                    foregroundColor: Colors.white,\n                    minimumSize: const Size(0, 34),\n                    padding: const EdgeInsets.symmetric(horizontal: 4),\n                    textStyle: text.labelMedium?.copyWith(\n                      color: Colors.white,\n                      fontSize: 11.5,\n                    ),\n                  ),\n                  child: const Row(\n                    mainAxisSize: MainAxisSize.min,\n                    children: <Widget>[\n                      Text('View all trips'),\n                      SizedBox(width: 4),\n                      Icon(Icons.arrow_forward_rounded, size: 14),\n                    ],\n                  ),\n                ),\n              ),\n            ],\n          ),\n        ],\n      ),\n    );\n  }\n}
+        children: <Widget>[
+          Positioned(
+            right: -34,
+            top: -40,
+            child: Container(
+              width: 150,
+              height: 150,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: 0.06),
+              ),
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.13),
+                      borderRadius: BorderRadius.circular(100),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Container(
+                          width: 5,
+                          height: 5,
+                          decoration: const BoxDecoration(
+                            color: AppColors.logoMint,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          '$completedTrips completed',
+                          style: text.labelSmall?.copyWith(
+                            color: Colors.white,
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Your journey today',
+                style: text.headlineMedium?.copyWith(
+                  color: AppColors.primary,
+                  fontSize: 24,
+                  height: 1.14,
+                  letterSpacing: -0.4,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Earn by moving loads along your route.',
+                style: text.bodySmall?.copyWith(
+                  color: AppColors.primary.withValues(alpha: 0.82),
+                  height: 1.45,
+                  fontSize: 11.5,
+                ),
+              ),
+              const SizedBox(height: 14),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: onNewTrip,
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: AppColors.primary,
+                    minimumSize: const Size(0, 46),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    textStyle: text.labelLarge?.copyWith(
+                      color: AppColors.primary,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  icon: const Icon(Icons.add_rounded, size: 18),
+                  label: const Text('Start New Trip'),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  onPressed: onViewAllTrips,
+                  style: TextButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size(0, 34),
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    textStyle: text.labelMedium?.copyWith(
+                      color: Colors.white,
+                      fontSize: 11.5,
+                    ),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text('View all trips'),
+                      SizedBox(width: 4),
+                      Icon(Icons.arrow_forward_rounded, size: 14),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
 
-class AvailableLoadCard extends StatelessWidget {
-  const AvailableLoadCard({required this.load, required this.onAccept});
+class _TripSummaryCard extends StatelessWidget {
+  const _TripSummaryCard({required this.trip, required this.onTap});
+
+  final TripModel trip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme text = Theme.of(context).textTheme;
+    return AppCard(
+      onTap: onTap,
+      elevated: false,
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  trip.id,
+                  style: text.titleSmall,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Status: ${trip.status}',
+                  style: text.bodySmall
+                      ?.copyWith(color: AppColors.textSecondary),
+                ),
+              ],
+            ),
+          ),
+          const Icon(
+            Icons.chevron_right_rounded,
+            color: AppColors.textMuted,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AvailableLoadCard extends StatelessWidget {
+  const _AvailableLoadCard({required this.load, required this.onAccept});
 
   final ShipmentModel load;
   final VoidCallback onAccept;
@@ -83,16 +452,66 @@ class AvailableLoadCard extends StatelessWidget {
     final TextTheme text = Theme.of(context).textTheme;
     return AppCard(
       padding: const EdgeInsets.all(15),
+      elevated: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[\n          Row(\n            children: <Widget>[\n              Expanded(\n                child: Column(\n                  crossAxisAlignment: CrossAxisAlignment.start,\n                  children: <Widget>[\n                    Text(\n                      'Load: ${load.goodsType} (${load.quantityKg} kg)',\n                      maxLines: 1,\n                      overflow: TextOverflow.ellipsis,\n                      style: text.titleSmall,\n                    ),\n                    const SizedBox(height: 2),\n                    Text(\n                      '${load.pickupLocation.town} → ${load.destination.town}',\n                      maxLines: 1,\n                      overflow: TextOverflow.ellipsis,\n                      style: text.bodySmall?.copyWith(fontSize: 10.5),\n                    ),\n                  ],\n                ),\n                const SizedBox(width: 8),\n                StatusChip(status: load.statusEnum, dense: true),\n              ],\n            ),\n            const SizedBox(height: 12),\n            RouteSummaryBar(\n              from: load.pickupLocation,\n              to: load.destination,\n              distanceKm: 0,\n              durationMin: 0,\n            ),\n            const SizedBox(height: 12),\n            Row(\n              children: <Widget>[\n                Expanded(\n                  child: FilledButton(\n                    onPressed: onAccept,\n                    style: FilledButton.styleFrom(\n                      minimumSize: const Size(0, 42),\n                      textStyle: text.labelLarge?.copyWith(fontSize: 12),\n                    ),\n                    child: const Row(\n                      mainAxisAlignment: MainAxisAlignment.center,\n                      children: <Widget>[\n                        Icon(Icons.remove_circle_outlined, size: 15),\n                        SizedBox(width: 4),\n                        Text('Accept'),\n                      ],\n                    ),\n                  ),\n                ),\n                const SizedBox(width: 8),\n                Expanded(\n                  child: OutlinedButton(\n                    onPressed: () =>\n                        // Navigate to details\n                        {},\n                    style: OutlinedButton.styleFrom(\n                      minimumSize: const Size(0, 42),\n                    ),\n                    child: const Text('Details'),\n                  ),\n                ),\n              ],\n            ),\n          ],\n        ],\n      ),\n    );\n  }\n}
-
-extension _PorterListX on Iterable<ShipmentModel> {
-  T? get firstOrNull {
-    final Iterator<ShipmentModel> iterator = this.iterator;
-    if (!iterator.moveNext()) return null;
-    return iterator.current;
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      'Load: ${load.goodsType} (${load.quantityKg.round()} kg)',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.titleSmall,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${load.pickupLocation} \u2192 ${load.destination}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodySmall?.copyWith(fontSize: 10.5),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              SoftChip(
+                label: load.status ?? 'pending',
+                dense: true,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: FilledButton(
+                  onPressed: onAccept,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 42),
+                    textStyle: text.labelLarge?.copyWith(fontSize: 12),
+                  ),
+                  child: const Text('Accept'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () {},
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 42),
+                  ),
+                  child: const Text('Details'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 }
-
-enum BannerTone { info, success, warning, error, neutral }

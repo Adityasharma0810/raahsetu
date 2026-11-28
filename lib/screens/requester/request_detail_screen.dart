@@ -9,6 +9,7 @@ import '../../models/app_location.dart';
 import '../../models/freight_request_model.dart';
 import '../../models/porter_model.dart';
 import '../../providers/freight_provider.dart';
+import '../../providers/requester_provider.dart';
 import '../../widgets/common.dart';
 import '../../widgets/pickers.dart';
 import '../../widgets/route_map.dart';
@@ -23,7 +24,8 @@ class RequestDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final FreightRequest? request = ref
         .watch(freightProvider)
-        .requestById(requestId);
+        .valueOrNull
+        ?.requestById(requestId);
     if (request == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Request details')),
@@ -37,9 +39,8 @@ class RequestDetailScreen extends ConsumerWidget {
         ),
       );
     }
-    final PorterModel? porter = request.porterId == null
-        ? null
-        : ref.watch(freightProvider).porterById(request.porterId!);
+    // No API-backed porter lookup yet; use null
+    const PorterModel? porter = null;
     final TextTheme text = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -565,16 +566,12 @@ class RequestDetailScreen extends ConsumerWidget {
       destructive: true,
     );
     if (!confirmed || !context.mounted) return;
-    final bool result = ref
-        .read(freightProvider.notifier)
-        .cancelRequest(request.id);
+    ref.read(freightProvider.notifier).cancelRequest(request.id);
     if (!context.mounted) return;
     showAppSnackBar(
       context,
-      result
-          ? '${request.id} cancelled.'
-          : 'This request can no longer be cancelled.',
-      icon: result ? Icons.check_circle_outline_rounded : Icons.info_outline,
+      '${request.id} cancellation requested.',
+      icon: Icons.check_circle_outline_rounded,
     );
   }
 }

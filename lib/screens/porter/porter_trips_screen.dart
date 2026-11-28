@@ -1,20 +1,18 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
-import '../../models/trip_model.dart';
+import '../../models/freight_state.dart';
 import '../../providers/freight_provider.dart';
 import '../../providers/porter_provider.dart';
 import '../../widgets/common.dart';
 import '../../widgets/pickers.dart';
-import '../../widgets/request_cards.dart';
 
 enum _TripFilter {
   all('All'),
-  upcoming('Upcoming'),
-  inProgress('In progress'),
+  active('Active'),
   completed('Completed'),
   cancelled('Cancelled');
 
@@ -22,18 +20,18 @@ enum _TripFilter {
 
   final String label;
 
-  bool matches(Trip trip) {
+  bool matches(TripModel trip) {
     switch (this) {
       case _TripFilter.all:
         return true;
-      case _TripFilter.upcoming:
-        return trip.status == TripStatus.upcoming;
-      case _TripFilter.inProgress:
-        return trip.status == TripStatus.inProgress;
+      case _TripFilter.active:
+        return trip.status == 'proposed' ||
+            trip.status == 'accepted' ||
+            trip.status == 'started';
       case _TripFilter.completed:
-        return trip.status == TripStatus.completed;
+        return trip.status == 'completed';
       case _TripFilter.cancelled:
-        return trip.status == TripStatus.cancelled;
+        return trip.status == 'cancelled';
     }
   }
 }
@@ -48,41 +46,29 @@ class PorterTripsScreen extends ConsumerStatefulWidget {
 class _PorterTripsScreenState extends ConsumerState<PorterTripsScreen> {
   _TripFilter _filter = _TripFilter.all;
 
-  void _heal(Trip trip) {
-    final Trip? healed = ref
-        .read(freightProvider.notifier)
-        .selfHealTrip(trip.id);
-    if (healed == null) {
-      showAppSnackBar(
-        context,
-        'This trip can no longer be re-optimised.',
-        icon: Icons.error_outline_rounded,
-        iconColor: AppColors.error,
-      );
-      return;
-    }
+  void _selfHeal(TripModel trip) {
+    // selfHealTrip returns dynamic null placeholder - show feedback
+    ref.read(freightProvider.notifier).selfHealTrip(trip.id);
     showAppSnackBar(
       context,
-      '${trip.id} re-sequenced for ${healed.stops.length} stops.',
+      'Self-heal requested for ${trip.id}.',
       icon: Icons.healing_rounded,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final List<Trip> all = ref.watch(porterTripsProvider);
-    final List<Trip> visible = all
-        .where(_filter.matches)
-        .toList(growable: false);
-    final int upcoming = all
-        .where((Trip trip) => trip.status == TripStatus.upcoming)
+    final List<TripModel> all = ref.watch(porterTripsProvider);
+    final List<TripModel> visible =
+        all.where(_filter.matches).toList(growable: false);
+    final int active = all
+        .where((TripModel t) =>
+            t.status == 'proposed' ||
+            t.status == 'accepted' ||
+            t.status == 'started')
         .length;
-    final int completed = all
-        .where((Trip trip) => trip.status == TripStatus.completed)
-        .length;
-    final List<Trip> healing = all
-        .where((Trip trip) => trip.needsReoptimisation && trip.status.isActive)
-        .toList();
+    final int completed =
+        all.where((TripModel t) => t.status == 'completed').length;
     final TextTheme text = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -90,9 +76,9 @@ class _PorterTripsScreenState extends ConsumerState<PorterTripsScreen> {
         bottom: false,
         child: RefreshIndicator(
           onRefresh: () async {
-            await simulateDelay(duration: const Duration(milliseconds: 550));
+            await ref.read(freightProvider.notifier).refresh();
             if (!context.mounted) return;
-            showAppSnackBar(context, 'Trips refreshed from demo state.');
+            showAppSnackBar(context, 'Trips refreshed.');
           },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -102,7 +88,7 @@ class _PorterTripsScreenState extends ConsumerState<PorterTripsScreen> {
                 eyebrow: 'Porter workspace',
                 title: 'My trips',
                 subtitle:
-                    '$upcoming upcoming • $completed completed • ${all.length} total',
+                    '$active active • $completed completed • ${all.length} total',
                 trailing: IconButton(
                   tooltip: 'Plan a journey',
                   onPressed: () => context.push('/porter/journey-setup'),
@@ -115,18 +101,6 @@ class _PorterTripsScreenState extends ConsumerState<PorterTripsScreen> {
                 ),
               ),
               const SizedBox(height: 14),
-              if (healing.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: InfoBanner(
-                    title: '${healing.length} trip needs self-healing',
-                    message: 'Cargo changed after a cancellation. Re-sequence the remaining stops without disturbing completed ones.',
-                    tone: BannerTone.warning,
-                    icon: Icons.healing_rounded,
-                    actionLabel: 'Heal ${healing.first.id}',
-                    onAction: () => _heal(healing.first),
-                  ),
-                ),
               SizedBox(
                 height: 34,
                 child: ListView(
@@ -153,32 +127,22 @@ class _PorterTripsScreenState extends ConsumerState<PorterTripsScreen> {
               if (visible.isEmpty)
                 EmptyState(
                   icon: Icons.route_outlined,
-                  title: all.isEmpty
-                      ? 'No trips yet'
-                      : 'Nothing in this filter',
+                  title: all.isEmpty ? 'No trips yet' : 'Nothing in this filter',
                   message: all.isEmpty
-                      ? 'Accept a load or run the QCG-DPD optimiser to create your first multi-load trip.'
-                      : 'Choose another status to see trips from the shared demo state.',
+                      ? 'Accept a load to create your first trip.'
+                      : 'Choose another filter to see trips.',
                   actionLabel: all.isEmpty ? 'Find loads' : 'Show all',
                   onAction: all.isEmpty
                       ? () => context.go('/porter/find')
                       : () => setState(() => _filter = _TripFilter.all),
                 )
               else
-                for (final Trip trip in visible) ...<Widget>[
-                  TripCard(
+                for (final TripModel trip in visible) ...<Widget>[
+                  _TripModelCard(
                     trip: trip,
                     onTap: () => context.push('/porter/trips/${trip.id}'),
+                    onSelfHeal: () => _selfHeal(trip),
                   ),
-                  if (trip.needsReoptimisation &&
-                      trip.status.isActive) ...<Widget>[
-                    const SizedBox(height: 6),
-                    OutlinedButton.icon(
-                      onPressed: () => _heal(trip),
-                      icon: const Icon(Icons.healing_rounded, size: 17),
-                      label: const Text('Run self-healing re-optimisation'),
-                    ),
-                  ],
                   const SizedBox(height: 9),
                 ],
               const SizedBox(height: 8),
@@ -197,7 +161,9 @@ class _PorterTripsScreenState extends ConsumerState<PorterTripsScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Build a full corridor in one run: the optimiser can combine up to three loads within your time and detour budget.',
+                        'Build a full corridor in one run: the optimiser can '
+                        'combine up to three loads within your time and detour '
+                        'budget.',
                         style: text.bodySmall?.copyWith(
                           color: AppColors.textSecondary,
                           height: 1.45,
@@ -217,6 +183,155 @@ class _PorterTripsScreenState extends ConsumerState<PorterTripsScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _TripModelCard extends StatelessWidget {
+  const _TripModelCard({
+    required this.trip,
+    this.onTap,
+    this.onSelfHeal,
+  });
+
+  final TripModel trip;
+  final VoidCallback? onTap;
+  final VoidCallback? onSelfHeal;
+
+  static String _statusLabel(String status) {
+    switch (status) {
+      case 'proposed':
+        return 'Proposed';
+      case 'accepted':
+        return 'Accepted';
+      case 'started':
+        return 'In progress';
+      case 'completed':
+        return 'Completed';
+      case 'cancelled':
+        return 'Cancelled';
+      default:
+        return status;
+    }
+  }
+
+  static Color _statusColor(String status) {
+    switch (status) {
+      case 'proposed':
+      case 'accepted':
+        return AppColors.secondary;
+      case 'started':
+        return AppColors.primary;
+      case 'completed':
+        return AppColors.success;
+      case 'cancelled':
+        return AppColors.error;
+      default:
+        return AppColors.textMuted;
+    }
+  }
+
+  static Color _statusBackground(String status) {
+    switch (status) {
+      case 'proposed':
+      case 'accepted':
+        return AppColors.softBlue;
+      case 'started':
+        return AppColors.softGreen;
+      case 'completed':
+        return AppColors.successLight;
+      case 'cancelled':
+        return AppColors.errorLight;
+      default:
+        return AppColors.softGrey;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme text = Theme.of(context).textTheme;
+    return AppCard(
+      onTap: onTap,
+      elevated: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  trip.id,
+                  style: text.labelMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textSecondary,
+                    letterSpacing: 0.2,
+                  ),
+                ),
+              ),
+              SoftChip(
+                label: _statusLabel(trip.status),
+                dense: true,
+                foreground: _statusColor(trip.status),
+                background: _statusBackground(trip.status),
+                icon: trip.status == 'completed'
+                    ? Icons.check_circle_outline_rounded
+                    : Icons.local_shipping_outlined,
+              ),
+            ],
+          ),
+          if (trip.description != null && trip.description!.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              trip.description!,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: text.bodySmall
+                  ?.copyWith(color: AppColors.textSecondary),
+            ),
+          ],
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: <Widget>[
+              if (trip.distanceKm != null)
+                _InfoChip(
+                  icon: Icons.route_outlined,
+                  label: '${trip.distanceKm!.toStringAsFixed(1)} km',
+                ),
+              if (trip.totalCargoKg != null)
+                _InfoChip(
+                  icon: Icons.scale_outlined,
+                  label: '${trip.totalCargoKg!.round()} kg',
+                ),
+              if (trip.estimatedTotalCost != null)
+                _InfoChip(
+                  icon: Icons.currency_rupee_rounded,
+                  label:
+                      '\u20B9${trip.estimatedTotalCost!.toStringAsFixed(0)}',
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InfoChip extends StatelessWidget {
+  const _InfoChip({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return SoftChip(
+      label: label,
+      icon: icon,
+      dense: true,
+      foreground: AppColors.textSecondary,
+      background: AppColors.softGrey,
     );
   }
 }

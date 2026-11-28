@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/utils/formatters.dart';
+import '../../models/freight_state.dart';
 import '../../models/user_model.dart';
 import '../../providers/freight_provider.dart';
 import '../../providers/requester_provider.dart';
@@ -17,8 +18,10 @@ class RequesterHomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final UserModel requester = ref.watch(currentRequesterProvider);
-    final List<ShipmentModel> shipments = ref.watch(freightProvider).shipments;
-    final ({int active, int completed, int saved}) metrics = _calculateMetrics(shipments);
+    final List<ShipmentModel> shipments =
+        ref.watch(freightProvider).valueOrNull?.shipments ?? const [];
+    final ({int active, int completed, int saved}) metrics =
+        _calculateMetrics(shipments);
     final TextTheme text = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -26,8 +29,7 @@ class RequesterHomeScreen extends ConsumerWidget {
         bottom: false,
         child: RefreshIndicator(
           onRefresh: () async {
-            // Refresh data from backend
-            await ref.read(freightProvider.notifier)._loadInitialState();
+            await ref.read(freightProvider.notifier).refresh();
             if (context.mounted) {
               showAppSnackBar(context, 'Requester dashboard refreshed.');
             }
@@ -139,32 +141,36 @@ class RequesterHomeScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 22),
               SectionHeader(
-                title: metrics.active == 0 ? 'Your shipments' : 'Active shipments',
+                title: metrics.active == 0
+                    ? 'Your shipments'
+                    : 'Active shipments',
                 subtitle: metrics.active == 0
                     ? 'Post a load to start a shipment.'
                     : 'View your active shipments.',
-                actionLabel: metrics.active == null ? null : 'Track',
+                actionLabel: metrics.active > 0 ? 'Track' : null,
               ),
               const SizedBox(height: 10),
-              metrics.active != null
+              metrics.active > 0
                   ? _ActiveShipmentCard(
                       shipment: shipments.isNotEmpty ? shipments.first : null,
-                      onDetails: () =>
-                          context.push('/requester/request/${shipments.first.id}'),
+                      onDetails: shipments.isNotEmpty
+                          ? () => context.push(
+                                '/requester/request/${shipments.first.id}',
+                              )
+                          : () {},
                     )
-                  : EmptyState(
+                  : const EmptyState(
                       icon: Icons.inventory_2_outlined,
                       title: 'No active shipment',
                       message:
                           'Your next shipment will appear here once you post a load.',
-                      actionLabel: 'Post a freight request',
-                      onAction: () => context.push('/requester/post'),
                       compact: true,
                     ),
               const SizedBox(height: 22),
               const SectionHeader(
                 title: 'Quick actions',
-                subtitle: 'Everything you need for the next consignment.',
+                subtitle:
+                    'Everything you need for the next consignment.',
               ),
               const SizedBox(height: 10),
               GridView.count(
@@ -208,11 +214,15 @@ class RequesterHomeScreen extends ConsumerWidget {
                   _QuickAction(
                     icon: Icons.handshake_outlined,
                     title: 'Find transporters',
-                    subtitle: 'Compare & assign',
+                    subtitle: 'Compare and assign',
                     onTap: () {
-                      final openShipment = shipments
-                          .where((s) => s.status == ShipmentStatus.proposed)
-                          .firstOrNull;
+                      final ShipmentModel? openShipment = shipments
+                          .cast<ShipmentModel?>()
+                          .firstWhere(
+                            (ShipmentModel? s) =>
+                                s?.statusEnum == ShipmentStatus.proposed,
+                            orElse: () => null,
+                          );
                       if (openShipment == null) {
                         showAppSnackBar(
                           context,
@@ -243,23 +253,28 @@ class RequesterHomeScreen extends ConsumerWidget {
                           'Your shipments will appear here once you post them.',
                       compact: true,
                     )
-                  : ...shipments.map((ShipmentModel shipment) => Padding(
-                      padding: const EdgeInsets.only(bottom: 9),
-                      child: ShipmentCard(
-                        shipment: shipment,
-                        onDetails: () =>
-                            context.push('/requester/request/${shipment.id}'),
-                        onEdit: () =>
-                            // Edit shipment - could call API
-                            _showEditShipmentDialog(context, ref, shipment),
-                        onCancel: () => _cancelShipment(context, ref, shipment),
-                      ),
+                  : Column(
+                      children: shipments
+                          .map(
+                            (ShipmentModel shipment) => Padding(
+                              padding: const EdgeInsets.only(bottom: 9),
+                              child: _ShipmentListCard(
+                                shipment: shipment,
+                                onDetails: () => context.push(
+                                  '/requester/request/${shipment.id}',
+                                ),
+                                onCancel: () =>
+                                    _cancelShipment(context, ref, shipment),
+                              ),
+                            ),
+                          )
+                          .toList(),
                     ),
-              ),
               const SizedBox(height: 16),
               const InfoBanner(
                 message:
-                    'Shipment data is loaded from the backend API. Values are live.',
+                    'Shipment data is loaded from the backend API. '
+                    'Values are live.',
                 tone: BannerTone.neutral,
                 title: 'Live data',
                 icon: Icons.cloud_sync_outlined,
@@ -272,75 +287,54 @@ class RequesterHomeScreen extends ConsumerWidget {
     );
   }
 
-  int _calculateMetrics(List<ShipmentModel> shipments) {
+  ({int active, int completed, int saved}) _calculateMetrics(
+    List<ShipmentModel> shipments,
+  ) {
     int active = 0;
     int completed = 0;
     int saved = 0;
 
-    for (final s in shipments) {
-      if (s.status == ShipmentStatus.inTransit ||
-          s.status == ShipmentStatus.matched) {
+    for (final ShipmentModel s in shipments) {
+      if (s.statusEnum == ShipmentStatus.in_transit ||
+          s.statusEnum == ShipmentStatus.booked) {
         active++;
       }
-      if (s.status == ShipmentStatus.delivered) {
+      if (s.statusEnum == ShipmentStatus.delivered) {
         completed++;
       }
-      // Saved calculation based on quantity and rate
       if (s.quantityKg > 0) {
-        saved += (s.quantityKg * 10).round(); // illustrative
+        saved += (s.quantityKg * 10).round();
       }
     }
 
     return (active: active, completed: completed, saved: saved);
   }
 
-  void _showEditShipmentDialog(
-    BuildContext context,
-    WidgetRef ref,
-    ShipmentModel shipment,
-  ) {
-    // Show dialog to edit shipment details
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Edit Shipment'),
-        content: const Text('Shipment edit functionality will be available once backend endpoints are implemented.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _cancelShipment(
+  Future<void> _cancelShipment(
     BuildContext context,
     WidgetRef ref,
     ShipmentModel shipment,
   ) async {
-    // Show confirmation dialog
-    final confirmed = await showConfirmDialog(
+    final bool confirmed = await showConfirmDialog(
       context,
       title: 'Cancel shipment',
       message:
-          'Are you sure you want to cancel this shipment? This action cannot be undone.',
-      confirmLabel: 'Cancel',
+          'Are you sure you want to cancel this shipment? '
+          'This action cannot be undone.',
+      confirmLabel: 'Cancel shipment',
       icon: Icons.delete_outlined,
     );
     if (!confirmed || !context.mounted) return;
-
-    // Call backend to cancel
     // TODO: Implement backend cancel endpoint
-    // await ref.read(freightProvider.notifier).deleteShipment(shipment.id);
-
     if (!context.mounted) return;
     showAppSnackBar(context, 'Shipment cancellation requested.');
-    // Refresh state
-    await ref.read(freightProvider.notifier)._loadInitialState();
+    await ref.read(freightProvider.notifier).refresh();
   }
 }
+
+// ---------------------------------------------------------------------------
+// Private sub-widgets
+// ---------------------------------------------------------------------------
 
 class _RequesterHero extends StatelessWidget {
   const _RequesterHero({
@@ -387,18 +381,6 @@ class _RequesterHero extends StatelessWidget {
               ),
             ),
           ),
-          Positioned(
-            right: 16,
-            bottom: -50,
-            child: Container(
-              width: 110,
-              height: 110,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.logoMint.withValues(alpha: 0.09),
-              ),
-            ),
-          ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -426,7 +408,8 @@ class _RequesterHero extends StatelessWidget {
                         ),
                         const SizedBox(width: 5),
                         Text(
-                          '$activeLoads active ${activeLoads == 1 ? 'shipment' : 'shipments'}',
+                          '$activeLoads active '
+                          '${activeLoads == 1 ? 'shipment' : 'shipments'}',
                           style: text.labelSmall?.copyWith(
                             color: Colors.white,
                             fontSize: 9.5,
@@ -450,7 +433,8 @@ class _RequesterHero extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                'Post a load, compare transparent prices and follow a live map for every trip.',
+                'Post a load, compare transparent prices and follow a '
+                'live map for every trip.',
                 style: text.bodySmall?.copyWith(
                   color: Colors.white.withValues(alpha: 0.82),
                   height: 1.45,
@@ -528,6 +512,7 @@ class _ActiveShipmentCard extends StatelessWidget {
 
     return AppCard(
       padding: const EdgeInsets.all(15),
+      elevated: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -538,68 +523,94 @@ class _ActiveShipmentCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      shipment.goodsType,
+                      shipment!.goodsType,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: text.titleSmall,
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${shipment.pickupLocation} → ${shipment.destination}',
+                      '${shipment!.pickupLocation} \u2192 ${shipment!.destination}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: text.bodySmall?.copyWith(fontSize: 10.5),
                     ),
                   ],
                 ),
-                const SizedBox(width: 8),
-                StatusChip(status: shipment.statusEnum, dense: true),
-              ],
-            ),
-            const SizedBox(height: 12),
-            RouteSummaryBar(
-              from: shipment.pickupLocation,
-              to: shipment.destination,
-              distanceKm: 0, // Would need location data
-              durationMin: 0,
-            ),
-            const SizedBox(height: 12),
-            Row(
+              ),
+              const SizedBox(width: 8),
+              SoftChip(
+                label: shipment!.status ?? 'pending',
+                dense: true,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: onDetails,
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 42),
+                    textStyle: text.labelLarge?.copyWith(fontSize: 12),
+                  ),
+                  child: const Text('Details'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ShipmentListCard extends StatelessWidget {
+  const _ShipmentListCard({
+    required this.shipment,
+    required this.onDetails,
+    required this.onCancel,
+  });
+
+  final ShipmentModel shipment;
+  final VoidCallback onDetails;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme text = Theme.of(context).textTheme;
+    return AppCard(
+      onTap: onDetails,
+      padding: const EdgeInsets.all(14),
+      elevated: false,
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () =>
-                        // Navigate to details
-                        {},
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 42),
-                      textStyle: text.labelLarge?.copyWith(fontSize: 12),
-                    ),
-                    child: const Text('Details'),
-                  ),
+                Text(
+                  shipment.goodsType,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.titleSmall,
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: FilledButton(
-                    onPressed: () => context.push(
-                      '/requester/request/${shipment.id}',
-                    ),
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(0, 42),
-                      textStyle: text.labelLarge?.copyWith(fontSize: 12),
-                    ),
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: <Widget>[
-                        Icon(Icons.remove_circle_outlined, size: 15),
-                        SizedBox(width: 4),
-                        Text('Release'),
-                      ],
-                    ),
-                  ),
+                const SizedBox(height: 2),
+                Text(
+                  '${shipment.pickupLocation} \u2192 ${shipment.destination}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.bodySmall
+                      ?.copyWith(color: AppColors.textSecondary),
                 ),
               ],
             ),
+          ),
+          const SizedBox(width: 8),
+          SoftChip(
+            label: shipment.status ?? 'pending',
+            dense: true,
           ),
         ],
       ),
@@ -666,245 +677,4 @@ class _QuickAction extends StatelessWidget {
       ),
     );
   }
-}
-
-class _NearbyPorterCard extends StatelessWidget {
-  const _NearbyPorterCard({required this.porter, required this.onProfile});
-
-  final dynamic porter;
-  final VoidCallback onProfile;
-
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme text = Theme.of(context).textTheme;
-    return SizedBox(
-      width: 244,
-      child: AppCard(
-        padding: const EdgeInsets.all(13),
-        elevated: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
-              children: <Widget>[
-                AvatarCircle(
-                  name: porter.name,
-                  initials:porter.initials,
-                  size: 34,
-                  badge: Container(
-                    width: 12,
-                    height: 12,
-                    decoration: BoxDecoration(
-                      color: porter.isAvailable
-                          ? AppColors.success
-                          : AppColors.textMuted,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 2),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        porter.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.titleSmall?.copyWith(fontSize: 13),
-                      ),
-                      Text(
-                        porter.vehicle.type.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.bodySmall?.copyWith(
-                          fontSize: 10,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Icon(
-                  Icons.star_rounded,
-                  size: 13,
-                  color: AppColors.warning,
-                ),
-                Text(
-                  '${porter.rating.toStringAsFixed(1)} rating',
-                  style: text.labelSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 10.5,
-                  ),
-                ),
-                Text(
-                  '${porter.currentLocation.town} • ${porter.etaMinutes} min away',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.bodySmall?.copyWith(
-                    fontSize: 10.5,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 7),
-                Wrap(
-                  spacing: 5,
-                  runSpacing: 5,
-                  children: <Widget>[
-                    SoftChip(
-                      label: '${porter.capacityKg.round()} kg',
-                      icon: Icons.scale_outlined,
-                      dense: true,
-                      foreground: AppColors.textSecondary,
-                      background: AppColors.softGrey,
-                    ),
-                    SoftChip(
-                      label: '${porter.availableSpaceKg.round()} kg free',
-                      icon: Icons.inventory_2_outlined,
-                      dense: true,
-                      foreground: AppColors.primary,
-                      background: AppColors.softGreen,
-                    ),
-                  ],
-                ),
-                const Spacer(),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton(
-                    onPressed: onProfile,
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 34),
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      textStyle: text.labelLarge?.copyWith(fontSize: 11.5),
-                    ),
-                    child: const Text('View profile'),
-                  ),
-                ),
-              ],
-            ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PoolSuggestionCard extends StatelessWidget {
-  const _PoolSuggestionCard({
-    required this.pool,
-    required this.onJoin,
-    required this.onView,
-  });
-  final dynamic pool;
-  final VoidCallback onJoin;
-  final VoidCallback onView;
-
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme text = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: AppColors.softBlue,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.color(const Color(0xFFD8E9F2)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              const Icon(
-                Icons.groups_outlined,
-                size: 18,
-                color: AppColors.secondary,
-              ),
-              const SizedBox(width: 7),
-              Expanded(
-                child: Text(
-                  'Shared corridor near you',
-                  style: text.titleSmall?.copyWith(
-                    fontSize: 13,
-                    color: AppColors.secondary,
-                  ),
-                ),
-              ),
-              SoftChip(
-                label: '${pool.poolSize ?? 1} partners',
-                dense: true,
-                foreground: AppColors.secondary,
-                background: Colors.white,
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '${pool.pickup.town} → ${pool.delivery.town} • ${pool.cargoName}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: text.bodySmall?.copyWith(
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            'Add a 220 kg part-load from ${formatRupees(1680)} and save with the group.',
-            style: text.bodySmall?.copyWith(
-              color: AppColors.textSecondary,
-              fontSize: 10.5,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: onView,
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(0, 38),
-                    backgroundColor: Colors.white,
-                    side: const BorderSide(color: Color(0xFFD8E9F2)),
-                    textStyle: text.labelLarge?.copyWith(fontSize: 11.5),
-                  ),
-                  child: const Text('View pool'),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: FilledButton(
-                  onPressed: onJoin,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.secondary,
-                    minimumSize: const Size(0, 38),
-                    textStyle: text.labelLarge?.copyWith(
-                      color: Colors.white,
-                      fontSize: 11.5,
-                    ),
-                  ),
-                  child: const Text('Join & save'),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-extension _RequesterListX<T> on Iterable<T> {
-  T? get firstOrNull {
-    final Iterator<T> iterator = this.iterator;
-    if (!iterator.moveNext()) return null;
-    return iterator.current;
-  }
-}
-
-enum BannerTone { info, success, warning, error, neutral }
-
-extension ShipmentStatusX on ShipmentStatus {
-  bool get isActive =>
-      this == ShipmentStatus.inTransit ||
-      this == ShipmentStatus.matched;
 }
