@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/app_location.dart';
-import '../../models/freight_request_model.dart';
 import '../../models/trip_model.dart';
 import '../../providers/freight_provider.dart';
 import '../../providers/porter_provider.dart';
@@ -71,89 +70,6 @@ class PorterTripDetailScreen extends ConsumerWidget {
     context.pop();
   }
 
-  void _showCargo(BuildContext context, FreightRequest request, Trip trip) {
-    showModalBottomSheet<void>(
-      context: context,
-      useSafeArea: true,
-      builder: (BuildContext sheetContext) {
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 22),
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: Text(
-                        request.cargoName,
-                        style: Theme.of(sheetContext).textTheme.titleLarge,
-                      ),
-                    ),
-                    StatusChip(status: request.status, dense: true),
-                  ],
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  '${request.id} • ${request.requesterName}',
-                  style: Theme.of(sheetContext).textTheme.bodySmall
-                      ?.copyWith(color: AppColors.textSecondary),
-                ),
-                const SizedBox(height: 12),
-                RouteSummaryBar(
-                  from: request.pickup,
-                  to: request.delivery,
-                  distanceKm: request.distanceKm,
-                  durationMin: (request.distanceKm / 42 * 60).round() + 20,
-                ),
-                const SizedBox(height: 12),
-                DetailRow(
-                  label: 'Cargo',
-                  value:
-                      '${request.quantityLabel} • ${formatVolume(request.volumeM3)}',
-                  icon: Icons.inventory_2_outlined,
-                ),
-                DetailRow(
-                  label: 'Pickup window',
-                  value: request.pickupWindow,
-                  icon: Icons.schedule_rounded,
-                ),
-                DetailRow(
-                  label: 'Deadline',
-                  value: formatDateTime(request.deliveryDeadline),
-                  icon: Icons.flag_outlined,
-                ),
-                DetailRow(
-                  label: 'Handling',
-                  value: request.specialHandling,
-                  icon: Icons.info_outline_rounded,
-                ),
-                if (request.instructions.isNotEmpty)
-                  DetailRow(
-                    label: 'Instructions',
-                    value: request.instructions,
-                    icon: Icons.sticky_note_2_outlined,
-                  ),
-                const SizedBox(height: 10),
-                InfoBanner(
-                  message:
-                      'Cargo is carried on ${trip.id}. The illustrative payout for this request is ${formatRupees(request.estimatedPrice)}.',
-                  tone: BannerTone.success,
-                  icon: Icons.currency_rupee_rounded,
-                ),
-                const SizedBox(height: 12),
-                FilledButton(
-                  onPressed: () => Navigator.of(sheetContext).pop(),
-                  child: const Text('Close'),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final Trip? trip = ref.watch(porterTripByIdProvider(tripId));
@@ -170,10 +86,6 @@ class PorterTripDetailScreen extends ConsumerWidget {
         ),
       );
     }
-    final List<FreightRequest> requests = trip.requestIds
-        .map((String id) => ref.watch(freightProvider).requestById(id))
-        .whereType<FreightRequest>()
-        .toList();
     final TextTheme text = Theme.of(context).textTheme;
     final bool active = trip.status.isActive;
     final List<AppLocation> route = _route(trip);
@@ -446,86 +358,17 @@ class PorterTripDetailScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 18),
-          SectionHeader(
+          const SectionHeader(
             title: 'Cargo on this trip',
-            subtitle:
-                '${requests.length} request${requests.length == 1 ? '' : 's'} in the shared demo',
+            subtitle: 'Cargo list from API coming soon',
           ),
           const SizedBox(height: 9),
-          if (requests.isEmpty)
-            const EmptyState(
-              icon: Icons.inventory_2_outlined,
-              title: 'No cargo attached',
-              message: 'This trip has no request records in the demo state.',
-              compact: true,
-            )
-          else
-            for (final FreightRequest request in requests) ...<Widget>[
-              AppCard(
-                onTap: () => _showCargo(context, request, trip),
-                padding: const EdgeInsets.all(13),
-                elevated: false,
-                child: Row(
-                  children: <Widget>[
-                    const IconBubble(
-                      icon: Icons.inventory_2_outlined,
-                      size: 38,
-                      iconSize: 18,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            request.cargoName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: text.titleSmall?.copyWith(fontSize: 13.5),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${request.id} • ${request.requesterBusiness}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: text.labelSmall?.copyWith(
-                              color: AppColors.textSecondary,
-                              fontSize: 10.5,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: <Widget>[
-                        Text(
-                          formatRupees(request.estimatedPrice),
-                          style: text.labelMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                        Text(
-                          formatWeight(request.weightKg),
-                          style: text.labelSmall?.copyWith(
-                            color: AppColors.textMuted,
-                            fontSize: 10,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const Icon(
-                      Icons.chevron_right_rounded,
-                      size: 18,
-                      color: AppColors.textMuted,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 7),
-            ],
+          const EmptyState(
+            icon: Icons.inventory_2_outlined,
+            title: 'No cargo attached',
+            message: 'Cargo detail from the API backend is not yet available. Connect the backend to see shipments linked to this trip.',
+            compact: true,
+          ),
           if (trip.notes.isNotEmpty) ...<Widget>[
             const SizedBox(height: 12),
             AppCard(

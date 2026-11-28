@@ -7,9 +7,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
-import '../../core/utils/locations.dart';
 import '../../models/app_location.dart';
-import '../../models/freight_request_model.dart';
+import '../../models/freight_state.dart';
 import '../../providers/requester_provider.dart';
 import '../../widgets/common.dart';
 import '../../widgets/pickers.dart';
@@ -29,10 +28,6 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   bool _arrived = false;
-  bool _deviation = false;
-
-  static const double _deviationKm = 6;
-  static const int _deviationMin = 18;
 
   @override
   void initState() {
@@ -60,10 +55,10 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
 
   @override
   Widget build(BuildContext context) {
-    final FreightRequest? request = ref.watch(
+    final ShipmentModel? shipment = ref.watch(
       requesterRequestByIdProvider(widget.requestId),
     );
-    if (request == null) {
+    if (shipment == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Live tracking')),
         body: Padding(
@@ -76,10 +71,21 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
         ),
       );
     }
+
+    final AppLocation pickup = AppLocation.fromCoordinates(
+      name: shipment.pickupLocation,
+      lat: shipment.pickupLatitude,
+      lng: shipment.pickupLongitude,
+    );
+    final AppLocation delivery = AppLocation.fromCoordinates(
+      name: shipment.destination,
+      lat: shipment.destinationLatitude,
+      lng: shipment.destinationLongitude,
+    );
+
     final TextTheme text = Theme.of(context).textTheme;
-    final List<AppLocation> route = _buildRoute(request);
-    final double base = request.progress.clamp(0.08, 0.94);
-    final bool assigned = request.isAssigned;
+    final List<AppLocation> route = <AppLocation>[pickup, delivery];
+    const double base = 0.2;
 
     return Scaffold(
       appBar: AppBar(
@@ -99,7 +105,8 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
           ),
           IconButton(
             tooltip: 'Request details',
-            onPressed: () => context.push('/requester/request/${request.id}'),
+            onPressed: () =>
+                context.push('/requester/request/${shipment.id}'),
             icon: const Icon(Icons.open_in_new_rounded, size: 19),
           ),
         ],
@@ -114,12 +121,12 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      request.cargoName,
+                      shipment.goodsType,
                       style: text.headlineSmall?.copyWith(fontSize: 21),
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '${request.id} • ${request.porterName ?? 'Transporter'}',
+                      '${shipment.id}',
                       style: text.bodySmall?.copyWith(
                         color: AppColors.textSecondary,
                       ),
@@ -128,9 +135,11 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                 ),
               ),
               const SizedBox(width: 8),
-              StatusChip(
-                status: _arrived ? RequestStatus.delivered : request.status,
+              SoftChip(
+                label: _arrived ? 'delivered' : (shipment.status ?? 'pending'),
                 dense: true,
+                foreground: _arrived ? AppColors.success : AppColors.textSecondary,
+                background: _arrived ? AppColors.successLight : AppColors.softGrey,
               ),
             ],
           ),
@@ -141,10 +150,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
               final double progress = _arrived
                   ? 1
                   : (base + (1 - base) * _controller.value).clamp(0.0, 1.0);
-              final double remainingKm = math.max(
-                0,
-                request.distanceKm * (1 - progress),
-              );
+              final double remainingKm = math.max(0, 50 * (1 - progress));
               final int remainingMin = remainingKm <= 0
                   ? 0
                   : (remainingKm / 42 * 60).round() + 6;
@@ -160,7 +166,18 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                         route: route,
                         height: 258,
                         progress: progress,
-                        markers: _markers(request, route),
+                        markers: <RouteMarker>[
+                          RouteMarker(
+                            location: pickup,
+                            kind: RouteMarkerKind.start,
+                            label: pickup.town,
+                          ),
+                          RouteMarker(
+                            location: delivery,
+                            kind: RouteMarkerKind.end,
+                            label: delivery.town,
+                          ),
+                        ],
                         showLegend: false,
                       ),
                       Positioned(
@@ -228,7 +245,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                                   const SizedBox(height: 2),
                                   Text(
                                     _arrived
-                                        ? '${request.delivery.name} • demo time ${formatTime(eta)}'
+                                        ? '${delivery.name} • demo time ${formatTime(eta)}'
                                         : 'ETA ${formatTime(eta)} • ${remainingKm.toStringAsFixed(1)} km remaining',
                                     style: text.bodySmall?.copyWith(
                                       fontSize: 10.5,
@@ -251,7 +268,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                         Row(
                           children: <Widget>[
                             Text(
-                              request.pickup.town,
+                              pickup.town,
                               style: text.labelSmall?.copyWith(
                                 fontSize: 9.5,
                                 color: AppColors.textMuted,
@@ -259,7 +276,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                             ),
                             const Spacer(),
                             Text(
-                              request.delivery.town,
+                              delivery.town,
                               style: text.labelSmall?.copyWith(
                                 fontSize: 9.5,
                                 color: AppColors.textMuted,
@@ -291,9 +308,9 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                 child: FilledButton.icon(
                   onPressed: () => showInfoDialog(
                     context,
-                    title: 'Call ${request.porterName ?? 'transporter'}',
+                    title: 'Call transporter',
                     message:
-                        'This is a simulated call action. RaahSetu does not place real calls in the demo.\n\nDriver: ${request.porterName ?? 'Demo porter'}\nVehicle: ${request.vehicleNumber ?? 'Not assigned'}',
+                        'This is a simulated call action. No real call will be placed.',
                     icon: Icons.call_outlined,
                     buttonLabel: 'Close',
                   ),
@@ -303,36 +320,6 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
               ),
             ],
           ),
-          if (_deviation && assigned && !_arrived) ...<Widget>[
-            const SizedBox(height: 10),
-            InfoBanner(
-              title: 'You are deviating from the assigned route',
-              message:
-                  'The simulated truck moved ${(_deviationKm).toStringAsFixed(0)} km off the planned corridor. Additional ETA about ${_deviationMin + 12} min. The transporter has been alerted to rejoin the route.',
-              tone: BannerTone.warning,
-              icon: Icons.warning_amber_rounded,
-              actionLabel: 'Dismiss',
-              onAction: () => setState(() => _deviation = false),
-            ),
-          ],
-          if (assigned && !_arrived) ...<Widget>[
-            const SizedBox(height: 10),
-            Center(
-              child: TextButton.icon(
-                onPressed: () => setState(() => _deviation = !_deviation),
-                icon: const Icon(Icons.route_rounded, size: 16),
-                label: Text(
-                  _deviation
-                      ? 'Restore planned route'
-                      : 'Simulate route deviation',
-                ),
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.textSecondary,
-                  textStyle: text.labelMedium,
-                ),
-              ),
-            ),
-          ],
           const SizedBox(height: 14),
           AppCard(
             child: Column(
@@ -351,47 +338,25 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                 ),
                 const SizedBox(height: 8),
                 DetailRow(
-                  label: 'Transporter',
-                  value: request.porterName ?? 'Not assigned',
-                  icon: Icons.person_outline_rounded,
-                ),
-                DetailRow(
-                  label: 'Vehicle',
-                  value: assigned
-                      ? '${request.vehicleType ?? 'Vehicle'} • ${request.vehicleNumber ?? ''}'
-                      : 'Assigned after matching',
-                  icon: Icons.local_shipping_outlined,
+                  label: 'Goods',
+                  value: shipment.goodsType,
+                  icon: Icons.inventory_2_outlined,
                 ),
                 DetailRow(
                   label: 'Route',
-                  value: '${request.pickup.town} → ${request.delivery.town}',
+                  value: '${pickup.town} → ${delivery.town}',
                   icon: Icons.route_outlined,
                 ),
                 DetailRow(
-                  label: 'Road distance',
-                  value: '${request.distanceKm.round()} km (illustrative)',
-                  icon: Icons.straighten_rounded,
-                ),
-                DetailRow(
-                  label: 'Pickup window',
-                  value:
-                      '${formatDate(request.pickupDate)} • ${request.pickupWindow}',
+                  label: 'Pickup time',
+                  value: shipment.pickupTime,
                   icon: Icons.event_outlined,
                 ),
                 DetailRow(
                   label: 'Delivery deadline',
-                  value: formatDateTime(request.deliveryDeadline),
+                  value: shipment.deliveryDeadline,
                   icon: Icons.timer_outlined,
                 ),
-                if (!assigned)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 6),
-                    child: InfoBanner(
-                      message: 'No transporter is assigned yet, so this is a preview simulation. Assign a porter to make the trip live in the demo state.',
-                      tone: BannerTone.warning,
-                      icon: Icons.info_outline_rounded,
-                    ),
-                  ),
               ],
             ),
           ),
@@ -425,16 +390,14 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                       entries: <TimelineEntry>[
                         TimelineEntry(
                           title: 'Request published',
-                          subtitle:
-                              '${request.requesterName} • ${relativeTime(request.createdAt)}',
+                          subtitle: 'Shipper posted this load',
                           meta: 'Done',
                           tone: TimelineTone.success,
                           completed: true,
                         ),
                         TimelineEntry(
                           title: 'Cargo picked up',
-                          subtitle:
-                              '${request.pickup.name} • simulated load completed',
+                          subtitle: '${pickup.name} • simulated load completed',
                           meta: 'Done',
                           tone: TimelineTone.success,
                           completed: progress >= 0.1,
@@ -442,7 +405,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                         TimelineEntry(
                           title: 'In transit',
                           subtitle: progress >= 1
-                              ? 'Demo trip reached ${request.delivery.town}.'
+                              ? 'Demo trip reached ${delivery.town}.'
                               : 'Moving along the illustrative corridor.',
                           meta: progress >= 1 ? 'Done' : 'Live',
                           tone: TimelineTone.secondary,
@@ -451,8 +414,8 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                         TimelineEntry(
                           title: 'Delivered',
                           subtitle: progress >= 1
-                              ? 'Simulated proof of delivery generated for ${request.delivery.town}.'
-                              : 'Pending • deadline ${formatDateTime(request.deliveryDeadline)}',
+                              ? 'Simulated proof of delivery generated for ${delivery.town}.'
+                              : 'Pending • deadline ${shipment.deliveryDeadline}',
                           meta: progress >= 1 ? 'Done' : 'Next',
                           tone: progress >= 1
                               ? TimelineTone.success
@@ -475,12 +438,12 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                     Clipboard.setData(
                       ClipboardData(
                         text:
-                            'RaahSetu demo tracking link for ${request.id}: raahsetu://track/${request.id}',
+                            'RaahSetu tracking link for ${shipment.id}: raahsetu://track/${shipment.id}',
                       ),
                     );
                     showAppSnackBar(
                       context,
-                      'Demo tracking link copied. It is not a real web link.',
+                      'Demo tracking link copied.',
                       icon: Icons.link_rounded,
                     );
                   },
@@ -491,7 +454,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
               const SizedBox(width: 8),
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () => _reportIssue(request),
+                  onPressed: () => _reportIssue(shipment),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.error,
                     side: const BorderSide(color: AppColors.error),
@@ -505,7 +468,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
           const SizedBox(height: 12),
           const InfoBanner(
             title: 'About this simulation',
-            message: 'The truck marker is animated with a local timer. No GPS, maps, network or real transporter data is used. Refreshing or restarting the app restores the demo state.',
+            message: 'The truck marker is animated with a local timer. No GPS, maps, network or real transporter data is used.',
             tone: BannerTone.neutral,
             icon: Icons.science_outlined,
           ),
@@ -514,7 +477,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
     );
   }
 
-  Future<void> _reportIssue(FreightRequest request) async {
+  Future<void> _reportIssue(ShipmentModel shipment) async {
     final String? issue = await showModalBottomSheet<String>(
       context: context,
       useSafeArea: true,
@@ -578,53 +541,8 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
     if (issue == null || !mounted) return;
     showAppSnackBar(
       context,
-      '“$issue” noted for ${request.id}. This demo does not contact support.',
+      '"$issue" noted for ${shipment.id}.',
       icon: Icons.check_circle_outline_rounded,
     );
-  }
-
-  List<AppLocation> _buildRoute(FreightRequest request) {
-    final double midX = (request.pickup.mapX + request.delivery.mapX) / 2;
-    final double midY = (request.pickup.mapY + request.delivery.mapY) / 2;
-    AppLocation? waypoint;
-    double best = 0.3;
-    for (final AppLocation location in Locations.all) {
-      if (location.id == request.pickup.id ||
-          location.id == request.delivery.id) {
-        continue;
-      }
-      final double dx = location.mapX - midX;
-      final double dy = location.mapY - midY;
-      final double distance = math.sqrt(dx * dx + dy * dy);
-      if (distance < best) {
-        best = distance;
-        waypoint = location;
-      }
-    }
-    if (waypoint == null) {
-      return <AppLocation>[request.pickup, request.delivery];
-    }
-    return <AppLocation>[request.pickup, waypoint, request.delivery];
-  }
-
-  List<RouteMarker> _markers(FreightRequest request, List<AppLocation> route) {
-    return <RouteMarker>[
-      RouteMarker(
-        location: request.pickup,
-        kind: RouteMarkerKind.start,
-        label: request.pickup.town,
-      ),
-      for (int i = 1; i < route.length - 1; i++)
-        RouteMarker(
-          location: route[i],
-          kind: RouteMarkerKind.waypoint,
-          label: route[i].town,
-        ),
-      RouteMarker(
-        location: request.delivery,
-        kind: RouteMarkerKind.end,
-        label: request.delivery.town,
-      ),
-    ];
   }
 }

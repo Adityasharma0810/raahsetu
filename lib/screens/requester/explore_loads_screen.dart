@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
-import '../../core/utils/formatters.dart';
-import '../../models/freight_request_model.dart';
+import '../../models/freight_state.dart';
 import '../../models/porter_model.dart';
 import '../../providers/freight_provider.dart';
+import '../../providers/porter_provider.dart';
 import '../../providers/requester_provider.dart';
 import '../../widgets/common.dart';
 import '../../widgets/pickers.dart';
@@ -42,14 +42,14 @@ class _ExploreLoadsScreenState extends ConsumerState<ExploreLoadsScreen>
   @override
   Widget build(BuildContext context) {
     final String query = _search.text.trim().toLowerCase();
-    final List<FreightRequest> pools = ref
+    final List<ShipmentModel> pools = ref
         .watch(poolingRequestsProvider)
         .where(
-          (FreightRequest request) =>
+          (ShipmentModel s) =>
               query.isEmpty ||
-              request.cargoName.toLowerCase().contains(query) ||
-              request.pickup.town.toLowerCase().contains(query) ||
-              request.delivery.town.toLowerCase().contains(query),
+              s.goodsType.toLowerCase().contains(query) ||
+              s.pickupLocation.toLowerCase().contains(query) ||
+              s.destination.toLowerCase().contains(query),
         )
         .toList();
     final List<PorterModel> porters = ref.watch(nearbyPortersProvider).where((
@@ -149,39 +149,31 @@ class _ExploreLoadsScreenState extends ConsumerState<ExploreLoadsScreen>
     );
   }
 
-  Future<void> _joinPool(FreightRequest pool) async {
+  Future<void> _joinPool(ShipmentModel pool) async {
     final bool confirmed = await showConfirmDialog(
       context,
-      title: 'Join ${pool.poolId ?? 'this pool'}?',
+      title: 'Join this pool?',
       message:
-          'Your 220 kg part-load will share the ${pool.pickup.town} → ${pool.delivery.town} corridor. Pricing is illustrative and the pool can be cancelled before pickup.',
+          'Your part-load will share the ${pool.pickupLocation} to ${pool.destination} corridor.',
       confirmLabel: 'Join pool',
       icon: Icons.groups_outlined,
     );
     if (!confirmed || !mounted) return;
-    final FreightRequest? joined = ref
-        .read(freightProvider.notifier)
-        .joinPool(pool.id);
-    if (!mounted) return;
-    if (joined == null) {
-      showAppSnackBar(
-        context,
-        'You already have an active load in this shared pool.',
-        icon: Icons.info_outline_rounded,
-      );
-      return;
-    }
     showAppSnackBar(
       context,
-      'Joined ${pool.poolId}. Estimated saving ${formatRupees(joined.savedAmount)}.',
+      'Pooling is not yet supported in the live backend.',
+      icon: Icons.info_outline_rounded,
     );
-    context.push('/requester/request/${joined.id}');
   }
 
   Future<void> _assignPorter(PorterModel porter) async {
-    final List<FreightRequest> open = ref
+    final List<ShipmentModel> open = ref
         .read(requesterRequestsProvider)
-        .where((FreightRequest request) => request.status.isOpenForPorter)
+        .where(
+          (ShipmentModel s) =>
+              s.statusEnum == ShipmentStatus.pending ||
+              s.statusEnum == ShipmentStatus.proposed,
+        )
         .toList();
     if (open.isEmpty) {
       showAppSnackBar(
@@ -191,11 +183,11 @@ class _ExploreLoadsScreenState extends ConsumerState<ExploreLoadsScreen>
       );
       return;
     }
-    FreightRequest? target;
+    ShipmentModel? target;
     if (open.length == 1) {
       target = open.first;
     } else {
-      target = await showModalBottomSheet<FreightRequest>(
+      target = await showModalBottomSheet<ShipmentModel>(
         context: context,
         useSafeArea: true,
         builder: (BuildContext sheetContext) {
@@ -216,8 +208,8 @@ class _ExploreLoadsScreenState extends ConsumerState<ExploreLoadsScreen>
                 ),
                 const SizedBox(height: 12),
                 ...open.map(
-                  (FreightRequest request) => AppCard(
-                    onTap: () => Navigator.of(sheetContext).pop(request),
+                  (ShipmentModel s) => AppCard(
+                    onTap: () => Navigator.of(sheetContext).pop(s),
                     padding: const EdgeInsets.all(12),
                     elevated: false,
                     child: Row(
@@ -233,13 +225,13 @@ class _ExploreLoadsScreenState extends ConsumerState<ExploreLoadsScreen>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
                               Text(
-                                request.cargoName,
+                                s.goodsType,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: Theme.of(context).textTheme.titleSmall,
                               ),
                               Text(
-                                '${request.pickup.town} → ${request.delivery.town} • ${formatWeight(request.weightKg)}',
+                                '${s.pickupLocation} → ${s.destination} • ${s.quantityKg.round()} kg',
                                 style: Theme.of(context).textTheme.bodySmall
                                     ?.copyWith(fontSize: 10.5),
                               ),
@@ -266,7 +258,7 @@ class _ExploreLoadsScreenState extends ConsumerState<ExploreLoadsScreen>
       context,
       title: 'Assign ${porter.name}?',
       message:
-          '${porter.vehicle.type.label} • ${porter.vehicle.registrationNumber} will be assigned to ${target.id}. The requester dashboard updates instantly.',
+          '${porter.vehicle.type.label} • ${porter.vehicle.registrationNumber} will be assigned to ${target.id}.',
       confirmLabel: 'Assign transporter',
       icon: Icons.handshake_outlined,
     );
@@ -396,9 +388,9 @@ class _ExploreLoadsScreenState extends ConsumerState<ExploreLoadsScreen>
               ),
               const SizedBox(height: 12),
               const InfoBanner(
-                message: 'Transporter profiles, ratings and ETAs are illustrative demo values. No real driver is contacted.',
+                message: 'Transporter profiles are loaded from the backend API. No real driver is contacted.',
                 tone: BannerTone.neutral,
-                icon: Icons.science_outlined,
+                icon: Icons.cloud_outlined,
               ),
               const SizedBox(height: 14),
               Row(
@@ -437,9 +429,9 @@ class _PooledLoadsTab extends StatelessWidget {
     required this.onClear,
   });
 
-  final List<FreightRequest> pools;
+  final List<ShipmentModel> pools;
   final String query;
-  final Future<void> Function(FreightRequest) onJoin;
+  final Future<void> Function(ShipmentModel) onJoin;
   final VoidCallback onClear;
 
   @override
@@ -460,55 +452,116 @@ class _PooledLoadsTab extends StatelessWidget {
             title: 'No shared loads right now',
             message: query.isEmpty
                 ? 'New pooled corridors will appear here when other businesses publish loads.'
-                : 'No pooled load matches “$query”.',
+                : 'No pooled load matches "$query".',
             actionLabel: query.isEmpty ? null : 'Clear search',
             onAction: query.isEmpty ? null : onClear,
           )
         else
           ...pools.map(
-            (FreightRequest pool) => Padding(
+            (ShipmentModel pool) => Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: FreightRequestCard(
-                request: pool,
-                showRequester: true,
+              child: AppCard(
                 onTap: () => context.push('/requester/request/${pool.id}'),
-                footer: Row(
+                elevated: false,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            '${pool.poolSize ?? 1} businesses sharing',
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                pool.goodsType,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.titleSmall,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                pool.id,
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(
+                                      fontSize: 10.5,
+                                      color: AppColors.textSecondary,
+                                    ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        SoftChip(
+                          label: pool.status ?? 'pending',
+                          dense: true,
+                          foreground: AppColors.textSecondary,
+                          background: AppColors.softGrey,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: <Widget>[
+                        const Icon(
+                          Icons.trip_origin_rounded,
+                          size: 13,
+                          color: AppColors.success,
+                        ),
+                        const SizedBox(width: 5),
+                        Expanded(
+                          child: Text(
+                            pool.pickupLocation,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.labelMedium
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 6),
+                          child: Icon(
+                            Icons.arrow_right_alt_rounded,
+                            size: 18,
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+                        Expanded(
+                          child: Text(
+                            pool.destination,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.right,
+                            style: Theme.of(context).textTheme.labelMedium
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            'Available to join',
                             style: Theme.of(context).textTheme.labelSmall
                                 ?.copyWith(
                                   color: AppColors.secondary,
                                   fontWeight: FontWeight.w700,
                                 ),
                           ),
-                          Text(
-                            'Pool ${pool.poolId ?? ''}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.labelSmall
-                                ?.copyWith(
-                                  fontSize: 9.5,
-                                  color: AppColors.textMuted,
-                                ),
+                        ),
+                        const SizedBox(width: 8),
+                        FilledButton(
+                          onPressed: () => onJoin(pool),
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(0, 38),
+                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                            textStyle: Theme.of(context).textTheme.labelLarge
+                                ?.copyWith(color: Colors.white, fontSize: 11.5),
                           ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    FilledButton(
-                      onPressed: () => onJoin(pool),
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, 38),
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                        textStyle: Theme.of(context).textTheme.labelLarge
-                            ?.copyWith(color: Colors.white, fontSize: 11.5),
-                      ),
-                      child: const Text('Join pool'),
+                          child: const Text('Join pool'),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -612,9 +665,9 @@ class _PortersTab extends StatelessWidget {
           ),
         const SizedBox(height: 4),
         const InfoBanner(
-          message: 'Verified badges, ratings and ETAs are demonstration values generated from local mock data.',
+          message: 'Transporter profiles are loaded from the backend API.',
           tone: BannerTone.neutral,
-          icon: Icons.verified_outlined,
+          icon: Icons.cloud_outlined,
         ),
       ],
     );

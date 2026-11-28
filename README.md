@@ -185,3 +185,53 @@ Full pinned list: **`requirements.txt`**.
 Everything is structured so a real backend, real maps (e.g. Mappls SDK) and
 real payments can be plugged in later **without rewriting the UI** — swap the
 classes in `data/repositories/` and `data/mock/`.
+
+---
+
+## Full-Stack Development
+
+RaahSetu ships with a FastAPI + PostgreSQL backend in the `backend/`
+directory. The frontend is wired to it via `lib/core/api/` -- no demo data is
+used when the backend is running.
+
+### Backend setup
+
+```bash
+cd backend
+
+# 1. Create a virtual environment and install dependencies
+py -3.12 -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+
+# 2. Copy the example env file and configure
+copy .env.example .env
+
+# 3. For local dev without Supabase, add to .env:
+#    AUTH_DEV_MODE=true
+#    DATABASE_URL=postgresql+asyncpg://user:pass@localhost:5432/raahsetu
+
+# 4. Start the server
+uvicorn app.main:app --reload
+```
+
+When AUTH_DEV_MODE=true is set, Supabase JWT verification is bypassed.
+Pass any user ID via the X-Dev-User-Id header to authenticate without Supabase.
+
+### Frontend setup
+
+```bash
+# Install Flutter dependencies
+flutter pub get
+
+# Run on Android emulator (10.0.2.2 reaches host localhost)
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
+
+# Run on web or desktop
+flutter run --dart-define=API_BASE_URL=http://localhost:8000
+```
+
+### Without the backend
+
+If the backend is not running, the app starts with empty lists. No data is
+shown, but the app never crashes. Connect the backend and pull-to-refresh
+any screen to load live data.
