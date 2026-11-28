@@ -55,7 +55,12 @@ class FreightState {
     return shipments;
   }
 
-  /// Get trips assigned to the current porter/transporter
+  /// Get trips assigned to the current porter/transporter.
+  ///
+  /// The backend `/api/trips` endpoint already filters by authenticated user:
+  /// transporters see only trips for their vehicles and shippers see only
+  /// trips containing their shipments. No additional client-side filtering
+  /// is needed here.
   List<TripModel> get myTrips {
     return trips;
   }
@@ -363,7 +368,7 @@ class TripModel {
   factory TripModel.fromJson(Map<String, dynamic> json) {
     return TripModel(
       id: json['id'] as String,
-      vehicleId: json['vehicle_id'] as String? ?? '',
+      vehicleId: json['vehicle_id'] as String,
       optimizationRunId: json['optimization_run_id'] as String?,
       status: json['status'] as String,
       description: json['description'] as String?,

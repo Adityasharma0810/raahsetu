@@ -143,6 +143,7 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
 
   /// Reload all data from the backend and update state.
   Future<void> refresh() async {
+    if (state is AsyncLoading<FreightState>) return; // prevent concurrent refreshes
     state = const AsyncLoading();
     state = await AsyncValue.guard(_loadInitialState);
   }
