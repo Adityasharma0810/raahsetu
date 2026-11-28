@@ -315,7 +315,7 @@ class _PorterEarningsScreenState extends ConsumerState<PorterEarningsScreen> {
                   Expanded(
                     child: StatTile(
                       label: 'Total trips',
-                      value: '${ref.watch(currentPorterProvider).completedTrips}',
+                  value: '${ref.watch(porterMetricsProvider).completedTrips}',
                       icon: Icons.check_circle_outline_rounded,
                       accent: AppColors.success,
                       background: AppColors.successLight,

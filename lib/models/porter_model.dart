@@ -1,9 +1,14 @@
+// Legacy demo porter model. The API-backed PorterApiProfile is in freight_state.dart.
+
 import 'app_location.dart';
 import 'freight_request_model.dart';
 import 'vehicle_model.dart';
 
-class PorterModel {
-  const PorterModel({
+/// Type alias kept for backward compatibility with screens that use PorterModel.
+typedef PorterModel = DemoPorterModel;
+
+class DemoPorterModel {
+  const DemoPorterModel({
     required this.id,
     required this.name,
     required this.phone,
@@ -24,7 +29,7 @@ class PorterModel {
   final String id;
   final String name;
   final String phone;
-  final VehicleModel vehicle;
+  final DemoVehicleModel vehicle;
   final AppLocation currentLocation;
   final double rating;
   final int completedTrips;
@@ -40,10 +45,10 @@ class PorterModel {
   double get capacityKg => vehicle.capacityKg;
   double get capacityM3 => vehicle.capacityM3;
 
-  PorterModel copyWith({
+  DemoPorterModel copyWith({
     String? name,
     String? phone,
-    VehicleModel? vehicle,
+    DemoVehicleModel? vehicle,
     AppLocation? currentLocation,
     double? rating,
     int? completedTrips,
@@ -56,7 +61,7 @@ class PorterModel {
     String? initials,
     bool? isAvailable,
   }) {
-    return PorterModel(
+    return DemoPorterModel(
       id: id,
       name: name ?? this.name,
       phone: phone ?? this.phone,

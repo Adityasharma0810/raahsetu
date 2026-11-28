@@ -1,21 +1,14 @@
-import 'app_location.dart';
-import 'freight_request_model.dart';
-import 'journey_plan.dart';
 import 'notification_model.dart';
-import 'porter_model.dart';
-import 'trip_model.dart';
 import 'user_model.dart';
-import 'vehicle_model.dart';
 
 class FreightState {
   const FreightState({
     this.shippers = const <UserModel>[],
-    required this.shipments,
+    this.shipments = const <ShipmentModel>[],
     this.transporters = const <UserModel>[],
-    required this.vehicles,
+    this.vehicles = const <ApiVehicleModel>[],
     this.trips = const <TripModel>[],
     this.notifications = const <AppNotification>[],
-    this.journeyPlan = const JourneyPlan(),
     this.currentRequesterId,
     this.currentPorterId,
     this.language = 'English',
@@ -24,24 +17,31 @@ class FreightState {
 
   /// Shipper users (for reference/role distinction)
   final List<UserModel> shippers;
+
   /// Shipments belonging to the current user (shipper)
   final List<ShipmentModel> shipments;
+
   /// Transporter users (for reference/role distinction)
   final List<UserModel> transporters;
+
   /// Vehicles belonging to the current transporter
-  final List<VehicleModel> vehicles;
+  final List<ApiVehicleModel> vehicles;
+
   /// All trips (filtered by role later)
   final List<TripModel> trips;
+
   /// App notifications
   final List<AppNotification> notifications;
-  /// Journey plan for the active trip
-  final JourneyPlan journeyPlan;
+
   /// ID of the currently authenticated requester (shipper)
   final String? currentRequesterId;
+
   /// ID of the currently authenticated porter/transporter
   final String? currentPorterId;
+
   /// Language preference
   final String language;
+
   /// Optimised trip ID
   final String? optimisedTripId;
 
@@ -67,11 +67,10 @@ class FreightState {
 
   /// Get available loads for the current porter
   List<ShipmentModel> get availableLoads {
-    if (currentPorterId == null) return shipments;
     return shipments
         .where((ShipmentModel s) =>
-            s.status == ShipmentStatus.proposed ||
-            s.status == ShipmentStatus.waiting)
+            s.statusEnum == ShipmentStatus.proposed ||
+            s.statusEnum == ShipmentStatus.pending)
         .toList();
   }
 
@@ -84,32 +83,40 @@ class FreightState {
   }
 
   int get unreadCount =>
-      notifications.where((n) => !n.isRead).length;
+      notifications.where((AppNotification n) => !n.isRead).length;
 
   /// Find a user by ID (shipper or transporter)
   UserModel? userById(String id) {
-    return shippers.firstWhere((u) => u.id == id, orElse: () => null) ||
-        transporters.firstWhere((u) => u.id == id, orElse: () => null);
+    final UserModel? fromShippers = shippers
+        .cast<UserModel?>()
+        .firstWhere((UserModel? u) => u?.id == id, orElse: () => null);
+    if (fromShippers != null) return fromShippers;
+    return transporters
+        .cast<UserModel?>()
+        .firstWhere((UserModel? u) => u?.id == id, orElse: () => null);
   }
 
   /// Find a shipment by ID
   ShipmentModel? shipmentById(String id) {
-    return shipments.firstWhere((s) => s.id == id, orElse: () => null);
+    return shipments
+        .cast<ShipmentModel?>()
+        .firstWhere((ShipmentModel? s) => s?.id == id, orElse: () => null);
   }
 
   /// Find a trip by ID
   TripModel? tripById(String id) {
-    return trips.firstWhere((t) => t.id == id, orElse: () => null);
+    return trips
+        .cast<TripModel?>()
+        .firstWhere((TripModel? t) => t?.id == id, orElse: () => null);
   }
 
   FreightState copyWith({
     List<UserModel>? shippers,
     List<ShipmentModel>? shipments,
     List<UserModel>? transporters,
-    List<VehicleModel>? vehicles,
+    List<ApiVehicleModel>? vehicles,
     List<TripModel>? trips,
     List<AppNotification>? notifications,
-    JourneyPlan? journeyPlan,
     String? currentRequesterId,
     String? currentPorterId,
     String? language,
@@ -122,7 +129,6 @@ class FreightState {
       vehicles: vehicles ?? this.vehicles,
       trips: trips ?? this.trips,
       notifications: notifications ?? this.notifications,
-      journeyPlan: journeyPlan ?? this.journeyPlan,
       currentRequesterId: currentRequesterId ?? this.currentRequesterId,
       currentPorterId: currentPorterId ?? this.currentPorterId,
       language: language ?? this.language,
@@ -130,6 +136,10 @@ class FreightState {
     );
   }
 }
+
+// ---------------------------------------------------------------------------
+// API model: Shipment
+// ---------------------------------------------------------------------------
 
 /// Shipment model matching the backend API response
 class ShipmentModel {
@@ -178,7 +188,7 @@ class ShipmentModel {
   });
 
   factory ShipmentModel.fromJson(Map<String, dynamic> json) {
-    ShipmentStatus statusEnum;
+    final ShipmentStatus statusEnum;
     switch (json['status'] as String?) {
       case 'pending':
         statusEnum = ShipmentStatus.pending;
@@ -226,97 +236,21 @@ enum ShipmentStatus {
   pending,
   proposed,
   booked,
+  // ignore: constant_identifier_names
   in_transit,
   delivered,
-  cancelled;
-
-  String get name => describeEnum(this);
+  cancelled,
+  // Legacy aliases used by older provider code
+  waiting,
+  matched;
 }
 
-/// Porter model matching backend response
-class PorterModel {
-  final String id;
-  final String name;
-  final String businessName;
-  final String phone;
-  final String? registrationNumber;
-  final VehicleType vehicleType;
-  final double capacityKg;
-  final double capacityM3;
-  final String fuelType;
-  final String dimensions;
-  final String? locationName;
-  final double? latitude;
-  final double? longitude;
-  final bool isAvailable;
-  final bool isOnline;
-  final DateTime? lastSeen;
-  final DateTime? joinedAt;
-
-  PorterModel({
-    required this.id,
-    required this.name,
-    required this.businessName,
-    required this.phone,
-    this.registrationNumber,
-    required this.vehicleType,
-    required this.capacityKg,
-    required this.capacityM3,
-    required this.fuelType,
-    required this.dimensions,
-    this.locationName,
-    this.latitude,
-    this.longitude,
-    this.isAvailable = true,
-    this.isOnline = false,
-    this.lastSeen,
-    required this.joinedAt,
-  });
-
-  factory PorterModel.fromJson(Map<String, dynamic> json) {
-    return PorterModel(
-      id: json['id'] as String,
-      name: json['name'] as String,
-      businessName: json['businessName'] as String,
-      phone: json['phone'] as String,
-      registrationNumber: json['registration_number'] as String?,
-      vehicleType: _parseVehicleType(json['vehicle_type'] as String?),
-      capacityKg: (json['capacity_kg'] as num).toDouble(),
-      capacityM3: (json['capacity_m3'] as num).toDouble(),
-      fuelType: json['fuel_type'] as String,
-      dimensions: json['dimensions'] as String,
-      locationName: json['location_name'] as String?,
-      latitude: json['latitude'] != null ? (json['latitude'] as num).toDouble() : null,
-      longitude: json['longitude'] != null ? (json['longitude'] as num).toDouble() : null,
-      isAvailable: json['is_available'] as bool? ?? true,
-      isOnline: json['is_online'] as bool? ?? false,
-      lastSeen: json['last_seen'] != null
-          ? DateTime.parse(json['last_seen'] as String)
-          : null,
-      joinedAt: json['joined_at'] != null
-          ? DateTime.parse(json['joined_at'] as String)
-          : null,
-    );
-  }
-
-  static VehicleType _parseVehicleType(String? type) {
-    switch (type) {
-      case 'truck':
-        return VehicleType.truck;
-      case 'van':
-        return VehicleType.van;
-      case 'bike':
-        return VehicleType.bike;
-      case 'auto':
-        return VehicleType.auto;
-      default:
-        return VehicleType.truck;
-    }
-  }
-}
+// ---------------------------------------------------------------------------
+// API model: Vehicle
+// ---------------------------------------------------------------------------
 
 /// Vehicle model matching backend response
-class VehicleModel {
+class ApiVehicleModel {
   final String id;
   final String transporterId;
   final String? vehicleName;
@@ -334,7 +268,7 @@ class VehicleModel {
   final String? createdAt;
   final String? updatedAt;
 
-  VehicleModel({
+  ApiVehicleModel({
     required this.id,
     required this.transporterId,
     this.vehicleName,
@@ -353,8 +287,8 @@ class VehicleModel {
     this.updatedAt,
   });
 
-  factory VehicleModel.fromJson(Map<String, dynamic> json) {
-    return VehicleModel(
+  factory ApiVehicleModel.fromJson(Map<String, dynamic> json) {
+    return ApiVehicleModel(
       id: json['id'] as String,
       transporterId: json['transporter_id'] as String,
       vehicleName: json['vehicle_name'] as String?,
@@ -362,11 +296,17 @@ class VehicleModel {
       capacityKg: (json['capacity_kg'] as num).toDouble(),
       status: json['status'] as String?,
       currentLocationName: json['current_location_name'] as String?,
-      currentLatitude: json['current_latitude'] != null ? (json['current_latitude'] as num).toDouble() : null,
-      currentLongitude: json['current_longitude'] != null ? (json['current_longitude'] as num).toDouble() : null,
+      currentLatitude: json['current_latitude'] != null
+          ? (json['current_latitude'] as num).toDouble()
+          : null,
+      currentLongitude: json['current_longitude'] != null
+          ? (json['current_longitude'] as num).toDouble()
+          : null,
       availableFrom: json['available_from'] as String?,
       availableUntil: json['available_until'] as String?,
-      maxTripDurationHours: json['max_trip_duration_hours'] != null ? (json['max_trip_duration_hours'] as num).toDouble() : null,
+      maxTripDurationHours: json['max_trip_duration_hours'] != null
+          ? (json['max_trip_duration_hours'] as num).toDouble()
+          : null,
       returnAvailableFrom: json['return_available_from'] as String?,
       cargoRestrictions: json['cargo_restrictions'],
       createdAt: json['created_at'] as String?,
@@ -374,6 +314,10 @@ class VehicleModel {
     );
   }
 }
+
+// ---------------------------------------------------------------------------
+// API model: Trip
+// ---------------------------------------------------------------------------
 
 /// Trip model matching backend response
 class TripModel {
@@ -420,11 +364,21 @@ class TripModel {
       optimizationRunId: json['optimization_run_id'] as String?,
       status: json['status'] as String,
       description: json['description'] as String?,
-      distanceKm: json['distance_km'] != null ? (json['distance_km'] as num).toDouble() : null,
-      estimatedDurationHours: json['estimated_duration_hours'] != null ? (json['estimated_duration_hours'] as num).toDouble() : null,
-      estimatedTotalCost: json['estimated_total_cost'] != null ? (json['estimated_total_cost'] as num).toDouble() : null,
-      actualTotalCost: json['actual_total_cost'] != null ? (json['actual_total_cost'] as num).toDouble() : null,
-      totalCargoKg: json['total_cargo_kg'] != null ? (json['total_cargo_kg'] as num).toDouble() : null,
+      distanceKm: json['distance_km'] != null
+          ? (json['distance_km'] as num).toDouble()
+          : null,
+      estimatedDurationHours: json['estimated_duration_hours'] != null
+          ? (json['estimated_duration_hours'] as num).toDouble()
+          : null,
+      estimatedTotalCost: json['estimated_total_cost'] != null
+          ? (json['estimated_total_cost'] as num).toDouble()
+          : null,
+      actualTotalCost: json['actual_total_cost'] != null
+          ? (json['actual_total_cost'] as num).toDouble()
+          : null,
+      totalCargoKg: json['total_cargo_kg'] != null
+          ? (json['total_cargo_kg'] as num).toDouble()
+          : null,
       proposedAt: json['proposed_at'] as String?,
       acceptedAt: json['accepted_at'] as String?,
       startedAt: json['started_at'] as String?,
@@ -433,54 +387,104 @@ class TripModel {
       updatedAt: json['updated_at'] as String?,
     );
   }
+
+  /// Convenience: earnings from cost fields
+  double get expectedEarnings => estimatedTotalCost ?? 0;
 }
 
-/// Journey plan model
-class JourneyPlan {
-  final String id;
-  final String from;
-  final String to;
-  final double distanceKm;
-  final double estimatedDurationHours;
-  final double? bookedWeightKg;
-  final double? capacityKg;
-  final String? status;
+// ---------------------------------------------------------------------------
+// API model: PorterProfile
+// ---------------------------------------------------------------------------
 
-  JourneyPlan({
+/// Porter profile model matching backend profile response
+class PorterApiProfile {
+  final String id;
+  final String name;
+  final String businessName;
+  final String phone;
+  final String? registrationNumber;
+  final String vehicleType;
+  final double capacityKg;
+  final double? capacityM3;
+  final String? fuelType;
+  final String? dimensions;
+  final String? locationName;
+  final double? latitude;
+  final double? longitude;
+  final bool isAvailable;
+  final bool isOnline;
+  final DateTime? lastSeen;
+  final DateTime? joinedAt;
+  final double? todayEarnings;
+  final int completedTrips;
+
+  PorterApiProfile({
     required this.id,
-    required this.from,
-    required this.to,
-    this.distanceKm = 0,
-    this.estimatedDurationHours = 0,
-    this.bookedWeightKg,
+    required this.name,
+    required this.businessName,
+    required this.phone,
+    this.registrationNumber,
+    required this.vehicleType,
     required this.capacityKg,
-    this.status,
+    this.capacityM3,
+    this.fuelType,
+    this.dimensions,
+    this.locationName,
+    this.latitude,
+    this.longitude,
+    this.isAvailable = true,
+    this.isOnline = false,
+    this.lastSeen,
+    this.joinedAt,
+    this.todayEarnings,
+    this.completedTrips = 0,
   });
 
-  factory JourneyPlan.fromJson(Map<String, dynamic> json) {
-    return JourneyPlan(
+  factory PorterApiProfile.fromJson(Map<String, dynamic> json) {
+    return PorterApiProfile(
       id: json['id'] as String,
-      from: json['from'] as String,
-      to: json['to'] as String,
-      distanceKm: json['distance_km'] != null ? (json['distance_km'] as num).toDouble() : 0,
-      estimatedDurationHours: json['estimated_duration_hours'] != null ? (json['estimated_duration_hours'] as num).toDouble() : 0,
-      bookedWeightKg: json['booked_weight_kg'] as double?,
-      capacityKg: json['capacity_kg'] as double?,
-      status: json['status'] as String?,
+      name: json['name'] as String? ?? '',
+      businessName: json['business_name'] as String? ?? '',
+      phone: json['phone'] as String? ?? '',
+      registrationNumber: json['registration_number'] as String?,
+      vehicleType: json['vehicle_type'] as String? ?? 'truck',
+      capacityKg: json['capacity_kg'] != null
+          ? (json['capacity_kg'] as num).toDouble()
+          : 0,
+      capacityM3: json['capacity_m3'] != null
+          ? (json['capacity_m3'] as num).toDouble()
+          : null,
+      fuelType: json['fuel_type'] as String?,
+      dimensions: json['dimensions'] as String?,
+      locationName: json['location_name'] as String?,
+      latitude: json['latitude'] != null
+          ? (json['latitude'] as num).toDouble()
+          : null,
+      longitude: json['longitude'] != null
+          ? (json['longitude'] as num).toDouble()
+          : null,
+      isAvailable: json['is_available'] as bool? ?? true,
+      isOnline: json['is_online'] as bool? ?? false,
+      lastSeen: json['last_seen'] != null
+          ? DateTime.tryParse(json['last_seen'] as String)
+          : null,
+      joinedAt: json['joined_at'] != null
+          ? DateTime.tryParse(json['joined_at'] as String)
+          : null,
+      todayEarnings: json['today_earnings'] != null
+          ? (json['today_earnings'] as num).toDouble()
+          : null,
+      completedTrips: json['completed_trips'] as int? ?? 0,
     );
   }
 }
 
-/// Enum for user roles
-enum UserRole {
-  requester,
-  porter;
-
-  String get name => describeEnum(this);
-}
+// ---------------------------------------------------------------------------
+// Legacy / UI-layer enums (kept for compatibility with old provider code)
+// ---------------------------------------------------------------------------
 
 /// Enum for request statuses matching the frontend UI states.
-/// Maintained as a single source of truth; imported byFreightRequest model.
+/// Maintained as a single source of truth; imported by FreightRequest model.
 enum RequestStatus {
   waiting,
   pooling,
