@@ -52,204 +52,65 @@ abstract final class AppRoutes {
   static const String editProfile = '/profile/edit';
 }
 
-final GoRouter appRouter = GoRouter(
-  initialLocation: AppRoutes.splash,
-  routes: <RouteBase>[
-    GoRoute(
-      path: AppRoutes.splash,
-      builder: (BuildContext context, GoRouterState state) =>
-          const SplashScreen(),
-    ),
-    GoRoute(
-      path: AppRoutes.welcome,
-      builder: (BuildContext context, GoRouterState state) =>
-          const WelcomeScreen(),
-    ),
-    StatefulShellRoute.indexedStack(
-      builder: (
-        BuildContext context,
-        GoRouterState state,
-        StatefulNavigationShell navigationShell,
-      ) => RequesterShell(navigationShell: navigationShell),
-      branches: <StatefulShellBranch>[
-        StatefulShellBranch(
-          routes: <RouteBase>[
-            GoRoute(
-              path: AppRoutes.requesterHome,
-              builder: (BuildContext context, GoRouterState state) =>
-                  const RequesterHomeScreen(),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: <RouteBase>[
-            GoRoute(
-              path: AppRoutes.requesterRequests,
-              builder: (BuildContext context, GoRouterState state) =>
-                  const MyRequestsScreen(),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: <RouteBase>[
-            GoRoute(
-              path: AppRoutes.requesterExplore,
-              builder: (BuildContext context, GoRouterState state) =>
-                  const ExploreLoadsScreen(),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: <RouteBase>[
-            GoRoute(
-              path: AppRoutes.requesterAlerts,
-              builder: (BuildContext context, GoRouterState state) =>
-                  const NotificationsScreen(
-                    role: UserRole.requester,
-                    showBack: false,
-                  ),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: <RouteBase>[
-            GoRoute(
-              path: AppRoutes.requesterProfile,
-              builder: (BuildContext context, GoRouterState state) =>
-                  const RequesterProfileScreen(),
-            ),
-          ],
-        ),
-      ],
-    ),
-    StatefulShellRoute.indexedStack(
-      builder: (
-        BuildContext context,
-        GoRouterState state,
-        StatefulNavigationShell navigationShell,
-      ) => PorterShell(navigationShell: navigationShell),
-      branches: <StatefulShellBranch>[
-        StatefulShellBranch(
-          routes: <RouteBase>[
-            GoRoute(
-              path: AppRoutes.porterHome,
-              builder: (BuildContext context, GoRouterState state) =>
-                  const PorterDashboardScreen(),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: <RouteBase>[
-            GoRoute(
-              path: AppRoutes.porterFind,
-              builder: (BuildContext context, GoRouterState state) =>
-                  const PorterFindLoadsScreen(),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: <RouteBase>[
-            GoRoute(
-              path: AppRoutes.porterTrips,
-              builder: (BuildContext context, GoRouterState state) =>
-                  const PorterTripsScreen(),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: <RouteBase>[
-            GoRoute(
-              path: AppRoutes.porterEarnings,
-              builder: (BuildContext context, GoRouterState state) =>
-                  const PorterEarningsScreen(),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: <RouteBase>[
-            GoRoute(
-              path: AppRoutes.porterProfile,
-              builder: (BuildContext context, GoRouterState state) =>
-                  const PorterProfileScreen(),
-            ),
-          ],
-        ),
-      ],
-    ),
-    GoRoute(
-      path: '/requester/post',
-      builder: (BuildContext context, GoRouterState state) =>
-          const PostRequestScreen(),
-    ),
-    GoRoute(
-      path: '/requester/request/:id',
-      builder: (BuildContext context, GoRouterState state) =>
-          RequestDetailScreen(requestId: state.pathParameters['id']!),
-    ),
-    GoRoute(
-      path: '/requester/request/:id/edit',
-      builder: (BuildContext context, GoRouterState state) =>
-          EditRequestScreen(requestId: state.pathParameters['id']!),
-    ),
-    GoRoute(
-      path: '/requester/matches/:id',
-      builder: (BuildContext context, GoRouterState state) =>
-          MatchingPortersScreen(requestId: state.pathParameters['id']!),
-    ),
-    GoRoute(
-      path: '/requester/tracking/:id',
-      builder: (BuildContext context, GoRouterState state) =>
-          TrackingScreen(requestId: state.pathParameters['id']!),
-    ),
-    GoRoute(
-      path: '/requester/price/:id',
-      builder: (BuildContext context, GoRouterState state) =>
-          PriceBreakdownScreen(requestId: state.pathParameters['id']!),
-    ),
-    GoRoute(
-      path: '/porter/journey-setup',
-      builder: (BuildContext context, GoRouterState state) =>
-          const JourneySetupScreen(),
-    ),
-    GoRoute(
-      path: '/porter/optimiser',
-      builder: (BuildContext context, GoRouterState state) =>
-          const OptimiserScreen(),
-    ),
-    GoRoute(
-      path: '/porter/route-control/:tripId',
-      builder: (BuildContext context, GoRouterState state) =>
-          RouteControlScreen(tripId: state.pathParameters['tripId']!),
-    ),
-    GoRoute(
-      path: '/porter/deviation/:tripId',
-      builder: (BuildContext context, GoRouterState state) =>
-          DeviationAlertScreen(tripId: state.pathParameters['tripId']!),
-    ),
-    GoRoute(
-      path: '/porter/return-loads',
-      builder: (BuildContext context, GoRouterState state) =>
-          const ReturnLoadsScreen(),
-    ),
-    GoRoute(
-      path: '/porter/trips/:id',
-      builder: (BuildContext context, GoRouterState state) =>
-          PorterTripDetailScreen(tripId: state.pathParameters['id']!),
-    ),
-    GoRoute(
-      path: AppRoutes.notifications,
-      builder: (BuildContext context, GoRouterState state) =>
-          const NotificationsScreen(),
-    ),
-    GoRoute(
-      path: AppRoutes.editProfile,
-      builder: (BuildContext context, GoRouterState state) =>
-          const EditProfileScreen(),
-    ),
-  ],
-  errorBuilder: (BuildContext context, GoRouterState state) =>
-      _RouteErrorScreen(uri: state.uri, error: state.error),
-);
+/// Creates a [GoRouter] configured with auth routes and a global 401 handler.
+///
+/// The [on401] callback is called when the API returns a 401 UNAUTHORIZED response.
+/// Implementations should clear the user's session (e.g., call [Supabase.instance.client.auth.signOut]).
+GoRouter appRouter({
+  required VoidCallback on401,
+}) {
+  return GoRouter(
+    initialLocation: AppRoutes.splash,
+    routes: <RouteBase>[
+      GoRoute(
+        path: AppRoutes.splash,
+        builder: (BuildContext context, GoRouterState state) =>
+            const SplashScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.welcome,
+        builder: (BuildContext context, GoRouterState state) =>
+            const WelcomeScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.login,
+        builder: (BuildContext context, GoRouterState state) =>
+            const LoginScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.signup,
+        builder: (BuildContext context, GoRouterState state) =>
+            const SignupScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.onboarding,
+        builder: (BuildContext context, GoRouterState state) =>
+            const OnboardingScreen(),
+      ),
+    ],
+    redirect: (BuildContext context, GoRouterState state) {
+      // If the user is not trying to go to an auth screen and is not authenticated,
+      // redirect to the login page.
+      final isAuthRoute =
+          state.matchedLocation == AppRoutes.login ||
+              state.matchedLocation == AppRoutes.signup ||
+              state.matchedLocation == AppRoutes.onboarding;
+
+      if (!isAuthRoute && !_isUserAuthenticated(context)) {
+        return AppRoutes.login;
+      }
+
+      return null; // allow navigation
+    },
+    errorBuilder: (BuildContext context, GoRouterState state) =>
+        _RouteErrorScreen(uri: state.uri, error: state.error),
+  );
+}
+
+bool _isUserAuthenticated(BuildContext context) {
+  final session = Supabase.instance.client.auth.currentSession;
+  return session != null;
+}
 
 class _RouteErrorScreen extends StatelessWidget {
   const _RouteErrorScreen({required this.uri, this.error});
@@ -284,6 +145,7 @@ class _RouteErrorScreen extends StatelessWidget {
                     label: const Text('Go to requester home'),
                   ),
                   if (error != null) ...<Widget>[
+
                     const SizedBox(height: 4),
                     Text(
                       error.toString(),
@@ -303,3 +165,148 @@ class _RouteErrorScreen extends StatelessWidget {
     );
   }
 }
+
+// ---------------------------------------------------------------------------
+// Branch route definitions (shell routes).
+// ---------------------------------------------------------------------------
+
+// Requester shell routes.
+final GoRouter requesterRouter = GoRouter(
+  initialLocation: AppRoutes.requesterHome,
+  routes: <RouteBase>[
+    GoRoute(
+      path: AppRoutes.requesterHome,
+      builder: (BuildContext context, GoRouterState state) =>
+          const RequesterHomeScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.requesterRequests,
+      builder: (BuildContext context, GoRouterState state) =>
+          const MyRequestsScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.requesterExplore,
+      builder: (BuildContext context, GoRouterState state) =>
+          const ExploreLoadsScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.requesterAlerts,
+      builder: (BuildContext context, GoRouterState state) =>
+          const NotificationsScreen(role: UserRole.requester, showBack: false),
+    ),
+    GoRoute(
+      path: AppRoutes.requesterProfile,
+      builder: (BuildContext context, GoRouterState state) =>
+          const RequesterProfileScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.notifications,
+      builder: (BuildContext context, GoRouterState state) =>
+          const NotificationsScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.editProfile,
+      builder: (BuildContext context, GoRouterState state) =>
+          const EditProfileScreen(),
+    ),
+    // Dynamic routes
+    GoRoute(
+      path: '/requester/post',
+      builder: (BuildContext context, GoRouterState state) =>
+          const PostRequestScreen(),
+    ),
+    GoRoute(
+      path: '/requester/request/:id',
+      builder: (BuildContext context, GoRouterState state) =>
+          RequestDetailScreen(requestId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/requester/request/:id/edit',
+      builder: (BuildContext context, GoRouterState state) =>
+          EditRequestScreen(requestId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/requester/matches/:id',
+      builder: (BuildContext context, GoRouterState state) =>
+          MatchingPortersScreen(requestId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/requester/tracking/:id',
+      builder: (BuildContext context, GoRouterState state) =>
+          TrackingScreen(requestId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/requester/price/:id',
+      builder: (BuildContext context, GoRouterState state) =>
+          PriceBreakdownScreen(requestId: state.pathParameters['id']!),
+    ),
+  ],
+);
+
+// Porter shell routes.
+final GoRouter porterRouter = GoRouter(
+  initialLocation: AppRoutes.porterHome,
+  routes: <RouteBase>[
+    GoRoute(
+      path: AppRoutes.porterHome,
+      builder: (BuildContext context, GoRouterState state) =>
+          const PorterDashboardScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.porterFind,
+      builder: (BuildContext context, GoRouterState state) =>
+          const PorterFindLoadsScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.porterTrips,
+      builder: (BuildContext context, GoRouterState state) =>
+          const PorterTripsScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.porterEarnings,
+      builder: (BuildContext context, GoRouterState state) =>
+          const PorterEarningsScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.porterProfile,
+      builder: (BuildContext context, GoRouterState state) =>
+          const PorterProfileScreen(),
+    ),
+    // Dynamic routes
+    GoRoute(
+      path: '/porter/journey-setup',
+      builder: (BuildContext context, GoRouterState state) =>
+          const JourneySetupScreen(),
+    ),
+    GoRoute(
+      path: '/porter/optimiser',
+      builder: (BuildContext context, GoRouterState state) =>
+          const OptimiserScreen(),
+    ),
+    GoRoute(
+      path: '/porter/route-control/:tripId',
+      builder: (BuildContext context, GoRouterState state) =>
+          RouteControlScreen(tripId: state.pathParameters['tripId']!),
+    ),
+    GoRoute(
+      path: '/porter/deviation/:tripId',
+      builder: (BuildContext context, GoRouterState state) =>
+          DeviationAlertScreen(tripId: state.pathParameters['tripId']!),
+    ),
+    GoRoute(
+      path: '/porter/return-loads',
+      builder: (BuildContext context, GoRouterState state) =>
+          const ReturnLoadsScreen(),
+    ),
+    GoRoute(
+      path: '/porter/trips/:id',
+      builder: (BuildContext context, GoRouterState state) =>
+          PorterTripDetailScreen(tripId: state.pathParameters['id']!),
+    ),
+  ],
+];
+
+// Top-level app router wired with auth and 401 handling.
+final GoRouter appRouter = appRouter(
+  on401: () => Supabase.instance.client.auth.signOut(),
+);

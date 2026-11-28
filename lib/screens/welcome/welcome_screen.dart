@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
-import '../../data/mock/mock_locations.dart';
+import '../../core/utils/locations.dart';
 import '../../models/app_location.dart';
 import '../../models/user_model.dart';
 import '../../providers/app_providers.dart';
@@ -95,11 +95,11 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                     children: <Widget>[
                       RouteMap(
                         route: <AppLocation>[
-                          MockLocations.tumakuru,
-                          MockLocations.nelamangala,
-                          MockLocations.doddaballapur,
-                          MockLocations.devanahalli,
-                          MockLocations.hoskote,
+                          Locations.tumakuru,
+                          Locations.nelamangala,
+                          Locations.doddaballapur,
+                          Locations.devanahalli,
+                          Locations.hoskote,
                         ],
                         height: 174,
                         showLegend: false,

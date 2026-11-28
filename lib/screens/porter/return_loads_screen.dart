@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/mock_geo.dart';
-import '../../data/mock/mock_locations.dart';
+import '../../core/utils/locations.dart';
 import '../../models/app_location.dart';
 import '../../models/return_load_model.dart';
 import '../../models/trip_model.dart';
@@ -104,8 +104,8 @@ class ReturnLoadsScreen extends ConsumerWidget {
     final double projected = ref.watch(projectedTourEarningsProvider);
     final TextTheme text = Theme.of(context).textTheme;
     final List<AppLocation> route = MockGeo.uniqueLocations(<AppLocation>[
-      trip?.end ?? MockLocations.hoskote,
-      trip?.start ?? MockLocations.tumakuru,
+      trip?.end ?? Locations.hoskote,
+      trip?.start ?? Locations.tumakuru,
     ]);
     final double baseEarnings = trip?.expectedEarnings ?? 0;
 

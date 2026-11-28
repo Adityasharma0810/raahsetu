@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import '../../models/app_location.dart';
 import '../../models/freight_request_model.dart';
 import '../../models/journey_plan.dart';
-import '../../data/mock/mock_locations.dart';
+import 'locations.dart';
 
 /// Deterministic, illustrative geography helpers.
 ///
@@ -69,7 +69,10 @@ abstract final class MockGeo {
 
   static int directDurationMin(AppLocation a, AppLocation b) {
     final double km = distanceKm(a, b);
-    if (a.id == MockLocations.tumakuru.id && b.id == MockLocations.hoskote.id) {
+    if (a.id == Locations.tumakuru.id && b.id == Locations.hoskote.id) {
+      return 240;
+    }
+    if (a.id == Locations.hoskote.id && b.id == Locations.tumakuru.id) {
       return 240;
     }
     return durationMin(km);

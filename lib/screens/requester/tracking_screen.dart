@@ -7,7 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
-import '../../data/mock/mock_locations.dart';
+import '../../core/utils/locations.dart';
 import '../../models/app_location.dart';
 import '../../models/freight_request_model.dart';
 import '../../providers/requester_provider.dart';
@@ -588,7 +588,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
     final double midY = (request.pickup.mapY + request.delivery.mapY) / 2;
     AppLocation? waypoint;
     double best = 0.3;
-    for (final AppLocation location in MockLocations.all) {
+    for (final AppLocation location in Locations.all) {
       if (location.id == request.pickup.id ||
           location.id == request.delivery.id) {
         continue;

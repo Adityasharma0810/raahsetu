@@ -1,20 +1,23 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../providers/auth_provider.dart';
 import '../../widgets/app_logo.dart';
 
-class SplashScreen extends StatefulWidget {
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
+class _SplashScreenState extends ConsumerState<SplashScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<double> _fade;
@@ -32,14 +35,42 @@ class _SplashScreenState extends State<SplashScreen>
       parent: _controller,
       curve: const Interval(0, 0.75, curve: Curves.easeOut),
     );
-    _scale = Tween<double>(
-      begin: 0.86,
-      end: 1,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
+    _scale = Tween<double>(begin: 0.86, end: 1).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
+    );
     _controller.forward();
-    _timer = Timer(const Duration(milliseconds: 2450), () {
-      if (mounted) context.go('/welcome');
-    });
+    _timer = Timer(const Duration(milliseconds: 2000), _navigateNext);
+  }
+
+  Future<void> _navigateNext() async {
+    if (!mounted) return;
+    try {
+      final client = Supabase.instance.client;
+      final session = client.auth.currentSession;
+      if (session == null) {
+        if (mounted) context.go('/auth/login');
+        return;
+      }
+      // Try to load profile
+      await ref.read(authControllerProvider.notifier).refreshProfile();
+      if (!mounted) return;
+      final profile = ref.read(authControllerProvider).valueOrNull;
+      if (profile == null) {
+        context.go('/onboarding');
+      } else {
+        // Role-based routing
+        final roleString = profile.role.value;
+        if (roleString == 'porter' || roleString.contains('porter')) {
+          context.go('/porter/home');
+        } else {
+          context.go('/requester/home');
+        }
+      }
+    } catch (e) {
+      if (!mounted) return;
+      // On error, go to login
+      context.go('/auth/login');
+    }
   }
 
   @override
@@ -79,8 +110,7 @@ class _SplashScreenState extends State<SplashScreen>
                             child: Text(
                               'Connecting Every Load.\nCompleting Every Journey.',
                               textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.titleSmall
-                                  ?.copyWith(
+                              style: Theme.of(context).textTheme.titleSmall?.copyWith(
                                     fontSize: 13.5,
                                     height: 1.45,
                                     letterSpacing: 0.2,
@@ -89,55 +119,13 @@ class _SplashScreenState extends State<SplashScreen>
                                   ),
                             ),
                           ),
-                          const SizedBox(height: 16),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 13,
-                              vertical: 7,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.75),
-                              borderRadius: BorderRadius.circular(100),
-                              border: Border.all(color: AppColors.border),
-                            ),
-                            child: Text(
-                              'Rural freight, connected',
-                              style: Theme.of(context).textTheme.labelSmall
-                                  ?.copyWith(
-                                    color: AppColors.textSecondary,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 0.4,
-                                  ),
-                            ),
-                          ),
                         ],
                       ),
                     ),
                   ),
                   const Spacer(flex: 4),
-                  FadeTransition(
-                    opacity: _fade,
-                    child: Column(
-                      children: <Widget>[
-                        const SizedBox(
-                          width: 120,
-                          child: LinearProgressIndicator(
-                            minHeight: 3,
-                            borderRadius: BorderRadius.all(
-                              Radius.circular(100),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        Text(
-                          'Connecting mandis, farms and warehouses',
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: AppColors.textSecondary),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 18),
+                  const CircularProgressIndicator(),
+                  const SizedBox(height: 24),
                 ],
               ),
             ),
@@ -178,14 +166,10 @@ class _SplashBackdropPainter extends CustomPainter {
       canvas.drawPath(path, line);
     }
 
-    final Paint dot = Paint()
-      ..color = AppColors.primary.withValues(alpha: 0.12);
+    final Paint dot = Paint()..color = AppColors.primary.withValues(alpha: 0.12);
     for (int i = 0; i < 24; i++) {
       canvas.drawCircle(
-        Offset(
-          random.nextDouble() * size.width,
-          random.nextDouble() * size.height,
-        ),
+        Offset(random.nextDouble() * size.width, random.nextDouble() * size.height),
         random.nextDouble() * 2.2 + 0.8,
         dot,
       );

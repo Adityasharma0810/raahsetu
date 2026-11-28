@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/constants/app_colors.dart';
 import '../core/constants/app_spacing.dart';
 import '../core/utils/formatters.dart';
-import '../data/mock/mock_locations.dart';
+import '../core/utils/locations.dart';
 import '../models/app_location.dart';
 
 Future<AppLocation?> showLocationPicker(
@@ -20,7 +20,7 @@ Future<AppLocation?> showLocationPicker(
       return StatefulBuilder(
         builder: (BuildContext context, StateSetter setState) {
           final String query = controller.text.trim().toLowerCase();
-          final List<AppLocation> results = MockLocations.all
+          final List<AppLocation> results = Locations.all
               .where(
                 (AppLocation location) =>
                     query.isEmpty ||

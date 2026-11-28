@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
-import '../../core/utils/mock_geo.dart';
+import '../../core/utils/locations.dart';
 import '../../models/app_location.dart';
 import '../../models/freight_request_model.dart';
 import '../../providers/freight_provider.dart';

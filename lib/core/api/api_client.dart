@@ -5,10 +5,14 @@ import 'package:http/http.dart' as http;
 import '../constants/api_config.dart';
 
 class ApiClient {
-  ApiClient({this.getAccessToken});
+  ApiClient({this.getAccessToken, on401});
 
   /// Returns the current Supabase (or backend) access token, or null if signed out.
   final Future<String?> Function()? getAccessToken;
+
+  /// Called when a 401 UNAUTHORIZED response is received.
+  /// Implementations should clear the session and request re-authentication.
+  final VoidCallback? on401;
 
   Future<http.Response> get(String path, {Map<String, String>? query}) async {
     final uri = Uri.parse('${ApiConfig.baseUrl}$path').replace(queryParameters: query);
@@ -37,5 +41,17 @@ class ApiClient {
       headers['Authorization'] = 'Bearer $token';
     }
     return headers;
+  }
+
+  /// Parse the API response and check for authentication errors.
+  ///
+  /// Returns [true] if the response indicates the session is invalid (401),
+  /// [false] otherwise.
+  bool _checkAuthError(http.Response response) {
+    if (response.statusCode == 401) {
+      on401?.call();
+      return true;
+    }
+    return false;
   }
 }

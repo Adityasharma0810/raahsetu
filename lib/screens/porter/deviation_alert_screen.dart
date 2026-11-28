@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/mock_geo.dart';
-import '../../data/mock/mock_locations.dart';
+import '../../core/utils/locations.dart';
 import '../../models/app_location.dart';
 import '../../models/porter_model.dart';
 import '../../models/trip_model.dart';
@@ -166,7 +166,7 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
                   label: trip.start.town,
                 ),
                 RouteMarker(
-                  location: MockLocations.nelamangala,
+                  location: Locations.nelamangala,
                   kind: RouteMarkerKind.waypoint,
                   code: '!',
                   label: 'Current position',

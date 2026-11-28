@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/mock_geo.dart';
-import '../../data/mock/mock_locations.dart';
+import '../../core/utils/locations.dart';
 import '../../models/app_location.dart';
 import '../../models/trip_model.dart';
 import '../../providers/freight_provider.dart';
@@ -125,8 +125,8 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
     ]);
     final List<AppLocation> alternative = MockGeo.uniqueLocations(<AppLocation>[
       trip.start,
-      MockLocations.nelamangala,
-      MockLocations.doddaballapur,
+      Locations.nelamangala,
+      Locations.doddaballapur,
       trip.end,
     ]);
     final double newDistance = trip.distanceKm + _incident.extraKm;

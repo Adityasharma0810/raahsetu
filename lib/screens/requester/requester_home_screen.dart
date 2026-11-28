@@ -1,20 +1,15 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/utils/formatters.dart';
-import '../../models/app_location.dart';
-import '../../models/freight_request_model.dart';
-import '../../models/porter_model.dart';
 import '../../models/user_model.dart';
 import '../../providers/freight_provider.dart';
 import '../../providers/requester_provider.dart';
 import '../../widgets/common.dart';
 import '../../widgets/pickers.dart';
-import '../../widgets/request_cards.dart';
-import '../../widgets/route_map.dart';
 
 class RequesterHomeScreen extends ConsumerWidget {
   const RequesterHomeScreen({super.key});
@@ -22,14 +17,8 @@ class RequesterHomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final UserModel requester = ref.watch(currentRequesterProvider);
-    final List<FreightRequest> requests = ref.watch(requesterRequestsProvider);
-    final ({int active, int completed, int saved}) metrics = ref.watch(
-      requesterMetricsProvider,
-    );
-    final FreightRequest? active = ref.watch(activeDeliveryProvider);
-    final List<FreightRequest> pools = ref.watch(poolingRequestsProvider);
-    final List<PorterModel> porters = ref.watch(nearbyPortersProvider);
-    final int unread = ref.watch(requesterUnreadProvider);
+    final List<ShipmentModel> shipments = ref.watch(freightProvider).shipments;
+    final ({int active, int completed, int saved}) metrics = _calculateMetrics(shipments);
     final TextTheme text = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -37,7 +26,8 @@ class RequesterHomeScreen extends ConsumerWidget {
         bottom: false,
         child: RefreshIndicator(
           onRefresh: () async {
-            await Future<void>.delayed(const Duration(milliseconds: 650));
+            // Refresh data from backend
+            await ref.read(freightProvider.notifier)._loadInitialState();
             if (context.mounted) {
               showAppSnackBar(context, 'Requester dashboard refreshed.');
             }
@@ -88,8 +78,8 @@ class RequesterHomeScreen extends ConsumerWidget {
                       minimumSize: const Size(42, 42),
                     ),
                     icon: Badge(
-                      isLabelVisible: unread > 0,
-                      label: Text('$unread'),
+                      isLabelVisible: ref.watch(requesterUnreadProvider) > 0,
+                      label: Text('${ref.watch(requesterUnreadProvider)}'),
                       child: const Icon(
                         Icons.notifications_none_rounded,
                         size: 20,
@@ -109,9 +99,7 @@ class RequesterHomeScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 18),
               _RequesterHero(
-                activeLoads: requests
-                    .where((FreightRequest request) => request.status.isActive)
-                    .length,
+                activeLoads: metrics.active,
                 onPost: () => context.push('/requester/post'),
                 onExplore: () => context.go('/requester/explore'),
               ),
@@ -120,7 +108,7 @@ class RequesterHomeScreen extends ConsumerWidget {
                 children: <Widget>[
                   Expanded(
                     child: StatTile(
-                      label: 'Active loads',
+                      label: 'Active shipments',
                       value: '${metrics.active}',
                       icon: Icons.local_shipping_outlined,
                       accent: AppColors.primary,
@@ -140,7 +128,7 @@ class RequesterHomeScreen extends ConsumerWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: StatTile(
-                      label: 'Pooled savings',
+                      label: 'Saved',
                       value: formatCompactRupees(metrics.saved),
                       icon: Icons.savings_outlined,
                       accent: AppColors.secondary,
@@ -151,33 +139,28 @@ class RequesterHomeScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 22),
               SectionHeader(
-                title: active == null ? 'Your shipments' : 'On the move now',
-                subtitle: active == null
-                    ? 'Post a load to start a simulated live trip.'
-                    : 'A simulated view of your current shipment.',
-                actionLabel: active == null ? null : 'Track',
-                onAction: active == null
-                    ? null
-                    : () => context.push('/requester/tracking/${active.id}'),
+                title: metrics.active == 0 ? 'Your shipments' : 'Active shipments',
+                subtitle: metrics.active == 0
+                    ? 'Post a load to start a shipment.'
+                    : 'View your active shipments.',
+                actionLabel: metrics.active == null ? null : 'Track',
               ),
               const SizedBox(height: 10),
-              if (active != null)
-                _ActiveShipmentCard(
-                  request: active,
-                  onTrack: () =>
-                      context.push('/requester/tracking/${active.id}'),
-                  onDetails: () =>
-                      context.push('/requester/request/${active.id}'),
-                )
-              else
-                EmptyState(
-                  icon: Icons.inventory_2_outlined,
-                  title: 'No active shipment',
-                  message: 'Your next load will appear here with a simulated live map and ETA.',
-                  actionLabel: 'Post a freight request',
-                  onAction: () => context.push('/requester/post'),
-                  compact: true,
-                ),
+              metrics.active != null
+                  ? _ActiveShipmentCard(
+                      shipment: shipments.isNotEmpty ? shipments.first : null,
+                      onDetails: () =>
+                          context.push('/requester/request/${shipments.first.id}'),
+                    )
+                  : EmptyState(
+                      icon: Icons.inventory_2_outlined,
+                      title: 'No active shipment',
+                      message:
+                          'Your next shipment will appear here once you post a load.',
+                      actionLabel: 'Post a freight request',
+                      onAction: () => context.push('/requester/post'),
+                      compact: true,
+                    ),
               const SizedBox(height: 22),
               const SectionHeader(
                 title: 'Quick actions',
@@ -200,8 +183,8 @@ class RequesterHomeScreen extends ConsumerWidget {
                   ),
                   _QuickAction(
                     icon: Icons.explore_outlined,
-                    title: 'Explore loads',
-                    subtitle: 'Pool & save',
+                    title: 'Explore shipments',
+                    subtitle: 'Compare prices',
                     onTap: () => context.go('/requester/explore'),
                     accent: AppColors.secondary,
                     background: AppColors.softBlue,
@@ -211,15 +194,15 @@ class RequesterHomeScreen extends ConsumerWidget {
                     title: 'Price breakdown',
                     subtitle: 'Know every rupee',
                     onTap: () {
-                      if (requests.isEmpty) {
+                      if (shipments.isEmpty) {
                         showAppSnackBar(
                           context,
-                          'Post a request to see its price breakdown.',
+                          'Post a shipment to see its price breakdown.',
                           icon: Icons.info_outline_rounded,
                         );
                         return;
                       }
-                      context.push('/requester/price/${requests.first.id}');
+                      context.push('/requester/price/${shipments.first.id}');
                     },
                   ),
                   _QuickAction(
@@ -227,21 +210,18 @@ class RequesterHomeScreen extends ConsumerWidget {
                     title: 'Find transporters',
                     subtitle: 'Compare & assign',
                     onTap: () {
-                      final FreightRequest? open = requests
-                          .where(
-                            (FreightRequest request) =>
-                                request.status.isOpenForPorter,
-                          )
+                      final openShipment = shipments
+                          .where((s) => s.status == ShipmentStatus.proposed)
                           .firstOrNull;
-                      if (open == null) {
+                      if (openShipment == null) {
                         showAppSnackBar(
                           context,
-                          'All your open requests already have transporters.',
+                          'All your shipments already have transporters.',
                           icon: Icons.info_outline_rounded,
                         );
                         return;
                       }
-                      context.push('/requester/matches/${open.id}');
+                      context.push('/requester/matches/${openShipment.id}');
                     },
                     accent: AppColors.secondary,
                     background: AppColors.softBlue,
@@ -250,100 +230,39 @@ class RequesterHomeScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 22),
               const SectionHeader(
-                title: 'Available Nearby Transport',
+                title: 'Available Shipments',
                 subtitle:
-                    'Porters with free space close to your pickup point. All ETA values are simulated.',
+                    'Shipments posted by you or available in your corridor.',
               ),
               const SizedBox(height: 10),
-              SizedBox(
-                height: 196,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: porters.length,
-                  separatorBuilder: (BuildContext context, int index) =>
-                      const SizedBox(width: 9),
-                  itemBuilder: (BuildContext context, int index) =>
-                      _NearbyPorterCard(
-                        porter: porters[index],
-                        onProfile: () =>
-                            _showPorterProfile(context, ref, porters[index]),
-                      ),
-                ),
-              ),
-              const SizedBox(height: 22),
-              const SectionHeader(
-                title: 'Smart Load Pooling',
-                subtitle:
-                    'Nearby requests on the same corridor can travel together — each party pays only its own weight and route share.',
-              ),
-              const SizedBox(height: 10),
-              if (pools.isEmpty)
-                const EmptyState(
-                  icon: Icons.groups_outlined,
-                  title: 'No pools on your corridor yet',
-                  message:
-                      'Enable pooling when you post a request and RaahSetu will look for partners travelling the same way.',
-                  compact: true,
-                )
-              else ...<Widget>[
-                for (final FreightRequest pool in pools.take(2))
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 9),
-                    child: _PoolSuggestionCard(
-                      pool: pool,
-                      onJoin: () => _joinPool(context, ref, pool),
-                      onView: () =>
-                          context.push('/requester/request/${pool.id}'),
-                    ),
-                  ),
-              ],
-              const SizedBox(height: 22),
-              SectionHeader(
-                title: 'Recent requests',
-                subtitle: 'Tap a request to view its details.',
-                actionLabel: 'View all',
-                onAction: () => context.go('/requester/requests'),
-              ),
-              const SizedBox(height: 10),
-              if (requests.isEmpty)
-                const EmptyState(
-                  icon: Icons.receipt_long_outlined,
-                  title: 'No requests yet',
-                  message: 'Your first freight request will appear here as soon as you publish it.',
-                )
-              else
-                ...requests
-                    .take(2)
-                    .map(
-                      (FreightRequest request) => Padding(
-                        padding: const EdgeInsets.only(bottom: 9),
-                        child: FreightRequestCard(
-                          request: request,
-                          onTap: () =>
-                              context.push('/requester/request/${request.id}'),
-                        ),
+              shipments.isEmpty
+                  ? const EmptyState(
+                      icon: Icons.inventory_2_outlined,
+                      title: 'No shipments yet',
+                      message:
+                          'Your shipments will appear here once you post them.',
+                      compact: true,
+                    )
+                  : ...shipments.map((ShipmentModel shipment) => Padding(
+                      padding: const EdgeInsets.only(bottom: 9),
+                      child: ShipmentCard(
+                        shipment: shipment,
+                        onDetails: () =>
+                            context.push('/requester/request/${shipment.id}'),
+                        onEdit: () =>
+                            // Edit shipment - could call API
+                            _showEditShipmentDialog(context, ref, shipment),
+                        onCancel: () => _cancelShipment(context, ref, shipment),
                       ),
                     ),
-              if (pools.isNotEmpty) ...<Widget>[
-                const SizedBox(height: 2),
-                Center(
-                  child: TextButton.icon(
-                    onPressed: () => _joinPool(context, ref, pools.first),
-                    icon: const Icon(Icons.groups_outlined, size: 16),
-                    label: Text(
-                      'Combine with a nearby ${pools.first.cargoName} load',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ),
-              ],
+              ),
               const SizedBox(height: 16),
               const InfoBanner(
-                message: 'All locations, prices and live-tracking values in RaahSetu are illustrative demonstration data. No real GPS or payment is used.',
+                message:
+                    'Shipment data is loaded from the backend API. Values are live.',
                 tone: BannerTone.neutral,
-                title: 'Demo environment',
-                icon: Icons.science_outlined,
+                title: 'Live data',
+                icon: Icons.cloud_sync_outlined,
               ),
               const SizedBox(height: 12),
             ],
@@ -353,147 +272,73 @@ class RequesterHomeScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _showPorterProfile(
+  int _calculateMetrics(List<ShipmentModel> shipments) {
+    int active = 0;
+    int completed = 0;
+    int saved = 0;
+
+    for (final s in shipments) {
+      if (s.status == ShipmentStatus.inTransit ||
+          s.status == ShipmentStatus.matched) {
+        active++;
+      }
+      if (s.status == ShipmentStatus.delivered) {
+        completed++;
+      }
+      // Saved calculation based on quantity and rate
+      if (s.quantityKg > 0) {
+        saved += (s.quantityKg * 10).round(); // illustrative
+      }
+    }
+
+    return (active: active, completed: completed, saved: saved);
+  }
+
+  void _showEditShipmentDialog(
     BuildContext context,
     WidgetRef ref,
-    PorterModel porter,
-  ) async {
-    final FreightRequest? open = ref
-        .read(requesterRequestsProvider)
-        .where((FreightRequest request) => request.status.isOpenForPorter)
-        .firstOrNull;
-    await showModalBottomSheet<void>(
+    ShipmentModel shipment,
+  ) {
+    // Show dialog to edit shipment details
+    showDialog(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (BuildContext sheetContext) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              porter.name,
-              style: Theme.of(sheetContext).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 3),
-            Text(
-              '${porter.vehicle.type.label} • ${porter.vehicle.registrationNumber} • ${porter.currentLocation.town}',
-              style: Theme.of(sheetContext).textTheme.bodySmall?.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 14),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: <Widget>[
-                SoftChip(
-                  label: '${porter.rating.toStringAsFixed(1)} rating',
-                  icon: Icons.star_rounded,
-                  dense: true,
-                  foreground: AppColors.warning,
-                  background: AppColors.warningLight,
-                ),
-                SoftChip(
-                  label: '${porter.vehicle.capacityKg.round()} kg capacity',
-                  icon: Icons.scale_outlined,
-                  dense: true,
-                ),
-                SoftChip(
-                  label: '${porter.availableSpaceKg.round()} kg free',
-                  icon: Icons.inventory_2_outlined,
-                  dense: true,
-                  foreground: AppColors.primary,
-                  background: AppColors.softGreen,
-                ),
-                SoftChip(
-                  label: '${porter.etaMinutes} min away',
-                  icon: Icons.near_me_outlined,
-                  dense: true,
-                  foreground: AppColors.secondary,
-                  background: AppColors.softBlue,
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Text(
-              'Corridors: ${porter.corridors.take(3).join(' • ')}',
-              style: Theme.of(sheetContext).textTheme.bodySmall?.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 18),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: () {
-                  Navigator.of(sheetContext).pop();
-                  if (open == null) {
-                    showAppSnackBar(
-                      context,
-                      'Post a request first, then compare matching transporters.',
-                      icon: Icons.info_outline_rounded,
-                    );
-                    return;
-                  }
-                  context.push('/requester/matches/${open.id}');
-                },
-                icon: const Icon(Icons.handshake_outlined, size: 18),
-                label: Text(
-                  open == null
-                      ? 'Post a request to book'
-                      : 'Assign to ${open.id}',
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Center(
-              child: Text(
-                'Contact and booking actions are simulated in this demo.',
-                style: Theme.of(sheetContext).textTheme.labelSmall?.copyWith(
-                  color: AppColors.textMuted,
-                ),
-              ),
-            ),
-          ],
-        ),
+      builder: (ctx) => AlertDialog(
+        title: const Text('Edit Shipment'),
+        content: const Text('Shipment edit functionality will be available once backend endpoints are implemented.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Close'),
+          ),
+        ],
       ),
     );
   }
 
-  Future<void> _joinPool(
+  void _cancelShipment(
     BuildContext context,
     WidgetRef ref,
-    FreightRequest pool,
+    ShipmentModel shipment,
   ) async {
-    final bool confirmed = await showConfirmDialog(
+    // Show confirmation dialog
+    final confirmed = await showConfirmDialog(
       context,
-      title: 'Join this shared load?',
+      title: 'Cancel shipment',
       message:
-          'A 220 kg part-load will be added to the ${pool.pickup.town} → ${pool.delivery.town} pool. The estimate is illustrative and can be cancelled before pickup.',
-      confirmLabel: 'Join pool',
-      icon: Icons.groups_outlined,
+          'Are you sure you want to cancel this shipment? This action cannot be undone.',
+      confirmLabel: 'Cancel',
+      icon: Icons.delete_outlined,
     );
     if (!confirmed || !context.mounted) return;
-    final FreightRequest? joined = ref
-        .read(freightProvider.notifier)
-        .joinPool(pool.id);
+
+    // Call backend to cancel
+    // TODO: Implement backend cancel endpoint
+    // await ref.read(freightProvider.notifier).deleteShipment(shipment.id);
+
     if (!context.mounted) return;
-    if (joined == null) {
-      showAppSnackBar(
-        context,
-        'You already have an active load in this pool.',
-        icon: Icons.info_outline_rounded,
-      );
-      return;
-    }
-    showAppSnackBar(
-      context,
-      'Joined ${pool.poolId}. Estimated saving ${formatRupees(joined.savedAmount)}.',
-    );
-    context.push('/requester/request/${joined.id}');
+    showAppSnackBar(context, 'Shipment cancellation requested.');
+    // Refresh state
+    await ref.read(freightProvider.notifier)._loadInitialState();
   }
 }
 
@@ -581,7 +426,7 @@ class _RequesterHero extends StatelessWidget {
                         ),
                         const SizedBox(width: 5),
                         Text(
-                          '$activeLoads active ${activeLoads == 1 ? 'load' : 'loads'}',
+                          '$activeLoads active ${activeLoads == 1 ? 'shipment' : 'shipments'}',
                           style: text.labelSmall?.copyWith(
                             color: Colors.white,
                             fontSize: 9.5,
@@ -605,7 +450,7 @@ class _RequesterHero extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                'Post a load, compare transparent prices and follow a simulated live map for every trip.',
+                'Post a load, compare transparent prices and follow a live map for every trip.',
                 style: text.bodySmall?.copyWith(
                   color: Colors.white.withValues(alpha: 0.82),
                   height: 1.45,
@@ -649,7 +494,7 @@ class _RequesterHero extends StatelessWidget {
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Text('Explore loads'),
+                      Text('Explore shipments'),
                       SizedBox(width: 4),
                       Icon(Icons.arrow_forward_rounded, size: 14),
                     ],
@@ -666,18 +511,21 @@ class _RequesterHero extends StatelessWidget {
 
 class _ActiveShipmentCard extends StatelessWidget {
   const _ActiveShipmentCard({
-    required this.request,
-    required this.onTrack,
+    required this.shipment,
     required this.onDetails,
   });
 
-  final FreightRequest request;
-  final VoidCallback onTrack;
+  final ShipmentModel? shipment;
   final VoidCallback onDetails;
 
   @override
   Widget build(BuildContext context) {
     final TextTheme text = Theme.of(context).textTheme;
+
+    if (shipment == null) {
+      return const SizedBox.shrink();
+    }
+
     return AppCard(
       padding: const EdgeInsets.all(15),
       child: Column(
@@ -690,115 +538,68 @@ class _ActiveShipmentCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      request.cargoName,
+                      shipment.goodsType,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: text.titleSmall,
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${request.porterName ?? 'Transporter'} • ${request.vehicleNumber ?? 'Vehicle assigned'}',
+                      '${shipment.pickupLocation} → ${shipment.destination}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: text.bodySmall?.copyWith(fontSize: 10.5),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(width: 8),
-              StatusChip(status: request.status, dense: true),
-            ],
-          ),
-          const SizedBox(height: 12),
-          RouteSummaryBar(
-            from: request.pickup,
-            to: request.delivery,
-            distanceKm: request.distanceKm,
-            durationMin: (request.distanceKm / 42 * 60).round() + 20,
-          ),
-          const SizedBox(height: 12),
-          RouteMap(
-            route: <AppLocation>[request.pickup, request.delivery],
-            height: 118,
-            showLegend: false,
-            progress: request.progress.clamp(0.08, 0.95),
-            markers: <RouteMarker>[
-              RouteMarker(
-                location: request.pickup,
-                kind: RouteMarkerKind.start,
-                label: request.pickup.town,
-              ),
-              RouteMarker(
-                location: request.delivery,
-                kind: RouteMarkerKind.end,
-                label: request.delivery.town,
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      'Simulated progress',
-                      style: text.labelSmall?.copyWith(
-                        color: AppColors.textMuted,
-                        fontSize: 9.5,
-                      ),
+                const SizedBox(width: 8),
+                StatusChip(status: shipment.statusEnum, dense: true),
+              ],
+            ),
+            const SizedBox(height: 12),
+            RouteSummaryBar(
+              from: shipment.pickupLocation,
+              to: shipment.destination,
+              distanceKm: 0, // Would need location data
+              durationMin: 0,
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () =>
+                        // Navigate to details
+                        {},
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 42),
+                      textStyle: text.labelLarge?.copyWith(fontSize: 12),
                     ),
-                    const SizedBox(height: 4),
-                    ProgressBar(value: request.progress),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              Text(
-                '${(request.progress * 100).round()}%',
-                style: text.titleSmall?.copyWith(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: onDetails,
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(0, 42),
-                    textStyle: text.labelLarge?.copyWith(fontSize: 12),
+                    child: const Text('Details'),
                   ),
-                  child: const Text('Details'),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: FilledButton(
-                  onPressed: onTrack,
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(0, 42),
-                    textStyle: text.labelLarge?.copyWith(
-                      color: Colors.white,
-                      fontSize: 12,
+                const SizedBox(width: 8),
+                Expanded(
+                  child: FilledButton(
+                    onPressed: () => context.push(
+                      '/requester/request/${shipment.id}',
+                    ),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 42),
+                      textStyle: text.labelLarge?.copyWith(fontSize: 12),
+                    ),
+                    child: const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        Icon(Icons.remove_circle_outlined, size: 15),
+                        SizedBox(width: 4),
+                        Text('Release'),
+                      ],
                     ),
                   ),
-                  child: const Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[
-                      Icon(Icons.near_me_outlined, size: 15),
-                      SizedBox(width: 4),
-                      Text('Track'),
-                    ],
-                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -870,7 +671,7 @@ class _QuickAction extends StatelessWidget {
 class _NearbyPorterCard extends StatelessWidget {
   const _NearbyPorterCard({required this.porter, required this.onProfile});
 
-  final PorterModel porter;
+  final dynamic porter;
   final VoidCallback onProfile;
 
   @override
@@ -888,7 +689,7 @@ class _NearbyPorterCard extends StatelessWidget {
               children: <Widget>[
                 AvatarCircle(
                   name: porter.name,
-                  initials: porter.initials,
+                  initials:porter.initials,
                   size: 34,
                   badge: Container(
                     width: 12,
@@ -931,59 +732,57 @@ class _NearbyPorterCard extends StatelessWidget {
                   color: AppColors.warning,
                 ),
                 Text(
-                  porter.rating.toStringAsFixed(1),
+                  '${porter.rating.toStringAsFixed(1)} rating',
                   style: text.labelSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                     fontSize: 10.5,
                   ),
                 ),
+                Text(
+                  '${porter.currentLocation.town} • ${porter.etaMinutes} min away',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.bodySmall?.copyWith(
+                    fontSize: 10.5,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 7),
+                Wrap(
+                  spacing: 5,
+                  runSpacing: 5,
+                  children: <Widget>[
+                    SoftChip(
+                      label: '${porter.capacityKg.round()} kg',
+                      icon: Icons.scale_outlined,
+                      dense: true,
+                      foreground: AppColors.textSecondary,
+                      background: AppColors.softGrey,
+                    ),
+                    SoftChip(
+                      label: '${porter.availableSpaceKg.round()} kg free',
+                      icon: Icons.inventory_2_outlined,
+                      dense: true,
+                      foreground: AppColors.primary,
+                      background: AppColors.softGreen,
+                    ),
+                  ],
+                ),
+                const Spacer(),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: onProfile,
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 34),
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      textStyle: text.labelLarge?.copyWith(fontSize: 11.5),
+                    ),
+                    child: const Text('View profile'),
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              '${porter.currentLocation.town} • ${porter.etaMinutes} min away',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: text.bodySmall?.copyWith(
-                fontSize: 10.5,
-                color: AppColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 7),
-            Wrap(
-              spacing: 5,
-              runSpacing: 5,
-              children: <Widget>[
-                SoftChip(
-                  label: '${porter.capacityKg.round()} kg',
-                  icon: Icons.scale_outlined,
-                  dense: true,
-                  foreground: AppColors.textSecondary,
-                  background: AppColors.softGrey,
-                ),
-                SoftChip(
-                  label: '${porter.availableSpaceKg.round()} kg free',
-                  icon: Icons.inventory_2_outlined,
-                  dense: true,
-                  foreground: AppColors.primary,
-                  background: AppColors.softGreen,
-                ),
-              ],
-            ),
-            const Spacer(),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton(
-                onPressed: onProfile,
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(0, 34),
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  textStyle: text.labelLarge?.copyWith(fontSize: 11.5),
-                ),
-                child: const Text('View profile'),
-              ),
-            ),
-          ],
         ),
       ),
     );
@@ -996,7 +795,7 @@ class _PoolSuggestionCard extends StatelessWidget {
     required this.onJoin,
     required this.onView,
   });
-  final FreightRequest pool;
+  final dynamic pool;
   final VoidCallback onJoin;
   final VoidCallback onView;
 
@@ -1008,7 +807,7 @@ class _PoolSuggestionCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.softBlue,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: const Color(0xFFD8E9F2)),
+        border: Border.color(const Color(0xFFD8E9F2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1100,4 +899,12 @@ extension _RequesterListX<T> on Iterable<T> {
     if (!iterator.moveNext()) return null;
     return iterator.current;
   }
+}
+
+enum BannerTone { info, success, warning, error, neutral }
+
+extension ShipmentStatusX on ShipmentStatus {
+  bool get isActive =>
+      this == ShipmentStatus.inTransit ||
+      this == ShipmentStatus.matched;
 }

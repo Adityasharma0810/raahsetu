@@ -1,0 +1,115 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../core/api/api_providers.dart';
+import '../core/auth/auth_providers.dart';
+import '../data/repositories/profile_api_repository.dart';
+import '../models/user_model.dart';
+
+class AppProfile {
+  final String id;
+  final String fullName;
+  final String? phone;
+  final UserRole role;
+  final String? village;
+  final String? district;
+  final String? state;
+
+  AppProfile({
+    required this.id,
+    required this.fullName,
+    this.phone,
+    required this.role,
+    this.village,
+    this.district,
+    this.state,
+  });
+
+  factory AppProfile.fromJson(Map<String, dynamic> json) {
+    final roleStr = (json['role'] as String?) ?? 'shipper';
+    final role = roleStr == 'transporter' ? UserRole.porter : UserRole.requester;
+    return AppProfile(
+      id: json['id'] as String,
+      fullName: (json['full_name'] as String?) ?? '',
+      phone: json['phone'] as String?,
+      role: role,
+      village: json['village'] as String?,
+      district: json['district'] as String?,
+      state: json['state'] as String?,
+    );
+  }
+}
+
+class AuthController extends AsyncNotifier<AppProfile?> {
+  @override
+  Future<AppProfile?> build() async {
+    final client = ref.watch(supabaseClientProvider);
+    if (client == null) return null;
+    final session = client.auth.currentSession;
+    if (session == null) return null;
+    return _fetchProfile();
+  }
+
+  Future<AppProfile?> _fetchProfile() async {
+    try {
+      final api = ref.read(apiClientProvider);
+      final repo = ProfileApi(apiClient: api);
+      final data = await repo.getMe();
+      if (data == null) return null;
+      return AppProfile.fromJson(data);
+    } catch (_) {
+      rethrow;
+    }
+  }
+
+  Future<void> refreshProfile() async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(() => _fetchProfile());
+  }
+
+  Future<void> signUpWithEmail(String email, String password) async {
+    final client = ref.read(supabaseClientProvider);
+    if (client == null) throw Exception('Supabase not configured. Set SUPABASE_URL and SUPABASE_ANON_KEY.');
+    await client.auth.signUp(email: email, password: password);
+  }
+
+  Future<void> signInWithEmail(String email, String password) async {
+    final client = ref.read(supabaseClientProvider);
+    if (client == null) throw Exception('Supabase not configured. Set SUPABASE_URL and SUPABASE_ANON_KEY.');
+    await client.auth.signInWithPassword(email: email, password: password);
+    // After sign in, try to load profile
+    await refreshProfile();
+  }
+
+  Future<void> signOut() async {
+    final client = ref.read(supabaseClientProvider);
+    await client?.auth.signOut();
+    state = const AsyncData(null);
+  }
+
+  Future<AppProfile> createProfile({
+    required String fullName,
+    required UserRole role,
+    String? phone,
+    String? village,
+    String? district,
+    String? state,
+  }) async {
+    final api = ref.read(apiClientProvider);
+    final repo = ProfileApi(apiClient: api);
+    final roleStr = role == UserRole.porter ? 'transporter' : 'shipper';
+    final data = await repo.createProfile(
+      fullName: fullName,
+      phone: phone,
+      role: roleStr,
+      village: village,
+      district: district,
+      state: state,
+    );
+    final profile = AppProfile.fromJson(data);
+    state = AsyncData(profile);
+    return profile;
+  }
+}
+
+final authControllerProvider = AsyncNotifierProvider<AuthController, AppProfile?>(AuthController.new);

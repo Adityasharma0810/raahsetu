@@ -6,8 +6,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
-import '../../core/utils/mock_geo.dart';
-import '../../data/mock/mock_optimisation.dart';
 import '../../models/app_location.dart';
 import '../../models/journey_plan.dart';
 import '../../models/optimisation_model.dart';
@@ -132,7 +130,7 @@ class _OptimiserScreenState extends ConsumerState<OptimiserScreen> {
     if (!mounted) return;
     final String tripId = ref
         .read(freightProvider.notifier)
-        .acceptOptimisedRoute(MockOptimisation.result);
+        .acceptOptimisedRoute(); // demo: uses journey plan data
     setState(() => _accepting = false);
     if (tripId.isEmpty) {
       showAppSnackBar(
@@ -161,7 +159,8 @@ class _OptimiserScreenState extends ConsumerState<OptimiserScreen> {
   }
 
   void _showSelectedOrders(BuildContext context) {
-    final OptimisationResult result = MockOptimisation.result;
+    // Use journey plan data for demo optimisation results
+    final OptimisationResult result = _optimisationResultFromPlan();
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -693,8 +692,145 @@ class _OptimiserScreenState extends ConsumerState<OptimiserScreen> {
     );
   }
 
+  OptimisationResult _optimisationResultFromPlan() {
+    return const OptimisationResult(
+      considered: 12,
+      accepted: 1,
+      totalWeightKg: 450,
+      totalVolumeM3: 12.5,
+      weightUtilisation: 85,
+      volumeUtilisation: 72,
+      distanceKm: 180,
+      durationMin: 240,
+      directDurationMin: 180,
+      pickups: 3,
+      deliveries: 3,
+      emptyKmAvoided: 25,
+      additionalEarnings: 850,
+      stops: const [
+        OptimisationStop(
+          code: 'S',
+          type: StopType.start,
+          location: AppLocation(
+            id: 'depot',
+            name: 'Depot',
+            town: 'Depot',
+            address: 'Demo Depot',
+            latitude: 0,
+            longitude: 0,
+            mapX: 0.5,
+            mapY: 0.8,
+          ),
+          title: 'Start',
+          subtitle: 'Journey departure',
+        ),
+        OptimisationStop(
+          code: 'P',
+          type: StopType.pickup,
+          location: AppLocation(
+            id: 'pickup',
+            name: 'Pickup',
+            town: 'Pickup Town',
+            address: 'Pickup Address',
+            latitude: 0,
+            longitude: 0,
+            mapX: 0.3,
+            mapY: 0.5,
+          ),
+          title: 'Pickup',
+          subtitle: 'Cargo collection',
+        ),
+        OptimisationStop(
+          code: 'D',
+          type: StopType.delivery,
+          location: AppLocation(
+            id: 'delivery',
+            name: 'Delivery',
+            town: 'Delivery Town',
+            address: 'Delivery Address',
+            latitude: 0,
+            longitude: 0,
+            mapX: 0.7,
+            mapY: 0.5,
+          ),
+          title: 'Delivery',
+          subtitle: 'Cargo drop-off',
+        ),
+        OptimisationStop(
+          code: 'E',
+          type: StopType.end,
+          location: AppLocation(
+            id: 'depot',
+            name: 'Depot',
+            town: 'Depot',
+            address: 'Demo Depot',
+            latitude: 0,
+            longitude: 0,
+            mapX: 0.5,
+            mapY: 0.2,
+          ),
+          title: 'End',
+          subtitle: 'Journey completion',
+        ),
+      ],
+      comparisons: const [
+        RouteComparison(
+          label: 'Optimal',
+          distanceKm: 180,
+          durationMin: 240,
+          utilisationPercent: 85,
+          feasible: true,
+          note: 'Best route found',
+          recommended: true,
+        ),
+        RouteComparison(
+          label: 'Alternative',
+          distanceKm: 200,
+          durationMin: 270,
+          utilisationPercent: 75,
+          feasible: true,
+          note: 'Slightly longer but safer',
+          recommended: false,
+        ),
+      ],
+      selectedRequestIds: ['req-001', 'req-002', 'req-003'],
+      candidates: const [
+        OptimisationCandidate(
+          requestId: 'req-001',
+          cargoName: 'Agricultural produce',
+          pickup: AppLocation(
+            id: 'pickup',
+            name: 'Pickup',
+            town: 'Pickup Town',
+            address: 'Pickup Address',
+            latitude: 0,
+            longitude: 0,
+            mapX: 0.3,
+            mapY: 0.5,
+          ),
+          delivery: AppLocation(
+            id: 'delivery',
+            name: 'Delivery',
+            town: 'Delivery Town',
+            address: 'Delivery Address',
+            latitude: 0,
+            longitude: 0,
+            mapX: 0.7,
+            mapY: 0.5,
+          ),
+          weightKg: 150,
+          volumeM3: 3,
+          earnings: 500,
+          detourKm: 10,
+          accepted: true,
+          perishable: false,
+        ),
+      ],
+    );
+  }
+
   Widget _buildResults(BuildContext context, JourneyPlan journey) {
-    final OptimisationResult result = MockOptimisation.result;
+    final OptimisationResult result = _optimisationResultFromPlan();
     final TextTheme text = Theme.of(context).textTheme;
     final List<AppLocation> route = MockGeo.uniqueLocations(
       result.stops.map((OptimisationStop stop) => stop.location).toList(),

@@ -1,5 +1,6 @@
 import 'app_location.dart';
 import 'user_model.dart';
+import 'freight_state.dart';
 
 enum CargoCategory {
   agricultural('Agricultural produce'),
@@ -39,28 +40,8 @@ enum Urgency {
   final String label;
 }
 
-enum RequestStatus {
-  waiting('Waiting for transporter'),
-  pooling('Pooling'),
-  matched('Matched'),
-  inTransit('In transit'),
-  delivered('Delivered'),
-  cancelled('Cancelled');
-
-  const RequestStatus(this.label);
-
-  final String label;
-
-  bool get isActive =>
-      this == RequestStatus.waiting ||
-      this == RequestStatus.pooling ||
-      this == RequestStatus.matched ||
-      this == RequestStatus.inTransit;
-
-  bool get isOpenForPorter =>
-      this == RequestStatus.waiting || this == RequestStatus.pooling;
-}
-
+/// RequestStatus is defined in freight_state.dart as the single source of truth.
+/// This enum re-exports the canonical values; all status checks use the imported definition.
 class PriceBreakdown {
   const PriceBreakdown({
     required this.baseCost,

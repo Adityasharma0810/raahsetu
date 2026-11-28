@@ -6,6 +6,16 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app/router.dart';
 import 'app/theme.dart';
 
+/// Global key for ScaffoldMessenger to show snackbars anywhere in the app.
+final _scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
+
+/// Checks whether the current Supabase session is valid.
+/// Used by GoRouter's [redirect] to enforce auth guards.
+bool _isUserAuthenticated() {
+  final session = Supabase.instance.client.auth.currentSession;
+  return session != null;
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations(<DeviceOrientation>[
@@ -28,11 +38,14 @@ class RaahSetuApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
+      key: _scaffoldMessengerKey,
       title: 'RaahSetu',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       themeMode: ThemeMode.light,
-      routerConfig: appRouter,
+      routerConfig: appRouter(
+        on401: () => Supabase.instance.client.auth.signOut(),
+      ),
     );
   }
 }

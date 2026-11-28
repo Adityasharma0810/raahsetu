@@ -5,8 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/utils/formatters.dart';
-import '../../core/utils/mock_geo.dart';
-import '../../data/mock/mock_journey.dart';
+import '../../core/utils/locations.dart';
 import '../../models/app_location.dart';
 import '../../models/journey_plan.dart';
 import '../../models/vehicle_model.dart';
@@ -206,18 +205,18 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
   }
 
   void _reset() {
-    final JourneyPlan plan = MockJourney.plan;
+    // Reset to the default demo corridor (Tumakuru ↔ Nelamangala)
     setState(() {
-      _from = plan.from;
-      _to = plan.to;
-      _departure = plan.departure;
-      _vehicleType = plan.vehicleType;
-      _registration.text = plan.registrationNumber;
-      _capacityKg.text = plan.capacityKg.round().toString();
-      _capacityM3.text = plan.capacityM3.toStringAsFixed(1);
-      _fuelType = plan.fuelType;
+      _from = Locations.tumakuru;
+      _to = Locations.nelamangala;
+      _departure = DateTime.now();
+      _vehicleType = VehicleType.miniTruck;
+      _registration.text = 'KA-01-1234';
+      _capacityKg.text = '5000';
+      _capacityM3.text = '10.0';
+      _fuelType = 'Diesel';
       _routePreference = 'Fastest route';
-      _maxDetour = plan.maxDetourKm.toDouble();
+      _maxDetour = 25;
     });
     showAppSnackBar(context, 'Journey form reset to the demo corridor.');
   }
