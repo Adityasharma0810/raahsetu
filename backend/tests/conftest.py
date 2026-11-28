@@ -65,8 +65,13 @@ def enable_dev_auth(monkeypatch):
 # ---------------------------------------------------------------------------
 
 @pytest.fixture
-def client():
-    """Return a TestClient for the FastAPI app."""
+def client(disable_dev_auth):
+    """Return a TestClient for the FastAPI app.
+
+    Declares ``disable_dev_auth`` as a parameter so pytest guarantees the
+    monkeypatch fires before ``TestClient(app)`` is constructed.  This ensures
+    authenticated-route tests always see ``AUTH_DEV_MODE=False`` by default.
+    """
     with TestClient(app) as c:
         yield c
 
