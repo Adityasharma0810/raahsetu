@@ -120,7 +120,7 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
 
   Map<String, dynamic> _tripDtoToMap(TripDto dto) => {
         'id': dto.id,
-        'porter_id': dto.porterId,
+        'vehicle_id': dto.vehicleId,
         'optimization_run_id': null,
         'status': dto.status,
         'description': null,
@@ -143,6 +143,7 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
 
   /// Reload all data from the backend and update state.
   Future<void> refresh() async {
+    if (state is AsyncLoading<FreightState>) return; // prevent concurrent refreshes
     state = const AsyncLoading();
     state = await AsyncValue.guard(_loadInitialState);
   }

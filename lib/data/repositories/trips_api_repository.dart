@@ -4,8 +4,7 @@ import '../../core/api/api_client.dart';
 
 class TripDto {
   final String id;
-  final String porterId;
-  final String? vehicleId;
+  final String vehicleId;
   final String status;
   final double? totalDistanceKm;
   final double? estimatedDurationHours;
@@ -21,8 +20,7 @@ class TripDto {
 
   TripDto({
     required this.id,
-    required this.porterId,
-    this.vehicleId,
+    required this.vehicleId,
     required this.status,
     this.totalDistanceKm,
     this.estimatedDurationHours,
@@ -40,9 +38,8 @@ class TripDto {
   factory TripDto.fromJson(Map<String, dynamic> json) {
     return TripDto(
       id: json['id'] as String,
-      porterId: json['porter_id'] as String,
-      vehicleId: json['vehicle_id'] as String?,
-      status: json['status'] as String,
+      vehicleId: json['vehicle_id'] as String,
+      status: json['status'] as String? ?? 'proposed',
       totalDistanceKm: json['total_distance_km'] != null
           ? (json['total_distance_km'] as num).toDouble()
           : null,

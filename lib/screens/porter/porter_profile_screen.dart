@@ -23,7 +23,7 @@ class PorterProfileScreen extends ConsumerWidget {
     final int activeCount = trips
         .where(
           (TripModel t) =>
-              t.status == 'started' ||
+              t.status == 'in_transit' ||
               t.status == 'accepted' ||
               t.status == 'proposed',
         )
