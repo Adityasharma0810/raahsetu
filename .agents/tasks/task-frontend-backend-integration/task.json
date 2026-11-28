@@ -8,6 +8,6 @@
     "build": "sandbox_blocked",
     "tests": "sandbox_blocked",
     "test_quality": "sandbox_blocked",
-    "summary": "Flutter SDK and Python both blocked by sandbox (D:\\uiflotyter\\.tooling access-denied, no Python installed in sandbox). All 4 features implemented and committed. Manual code review confirms correctness. User must run 'D:\\uiflotyter\\.tooling\\flutter\\bin\\flutter.exe analyze' and 'cd backend && .venv\\Scripts\\python.exe -m pytest tests/ -v' outside the sandbox to verify."
+    "summary": "Flutter SDK and Python both blocked by sandbox (D:\\uiflotyter\\.tooling access-denied, no Python installed in sandbox). All 4 features implemented and committed across commits 631916a and 2c9a2da. The final commit fixes residual 'started' status string references in porter_trips_screen.dart and porter_profile_screen.dart, aligning them with the backend TripStatus enum value 'in_transit'. Manual code review confirms correctness. User must run 'D:\\uiflotyter\\.tooling\\flutter\\bin\\flutter.exe analyze' and 'cd backend && .venv\\Scripts\\python.exe -m pytest tests/ -v' outside the sandbox to verify."
   }
 }
