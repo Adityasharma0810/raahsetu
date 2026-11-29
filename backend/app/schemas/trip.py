@@ -3,9 +3,18 @@ from decimal import Decimal
 from typing import Optional
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.enums import AssignmentStatus, StopType, TripStatus
+from app.schemas.vehicle import VehicleResponse
+
+
+class TripCreate(BaseModel):
+    vehicle_id: UUID
+    shipment_ids: list[UUID] = Field(min_length=1, max_length=25)
+    total_distance_km: Decimal | None = Field(default=None, ge=0)
+    estimated_duration_hours: Decimal | None = Field(default=None, gt=0)
+    estimated_total_cost: Decimal | None = Field(default=None, ge=0)
 
 
 class TripStopResponse(BaseModel):
@@ -54,3 +63,6 @@ class TripResponse(BaseModel):
     completed_at: Optional[datetime] = None
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
+    trip_orders: list[TripOrderResponse] = []
+    trip_stops: list[TripStopResponse] = []
+    vehicle: Optional[VehicleResponse] = None

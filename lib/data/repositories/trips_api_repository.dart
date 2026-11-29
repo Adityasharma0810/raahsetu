@@ -17,6 +17,9 @@ class TripDto {
   final String? completedAt;
   final String? createdAt;
   final String? updatedAt;
+  final List<Map<String, dynamic>> stops;
+  final List<Map<String, dynamic>> orders;
+  final Map<String, dynamic>? vehicle;
 
   TripDto({
     required this.id,
@@ -33,6 +36,9 @@ class TripDto {
     this.completedAt,
     this.createdAt,
     this.updatedAt,
+    this.stops = const <Map<String, dynamic>>[],
+    this.orders = const <Map<String, dynamic>>[],
+    this.vehicle,
   });
 
   factory TripDto.fromJson(Map<String, dynamic> json) {
@@ -61,6 +67,11 @@ class TripDto {
       completedAt: json['completed_at'] as String?,
       createdAt: json['created_at'] as String?,
       updatedAt: json['updated_at'] as String?,
+      stops: (json['trip_stops'] as List<dynamic>? ?? const <dynamic>[])
+          .cast<Map<String, dynamic>>(),
+      orders: (json['trip_orders'] as List<dynamic>? ?? const <dynamic>[])
+          .cast<Map<String, dynamic>>(),
+      vehicle: json['vehicle'] as Map<String, dynamic>?,
     );
   }
 }
@@ -93,6 +104,22 @@ class TripsApiRepository {
       return TripDto.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
     }
     throw Exception('Failed to get trip $id: ${res.statusCode} ${res.body}');
+  }
+
+  Future<TripDto> createTrip(Map<String, dynamic> payload) async {
+    final res = await apiClient.post('/api/trips', body: payload);
+    if (res.statusCode >= 200 && res.statusCode < 300) {
+      return TripDto.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
+    }
+    throw Exception('Failed to create trip: ${res.statusCode} ${res.body}');
+  }
+
+  Future<TripDto> cancelTrip(String id) async {
+    final res = await apiClient.patch('/api/trips/$id/cancel');
+    if (res.statusCode >= 200 && res.statusCode < 300) {
+      return TripDto.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
+    }
+    throw Exception('Failed to cancel trip: ${res.statusCode} ${res.body}');
   }
 
   /// PATCH /api/trips/{id}/accept

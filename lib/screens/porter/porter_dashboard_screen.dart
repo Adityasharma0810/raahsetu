@@ -9,6 +9,7 @@ import '../../models/freight_state.dart';
 import '../../providers/freight_provider.dart';
 import '../../providers/porter_provider.dart';
 import '../../widgets/common.dart';
+import '../../widgets/pickers.dart';
 
 class PorterDashboardScreen extends ConsumerWidget {
   const PorterDashboardScreen({super.key});
@@ -17,6 +18,7 @@ class PorterDashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final List<ShipmentModel> availableLoads =
         ref.watch(porterAvailableLoadsProvider);
+    final freight = ref.watch(freightProvider);
     final List<TripModel> upcomingTrips =
         ref.watch(porterUpcomingTripsProvider);
     final ({
@@ -31,15 +33,26 @@ class PorterDashboardScreen extends ConsumerWidget {
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async {
-            await ref.read(freightProvider.notifier).refresh();
-            if (context.mounted) {
-              showAppSnackBar(context, 'Porter dashboard refreshed.');
+            try {
+              await ref.read(freightProvider.notifier).refresh();
+              if (context.mounted) showAppSnackBar(context, 'Dashboard refreshed.');
+            } catch (error) {
+              if (context.mounted) showAppSnackBar(context, 'Refresh failed: $error');
             }
           },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: AppSpacing.screen,
             children: <Widget>[
+              if (freight.hasError) ...<Widget>[
+                InfoBanner(
+                  title: 'Live data unavailable',
+                  message: '${freight.error}',
+                  tone: BannerTone.error,
+                  icon: Icons.cloud_off_outlined,
+                ),
+                const SizedBox(height: 12),
+              ],
               Row(
                 children: <Widget>[
                   Expanded(
@@ -233,10 +246,14 @@ class PorterDashboardScreen extends ConsumerWidget {
     );
     if (!confirmed || !context.mounted) return;
 
-    // TODO: Call backend to accept shipment and create trip
-    if (!context.mounted) return;
-    showAppSnackBar(context, 'Shipment accepted. Trip creation in progress.');
-    await ref.read(freightProvider.notifier).refresh();
+    try {
+      final tripId = await ref.read(freightProvider.notifier).acceptOpportunity(load.id);
+      if (!context.mounted) return;
+      showAppSnackBar(context, 'Shipment accepted.');
+      context.push('/porter/trips/$tripId');
+    } catch (error) {
+      if (context.mounted) showAppSnackBar(context, 'Could not accept shipment: $error');
+    }
   }
 }
 

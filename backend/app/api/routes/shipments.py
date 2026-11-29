@@ -9,6 +9,7 @@ from app.api.deps import get_current_profile
 from app.db.database import get_db
 from app.models.enums import AssignmentStatus, ShipmentStatus
 from app.models.profile import Profile, ShipperProfile
+from app.models.supporting import CancellationRecord
 from app.models.shipment import Shipment
 from app.models.trip import TripOrder
 from app.schemas.shipment import ShipmentCreate, ShipmentResponse, ShipmentUpdate
@@ -87,6 +88,14 @@ def list_shipments(
     stmt = select(Shipment)
     if current_profile.role.value == "shipper":
         stmt = stmt.where(Shipment.shipper_id == current_profile.id)
+    elif current_profile.role.value == "transporter":
+        active_assignment = select(TripOrder.id).where(
+            TripOrder.shipment_id == Shipment.id,
+            TripOrder.assignment_status.in_(
+                {AssignmentStatus.proposed, AssignmentStatus.accepted, AssignmentStatus.in_transit}
+            ),
+        ).exists()
+        stmt = stmt.where(Shipment.status == ShipmentStatus.pending, ~active_assignment)
     elif current_profile.role.value != "admin":
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed to list shipments.")
     if status_filter is not None:
@@ -172,3 +181,31 @@ def delete_shipment(
     db.delete(shipment)
     db.commit()
     return None
+
+
+@router.patch("/{shipment_id}/cancel", response_model=ShipmentResponse)
+def cancel_shipment(
+    shipment_id: UUID,
+    db: Session = Depends(get_db),
+    current_profile: Profile = Depends(get_current_profile),
+):
+    _require_shipper_profile(db, current_profile)
+    shipment = db.get(Shipment, shipment_id)
+    if shipment is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Shipment not found.")
+    if shipment.shipper_id != current_profile.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed to cancel this shipment.")
+    if shipment.status in {ShipmentStatus.cancelled, ShipmentStatus.delivered, ShipmentStatus.in_transit}:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Shipment cannot be cancelled in its current state.")
+    if _has_active_trip_assignment(db, shipment.id):
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Reject or cancel its trip before cancelling this shipment.")
+    shipment.status = ShipmentStatus.cancelled
+    db.add(CancellationRecord(
+        shipment_id=shipment.id,
+        cancelled_by=current_profile.id,
+        cancellation_type="shipment_cancel",
+        reason=None,
+    ))
+    db.commit()
+    db.refresh(shipment)
+    return shipment

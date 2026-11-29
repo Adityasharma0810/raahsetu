@@ -7,8 +7,8 @@ import '../../core/utils/formatters.dart';
 import '../../core/utils/mock_geo.dart';
 import '../../core/utils/locations.dart';
 import '../../models/app_location.dart';
+import '../../models/freight_state.dart';
 import '../../models/return_load_model.dart';
-import '../../models/trip_model.dart';
 import '../../providers/freight_provider.dart';
 import '../../providers/porter_provider.dart';
 import '../../widgets/common.dart';
@@ -29,14 +29,10 @@ class _FindReturnCargoButtonState extends State<_FindReturnCargoButton> {
   bool _searching = false;
 
   Future<void> _search() async {
-    setState(() => _searching = true);
-    await simulateDelay(duration: const Duration(milliseconds: 1100));
-    if (!mounted) return;
-    setState(() => _searching = false);
     showAppSnackBar(
       context,
-      '3 promising return loads found on ${widget.corridor}.',
-      icon: Icons.radar_rounded,
+      'Return-load matching is not connected to live shipment data.',
+      icon: Icons.info_outline_rounded,
     );
   }
 
@@ -73,7 +69,7 @@ class ReturnLoadsScreen extends ConsumerWidget {
     if (!accepted) {
       showAppSnackBar(
         context,
-        '${load.cargoName} is already attached.',
+        'Return-load matching is not enabled on the backend.',
         icon: Icons.info_outline_rounded,
       );
       return;
@@ -100,14 +96,14 @@ class ReturnLoadsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final List<ReturnLoad> all = ref.watch(returnLoadsProvider);
     final List<ReturnLoad> accepted = ref.watch(acceptedReturnLoadsProvider);
-    final Trip? trip = ref.watch(activeTripProvider);
+    final TripModel? trip = ref.watch(activeTripProvider);
     final double projected = ref.watch(projectedTourEarningsProvider);
     final TextTheme text = Theme.of(context).textTheme;
     final List<AppLocation> route = MockGeo.uniqueLocations(<AppLocation>[
-      trip?.end ?? Locations.hoskote,
-      trip?.start ?? Locations.tumakuru,
+      Locations.hoskote,
+      Locations.tumakuru,
     ]);
-    final double baseEarnings = trip?.expectedEarnings ?? 0;
+    final double baseEarnings = trip?.estimatedTotalCost ?? 0;
 
     return Scaffold(
       appBar: AppBar(

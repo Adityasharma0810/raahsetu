@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../models/user_model.dart';
+import '../../providers/app_providers.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/app_logo.dart';
 
@@ -20,6 +21,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final _phoneCtrl = TextEditingController();
   bool _loading = false;
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _role = ref.read(roleProvider);
+  }
 
   @override
   void dispose() {

@@ -92,4 +92,26 @@ class ShipmentsApiRepository {
     }
     throw Exception('Failed to create shipment: ${res.statusCode} ${res.body}');
   }
+
+  Future<ShipmentDto> updateShipment(String id, Map<String, dynamic> payload) async {
+    final res = await apiClient.patch('/api/shipments/$id', body: payload);
+    if (res.statusCode >= 200 && res.statusCode < 300) {
+      return ShipmentDto.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
+    }
+    throw Exception('Failed to update shipment: ${res.statusCode} ${res.body}');
+  }
+
+  Future<void> deleteShipment(String id) async {
+    final res = await apiClient.delete('/api/shipments/$id');
+    if (res.statusCode >= 200 && res.statusCode < 300) return;
+    throw Exception('Failed to delete shipment: ${res.statusCode} ${res.body}');
+  }
+
+  Future<ShipmentDto> cancelShipment(String id) async {
+    final res = await apiClient.patch('/api/shipments/$id/cancel');
+    if (res.statusCode >= 200 && res.statusCode < 300) {
+      return ShipmentDto.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
+    }
+    throw Exception('Failed to cancel shipment: ${res.statusCode} ${res.body}');
+  }
 }

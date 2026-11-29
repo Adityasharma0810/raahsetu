@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/utils/locations.dart';
 import '../models/app_location.dart';
+import '../models/freight_request_model.dart';
 import '../models/freight_state.dart';
 import '../models/journey_plan.dart';
 import '../models/notification_model.dart';
@@ -11,6 +12,7 @@ import '../models/trip_model.dart';
 import '../models/user_model.dart';
 import '../models/vehicle_model.dart';
 import '../providers/freight_provider.dart';
+import 'auth_provider.dart';
 
 T? _firstOrNull<T>(Iterable<T> items) {
   final Iterator<T> iterator = items.iterator;
@@ -49,15 +51,56 @@ final StateProvider<JourneyPlan> journeyPlanProvider =
 /// The current porter as a [UserModel] placeholder until the backend
 /// profile endpoint is wired into the porter UI.
 final Provider<UserModel> currentPorterProvider = Provider<UserModel>(
-  (Ref ref) => UserModel(
+  (Ref ref) {
+    final profile = ref.watch(authControllerProvider).valueOrNull;
+    final location = profile?.baseLatitude != null && profile?.baseLongitude != null
+        ? AppLocation.fromCoordinates(
+            name: profile!.baseLocationName ?? '',
+            lat: profile.baseLatitude!,
+            lng: profile.baseLongitude!,
+          )
+        : null;
+    final name = profile?.fullName ?? '';
+    return UserModel(
+      id: profile?.id ?? '',
+      name: name,
+      businessName: profile?.businessName ?? '',
+      category: UserCategory.other,
+      phone: profile?.phone ?? '',
+      location: location,
+      initials: name.isEmpty ? '' : name[0].toUpperCase(),
+      role: UserRole.porter,
+    );
+  },
+);
+
+/// A [DemoPorterModel] instance with placeholder values for the edit-profile
+/// screen until a real porter backend profile is available.
+final Provider<DemoPorterModel> demoPorterProvider = Provider<DemoPorterModel>(
+  (Ref ref) => DemoPorterModel(
     id: 'porter',
     name: 'Porter',
-    businessName: 'Porter',
-    category: UserCategory.other,
     phone: '',
-    location: Locations.bengaluru,
+    vehicle: const DemoVehicleModel(
+      id: 'v1',
+      registrationNumber: 'KA-01-1234',
+      type: VehicleType.miniTruck,
+      capacityKg: 5000,
+      capacityM3: 10,
+      dimensions: '5m x 2m x 2m',
+      fuelType: 'Diesel',
+      bodyType: 'Closed',
+    ),
+    currentLocation: Locations.bengaluru,
+    rating: 4.5,
+    completedTrips: 0,
+    etaMinutes: 0,
+    availableSpaceKg: 5000,
+    corridors: const <String>[],
+    acceptedCargo: const <CargoCategory>[],
+    experienceYears: 0,
+    totalEarnings: 0,
     initials: 'P',
-    role: UserRole.porter,
   ),
 );
 
@@ -69,12 +112,37 @@ final Provider<List<PorterModel>> nearbyPortersProvider =
 /// Convert an API [TripModel] into the rich demo [Trip] used by the
 /// porter trip screens.
 Trip tripFromApi(TripModel model) {
+  final List<TripStop> stops = model.stops.map((raw) {
+    final stopType = raw['stop_type'] == 'delivery'
+        ? StopType.delivery
+        : StopType.pickup;
+    final location = AppLocation.fromCoordinates(
+      name: raw['location_name'] as String? ?? '',
+      lat: (raw['latitude'] as num?)?.toDouble() ?? 0,
+      lng: (raw['longitude'] as num?)?.toDouble() ?? 0,
+    );
+    return TripStop(
+      id: raw['id'] as String? ?? '',
+      sequence: raw['stop_sequence'] as int? ?? 0,
+      type: stopType,
+      location: location,
+      label: location.shortLabel,
+      requestId: raw['shipment_id'] as String?,
+      scheduledAt: DateTime.tryParse(raw['planned_arrival'] as String? ?? ''),
+      completed: raw['completed'] as bool? ?? false,
+    );
+  }).toList()..sort((a, b) => a.sequence.compareTo(b.sequence));
+  final locationFallback = AppLocation.fromCoordinates(name: '', lat: 0, lng: 0);
+  final vehicle = model.vehicle ?? const <String, dynamic>{};
   return Trip(
     id: model.id,
     porterId: model.vehicleId,
-    start: Locations.tumakuru,
-    end: Locations.nelamangala,
-    requestIds: <String>[],
+    start: stops.isEmpty ? locationFallback : stops.first.location,
+    end: stops.isEmpty ? locationFallback : stops.last.location,
+    requestIds: model.orders
+        .map((order) => order['shipment_id'] as String? ?? '')
+        .where((id) => id.isNotEmpty)
+        .toList(),
     totalWeightKg: model.totalCargoKg ?? 0,
     totalVolumeM3: 0,
     distanceKm: model.distanceKm ?? 0,
@@ -90,26 +158,11 @@ Trip tripFromApi(TripModel model) {
       _ => TripStatus.upcoming,
     },
     departure: DateTime.tryParse(model.proposedAt ?? '') ?? DateTime.now(),
-    stops: <TripStop>[
-      TripStop(
-        id: '${model.id}-S1',
-        sequence: 1,
-        type: StopType.start,
-        location: Locations.tumakuru,
-        label: 'Start',
-      ),
-      TripStop(
-        id: '${model.id}-S2',
-        sequence: 2,
-        type: StopType.end,
-        location: Locations.nelamangala,
-        label: 'End',
-      ),
-    ],
-    vehicleLabel: 'Mini truck',
-    vehicleNumber: 'KA-01-1234',
-    capacityKg: 5000,
-    capacityM3: 10,
+    stops: stops,
+    vehicleLabel: vehicle['vehicle_type'] as String? ?? 'Vehicle',
+    vehicleNumber: vehicle['vehicle_name'] as String? ?? '',
+    capacityKg: (vehicle['capacity_kg'] as num?)?.toDouble() ?? 0,
+    capacityM3: (vehicle['capacity_m3'] as num?)?.toDouble() ?? 0,
     notes: model.description ?? '',
   );
 }
@@ -238,7 +291,8 @@ final Provider<double> projectedTourEarningsProvider = Provider<double>(
 
 final Provider<bool> porterAvailabilityProvider = Provider<bool>(
   (Ref ref) {
-    // Default to true until backend profile endpoint is available
-    return true;
+    return _freightStateSync(ref).vehicles.any(
+          (ApiVehicleModel vehicle) => vehicle.status == 'available',
+        );
   },
 );

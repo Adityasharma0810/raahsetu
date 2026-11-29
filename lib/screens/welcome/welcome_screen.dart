@@ -24,11 +24,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
 
   void _continue() {
     ref.read(roleProvider.notifier).setRole(_selected);
-    if (_selected == UserRole.requester) {
-      context.go('/requester/home');
-    } else {
-      context.go('/porter/home');
-    }
+    context.go('/login');
   }
 
   @override
@@ -61,7 +57,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                           ),
                         ),
                         child: Text(
-                          'DEMO',
+                          'ACCOUNT REQUIRED',
                           style: text.labelSmall?.copyWith(
                             color: AppColors.primary,
                             fontWeight: FontWeight.w800,
@@ -262,14 +258,9 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                   const SizedBox(height: 6),
                   Center(
                     child: TextButton.icon(
-                      onPressed: () {
-                        ref
-                            .read(roleProvider.notifier)
-                            .setRole(UserRole.requester);
-                        context.go('/requester/home');
-                      },
+                      onPressed: () => context.go('/login'),
                       icon: const Icon(Icons.play_circle_outline_rounded, size: 16),
-                      label: const Text('Explore demo'),
+                      label: const Text('Sign in to continue'),
                       style: TextButton.styleFrom(
                         foregroundColor: AppColors.textSecondary,
                         textStyle: text.labelMedium,

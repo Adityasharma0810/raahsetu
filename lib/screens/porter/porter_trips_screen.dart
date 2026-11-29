@@ -47,12 +47,10 @@ class _PorterTripsScreenState extends ConsumerState<PorterTripsScreen> {
   _TripFilter _filter = _TripFilter.all;
 
   void _selfHeal(TripModel trip) {
-    // selfHealTrip returns dynamic null placeholder - show feedback
-    ref.read(freightProvider.notifier).selfHealTrip(trip.id);
     showAppSnackBar(
       context,
-      'Self-heal requested for ${trip.id}.',
-      icon: Icons.healing_rounded,
+      'Route optimization is not connected to a live routing service.',
+      icon: Icons.info_outline_rounded,
     );
   }
 

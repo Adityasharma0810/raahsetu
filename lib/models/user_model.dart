@@ -23,7 +23,7 @@ class UserModel {
     required this.businessName,
     required this.category,
     required this.phone,
-    required this.location,
+    this.location,
     required this.initials,
     this.role = UserRole.requester,
   });
@@ -33,7 +33,7 @@ class UserModel {
   final String businessName;
   final UserCategory category;
   final String phone;
-  final AppLocation location;
+  final AppLocation? location;
   final String initials;
   final UserRole role;
 

@@ -8,6 +8,9 @@ class VehicleDto {
   final String? vehicleName;
   final String vehicleType;
   final double capacityKg;
+  final double? capacityM3;
+  final String? fuelType;
+  final String? dimensions;
   final String? status;
   final String? currentLocationName;
   final double? currentLatitude;
@@ -26,6 +29,9 @@ class VehicleDto {
     this.vehicleName,
     required this.vehicleType,
     required this.capacityKg,
+    this.capacityM3,
+    this.fuelType,
+    this.dimensions,
     this.status,
     this.currentLocationName,
     this.currentLatitude,
@@ -46,6 +52,9 @@ class VehicleDto {
       vehicleName: json['vehicle_name'] as String?,
       vehicleType: json['vehicle_type'] as String,
       capacityKg: (json['capacity_kg'] as num).toDouble(),
+      capacityM3: (json['capacity_m3'] as num?)?.toDouble(),
+      fuelType: json['fuel_type'] as String?,
+      dimensions: json['dimensions'] as String?,
       status: json['status'] as String?,
       currentLocationName: json['current_location_name'] as String?,
       currentLatitude: json['current_latitude'] != null ? (json['current_latitude'] as num).toDouble() : null,
@@ -80,5 +89,19 @@ class VehiclesApiRepository {
       return VehicleDto.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
     }
     throw Exception('Failed to create vehicle: ${res.statusCode} ${res.body}');
+  }
+
+  Future<VehicleDto> updateVehicle(String id, Map<String, dynamic> payload) async {
+    final res = await apiClient.patch('/api/vehicles/$id', body: payload);
+    if (res.statusCode >= 200 && res.statusCode < 300) {
+      return VehicleDto.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
+    }
+    throw Exception('Failed to update vehicle: ${res.statusCode} ${res.body}');
+  }
+
+  Future<void> deleteVehicle(String id) async {
+    final res = await apiClient.delete('/api/vehicles/$id');
+    if (res.statusCode >= 200 && res.statusCode < 300) return;
+    throw Exception('Failed to delete vehicle: ${res.statusCode} ${res.body}');
   }
 }

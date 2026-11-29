@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../models/freight_state.dart';
+import '../../models/freight_request_model.dart';
 import '../../models/porter_model.dart';
 import '../../providers/freight_provider.dart';
 import '../../providers/porter_provider.dart';

@@ -6,6 +6,7 @@ import '../models/freight_state.dart';
 import '../models/notification_model.dart';
 import '../models/user_model.dart';
 import '../providers/freight_provider.dart';
+import 'auth_provider.dart';
 
 /// Returns the current FreightState synchronously, or a default empty state
 /// while the async provider is loading.
@@ -13,26 +14,27 @@ FreightState _freightStateSync(Ref ref) {
   return ref.watch(freightProvider).valueOrNull ?? const FreightState();
 }
 
-/// A placeholder UserModel returned when no authenticated user data is
-/// available from the API yet.
-UserModel _placeholderUser(String? id) => UserModel(
-      id: id ?? 'guest',
-      name: 'User',
-      businessName: '',
-      category: UserCategory.other,
-      phone: '',
-      location: Locations.bengaluru,
-      initials: 'U',
-    );
-
 final Provider<UserModel> currentRequesterProvider = Provider<UserModel>(
   (Ref ref) {
-    final FreightState state = _freightStateSync(ref);
-    if (state.currentRequesterId != null) {
-      final UserModel? found = state.userById(state.currentRequesterId!);
-      if (found != null) return found;
-    }
-    return _placeholderUser(state.currentRequesterId);
+    final profile = ref.watch(authControllerProvider).valueOrNull;
+    final category = UserCategory.values.where((item) => item.name == profile?.category).firstOrNull;
+    final location = profile?.baseLatitude != null && profile?.baseLongitude != null
+        ? AppLocation.fromCoordinates(
+            name: profile!.baseLocationName ?? '',
+            lat: profile.baseLatitude!,
+            lng: profile.baseLongitude!,
+          )
+        : null;
+    return UserModel(
+      id: profile?.id ?? '',
+      name: profile?.fullName ?? '',
+      businessName: profile?.businessName ?? '',
+      category: category ?? UserCategory.other,
+      phone: profile?.phone ?? '',
+      location: location,
+      initials: (profile?.fullName ?? '').isEmpty ? '' : profile!.fullName[0].toUpperCase(),
+      role: UserRole.requester,
+    );
   },
 );
 

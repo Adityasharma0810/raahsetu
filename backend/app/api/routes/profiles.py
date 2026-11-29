@@ -6,8 +6,8 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_profile, get_current_user_id
 from app.db.database import get_db
-from app.models.profile import Profile
-from app.schemas.profile import ProfileCreate, ProfileResponse
+from app.models.profile import Profile, ShipperProfile, TransporterProfile
+from app.schemas.profile import ProfileCreate, ProfileResponse, ProfileUpdate
 
 router = APIRouter(prefix="/api/profiles", tags=["profiles"])
 
@@ -15,6 +15,24 @@ router = APIRouter(prefix="/api/profiles", tags=["profiles"])
 @router.get("/me", response_model=ProfileResponse)
 def get_my_profile(current_profile: Profile = Depends(get_current_profile)):
     """Get the currently authenticated profile."""
+    return current_profile
+
+
+@router.patch("/me", response_model=ProfileResponse)
+def update_my_profile(
+    payload: ProfileUpdate,
+    db: Session = Depends(get_db),
+    current_profile: Profile = Depends(get_current_profile),
+):
+    changes = payload.model_dump(exclude_unset=True)
+    for field, value in changes.items():
+        setattr(current_profile, field, value)
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Phone number is already in use.") from exc
+    db.refresh(current_profile)
     return current_profile
 
 
@@ -52,6 +70,11 @@ def create_profile(
     profile = Profile(
         id=user_id,
         full_name=payload.full_name,
+        business_name=payload.business_name,
+        category=payload.category,
+        base_location_name=payload.base_location_name,
+        base_latitude=payload.base_latitude,
+        base_longitude=payload.base_longitude,
         phone=payload.phone,
         role=payload.role,
         village=payload.village,
@@ -59,6 +82,10 @@ def create_profile(
         state=payload.state,
     )
     db.add(profile)
+    if payload.role.value == "shipper":
+        db.add(ShipperProfile(id=user_id))
+    elif payload.role.value == "transporter":
+        db.add(TransporterProfile(id=user_id))
     try:
         db.commit()
     except IntegrityError as exc:

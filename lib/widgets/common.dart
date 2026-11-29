@@ -4,6 +4,7 @@ import '../core/constants/app_colors.dart';
 import '../core/constants/app_spacing.dart';
 import '../core/utils/formatters.dart';
 import '../models/freight_request_model.dart';
+import '../models/freight_state.dart';
 import '../models/notification_model.dart';
 
 enum BannerTone { info, success, warning, error, neutral }

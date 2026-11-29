@@ -68,9 +68,7 @@ class FreightState {
   /// Get available loads for the current porter
   List<ShipmentModel> get availableLoads {
     return shipments
-        .where((ShipmentModel s) =>
-            s.statusEnum == ShipmentStatus.proposed ||
-            s.statusEnum == ShipmentStatus.pending)
+        .where((ShipmentModel s) => s.statusEnum == ShipmentStatus.pending)
         .toList();
   }
 
@@ -264,6 +262,9 @@ class ApiVehicleModel {
   final String? vehicleName;
   final String vehicleType;
   final double capacityKg;
+  final double? capacityM3;
+  final String? fuelType;
+  final String? dimensions;
   final String? status;
   final String? currentLocationName;
   final double? currentLatitude;
@@ -282,6 +283,9 @@ class ApiVehicleModel {
     this.vehicleName,
     required this.vehicleType,
     required this.capacityKg,
+    this.capacityM3,
+    this.fuelType,
+    this.dimensions,
     this.status,
     this.currentLocationName,
     this.currentLatitude,
@@ -302,6 +306,9 @@ class ApiVehicleModel {
       vehicleName: json['vehicle_name'] as String?,
       vehicleType: json['vehicle_type'] as String,
       capacityKg: (json['capacity_kg'] as num).toDouble(),
+      capacityM3: (json['capacity_m3'] as num?)?.toDouble(),
+      fuelType: json['fuel_type'] as String?,
+      dimensions: json['dimensions'] as String?,
       status: json['status'] as String?,
       currentLocationName: json['current_location_name'] as String?,
       currentLatitude: json['current_latitude'] != null
@@ -345,6 +352,9 @@ class TripModel {
   final String? completedAt;
   final String? createdAt;
   final String? updatedAt;
+  final List<Map<String, dynamic>> stops;
+  final List<Map<String, dynamic>> orders;
+  final Map<String, dynamic>? vehicle;
 
   TripModel({
     required this.id,
@@ -363,6 +373,9 @@ class TripModel {
     this.completedAt,
     this.createdAt,
     this.updatedAt,
+    this.stops = const <Map<String, dynamic>>[],
+    this.orders = const <Map<String, dynamic>>[],
+    this.vehicle,
   });
 
   factory TripModel.fromJson(Map<String, dynamic> json) {
@@ -393,6 +406,11 @@ class TripModel {
       completedAt: json['completed_at'] as String?,
       createdAt: json['created_at'] as String?,
       updatedAt: json['updated_at'] as String?,
+      stops: (json['trip_stops'] as List<dynamic>? ?? const <dynamic>[])
+          .cast<Map<String, dynamic>>(),
+      orders: (json['trip_orders'] as List<dynamic>? ?? const <dynamic>[])
+          .cast<Map<String, dynamic>>(),
+      vehicle: json['vehicle'] as Map<String, dynamic>?,
     );
   }
 
@@ -500,6 +518,15 @@ enum RequestStatus {
   inTransit,
   delivered,
   cancelled;
+
+  String get label => switch (this) {
+        RequestStatus.waiting => 'Waiting',
+        RequestStatus.pooling => 'Pooling',
+        RequestStatus.matched => 'Matched',
+        RequestStatus.inTransit => 'In transit',
+        RequestStatus.delivered => 'Delivered',
+        RequestStatus.cancelled => 'Cancelled',
+      };
 
   bool get isActive =>
       this == RequestStatus.waiting ||

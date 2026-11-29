@@ -20,6 +20,7 @@ class PorterFindLoadsScreen extends ConsumerStatefulWidget {
 
 class _PorterFindLoadsScreenState extends ConsumerState<PorterFindLoadsScreen> {
   final TextEditingController _search = TextEditingController();
+  final Set<String> _hiddenForSession = <String>{};
   String? _acceptingId;
 
   @override
@@ -30,39 +31,29 @@ class _PorterFindLoadsScreenState extends ConsumerState<PorterFindLoadsScreen> {
 
   Future<void> _accept(ShipmentModel load) async {
     setState(() => _acceptingId = load.id);
-    if (!mounted) return;
-    final String tripId =
-        await ref.read(freightProvider.notifier).acceptOpportunity(load.id);
-    setState(() => _acceptingId = null);
-    if (tripId.isEmpty) {
+    try {
+      final String tripId = await ref.read(freightProvider.notifier).acceptOpportunity(load.id);
       if (!mounted) return;
-      showAppSnackBar(
-        context,
-        'This load is no longer available.',
-        icon: Icons.error_outline_rounded,
-        iconColor: AppColors.error,
-      );
-      return;
+      setState(() => _acceptingId = null);
+      showAppSnackBar(context, 'Shipment accepted.');
+      context.push('/porter/trips/$tripId');
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _acceptingId = null);
+      showAppSnackBar(context, 'Could not accept shipment: $error',
+          icon: Icons.error_outline_rounded, iconColor: AppColors.error);
     }
-    if (!mounted) return;
-    showAppSnackBar(
-      context,
-      '${load.id} accepted.',
-      icon: Icons.check_circle_outline_rounded,
-    );
-    context.push('/porter/trips/$tripId');
   }
 
   void _skip(ShipmentModel load) {
-    ref.read(freightProvider.notifier).rejectLoad(load.id);
+    setState(() => _hiddenForSession.add(load.id));
     showAppSnackBar(
       context,
-      '${load.id} hidden from your feed.',
+      'Shipment hidden for this session.',
       icon: Icons.visibility_off_outlined,
       actionLabel: 'Undo',
       onAction: () {
-        ref.read(freightProvider.notifier).resetRejectedLoads();
-        if (mounted) setState(() {});
+        if (mounted) setState(() => _hiddenForSession.remove(load.id));
       },
     );
   }
@@ -70,16 +61,19 @@ class _PorterFindLoadsScreenState extends ConsumerState<PorterFindLoadsScreen> {
   @override
   Widget build(BuildContext context) {
     final List<ShipmentModel> all = ref.watch(porterAvailableLoadsProvider);
+    final freight = ref.watch(freightProvider);
+    final Object? loadError = freight.hasError ? freight.error : null;
     final bool available = ref.watch(porterAvailabilityProvider);
     final String query = _search.text.trim().toLowerCase();
     final List<ShipmentModel> filtered = all
         .where(
           (ShipmentModel load) =>
-              query.isEmpty ||
+              !_hiddenForSession.contains(load.id) &&
+              (query.isEmpty ||
               load.goodsType.toLowerCase().contains(query) ||
               load.id.toLowerCase().contains(query) ||
               load.pickupLocation.toLowerCase().contains(query) ||
-              load.destination.toLowerCase().contains(query),
+              load.destination.toLowerCase().contains(query)),
         )
         .toList();
 
@@ -88,14 +82,26 @@ class _PorterFindLoadsScreenState extends ConsumerState<PorterFindLoadsScreen> {
         bottom: false,
         child: RefreshIndicator(
           onRefresh: () async {
-            await ref.read(freightProvider.notifier).refresh();
-            if (!context.mounted) return;
-            showAppSnackBar(context, 'Load board refreshed.');
+            try {
+              await ref.read(freightProvider.notifier).refresh();
+              if (context.mounted) showAppSnackBar(context, 'Load board refreshed.');
+            } catch (error) {
+              if (context.mounted) showAppSnackBar(context, 'Refresh failed: $error');
+            }
           },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: AppSpacing.screen,
             children: <Widget>[
+              if (loadError != null) ...<Widget>[
+                InfoBanner(
+                  title: 'Live data unavailable',
+                  message: '$loadError',
+                  tone: BannerTone.error,
+                  icon: Icons.cloud_off_outlined,
+                ),
+                const SizedBox(height: 12),
+              ],
               PageIntro(
                 eyebrow: 'Load board',
                 title: 'Find loads',

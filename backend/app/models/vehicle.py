@@ -24,6 +24,9 @@ class Vehicle(Base):
     vehicle_name: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     vehicle_type: Mapped[str] = mapped_column(Text, nullable=False)
     capacity_kg: Mapped[Decimal] = mapped_column(Numeric, nullable=False)
+    capacity_m3: Mapped[Optional[Decimal]] = mapped_column(Numeric, nullable=True)
+    fuel_type: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    dimensions: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     status: Mapped[Optional[VehicleStatus]] = mapped_column(
         PGEnum(VehicleStatus, name="vehicle_status", create_type=False),
         nullable=True,

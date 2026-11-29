@@ -71,6 +71,10 @@ Notes:
 From the `backend/` directory (with venv activated):
 
 ```bash
+# Create missing schema objects in an empty PostgreSQL database.
+# Back up existing installations; this is not a schema migration tool.
+python manage_db.py
+
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 

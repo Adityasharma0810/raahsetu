@@ -190,9 +190,10 @@ classes in `data/repositories/` and `data/mock/`.
 
 ## Full-Stack Development
 
-RaahSetu ships with a FastAPI + PostgreSQL backend in the `backend/`
-directory. The frontend is wired to it via `lib/core/api/` -- no demo data is
-used when the backend is running.
+RaahSetu includes a FastAPI + PostgreSQL backend in `backend/`. Core shipment,
+vehicle, and trip actions use this API. Pricing, route optimization, location
+search, tracking, pooling, return-load suggestions, and some profile fields are
+not yet backed by live services and must not be treated as real transactions.
 
 ### Backend setup
 
@@ -206,11 +207,12 @@ py -3.12 -m venv .venv
 # 2. Copy the example env file and configure
 copy .env.example .env
 
-# 3. For local dev without Supabase, add to .env:
-#    AUTH_DEV_MODE=true
-#    DATABASE_URL=postgresql+asyncpg://user:pass@localhost:5432/raahsetu
+# 3. Set DATABASE_URL to a reachable PostgreSQL database. For local development
+#    without Supabase, AUTH_DEV_MODE=true is available only for development.
+# 4. Initialize a new empty database (creates missing objects, no migrations):
+python manage_db.py
 
-# 4. Start the server
+# 5. Start the server
 uvicorn app.main:app --reload
 ```
 
@@ -230,8 +232,16 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
 flutter run --dart-define=API_BASE_URL=http://localhost:8000
 ```
 
+`start.ps1` accepts `RAAHSETU_API_BASE_URL`, `SUPABASE_URL`, and
+`SUPABASE_ANON_KEY` environment variables and forwards them to Flutter. It
+reads `SUPABASE_URL` and `SUPABASE_ANON_KEY` from `backend/.env` when they are
+present there. On a
+physical phone, set the API URL to the computer's reachable LAN address (for
+example `http://192.168.1.20:8000`). `10.0.2.2` only works in the Android
+emulator. Use HTTPS for production.
+
 ### Without the backend
 
-If the backend is not running, the app starts with empty lists. No data is
-shown, but the app never crashes. Connect the backend and pull-to-refresh
-any screen to load live data.
+Some app areas still need production services. Until those are connected, use
+the core shipment, vehicle, and trip screens only; other estimates and
+suggestions are not live data.

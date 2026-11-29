@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Optional
 
-from sqlalchemy import DateTime, ForeignKey, String, Text, func
+from sqlalchemy import DateTime, Float, ForeignKey, String, Text, func
 from sqlalchemy.dialects.postgresql import ENUM as PGEnum
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -16,6 +16,11 @@ class Profile(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
     full_name: Mapped[str] = mapped_column(Text, nullable=False)
+    business_name: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    category: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    base_location_name: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    base_latitude: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    base_longitude: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     phone: Mapped[Optional[str]] = mapped_column(Text, nullable=True, unique=True)
     role: Mapped[UserRole] = mapped_column(
         PGEnum(UserRole, name="user_role", create_type=False), nullable=False

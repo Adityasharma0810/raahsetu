@@ -91,7 +91,7 @@ class PorterProfileScreen extends ConsumerWidget {
                 _ProfileRow(
                   icon: Icons.location_on_outlined,
                   label: 'Location',
-                  value: user.location.town,
+                  value: user.location?.town ?? 'Not set',
                 ),
               ],
             ),

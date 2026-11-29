@@ -1,0 +1,13 @@
+{
+  "task_id": "task-fix-compile-errors",
+  "task_description": "Fix all 14 Flutter/Dart compile errors across 15 files so the project builds successfully. Errors include missing imports, wrong type annotations, missing required constructor parameters, missing method stubs, and an enum .value usage.",
+  "status": "completed",
+  "feature_order": ["FEAT-001"],
+  "blocked_reason": null,
+  "verification": {
+    "build": "unverified",
+    "tests": "unverified",
+    "test_quality": "n/a",
+    "summary": "Flutter CLI is not in sandbox PATH (D:\\uiflotyter\\.tooling not accessible). All 18 code changes were verified by reading the modified files directly. Every error's specific fix was confirmed present: imports added, type annotations corrected, constructor params fixed, stub method added, provider added, enum .name used. Build must be verified outside the sandbox with `flutter build apk --debug`."
+  }
+}

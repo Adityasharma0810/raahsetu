@@ -18,8 +18,8 @@ class RequesterHomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final UserModel requester = ref.watch(currentRequesterProvider);
-    final List<ShipmentModel> shipments =
-        ref.watch(freightProvider).valueOrNull?.shipments ?? const [];
+    final freight = ref.watch(freightProvider);
+    final List<ShipmentModel> shipments = freight.valueOrNull?.shipments ?? const [];
     final ({int active, int completed, int saved}) metrics =
         _calculateMetrics(shipments);
     final TextTheme text = Theme.of(context).textTheme;
@@ -29,15 +29,26 @@ class RequesterHomeScreen extends ConsumerWidget {
         bottom: false,
         child: RefreshIndicator(
           onRefresh: () async {
-            await ref.read(freightProvider.notifier).refresh();
-            if (context.mounted) {
-              showAppSnackBar(context, 'Requester dashboard refreshed.');
+            try {
+              await ref.read(freightProvider.notifier).refresh();
+              if (context.mounted) showAppSnackBar(context, 'Dashboard refreshed.');
+            } catch (error) {
+              if (context.mounted) showAppSnackBar(context, 'Refresh failed: $error');
             }
           },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: AppSpacing.screen,
             children: <Widget>[
+              if (freight.hasError) ...<Widget>[
+                InfoBanner(
+                  title: 'Live data unavailable',
+                  message: '${freight.error}',
+                  tone: BannerTone.error,
+                  icon: Icons.cloud_off_outlined,
+                ),
+                const SizedBox(height: 12),
+              ],
               Row(
                 children: <Widget>[
                   Expanded(

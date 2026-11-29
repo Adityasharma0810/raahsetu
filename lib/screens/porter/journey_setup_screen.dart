@@ -6,6 +6,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/locations.dart';
+import '../../core/utils/mock_geo.dart';
 import '../../models/app_location.dart';
 import '../../models/journey_plan.dart';
 import '../../models/vehicle_model.dart';
@@ -188,8 +189,15 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
           directDurationMin: duration,
           maxDetourKm: _maxDetour.round(),
         );
-    ref.read(freightProvider.notifier).updateJourney(plan);
-    await simulateDelay(duration: const Duration(milliseconds: 450));
+    try {
+      await ref.read(freightProvider.notifier).updateJourney(plan);
+    } catch (error) {
+      if (mounted) {
+        setState(() => _saving = false);
+        showAppSnackBar(context, 'Could not save vehicle details: $error');
+      }
+      return;
+    }
     if (!mounted) return;
     setState(() => _saving = false);
     showAppSnackBar(
