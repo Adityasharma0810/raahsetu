@@ -70,6 +70,7 @@ def list_bookings(
     current_profile: Profile = Depends(get_current_profile),
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
+    status_filter: BookingStatus | None = Query(default=None, alias="status"),
 ):
     stmt = select(Booking)
     if current_profile.role.value == "shipper":
@@ -82,6 +83,8 @@ def list_bookings(
         pass
     else:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed.")
+    if status_filter is not None:
+        stmt = stmt.where(Booking.status == status_filter)
     stmt = stmt.order_by(Booking.created_at.desc()).offset(offset).limit(limit)
     return list(db.scalars(stmt).all())
 

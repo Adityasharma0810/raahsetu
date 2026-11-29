@@ -51,22 +51,22 @@ class _EditRequestScreenState extends ConsumerState<EditRequestScreen> {
   Future<void> _save(ShipmentModel shipment) async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     setState(() => _saving = true);
-    await simulateDelay(duration: const Duration(milliseconds: 650));
-    if (!mounted) return;
-    // updateRequest is a stub; it always returns false until backend supports it
-    ref.read(freightProvider.notifier).updateRequest(
-      shipment.id,
-      cargoName: _goodsType.text.trim(),
-      weightKg: double.tryParse(_weight.text.trim()) ?? shipment.quantityKg,
-      instructions: _notes.text.trim(),
-    );
-    if (!mounted) return;
-    setState(() => _saving = false);
-    showAppSnackBar(
-      context,
-      '${shipment.id} update requested. Changes will apply when the backend supports edits.',
-    );
-    context.pop();
+    try {
+      await ref.read(freightProvider.notifier).updateRequest(
+        shipment.id,
+        cargoName: _goodsType.text.trim(),
+        weightKg: double.tryParse(_weight.text.trim()) ?? shipment.quantityKg,
+        instructions: _notes.text.trim(),
+      );
+      if (!mounted) return;
+      showAppSnackBar(context, 'Shipment updated.');
+      context.pop();
+    } catch (error) {
+      if (mounted) {
+        setState(() => _saving = false);
+        showAppSnackBar(context, 'Could not update shipment: $error');
+      }
+    }
   }
 
   @override

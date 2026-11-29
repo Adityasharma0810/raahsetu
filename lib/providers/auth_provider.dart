@@ -9,6 +9,11 @@ import '../models/user_model.dart';
 class AppProfile {
   final String id;
   final String fullName;
+  final String? businessName;
+  final String? category;
+  final String? baseLocationName;
+  final double? baseLatitude;
+  final double? baseLongitude;
   final String? phone;
   final UserRole role;
   final String? village;
@@ -18,6 +23,11 @@ class AppProfile {
   AppProfile({
     required this.id,
     required this.fullName,
+    this.businessName,
+    this.category,
+    this.baseLocationName,
+    this.baseLatitude,
+    this.baseLongitude,
     this.phone,
     required this.role,
     this.village,
@@ -31,6 +41,11 @@ class AppProfile {
     return AppProfile(
       id: json['id'] as String,
       fullName: (json['full_name'] as String?) ?? '',
+      businessName: json['business_name'] as String?,
+      category: json['category'] as String?,
+      baseLocationName: json['base_location_name'] as String?,
+      baseLatitude: (json['base_latitude'] as num?)?.toDouble(),
+      baseLongitude: (json['base_longitude'] as num?)?.toDouble(),
       phone: json['phone'] as String?,
       role: role,
       village: json['village'] as String?,

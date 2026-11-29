@@ -71,13 +71,19 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
     setState(() => _applying = true);
     await simulateDelay(duration: const Duration(milliseconds: 700));
     if (!mounted) return;
-    ref
-        .read(freightProvider.notifier)
-        .confirmReroute(
+    try {
+      await ref.read(freightProvider.notifier).confirmReroute(
           trip.id,
           additionalKm: _incident.extraKm,
           additionalMinutes: _incident.extraMin,
         );
+    } catch (error) {
+      if (mounted) {
+        setState(() => _applying = false);
+        showAppSnackBar(context, 'Could not update route: $error');
+      }
+      return;
+    }
     setState(() {
       _applying = false;
       _confirmed = true;
@@ -96,8 +102,8 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
     });
     showAppSnackBar(
       context,
-      'Current route retained. Monitoring continues.',
-      icon: Icons.visibility_outlined,
+      'Live route monitoring is not connected.',
+      icon: Icons.info_outline_rounded,
     );
   }
 

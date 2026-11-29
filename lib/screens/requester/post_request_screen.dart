@@ -244,14 +244,17 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
       expectedDiscountPercent: _allowPooling ? _discount : 0,
       multipleStopsAllowed: _allowPooling && _multipleStops,
     );
-    final String id = ref.read(freightProvider.notifier).postRequest(draft);
-    if (!mounted) return;
-    setState(() => _publishing = false);
-    showAppSnackBar(
-      context,
-      '$id published. It is now visible to porters on your corridor.',
-    );
-    context.pushReplacement('/requester/request/$id');
+    try {
+      final String id = await ref.read(freightProvider.notifier).postRequest(draft);
+      if (!mounted) return;
+      showAppSnackBar(context, 'Shipment published.');
+      context.pushReplacement('/requester/request/$id');
+    } catch (error) {
+      if (mounted) {
+        setState(() => _publishing = false);
+        showAppSnackBar(context, 'Could not publish shipment: $error');
+      }
+    }
   }
 
   @override

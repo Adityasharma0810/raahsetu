@@ -423,13 +423,13 @@ class RequestDetailScreen extends ConsumerWidget {
       destructive: true,
     );
     if (!confirmed || !context.mounted) return;
-    ref.read(freightProvider.notifier).cancelRequest(shipment.id);
-    if (!context.mounted) return;
-    showAppSnackBar(
-      context,
-      '${shipment.id} cancellation requested.',
-      icon: Icons.check_circle_outline_rounded,
-    );
+    try {
+      await ref.read(freightProvider.notifier).cancelRequest(shipment.id);
+      if (!context.mounted) return;
+      showAppSnackBar(context, 'Shipment cancelled.', icon: Icons.check_circle_outline_rounded);
+    } catch (error) {
+      if (context.mounted) showAppSnackBar(context, 'Could not cancel shipment: $error');
+    }
   }
 }
 

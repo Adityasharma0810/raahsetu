@@ -38,6 +38,14 @@ class ProfileApi {
     }
     throw ApiException(res.statusCode, res.body);
   }
+
+  Future<Map<String, dynamic>> updateProfile(Map<String, dynamic> payload) async {
+    final res = await apiClient.patch('/api/profiles/me', body: payload);
+    if (res.statusCode >= 200 && res.statusCode < 300) {
+      return jsonDecode(res.body) as Map<String, dynamic>;
+    }
+    throw ApiException(res.statusCode, res.body);
+  }
 }
 
 class ApiException implements Exception {

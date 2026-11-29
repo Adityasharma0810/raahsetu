@@ -32,6 +32,33 @@ if (-not (Get-Command flutter -ErrorAction SilentlyContinue)) {
 }
 
 $mode = if ($args.Count -gt 0) { $args[0] } else { "run" }
+# Keep local app credentials in backend/.env; parse only the client-safe values
+# needed by Flutter. Never pass the database URL or JWT signing secret to Flutter.
+$backendEnv = Join-Path (Split-Path $PSScriptRoot -Parent) "raahsetu\backend\.env"
+if (Test-Path $backendEnv) {
+  foreach ($line in Get-Content $backendEnv) {
+    if ($line -match '^\s*(SUPABASE_URL|SUPABASE_ANON_KEY)\s*=\s*(.*?)\s*$') {
+      $key = $Matches[1]
+      $value = $Matches[2].Trim('"').Trim("'")
+      if (-not (Get-Item "Env:$key" -ErrorAction SilentlyContinue)) {
+        Set-Item "Env:$key" $value
+      }
+    }
+  }
+}
+$dartDefineArgs = @()
+if ($env:RAAHSETU_API_BASE_URL) {
+  $dartDefineArgs += "--dart-define=API_BASE_URL=$($env:RAAHSETU_API_BASE_URL)"
+}
+if ($env:SUPABASE_URL) {
+  $dartDefineArgs += "--dart-define=SUPABASE_URL=$($env:SUPABASE_URL)"
+}
+if ($env:SUPABASE_ANON_KEY) {
+  $dartDefineArgs += "--dart-define=SUPABASE_ANON_KEY=$($env:SUPABASE_ANON_KEY)"
+}
+if (-not $env:SUPABASE_URL -or -not $env:SUPABASE_ANON_KEY) {
+  Write-Host "WARNING: SUPABASE_URL and SUPABASE_ANON_KEY are not set; live sign-in is unavailable." -ForegroundColor Yellow
+}
 
 # --- 2. Install everything the app needs --------------------------------------
 Write-Host "==> Checking the demo requirements (see requirements.txt)..."
@@ -42,7 +69,7 @@ if ($LASTEXITCODE -ne 0) { Write-Host "pub get failed - read the messages above.
 switch ($mode.ToLower()) {
   "apk" {
     Write-Host "==> Building the debug APK..."
-    flutter build apk --debug
+    flutter build apk --debug @dartDefineArgs
     if ($LASTEXITCODE -ne 0) { exit 1 }
     Write-Host ""
     Write-Host "DONE. Your APK is here:" -ForegroundColor Green
@@ -59,7 +86,7 @@ switch ($mode.ToLower()) {
     $devices = flutter devices 2>$null | Out-String
     if ($devices -match "android") {
       Write-Host "==> Starting RaahSetu (first build can take a few minutes)..."
-      flutter run
+      flutter run @dartDefineArgs
     } else {
       Write-Host ""
       Write-Host "No Android device or emulator was detected."

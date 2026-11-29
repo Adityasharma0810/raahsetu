@@ -9,6 +9,11 @@ from app.models.enums import UserRole
 
 class ProfileCreate(BaseModel):
     full_name: str
+    business_name: Optional[str] = None
+    category: Optional[str] = None
+    base_location_name: Optional[str] = None
+    base_latitude: Optional[float] = None
+    base_longitude: Optional[float] = None
     phone: Optional[str] = None
     role: UserRole
     village: Optional[str] = None
@@ -23,11 +28,29 @@ class ProfileCreate(BaseModel):
         return v
 
 
+class ProfileUpdate(BaseModel):
+    full_name: Optional[str] = None
+    business_name: Optional[str] = None
+    category: Optional[str] = None
+    base_location_name: Optional[str] = None
+    base_latitude: Optional[float] = None
+    base_longitude: Optional[float] = None
+    phone: Optional[str] = None
+    village: Optional[str] = None
+    district: Optional[str] = None
+    state: Optional[str] = None
+
+
 class ProfileResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID
     full_name: str
+    business_name: Optional[str] = None
+    category: Optional[str] = None
+    base_location_name: Optional[str] = None
+    base_latitude: Optional[float] = None
+    base_longitude: Optional[float] = None
     phone: Optional[str] = None
     role: UserRole
     village: Optional[str] = None

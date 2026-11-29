@@ -4,12 +4,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../models/app_location.dart';
-import '../../models/porter_model.dart';
 import '../../models/user_model.dart';
 import '../../models/vehicle_model.dart';
 import '../../providers/app_providers.dart';
+import '../../models/freight_state.dart';
 import '../../providers/freight_provider.dart';
-import '../../providers/porter_provider.dart';
 import '../../providers/requester_provider.dart';
 import '../../widgets/common.dart';
 import '../../widgets/pickers.dart';
@@ -41,18 +40,20 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   void initState() {
     super.initState();
     final UserModel requester = ref.read(currentRequesterProvider);
-    final DemoPorterModel porter = ref.read(demoPorterProvider);
     _name.text = requester.name;
     _business.text = requester.businessName;
     _phone.text = requester.phone;
     _category = requester.category;
     _location = requester.location;
-    _registration.text = porter.vehicle.registrationNumber;
-    _capacityKg.text = porter.vehicle.capacityKg.round().toString();
-    _capacityM3.text = porter.vehicle.capacityM3.toStringAsFixed(1);
-    _dimensions.text = porter.vehicle.dimensions;
-    _vehicleType = porter.vehicle.type;
-    _fuelType = porter.vehicle.fuelType;
+    final ApiVehicleModel? vehicle = ref.read(freightProvider).valueOrNull?.vehicles.firstOrNull;
+    if (vehicle != null) {
+      _registration.text = vehicle.vehicleName ?? '';
+      _capacityKg.text = vehicle.capacityKg.toStringAsFixed(0);
+      _capacityM3.text = vehicle.capacityM3?.toStringAsFixed(1) ?? '';
+      _dimensions.text = vehicle.dimensions ?? '';
+      _fuelType = vehicle.fuelType ?? _fuelType;
+      _vehicleType = VehicleType.values.where((value) => value.name == vehicle.vehicleType).firstOrNull ?? _vehicleType;
+    }
   }
 
   @override
@@ -81,7 +82,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
   Future<void> _save(UserRole role) async {
     if (!_formKey.currentState!.validate()) return;
-    if (_location == null) {
+    if (role == UserRole.requester && _location == null) {
       showAppSnackBar(
         context,
         'Choose a base location before saving.',
@@ -91,23 +92,17 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       return;
     }
     setState(() => _saving = true);
-    await simulateDelay(duration: const Duration(milliseconds: 500));
-    if (!mounted) return;
-
-    if (role == UserRole.requester) {
-      ref
-          .read(freightProvider.notifier)
-          .updateRequesterProfile(
+    try {
+      if (role == UserRole.requester) {
+        await ref.read(freightProvider.notifier).updateRequesterProfile(
             name: _name.text.trim(),
             businessName: _business.text.trim(),
             phone: _phone.text.trim(),
             category: _category,
             location: _location!,
           );
-    } else {
-      ref
-          .read(freightProvider.notifier)
-          .updatePorterProfile(
+      } else {
+        await ref.read(freightProvider.notifier).updatePorterProfile(
             name: _name.text.trim(),
             phone: _phone.text.trim(),
             vehicleType: _vehicleType,
@@ -117,12 +112,16 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             fuelType: _fuelType,
             dimensions: _dimensions.text.trim(),
           );
+      }
+      if (!mounted) return;
+      showAppSnackBar(context, 'Profile saved.');
+      context.pop();
+    } catch (error) {
+      if (mounted) {
+        setState(() => _saving = false);
+        showAppSnackBar(context, 'Could not save profile: $error');
+      }
     }
-
-    if (!mounted) return;
-    setState(() => _saving = false);
-    showAppSnackBar(context, 'Profile updated across the demo.');
-    context.pop();
   }
 
   @override
@@ -179,7 +178,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               const SizedBox(height: 14),
               FormCard(
                 title: requester ? 'Contact details' : 'Personal details',
-                subtitle: 'Used only inside this offline demo',
+                subtitle: 'Saved to your RaahSetu account',
                 icon: Icons.person_outline_rounded,
                 children: <Widget>[
                   TextFormField(

@@ -35,9 +35,19 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
 
   Future<void> _acceptDetour(Trip trip) async {
     setState(() => _resolving = true);
-    await ref
-        .read(freightProvider.notifier)
-        .confirmReroute(trip.id, additionalKm: 4.2, additionalMinutes: 18);
+    try {
+      await ref.read(freightProvider.notifier).confirmReroute(
+            trip.id,
+            additionalKm: 4.2,
+            additionalMinutes: 18,
+          );
+    } catch (error) {
+      if (mounted) {
+        setState(() => _resolving = false);
+        showAppSnackBar(context, 'Could not update route: $error');
+      }
+      return;
+    }
     if (!mounted) return;
     setState(() {
       _resolving = false;
@@ -56,8 +66,8 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
     setState(() => _acknowledged = true);
     showAppSnackBar(
       context,
-      'Return-to-route instruction sent to the driver.',
-      icon: Icons.navigation_rounded,
+      'Live driver navigation is not connected.',
+      icon: Icons.info_outline_rounded,
     );
   }
 

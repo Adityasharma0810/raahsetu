@@ -189,8 +189,15 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
           directDurationMin: duration,
           maxDetourKm: _maxDetour.round(),
         );
-    ref.read(freightProvider.notifier).updateJourney(plan);
-    await simulateDelay(duration: const Duration(milliseconds: 450));
+    try {
+      await ref.read(freightProvider.notifier).updateJourney(plan);
+    } catch (error) {
+      if (mounted) {
+        setState(() => _saving = false);
+        showAppSnackBar(context, 'Could not save vehicle details: $error');
+      }
+      return;
+    }
     if (!mounted) return;
     setState(() => _saving = false);
     showAppSnackBar(

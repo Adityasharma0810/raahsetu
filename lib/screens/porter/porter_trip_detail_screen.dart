@@ -32,9 +32,7 @@ class PorterTripDetailScreen extends ConsumerWidget {
   }
 
   Future<void> _heal(BuildContext context, WidgetRef ref, Trip trip) async {
-    final Trip? healed = ref
-        .read(freightProvider.notifier)
-        .selfHealTrip(trip.id);
+    final Trip? healed = ref.read(freightProvider.notifier).selfHealTrip(trip.id) as Trip?;
     if (healed == null) {
       showAppSnackBar(
         context,
@@ -55,19 +53,20 @@ class PorterTripDetailScreen extends ConsumerWidget {
     final bool confirmed = await showConfirmDialog(
       context,
       title: 'Cancel ${trip.id}?',
-      message: 'The trip will stop and its loads return to the open freight feed. Requesters are notified in the demo.',
+      message: 'The trip will stop and its shipments return to the open freight feed.',
       confirmLabel: 'Cancel trip',
       cancelLabel: 'Keep trip',
       destructive: true,
     );
     if (!confirmed || !context.mounted) return;
-    ref.read(freightProvider.notifier).cancelTrip(trip.id);
-    showAppSnackBar(
-      context,
-      '${trip.id} cancelled. Loads are back in the feed.',
-      icon: Icons.cancel_outlined,
-    );
-    context.pop();
+    try {
+      await ref.read(freightProvider.notifier).cancelTrip(trip.id);
+      if (!context.mounted) return;
+      showAppSnackBar(context, 'Trip cancelled.', icon: Icons.cancel_outlined);
+      context.pop();
+    } catch (error) {
+      if (context.mounted) showAppSnackBar(context, 'Could not cancel trip: $error');
+    }
   }
 
   @override

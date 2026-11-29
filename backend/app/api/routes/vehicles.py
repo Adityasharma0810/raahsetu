@@ -38,6 +38,9 @@ def create_vehicle(
         vehicle_name=payload.vehicle_name,
         vehicle_type=payload.vehicle_type,
         capacity_kg=payload.capacity_kg,
+        capacity_m3=payload.capacity_m3,
+        fuel_type=payload.fuel_type,
+        dimensions=payload.dimensions,
         current_location_name=payload.current_location_name,
         current_latitude=payload.current_latitude,
         current_longitude=payload.current_longitude,
@@ -60,7 +63,12 @@ def list_vehicles(
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
 ):
-    stmt = select(Vehicle).order_by(Vehicle.created_at.desc()).offset(offset).limit(limit)
+    stmt = select(Vehicle)
+    if current_profile.role.value == "transporter":
+        stmt = stmt.where(Vehicle.transporter_id == current_profile.id)
+    elif current_profile.role.value != "admin":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed to list vehicles.")
+    stmt = stmt.order_by(Vehicle.created_at.desc()).offset(offset).limit(limit)
     return list(db.scalars(stmt).all())
 
 
@@ -73,6 +81,8 @@ def get_vehicle(
     vehicle = db.get(Vehicle, vehicle_id)
     if not vehicle:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Vehicle not found.")
+    if current_profile.role.value != "admin" and vehicle.transporter_id != current_profile.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed to view this vehicle.")
     return vehicle
 
 

@@ -3,17 +3,86 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_profile
 from app.db.database import get_db
-from app.models.enums import TripStatus, VehicleStatus
+from app.models.enums import AssignmentStatus, ShipmentStatus, StopType, TripStatus, VehicleStatus
 from app.models.profile import Profile
-from app.models.trip import Trip, TripOrder, TripStatusHistory
+from app.models.shipment import Shipment
+from app.models.trip import Trip, TripOrder, TripStatusHistory, TripStop
 from app.models.vehicle import Vehicle
-from app.schemas.trip import TripResponse
+from app.schemas.trip import TripCreate, TripResponse
 
 router = APIRouter(prefix="/api/trips", tags=["trips"])
+
+
+@router.post("", response_model=TripResponse, status_code=status.HTTP_201_CREATED)
+def create_trip(
+    payload: TripCreate,
+    db: Session = Depends(get_db),
+    current_profile: Profile = Depends(get_current_profile),
+):
+    if current_profile.role.value != "transporter":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only transporters can create trips.")
+    vehicle = db.scalar(select(Vehicle).where(Vehicle.id == payload.vehicle_id).with_for_update())
+    if vehicle is None or vehicle.transporter_id != current_profile.id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Available vehicle not found.")
+    if vehicle.status != VehicleStatus.available:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Vehicle is not available.")
+    if len(set(payload.shipment_ids)) != len(payload.shipment_ids):
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Shipment IDs must be unique.")
+
+    shipments = list(db.scalars(
+        select(Shipment).where(Shipment.id.in_(payload.shipment_ids)).with_for_update()
+    ).all())
+    if len(shipments) != len(payload.shipment_ids):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="One or more shipments were not found.")
+    if any(s.status != ShipmentStatus.pending for s in shipments):
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="One or more shipments are no longer available.")
+    active_order = select(TripOrder.id).where(
+        TripOrder.shipment_id.in_(payload.shipment_ids),
+        TripOrder.assignment_status.in_({AssignmentStatus.proposed, AssignmentStatus.accepted, AssignmentStatus.in_transit}),
+    ).limit(1)
+    if db.scalar(active_order):
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="A shipment already has an active trip.")
+    total_weight = sum((s.quantity_kg for s in shipments), start=0)
+    if total_weight > vehicle.capacity_kg:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Shipment weight exceeds vehicle capacity.")
+
+    trip = Trip(
+        vehicle_id=vehicle.id,
+        status=TripStatus.proposed,
+        total_distance_km=payload.total_distance_km,
+        estimated_duration_hours=payload.estimated_duration_hours,
+        estimated_total_cost=payload.estimated_total_cost,
+        total_cargo_kg=total_weight,
+    )
+    db.add(trip)
+    db.flush()
+    sequence = 1
+    for shipment in shipments:
+        db.add(TripOrder(trip_id=trip.id, shipment_id=shipment.id, assignment_status=AssignmentStatus.proposed))
+        db.add(TripStop(trip_id=trip.id, shipment_id=shipment.id, stop_type=StopType.pickup,
+                        stop_sequence=sequence, location_name=shipment.pickup_location,
+                        latitude=shipment.pickup_latitude, longitude=shipment.pickup_longitude))
+        sequence += 1
+        db.add(TripStop(trip_id=trip.id, shipment_id=shipment.id, stop_type=StopType.delivery,
+                        stop_sequence=sequence, location_name=shipment.destination,
+                        latitude=shipment.destination_latitude, longitude=shipment.destination_longitude))
+        sequence += 1
+        shipment.status = ShipmentStatus.proposed
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="A shipment or vehicle was assigned concurrently.") from exc
+    except Exception:
+        db.rollback()
+        raise
+    db.refresh(trip)
+    return trip
 
 
 def _get_trip_or_404(db: Session, trip_id: UUID) -> Trip:
@@ -146,12 +215,40 @@ def reject_trip(
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Only proposed trips can be rejected.")
     old_status = trip.status
     trip.status = TripStatus.rejected
+    for order in trip.trip_orders:
+        order.assignment_status = AssignmentStatus.released
+        order.shipment.status = ShipmentStatus.pending
     db.add(TripStatusHistory(trip_id=trip.id, old_status=old_status, new_status=TripStatus.rejected, changed_by=current_profile.id))
     try:
         db.commit()
     except Exception:
         db.rollback()
         raise
+    db.refresh(trip)
+    return trip
+
+
+@router.patch("/{trip_id}/cancel", response_model=TripResponse)
+def cancel_trip(
+    trip_id: UUID,
+    db: Session = Depends(get_db),
+    current_profile: Profile = Depends(get_current_profile),
+):
+    trip = _get_trip_or_404(db, trip_id)
+    _require_trip_manage_permission(db, current_profile, trip)
+    if trip.status in {TripStatus.completed, TripStatus.cancelled}:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Trip cannot be cancelled in its current state.")
+    old_status = trip.status
+    trip.status = TripStatus.cancelled
+    vehicle = db.get(Vehicle, trip.vehicle_id)
+    if vehicle and vehicle.status == VehicleStatus.on_trip:
+        vehicle.status = VehicleStatus.available
+    for order in trip.trip_orders:
+        order.assignment_status = AssignmentStatus.released
+        if order.shipment.status != ShipmentStatus.delivered:
+            order.shipment.status = ShipmentStatus.pending
+    db.add(TripStatusHistory(trip_id=trip.id, old_status=old_status, new_status=TripStatus.cancelled, changed_by=current_profile.id))
+    db.commit()
     db.refresh(trip)
     return trip
 
@@ -173,6 +270,9 @@ def start_trip(
     trip.status = TripStatus.in_transit
     trip.started_at = datetime.now(timezone.utc)
     vehicle.status = VehicleStatus.on_trip
+    for order in trip.trip_orders:
+        order.assignment_status = AssignmentStatus.in_transit
+        order.shipment.status = ShipmentStatus.in_transit
     db.add(TripStatusHistory(trip_id=trip.id, old_status=old_status, new_status=TripStatus.in_transit, changed_by=current_profile.id))
     try:
         db.commit()
@@ -200,6 +300,9 @@ def complete_trip(
     trip.status = TripStatus.completed
     trip.completed_at = datetime.now(timezone.utc)
     vehicle.status = VehicleStatus.available
+    for order in trip.trip_orders:
+        order.assignment_status = AssignmentStatus.completed
+        order.shipment.status = ShipmentStatus.delivered
     db.add(TripStatusHistory(trip_id=trip.id, old_status=old_status, new_status=TripStatus.completed, changed_by=current_profile.id))
     try:
         db.commit()

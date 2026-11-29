@@ -12,6 +12,9 @@ class VehicleCreate(BaseModel):
     vehicle_name: Optional[str] = None
     vehicle_type: str
     capacity_kg: Decimal = Field(..., gt=0)
+    capacity_m3: Optional[Decimal] = Field(default=None, gt=0)
+    fuel_type: Optional[str] = None
+    dimensions: Optional[str] = None
     current_location_name: Optional[str] = None
     current_latitude: Optional[float] = None
     current_longitude: Optional[float] = None
@@ -26,6 +29,9 @@ class VehicleUpdate(BaseModel):
     vehicle_name: Optional[str] = None
     vehicle_type: Optional[str] = None
     capacity_kg: Optional[Decimal] = Field(default=None, gt=0)
+    capacity_m3: Optional[Decimal] = Field(default=None, gt=0)
+    fuel_type: Optional[str] = None
+    dimensions: Optional[str] = None
     current_location_name: Optional[str] = None
     current_latitude: Optional[float] = None
     current_longitude: Optional[float] = None
@@ -44,6 +50,9 @@ class VehicleResponse(BaseModel):
     vehicle_name: Optional[str] = None
     vehicle_type: str
     capacity_kg: Decimal
+    capacity_m3: Optional[Decimal] = None
+    fuel_type: Optional[str] = None
+    dimensions: Optional[str] = None
     status: Optional[VehicleStatus] = None
     current_location_name: Optional[str] = None
     current_latitude: Optional[float] = None

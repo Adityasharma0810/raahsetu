@@ -17,22 +17,30 @@ class ApiClient {
 
   Future<http.Response> get(String path, {Map<String, String>? query}) async {
     final uri = Uri.parse('${ApiConfig.baseUrl}$path').replace(queryParameters: query);
-    return http.get(uri, headers: await _headers());
+    final response = await http.get(uri, headers: await _headers());
+    _checkAuthError(response);
+    return response;
   }
 
   Future<http.Response> post(String path, {Object? body}) async {
     final uri = Uri.parse('${ApiConfig.baseUrl}$path');
-    return http.post(uri, headers: await _headers(), body: body != null ? jsonEncode(body) : null);
+    final response = await http.post(uri, headers: await _headers(), body: body != null ? jsonEncode(body) : null);
+    _checkAuthError(response);
+    return response;
   }
 
   Future<http.Response> patch(String path, {Object? body}) async {
     final uri = Uri.parse('${ApiConfig.baseUrl}$path');
-    return http.patch(uri, headers: await _headers(), body: body != null ? jsonEncode(body) : null);
+    final response = await http.patch(uri, headers: await _headers(), body: body != null ? jsonEncode(body) : null);
+    _checkAuthError(response);
+    return response;
   }
 
   Future<http.Response> delete(String path) async {
     final uri = Uri.parse('${ApiConfig.baseUrl}$path');
-    return http.delete(uri, headers: await _headers());
+    final response = await http.delete(uri, headers: await _headers());
+    _checkAuthError(response);
+    return response;
   }
 
   Future<Map<String, String>> _headers() async {
