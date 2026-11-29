@@ -6,7 +6,7 @@ import 'package:http/http.dart' as http;
 import '../constants/api_config.dart';
 
 class ApiClient {
-  ApiClient({this.getAccessToken, on401});
+  ApiClient({this.getAccessToken, this.on401});
 
   /// Returns the current Supabase (or backend) access token, or null if signed out.
   final Future<String?> Function()? getAccessToken;

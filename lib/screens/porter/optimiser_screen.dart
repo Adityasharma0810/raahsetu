@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/utils/mock_geo.dart';
 import '../../models/app_location.dart';
 import '../../models/journey_plan.dart';
 import '../../models/optimisation_model.dart';
@@ -711,6 +712,7 @@ class _OptimiserScreenState extends ConsumerState<OptimiserScreen> {
         OptimisationStop(
           code: 'S',
           type: StopType.start,
+          cumulativeKm: 0.0,
           location: AppLocation(
             id: 'depot',
             name: 'Depot',
@@ -727,6 +729,7 @@ class _OptimiserScreenState extends ConsumerState<OptimiserScreen> {
         OptimisationStop(
           code: 'P',
           type: StopType.pickup,
+          cumulativeKm: 0.0,
           location: AppLocation(
             id: 'pickup',
             name: 'Pickup',
@@ -743,6 +746,7 @@ class _OptimiserScreenState extends ConsumerState<OptimiserScreen> {
         OptimisationStop(
           code: 'D',
           type: StopType.delivery,
+          cumulativeKm: 0.0,
           location: AppLocation(
             id: 'delivery',
             name: 'Delivery',
@@ -759,6 +763,7 @@ class _OptimiserScreenState extends ConsumerState<OptimiserScreen> {
         OptimisationStop(
           code: 'E',
           type: StopType.end,
+          cumulativeKm: 0.0,
           location: AppLocation(
             id: 'depot',
             name: 'Depot',

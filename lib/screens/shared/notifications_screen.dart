@@ -63,9 +63,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     final UserRole role = widget.role ?? ref.watch(roleProvider);
-    final List<AppNotification> all = ref
-        .watch(freightProvider)
-        .notificationsFor(role);
+    final List<AppNotification> all =
+        ref.watch(freightProvider).valueOrNull?.notificationsFor(role) ??
+        const <AppNotification>[];
     final int unread = all.where((AppNotification item) => !item.isRead).length;
     final List<AppNotification> visible = _filter == _NotificationFilter.unread
         ? all.where((AppNotification item) => !item.isRead).toList()

@@ -1,0 +1,7 @@
+{
+  "task_id": "task-fix-compile-errors",
+  "task_description": "Fix all 14 Flutter/Dart compile errors across 15 files so the project builds successfully. Errors include missing imports, wrong type annotations, missing required constructor parameters, missing method stubs, and an enum .value usage.",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001"],
+  "blocked_reason": null
+}

@@ -59,7 +59,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
         context.go('/onboarding');
       } else {
         // Role-based routing
-        final roleString = profile.role.value;
+        final roleString = profile.role.name;
         if (roleString == 'porter' || roleString.contains('porter')) {
           context.go('/porter/home');
         } else {

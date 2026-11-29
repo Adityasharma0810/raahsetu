@@ -61,6 +61,36 @@ final Provider<UserModel> currentPorterProvider = Provider<UserModel>(
   ),
 );
 
+/// A [DemoPorterModel] instance with placeholder values for the edit-profile
+/// screen until a real porter backend profile is available.
+final Provider<DemoPorterModel> demoPorterProvider = Provider<DemoPorterModel>(
+  (Ref ref) => DemoPorterModel(
+    id: 'porter',
+    name: 'Porter',
+    phone: '',
+    vehicle: const DemoVehicleModel(
+      id: 'v1',
+      registrationNumber: 'KA-01-1234',
+      type: VehicleType.miniTruck,
+      capacityKg: 5000,
+      capacityM3: 10,
+      dimensions: '5m x 2m x 2m',
+      fuelType: 'Diesel',
+      bodyType: 'Closed',
+    ),
+    currentLocation: Locations.bengaluru,
+    rating: 4.5,
+    completedTrips: 0,
+    etaMinutes: 0,
+    availableSpaceKg: 5000,
+    corridors: const <String>[],
+    acceptedCargo: const <CargoCategory>[],
+    experienceYears: 0,
+    totalEarnings: 0,
+    initials: 'P',
+  ),
+);
+
 /// Nearby porters for the requester matching flow.
 /// Empty until the backend matching endpoint is available.
 final Provider<List<PorterModel>> nearbyPortersProvider =

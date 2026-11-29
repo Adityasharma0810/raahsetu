@@ -9,6 +9,7 @@ import '../../models/freight_state.dart';
 import '../../providers/freight_provider.dart';
 import '../../providers/porter_provider.dart';
 import '../../widgets/common.dart';
+import '../../widgets/pickers.dart';
 
 class PorterDashboardScreen extends ConsumerWidget {
   const PorterDashboardScreen({super.key});

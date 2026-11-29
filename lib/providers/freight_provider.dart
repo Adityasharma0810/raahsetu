@@ -260,6 +260,12 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
     return null;
   }
 
+  /// Accept a return load (porter flow). Returns false until backend endpoint exists.
+  bool acceptReturnLoad(dynamic load) {
+    // TODO: integrate return-load acceptance when backend endpoint is available
+    return false;
+  }
+
   /// Assign a porter to a shipment (requester flow).
   Future<void> assignPorter(String shipmentId, String porterId) async {
     // TODO: integrate assignment endpoint

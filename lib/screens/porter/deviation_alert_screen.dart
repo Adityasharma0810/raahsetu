@@ -5,9 +5,11 @@ import 'package:go_router/go_router.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/freight_state.dart';
+import '../../models/trip_model.dart';
 import '../../providers/freight_provider.dart';
 import '../../providers/porter_provider.dart';
 import '../../widgets/common.dart';
+import '../../widgets/pickers.dart';
 
 class DeviationAlertScreen extends ConsumerStatefulWidget {
   const DeviationAlertScreen({super.key, required this.tripId});
@@ -31,7 +33,7 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
     'Unknown',
   ];
 
-  Future<void> _acceptDetour(TripModel trip) async {
+  Future<void> _acceptDetour(Trip trip) async {
     setState(() => _resolving = true);
     await ref
         .read(freightProvider.notifier)
@@ -61,7 +63,7 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final TripModel? trip = ref.watch(porterTripByIdProvider(widget.tripId));
+    final Trip? trip = ref.watch(porterTripByIdProvider(widget.tripId));
     if (trip == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Deviation alert')),

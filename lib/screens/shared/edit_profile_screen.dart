@@ -41,7 +41,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   void initState() {
     super.initState();
     final UserModel requester = ref.read(currentRequesterProvider);
-    final PorterModel porter = ref.read(currentPorterProvider);
+    final DemoPorterModel porter = ref.read(demoPorterProvider);
     _name.text = requester.name;
     _business.text = requester.businessName;
     _phone.text = requester.phone;

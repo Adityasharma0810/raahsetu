@@ -93,7 +93,7 @@ class AuthController extends AsyncNotifier<AppProfile?> {
     String? phone,
     String? village,
     String? district,
-    String? state,
+    String? stateStr,
   }) async {
     final api = ref.read(apiClientProvider);
     final repo = ProfileApi(apiClient: api);
@@ -104,7 +104,7 @@ class AuthController extends AsyncNotifier<AppProfile?> {
       role: roleStr,
       village: village,
       district: district,
-      state: state,
+      state: stateStr,
     );
     final profile = AppProfile.fromJson(data);
     state = AsyncData(profile);

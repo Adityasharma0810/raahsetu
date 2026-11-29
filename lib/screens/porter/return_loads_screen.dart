@@ -100,14 +100,14 @@ class ReturnLoadsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final List<ReturnLoad> all = ref.watch(returnLoadsProvider);
     final List<ReturnLoad> accepted = ref.watch(acceptedReturnLoadsProvider);
-    final Trip? trip = ref.watch(activeTripProvider);
+    final TripModel? trip = ref.watch(activeTripProvider);
     final double projected = ref.watch(projectedTourEarningsProvider);
     final TextTheme text = Theme.of(context).textTheme;
     final List<AppLocation> route = MockGeo.uniqueLocations(<AppLocation>[
-      trip?.end ?? Locations.hoskote,
-      trip?.start ?? Locations.tumakuru,
+      Locations.hoskote,
+      Locations.tumakuru,
     ]);
-    final double baseEarnings = trip?.expectedEarnings ?? 0;
+    final double baseEarnings = trip?.estimatedTotalCost ?? 0;
 
     return Scaffold(
       appBar: AppBar(

@@ -1,3 +1,5 @@
+import '../../models/app_location.dart';
+
 /// Illustrative location constants for the RaahSetu demo.
 ///
 /// These [AppLocation] values are used across screens and widgets for
