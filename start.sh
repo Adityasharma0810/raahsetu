@@ -36,6 +36,33 @@ command -v flutter >/dev/null 2>&1 || {
 
 MODE="${1:-run}"
 
+# Load only client-safe Supabase values. Never source the backend .env: it also
+# contains database credentials and JWT signing secrets.
+BACKEND_ENV="$(dirname "$0")/backend/.env"
+if [ -f "$BACKEND_ENV" ]; then
+  while IFS='=' read -r key value || [ -n "$key" ]; do
+    case "$key" in
+      SUPABASE_URL|SUPABASE_ANON_KEY)
+        if [ -z "${!key:-}" ]; then
+          value="${value%$'\r'}"
+          value="${value#\"}"; value="${value%\"}"
+          value="${value#\'}"; value="${value%\'}"
+          printf -v "$key" '%s' "$value"
+          export "$key"
+        fi
+        ;;
+    esac
+  done < "$BACKEND_ENV"
+fi
+
+DART_DEFINE_ARGS=()
+[ -n "${RAAHSETU_API_BASE_URL:-}" ] && DART_DEFINE_ARGS+=("--dart-define=API_BASE_URL=$RAAHSETU_API_BASE_URL")
+[ -n "${SUPABASE_URL:-}" ] && DART_DEFINE_ARGS+=("--dart-define=SUPABASE_URL=$SUPABASE_URL")
+[ -n "${SUPABASE_ANON_KEY:-}" ] && DART_DEFINE_ARGS+=("--dart-define=SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY")
+if [ -z "${SUPABASE_URL:-}" ] || [ -z "${SUPABASE_ANON_KEY:-}" ]; then
+  echo "WARNING: SUPABASE_URL and SUPABASE_ANON_KEY are not set; live sign-in is unavailable."
+fi
+
 # --- 2. Install everything the app needs ------------------------------------
 echo "==> Checking the demo requirements (see requirements.txt)..."
 flutter pub get
@@ -44,7 +71,7 @@ flutter pub get
 case "$MODE" in
   apk)
     echo "==> Building the debug APK..."
-    flutter build apk --debug
+    flutter build apk --debug "${DART_DEFINE_ARGS[@]}"
     echo ""
     echo "DONE. Your APK is here:"
     echo "  build/app/outputs/flutter-apk/app-debug.apk"
@@ -58,7 +85,7 @@ case "$MODE" in
     echo "==> Looking for a connected Android device..."
     if flutter devices 2>/dev/null | grep -qi "android"; then
       echo "==> Starting RaahSetu (first build can take a few minutes)..."
-      flutter run
+      flutter run "${DART_DEFINE_ARGS[@]}"
     else
       echo ""
       echo "No Android device or emulator was detected."

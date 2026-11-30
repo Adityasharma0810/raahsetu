@@ -71,7 +71,8 @@ flutter_test (sdk: flutter)      # widget + unit test framework
 # ----------------------------------------------------------------------------
 # 6. WHAT THE APP DOES *NOT* NEED
 # ----------------------------------------------------------------------------
-# - No backend server, database, API keys or accounts
-# - No internet connection at runtime (fully offline demo)
+# - The backend/database are optional for the local sample-data screens.
+# - Supabase URL + anon/publishable key are required only for live auth.
+# - Internet is needed for package installation and configured live services.
 # - No iOS/macOS tooling (Android-first project)
 # ============================================================================

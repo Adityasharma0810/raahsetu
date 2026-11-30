@@ -10,9 +10,9 @@ move in rural India. It has two sides in one app:
 | **Requester** | farmers, traders, shops, warehouses, small factories — anyone with goods | post a freight request, compare transporters, track the delivery, see a transparent price |
 | **Porter** | truck / tempo / tractor owners | find loads, fill empty space, run an "quantum-style" route optimiser, earn extra with return cargo |
 
-> ⚠️ **This is a demo.** Everything runs offline on your phone with sample
-> data. No real money, no GPS, no server, no accounts. Restart the app and the
-> sample data comes back.
+> ⚠️ **This is a demo.** Shipment and trip examples use local sample data. The
+> app can also connect to the backend and Supabase when configured. No real
+> money or live GPS is used. Restarting restores the sample data.
 
 ---
 
@@ -48,7 +48,7 @@ double-click **`start.bat`** — it does the same thing.
 |---|---|
 | `.\start.ps1` (or `./start.sh`) | run the app on a phone/emulator (live reload while coding) |
 | `.\start.ps1 apk` | build the installable APK file |
-| `.\start.ps1 test` | run all 69 tests |
+| `.\start.ps1 test` | run the Flutter test suite |
 
 ### Where is the APK?
 
@@ -111,7 +111,7 @@ raahsetu/
 ├── requirements.txt          ← every tool + package version needed
 ├── pubspec.yaml              ← Flutter package list
 ├── android/                  ← Android build files (Gradle)
-├── test/                     ← 69 automatic tests + screenshot tool
+├── test/                     ← widget tests + screenshot helper
 └── lib/                      ← ALL the app code (Dart)
     ├── main.dart             ← app entry point
     ├── app/                  ← theme, navigation, bottom bars
@@ -140,9 +140,9 @@ the spot.
 ## 🧪 Tests & quality checks
 
 ```bash
-./start.sh test          # runs everything below
-flutter analyze          # 0 issues
-flutter test             # 69 tests: every screen at 2 phone sizes + logic tests
+./start.sh test          # run the Flutter test suite
+flutter analyze          # analyze Dart code
+flutter test             # run all Flutter tests
 ```
 
 The tests render **every screen at 360 px and 412 px width** with the real
@@ -154,7 +154,7 @@ There is also a screenshot helper (already-generated pictures live in
 
 ```bash
 flutter test test/golden_screens_test.dart --update-goldens   # regenerate PNGs
-flutter test -DGOLDEN_COMPARE=true                            # pixel-compare them
+flutter test --dart-define=GOLDEN_COMPARE=true                # pixel-compare them
 ```
 
 ---
@@ -197,27 +197,34 @@ not yet backed by live services and must not be treated as real transactions.
 
 ### Backend setup
 
-```bash
+**Windows (PowerShell):**
+
+```powershell
 cd backend
-
-# 1. Create a virtual environment and install dependencies
 py -3.12 -m venv .venv
-.venv\Scripts\pip install -r requirements.txt
-
-# 2. Copy the example env file and configure
-copy .env.example .env
-
-# 3. Set DATABASE_URL to a reachable PostgreSQL database. For local development
-#    without Supabase, AUTH_DEV_MODE=true is available only for development.
-# 4. Initialize a new empty database (creates missing objects, no migrations):
-python manage_db.py
-
-# 5. Start the server
-uvicorn app.main:app --reload
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env
+# Edit .env and set DATABASE_URL before continuing.
+.\.venv\Scripts\python.exe manage_db.py
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
 ```
 
-When AUTH_DEV_MODE=true is set, Supabase JWT verification is bypassed.
-Pass any user ID via the X-Dev-User-Id header to authenticate without Supabase.
+**macOS/Linux/Git Bash:**
+
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+cp .env.example .env
+# Edit .env and set DATABASE_URL before continuing.
+python manage_db.py
+python -m uvicorn app.main:app --reload
+```
+
+When `AUTH_DEV_MODE=true` is set, Supabase JWT verification is bypassed.
+Pass a user ID via the `X-Dev-User-Id` header to authenticate without
+Supabase. Use this only for local development.
 
 ### Frontend setup
 
@@ -232,11 +239,13 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
 flutter run --dart-define=API_BASE_URL=http://localhost:8000
 ```
 
-`start.ps1` accepts `RAAHSETU_API_BASE_URL`, `SUPABASE_URL`, and
-`SUPABASE_ANON_KEY` environment variables and forwards them to Flutter. It
-reads `SUPABASE_URL` and `SUPABASE_ANON_KEY` from `backend/.env` when they are
-present there. On a
-physical phone, set the API URL to the computer's reachable LAN address (for
+`start.ps1`, `start.sh`, and `start.bat` accept `RAAHSETU_API_BASE_URL`, `SUPABASE_URL`, and
+`SUPABASE_ANON_KEY` environment variables and forward them to Flutter. They
+also read the two Supabase client values from `backend/.env` when present.
+Plain `flutter run` does not read `.env`; pass values with `--dart-define` if
+you run Flutter directly. The anon/publishable key is required for live
+sign-in and sign-up. Never use the service-role or JWT signing key in the app.
+On a physical phone, set the API URL to the computer's reachable LAN address (for
 example `http://192.168.1.20:8000`). `10.0.2.2` only works in the Android
 emulator. Use HTTPS for production.
 

@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import '../../core/api/api_client.dart';
-import '../../models/user_model.dart';
 
 class ProfileApi {
   ProfileApi({required this.apiClient});

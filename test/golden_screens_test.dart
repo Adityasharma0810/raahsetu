@@ -25,22 +25,32 @@ import 'package:raahsetu/screens/shared/notifications_screen.dart';
 import 'package:raahsetu/screens/splash/splash_screen.dart';
 import 'package:raahsetu/screens/welcome/welcome_screen.dart';
 
-const String _flutterRoot = String.fromEnvironment(
-  'FLUTTER_ROOT',
-  defaultValue: 'D:/uiflotyter/.tooling/flutter',
-);
-
 // The captured screens contain live demo times, so pixel comparison is
-// opt-in: flutter test -DGOLDEN_COMPARE=true (and --update-goldens to
+// opt-in: flutter test --dart-define=GOLDEN_COMPARE=true (and --update-goldens to
 // regenerate the PNGs).
 const bool _compare = bool.fromEnvironment('GOLDEN_COMPARE');
+
+String _findFlutterRoot() {
+  final String? configuredRoot = Platform.environment['FLUTTER_ROOT'];
+  if (configuredRoot != null && configuredRoot.isNotEmpty) return configuredRoot;
+
+  Directory candidate = File(Platform.resolvedExecutable).parent;
+  for (int i = 0; i < 8; i++) {
+    final File icons = File(
+      '${candidate.path}/bin/cache/artifacts/material_fonts/materialicons-regular.otf',
+    );
+    if (icons.existsSync()) return candidate.path;
+    candidate = candidate.parent;
+  }
+  return '';
+}
 
 Future<void> _loadFonts() async {
   final FontLoader manrope = FontLoader('Manrope')
     ..addFont(rootBundle.load('assets/fonts/Manrope.ttf'));
   await manrope.load();
   final File icons = File(
-    '$_flutterRoot/bin/cache/artifacts/material_fonts/materialicons-regular.otf',
+    '${_findFlutterRoot()}/bin/cache/artifacts/material_fonts/materialicons-regular.otf',
   );
   if (icons.existsSync()) {
     final Uint8List bytes = await icons.readAsBytes();
