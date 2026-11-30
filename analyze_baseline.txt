@@ -1,0 +1,26 @@
+Analyzing raahsetu...                                           
+
+   info • Angle brackets will be interpreted as HTML. Try using backticks around the content with angle brackets, or try replacing `<` with `&lt;` and `>` with `&gt;` • lib/core/constants/api_config.dart:4:35 • unintended_html_in_doc_comment
+   info • 'anonKey' is deprecated and shouldn't be used. Use publishableKey instead. anonKey will be removed in a future major version. Try replacing the use of the deprecated member with the replacement • lib/main.dart:34:49 • deprecated_member_use
+   info • Use the null-aware marker '?' rather than a null check via an 'if'. Try using '?' • lib/providers/freight_provider.dart:306:7 • use_null_aware_elements
+   info • Use the null-aware marker '?' rather than a null check via an 'if'. Try using '?' • lib/providers/freight_provider.dart:307:7 • use_null_aware_elements
+   info • Use the null-aware marker '?' rather than a null check via an 'if'. Try using '?' • lib/providers/freight_provider.dart:308:7 • use_null_aware_elements
+   info • Use the null-aware marker '?' rather than a null check via an 'if'. Try using '?' • lib/providers/freight_provider.dart:330:7 • use_null_aware_elements
+   info • Use the null-aware marker '?' rather than a null check via an 'if'. Try using '?' • lib/providers/freight_provider.dart:331:7 • use_null_aware_elements
+   info • Use the null-aware marker '?' rather than a null check via an 'if'. Try using '?' • lib/providers/freight_provider.dart:340:9 • use_null_aware_elements
+   info • Use the null-aware marker '?' rather than a null check via an 'if'. Try using '?' • lib/providers/freight_provider.dart:341:9 • use_null_aware_elements
+   info • Use the null-aware marker '?' rather than a null check via an 'if'. Try using '?' • lib/providers/freight_provider.dart:342:9 • use_null_aware_elements
+   info • Use the null-aware marker '?' rather than a null check via an 'if'. Try using '?' • lib/providers/freight_provider.dart:440:7 • use_null_aware_elements
+   info • Use the null-aware marker '?' rather than a null check via an 'if'. Try using '?' • lib/providers/freight_provider.dart:441:7 • use_null_aware_elements
+   info • Use the null-aware marker '?' rather than a null check via an 'if'. Try using '?' • lib/providers/freight_provider.dart:442:7 • use_null_aware_elements
+   info • 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/auth/onboarding_screen.dart:87:21 • deprecated_member_use
+   info • 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/auth/onboarding_screen.dart:88:21 • deprecated_member_use
+   info • 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/auth/onboarding_screen.dart:93:21 • deprecated_member_use
+   info • 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/auth/onboarding_screen.dart:94:21 • deprecated_member_use
+   info • Use the null-aware marker '?' rather than a null check via an 'if'. Try using '?' • lib/screens/porter/porter_profile_screen.dart:241:13 • use_null_aware_elements
+   info • The private field _searching could be 'final'. Try making the field 'final' • lib/screens/porter/return_loads_screen.dart:29:8 • prefer_final_fields
+   info • Don't use 'BuildContext's across async gaps. Try rewriting the code to not use the 'BuildContext', or guard the use with a 'mounted' check • lib/screens/porter/route_control_screen.dart:92:7 • use_build_context_synchronously
+   info • Use the null-aware marker '?' rather than a null check via an 'if'. Try using '?' • lib/screens/requester/requester_profile_screen.dart:241:13 • use_null_aware_elements
+   info • Unnecessary use of string interpolation. Try replacing the string literal with the variable name • lib/screens/requester/tracking_screen.dart:129:23 • unnecessary_string_interpolations
+
+22 issues found. (ran in 4.3s)
