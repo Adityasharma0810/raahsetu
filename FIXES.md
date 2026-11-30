@@ -1,5 +1,33 @@
 # Fixes report
 
+## Publish request bug
+
+**Root cause:** the Requester form defaults to `Urgency.standard`, and
+`FreightNotifier.postRequest` sent `draft.urgency.name` (`"standard"`, or
+`"priority"`/`"critical"`) verbatim as `urgency`. The committed backend passed
+that value straight into `Shipment.urgency`, but the database has
+`CHECK (urgency = ANY (ARRAY['normal', 'urgent']))`. The insert therefore failed
+at commit with an `IntegrityError`, which FastAPI returned as a bare
+**500 Internal Server Error** with no usable `detail`. The screen then printed
+the raw exception text: `Could not publish shipment: ...`.
+
+**Reproduction (no secrets printed):** the exact app payload was sent to
+`POST /api/shipments` through `TestClient` with request logging, with the
+committed pass-through behavior restored (no urgency normalization), and with a
+real `shipper` profile that does have its `ShipperProfile` row. Result:
+`INFO httpx HTTP Request: POST http://testserver/api/shipments "HTTP/1.1 500 Internal Server Error"`;
+response body: `Internal Server Error`. The same payload returns `201 Created`
+once the UI value is mapped to `normal` (or the backend normalizes the alias),
+which confirms the contract mismatch rather than auth or dates.
+
+| Suspect | Real? | Evidence |
+|---|---|---|
+| a) Role / missing `ShipperProfile` | No, for this failure | `POST /api/profiles` creates `ShipperProfile` for `role=shipper`; the live DB has 1 shipper, 1 shipper profile, and 0 shippers without one. The endpoint's 403 path is still kept and given a clear message for legacy profiles. |
+| b) Timezone / date order | Contributing edge case, not this failure | Both pickers produce naive local `DateTime`s, so comparison is consistent. The UI allowed `deadline == pickup`, while the backend requires `deadline > pickup`; now rejected in the UI and provider. |
+| c) Urgency / weight / units | **Yes — root cause** | `standard` is not valid in the DB; `quantity_kg` comes from the untyped weight field, so `<= 0` produced another unhelpful 500. Both are now normalized/validated. |
+| d) Missing/expired token, silent 401 sign-out | Not the cause here, but real UX bug | `ApiClient` called `on401`, which signed out with no explanation. A 401 now produces an explicit "session expired, sign in again" message. |
+| e) Exception swallowed / vague message | Yes | Repository threw `Exception('Failed to create shipment: $status $body')`; the screen showed it raw. Errors are now typed and mapped to plain language from the backend's `detail`. |
+
 ## Baseline vs final
 
 | Check | Baseline (Phase 0) | Final |

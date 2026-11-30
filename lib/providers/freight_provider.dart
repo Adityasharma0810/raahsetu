@@ -478,6 +478,23 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
   /// Post a new freight request (legacy compatibility).
   /// Returns a generated request ID string.
   Future<String> postRequest(FreightRequestDraft draft) async {
+    // Validate here as well as in the UI so a bad payload never reaches the
+    // database check constraints (which would surface as an opaque 500).
+    if (draft.weightKg <= 0) {
+      throw const FormatException('Weight must be above 0 kg.');
+    }
+    if (!draft.deliveryDeadline.isAfter(draft.pickupDate)) {
+      throw const FormatException(
+        'Delivery deadline must be after the pickup date.',
+      );
+    }
+    if (draft.pickup.shortLabel.trim().isEmpty ||
+        draft.delivery.shortLabel.trim().isEmpty) {
+      throw const FormatException(
+        'Choose both a pickup and a delivery location.',
+      );
+    }
+
     await _ensureReady();
     final created = await createShipment({
       'pickup_location': draft.pickup.shortLabel,
@@ -489,7 +506,7 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
       'goods_type': draft.cargoName,
       'quantity_kg': draft.weightKg,
       'is_perishable': draft.isPerishable,
-      'urgency': draft.urgency.name,
+      'urgency': draft.urgency.apiValue,
       'pickup_time': draft.pickupDate.toIso8601String(),
       'delivery_deadline': draft.deliveryDeadline.toIso8601String(),
       'vehicle_preference': draft.vehiclePreference,

@@ -16,6 +16,30 @@ from app.schemas.shipment import ShipmentCreate, ShipmentResponse, ShipmentUpdat
 
 router = APIRouter(prefix="/api/shipments", tags=["shipments"])
 
+# The Flutter UI exposes Standard/Priority/Critical, while the database check
+# constraint accepts only normal/urgent. Normalize at the API boundary so both
+# vocabularies work without changing the stored canonical values.
+_URGENCY_ALIASES = {
+    "standard": "normal",
+    "priority": "urgent",
+    "critical": "urgent",
+}
+
+
+def _normalize_urgency(value: str | None) -> str | None:
+    if value is None:
+        return None
+    normalized = _URGENCY_ALIASES.get(value.strip().lower(), value.strip().lower())
+    if normalized not in {"normal", "urgent"}:
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "Urgency must be normal or urgent. "
+                "Standard, priority and critical are accepted as aliases."
+            ),
+        )
+    return normalized
+
 
 def _commit(db: Session) -> None:
     try:
@@ -81,7 +105,7 @@ def create_shipment(
         goods_type=payload.goods_type,
         quantity_kg=payload.quantity_kg,
         is_perishable=payload.is_perishable if payload.is_perishable is not None else False,
-        urgency=payload.urgency if payload.urgency is not None else "normal",
+        urgency=_normalize_urgency(payload.urgency) or "normal",
         pickup_time=payload.pickup_time,
         delivery_deadline=payload.delivery_deadline,
         vehicle_preference=payload.vehicle_preference,
@@ -121,7 +145,7 @@ def list_shipments(
     if goods_type is not None:
         stmt = stmt.where(Shipment.goods_type == goods_type)
     if urgency is not None:
-        stmt = stmt.where(Shipment.urgency == urgency)
+        stmt = stmt.where(Shipment.urgency == _normalize_urgency(urgency))
     stmt = stmt.order_by(Shipment.created_at.desc()).offset(offset).limit(limit)
     return list(db.scalars(stmt).all())
 
@@ -157,6 +181,8 @@ def update_shipment(
         )
 
     update_data = payload.model_dump(exclude_unset=True)
+    if "urgency" in update_data:
+        update_data["urgency"] = _normalize_urgency(update_data["urgency"])
     new_pickup = update_data.get("pickup_time", shipment.pickup_time)
     new_deadline = update_data.get("delivery_deadline", shipment.delivery_deadline)
     if new_deadline <= new_pickup:

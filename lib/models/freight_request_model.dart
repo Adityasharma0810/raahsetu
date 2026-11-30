@@ -38,6 +38,13 @@ enum Urgency {
   const Urgency(this.label);
 
   final String label;
+
+  /// Canonical values accepted by the `shipments_urgency_check` DB constraint.
+  /// The backend also accepts the enum names as aliases for older APKs.
+  String get apiValue => switch (this) {
+        Urgency.standard => 'normal',
+        Urgency.priority || Urgency.critical => 'urgent',
+      };
 }
 
 /// RequestStatus is defined in freight_state.dart as the single source of truth.

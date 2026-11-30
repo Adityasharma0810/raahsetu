@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../../core/api/api_client.dart';
+import '../../core/api/api_exception.dart';
 
 class ProfileApi {
   ProfileApi({required this.apiClient});
@@ -45,12 +46,4 @@ class ProfileApi {
     }
     throw ApiException(res.statusCode, res.body);
   }
-}
-
-class ApiException implements Exception {
-  ApiException(this.statusCode, this.body);
-  final int statusCode;
-  final String body;
-  @override
-  String toString() => 'ApiException($statusCode): $body';
 }

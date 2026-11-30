@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../../core/api/api_client.dart';
+import '../../core/api/api_exception.dart';
 
 class ShipmentDto {
   final String id;
@@ -90,7 +91,7 @@ class ShipmentsApiRepository {
     if (res.statusCode >= 200 && res.statusCode < 300) {
       return ShipmentDto.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
     }
-    throw Exception('Failed to create shipment: ${res.statusCode} ${res.body}');
+    throw ApiException(res.statusCode, res.body);
   }
 
   Future<ShipmentDto> updateShipment(String id, Map<String, dynamic> payload) async {

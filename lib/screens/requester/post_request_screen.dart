@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/api/publish_errors.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/mock_geo.dart';
@@ -155,8 +156,8 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
     if (_pickupDate.isBefore(todayStart)) {
       return 'Pickup date cannot be in the past.';
     }
-    if (_deadline.isBefore(_pickupDate)) {
-      return 'Delivery deadline must be on or after the pickup date.';
+    if (!_deadline.isAfter(_pickupDate)) {
+      return 'Delivery deadline must be after the pickup date.';
     }
     return null;
   }
@@ -208,51 +209,67 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
       });
       return;
     }
+    if (_weightKg <= 0) {
+      setState(() => _step = 0);
+      showAppSnackBar(
+        context,
+        'Weight must be above 0 kg.',
+        icon: Icons.info_outline_rounded,
+      );
+      return;
+    }
+
     setState(() => _publishing = true);
-    await simulateDelay(duration: const Duration(milliseconds: 950));
-    if (!mounted) return;
-    final FreightRequestDraft draft = FreightRequestDraft(
-      cargoName: _cargoName.text.trim(),
-      category: _category,
-      quantity: double.tryParse(_quantity.text.trim()) ?? _weightKg,
-      unit: _unit,
-      weightKg: _weightKg,
-      volumeM3: double.tryParse(_volume.text.trim()) ?? 0,
-      specialHandling: _handling.text.trim().isEmpty
-          ? 'Standard handling'
-          : _handling.text.trim(),
-      isPerishable: _perishable,
-      harvestTime: _perishable ? _harvestTime.text.trim() : null,
-      shelfLifeHours: _perishable ? int.tryParse(_shelfLife.text.trim()) : null,
-      maxTransitHours: _perishable
-          ? int.tryParse(_maxTransit.text.trim())
-          : null,
-      urgency: _urgency,
-      pickup: _pickup!,
-      delivery: _delivery!,
-      distanceKm: _distanceKm,
-      pickupDate: _pickupDate,
-      pickupWindow: _pickupWindow,
-      deliveryDeadline: _deadline,
-      flexiblePickup: _flexiblePickup,
-      maxWaitingHours: _maxWaiting.round(),
-      budget: double.tryParse(_budget.text.trim()),
-      vehiclePreference: _vehiclePreference,
-      instructions: _instructions.text.trim(),
-      allowPooling: _allowPooling,
-      expectedDiscountPercent: _allowPooling ? _discount : 0,
-      multipleStopsAllowed: _allowPooling && _multipleStops,
-    );
     try {
+      await simulateDelay(duration: const Duration(milliseconds: 950));
+      if (!mounted) return;
+      final FreightRequestDraft draft = FreightRequestDraft(
+        cargoName: _cargoName.text.trim(),
+        category: _category,
+        quantity: double.tryParse(_quantity.text.trim()) ?? _weightKg,
+        unit: _unit,
+        weightKg: _weightKg,
+        volumeM3: double.tryParse(_volume.text.trim()) ?? 0,
+        specialHandling: _handling.text.trim().isEmpty
+            ? 'Standard handling'
+            : _handling.text.trim(),
+        isPerishable: _perishable,
+        harvestTime: _perishable ? _harvestTime.text.trim() : null,
+        shelfLifeHours: _perishable ? int.tryParse(_shelfLife.text.trim()) : null,
+        maxTransitHours: _perishable
+            ? int.tryParse(_maxTransit.text.trim())
+            : null,
+        urgency: _urgency,
+        pickup: _pickup!,
+        delivery: _delivery!,
+        distanceKm: _distanceKm,
+        pickupDate: _pickupDate,
+        pickupWindow: _pickupWindow,
+        deliveryDeadline: _deadline,
+        flexiblePickup: _flexiblePickup,
+        maxWaitingHours: _maxWaiting.round(),
+        budget: double.tryParse(_budget.text.trim()),
+        vehiclePreference: _vehiclePreference,
+        instructions: _instructions.text.trim(),
+        allowPooling: _allowPooling,
+        expectedDiscountPercent: _allowPooling ? _discount : 0,
+        multipleStopsAllowed: _allowPooling && _multipleStops,
+      );
       final String id = await ref.read(freightProvider.notifier).postRequest(draft);
       if (!mounted) return;
+      setState(() => _publishing = false);
       showAppSnackBar(context, 'Shipment published.');
       context.pushReplacement('/requester/request/$id');
     } catch (error) {
       if (mounted) {
-        setState(() => _publishing = false);
-        showAppSnackBar(context, 'Could not publish shipment: $error');
+        showAppSnackBar(
+          context,
+          publishFailureMessage(error),
+          icon: Icons.error_outline_rounded,
+        );
       }
+    } finally {
+      if (mounted && _publishing) setState(() => _publishing = false);
     }
   }
 
