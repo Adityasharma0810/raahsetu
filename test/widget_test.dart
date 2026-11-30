@@ -12,7 +12,6 @@ import 'package:raahsetu/main.dart';
 import 'package:raahsetu/models/freight_state.dart';
 import 'package:raahsetu/models/user_model.dart';
 import 'package:raahsetu/providers/app_providers.dart';
-import 'package:raahsetu/providers/freight_provider.dart';
 
 Future<void> _launch(WidgetTester tester) async {
   tester.view.physicalSize = const Size(1170, 2532);
@@ -78,27 +77,6 @@ void main() {
     await _tapVisible(tester, find.text('Continue as Porter'));
     expect(find.byType(Scaffold), findsWidgets);
   });
-
-  test(
-    'a published request reaches the porter load pool and can be cancelled',
-    () {
-      // This test requires a live backend for full flow. Skipped in offline CI.
-      // The freightProvider is an AsyncNotifierProvider backed by the API.
-      final ProviderContainer container = ProviderContainer();
-      addTearDown(container.dispose);
-
-      // freightProvider returns AsyncValue<FreightState>
-      final asyncValue = container.read(freightProvider);
-      expect(asyncValue, isA<AsyncValue<FreightState>>());
-
-      // The notifier exposes postRequest and cancelRequest stubs
-      expect(
-        container.read(freightProvider.notifier),
-        isA<FreightNotifier>(),
-      );
-    },
-    skip: 'Full flow requires live backend; stub existence verified above.',
-  );
 
   test(
     'FreightState is constructable with empty lists',

@@ -1,0 +1,75 @@
+00:00 +0: loading /Users/akshatk/projects/raahsetu/test/golden_screens_test.dart
+00:00 +0: /Users/akshatk/projects/raahsetu/test/freight_api_test.dart: a published request reaches the API and can be cancelled
+00:00 +1: /Users/akshatk/projects/raahsetu/test/golden_screens_test.dart: (setUpAll)
+00:00 +1: /Users/akshatk/projects/raahsetu/test/widget_test.dart: (setUpAll)
+00:00 +1: /Users/akshatk/projects/raahsetu/test/golden_screens_test.dart: capture splash
+00:00 +2: /Users/akshatk/projects/raahsetu/test/widget_test.dart: splash screen shows the brand and tagline
+00:00 +3: /Users/akshatk/projects/raahsetu/test/screens_test.dart: requester home renders at 360px
+00:00 +4: /Users/akshatk/projects/raahsetu/test/screens_test.dart: requester home renders at 360px
+00:00 +5: /Users/akshatk/projects/raahsetu/test/screens_test.dart: requester home renders at 360px
+00:00 +6: /Users/akshatk/projects/raahsetu/test/screens_test.dart: requester home renders at 360px
+00:00 +7: /Users/akshatk/projects/raahsetu/test/widget_test.dart: requester dashboard renders
+00:00 +8: /Users/akshatk/projects/raahsetu/test/golden_screens_test.dart: capture post_request
+00:00 +9: /Users/akshatk/projects/raahsetu/test/golden_screens_test.dart: capture post_request
+00:00 +10: /Users/akshatk/projects/raahsetu/test/widget_test.dart: porter dashboard renders
+00:00 +11: /Users/akshatk/projects/raahsetu/test/screens_test.dart: explore loads renders at 360px
+00:00 +12: /Users/akshatk/projects/raahsetu/test/screens_test.dart: explore loads renders at 360px
+00:00 +13: /Users/akshatk/projects/raahsetu/test/screens_test.dart: explore loads renders at 360px
+00:00 +14: /Users/akshatk/projects/raahsetu/test/golden_screens_test.dart: capture my_requests
+00:00 +15: /Users/akshatk/projects/raahsetu/test/screens_test.dart: requester alerts renders at 360px
+00:00 +16: /Users/akshatk/projects/raahsetu/test/golden_screens_test.dart: capture request_detail
+00:00 +17: /Users/akshatk/projects/raahsetu/test/screens_test.dart: requester profile renders at 360px
+00:00 +18: /Users/akshatk/projects/raahsetu/test/screens_test.dart: requester profile renders at 360px
+00:00 +19: /Users/akshatk/projects/raahsetu/test/screens_test.dart: requester profile renders at 360px
+00:00 +20: /Users/akshatk/projects/raahsetu/test/golden_screens_test.dart: capture porter_dashboard
+00:00 +21: /Users/akshatk/projects/raahsetu/test/screens_test.dart: post request renders at 360px
+00:00 +22: /Users/akshatk/projects/raahsetu/test/screens_test.dart: post request renders at 360px
+00:00 +23: /Users/akshatk/projects/raahsetu/test/screens_test.dart: post request renders at 360px
+00:00 +24: /Users/akshatk/projects/raahsetu/test/screens_test.dart: post request renders at 360px
+00:00 +25: /Users/akshatk/projects/raahsetu/test/golden_screens_test.dart: capture earnings
+00:01 +26: /Users/akshatk/projects/raahsetu/test/golden_screens_test.dart: capture earnings
+00:01 +27: /Users/akshatk/projects/raahsetu/test/screens_test.dart: edit request renders at 360px
+00:01 +28: /Users/akshatk/projects/raahsetu/test/golden_screens_test.dart: capture requester_alerts
+00:01 +29: /Users/akshatk/projects/raahsetu/test/screens_test.dart: matching porters renders at 360px
+00:01 +30: /Users/akshatk/projects/raahsetu/test/golden_screens_test.dart: (tearDownAll)
+00:01 +30: /Users/akshatk/projects/raahsetu/test/screens_test.dart: tracking renders at 360px
+00:01 +31: /Users/akshatk/projects/raahsetu/test/screens_test.dart: price breakdown renders at 360px
+00:01 +32: /Users/akshatk/projects/raahsetu/test/screens_test.dart: porter dashboard renders at 360px
+00:01 +33: /Users/akshatk/projects/raahsetu/test/screens_test.dart: find loads renders at 360px
+00:01 +34: /Users/akshatk/projects/raahsetu/test/screens_test.dart: journey setup renders at 360px
+00:01 +35: /Users/akshatk/projects/raahsetu/test/screens_test.dart: optimiser renders at 360px
+00:01 +36: /Users/akshatk/projects/raahsetu/test/screens_test.dart: route control renders at 360px
+00:01 +37: /Users/akshatk/projects/raahsetu/test/screens_test.dart: deviation alert renders at 360px
+00:01 +38: /Users/akshatk/projects/raahsetu/test/screens_test.dart: return loads renders at 360px
+00:01 +39: /Users/akshatk/projects/raahsetu/test/screens_test.dart: porter trips renders at 360px
+00:01 +40: /Users/akshatk/projects/raahsetu/test/screens_test.dart: porter trip detail renders at 360px
+00:01 +41: /Users/akshatk/projects/raahsetu/test/screens_test.dart: earnings renders at 360px
+00:01 +42: /Users/akshatk/projects/raahsetu/test/screens_test.dart: porter profile renders at 360px
+00:01 +43: /Users/akshatk/projects/raahsetu/test/screens_test.dart: porter alerts renders at 360px
+00:01 +44: /Users/akshatk/projects/raahsetu/test/screens_test.dart: edit profile renders at 360px
+00:01 +45: /Users/akshatk/projects/raahsetu/test/screens_test.dart: requester home renders at 412px
+00:01 +46: /Users/akshatk/projects/raahsetu/test/screens_test.dart: my requests renders at 412px
+00:01 +47: /Users/akshatk/projects/raahsetu/test/screens_test.dart: explore loads renders at 412px
+00:01 +48: /Users/akshatk/projects/raahsetu/test/screens_test.dart: requester alerts renders at 412px
+00:01 +49: /Users/akshatk/projects/raahsetu/test/screens_test.dart: requester profile renders at 412px
+00:01 +50: /Users/akshatk/projects/raahsetu/test/screens_test.dart: post request renders at 412px
+00:01 +51: /Users/akshatk/projects/raahsetu/test/screens_test.dart: request detail renders at 412px
+00:01 +52: /Users/akshatk/projects/raahsetu/test/screens_test.dart: edit request renders at 412px
+00:01 +53: /Users/akshatk/projects/raahsetu/test/screens_test.dart: matching porters renders at 412px
+00:01 +54: /Users/akshatk/projects/raahsetu/test/screens_test.dart: tracking renders at 412px
+00:01 +55: /Users/akshatk/projects/raahsetu/test/screens_test.dart: price breakdown renders at 412px
+00:01 +56: /Users/akshatk/projects/raahsetu/test/screens_test.dart: porter dashboard renders at 412px
+00:01 +57: /Users/akshatk/projects/raahsetu/test/screens_test.dart: find loads renders at 412px
+00:01 +58: /Users/akshatk/projects/raahsetu/test/screens_test.dart: journey setup renders at 412px
+00:01 +59: /Users/akshatk/projects/raahsetu/test/screens_test.dart: optimiser renders at 412px
+00:01 +60: /Users/akshatk/projects/raahsetu/test/screens_test.dart: route control renders at 412px
+00:01 +61: /Users/akshatk/projects/raahsetu/test/screens_test.dart: deviation alert renders at 412px
+00:01 +62: /Users/akshatk/projects/raahsetu/test/screens_test.dart: return loads renders at 412px
+00:01 +63: /Users/akshatk/projects/raahsetu/test/screens_test.dart: porter trips renders at 412px
+00:01 +64: /Users/akshatk/projects/raahsetu/test/screens_test.dart: porter trip detail renders at 412px
+00:01 +65: /Users/akshatk/projects/raahsetu/test/screens_test.dart: earnings renders at 412px
+00:01 +66: /Users/akshatk/projects/raahsetu/test/screens_test.dart: porter profile renders at 412px
+00:01 +67: /Users/akshatk/projects/raahsetu/test/screens_test.dart: porter alerts renders at 412px
+00:01 +68: /Users/akshatk/projects/raahsetu/test/screens_test.dart: edit profile renders at 412px
+00:01 +69: /Users/akshatk/projects/raahsetu/test/screens_test.dart: (tearDownAll)
+00:01 +69: All tests passed!
