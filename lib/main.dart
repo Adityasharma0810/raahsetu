@@ -14,8 +14,10 @@ final GlobalKey<ScaffoldMessengerState> _scaffoldMessengerKey =
 Future<void> _signOutIfInitialised() async {
   try {
     await Supabase.instance.client.auth.signOut();
-  } catch (_) {
+  } on Error {
     // Supabase not initialised (e.g. no env vars configured); nothing to do.
+  } on AuthException catch (error) {
+    debugPrint('Sign out failed: ${error.message}');
   }
 }
 

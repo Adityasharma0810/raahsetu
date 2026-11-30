@@ -149,17 +149,25 @@ class _PorterFindLoadsScreenState extends ConsumerState<PorterFindLoadsScreen> {
                           'Check back later.'
                       : 'Clear the search to widen the results.',
                   actionLabel:
-                      all.isEmpty ? 'Restore load feed' : 'Clear filters',
+                      all.isEmpty ? 'Refresh load board' : 'Clear filters',
                   onAction: all.isEmpty
-                      ? () {
-                          ref
-                              .read(freightProvider.notifier)
-                              .resetRejectedLoads();
-                          setState(() {});
+                      ? () async {
+                          try {
+                            await ref.read(freightProvider.notifier).refresh();
+                          } catch (error) {
+                            if (context.mounted) {
+                              showAppSnackBar(
+                                context,
+                                'Refresh failed: $error',
+                              );
+                            }
+                          }
                         }
                       : () {
-                          _search.clear();
-                          setState(() {});
+                          setState(() {
+                            _hiddenForSession.clear();
+                            _search.clear();
+                          });
                         },
                 )
               else

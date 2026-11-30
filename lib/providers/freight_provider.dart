@@ -27,6 +27,11 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
   late TripsApiRepository _tripsRepo;
   late BookingsApiRepository _bookingsRepo;
 
+  /// The currently running initial load/refresh. Shared so that a mutation
+  /// never starts on top of a half-finished load (and so two refreshes do not
+  /// issue duplicate requests).
+  Future<FreightState>? _loadInFlight;
+
   @override
   Future<FreightState> build() async {
     _shipmentsRepo =
@@ -37,7 +42,22 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
     _bookingsRepo =
         BookingsApiRepository(apiClient: ref.read(apiClientProvider));
 
-    return _loadInitialState();
+    return _startLoad();
+  }
+
+  /// Starts one load and records it in [_loadInFlight] until it settles.
+  Future<FreightState> _startLoad() {
+    final Future<FreightState> load = _loadInitialState();
+    _loadInFlight = load;
+    load.then(
+      (_) {
+        if (identical(_loadInFlight, load)) _loadInFlight = null;
+      },
+      onError: (Object error, StackTrace stack) {
+        if (identical(_loadInFlight, load)) _loadInFlight = null;
+      },
+    );
+    return load;
   }
 
   // ---------------------------------------------------------------------------
@@ -152,33 +172,64 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
   // ---------------------------------------------------------------------------
 
   /// Reload all data from the backend and update state.
+  ///
+  /// Concurrent callers share a single in-flight load; callers arriving while
+  /// a load is running wait for it instead of being silently dropped.
   Future<void> refresh() async {
-    if (state is AsyncLoading<FreightState>) return; // prevent concurrent refreshes
-    state = const AsyncLoading();
-    final result = await AsyncValue.guard(_loadInitialState);
-    state = result;
-    if (result.hasError) throw result.error!;
+    final Future<FreightState>? pending = _loadInFlight;
+    if (pending != null) {
+      await pending;
+      return;
+    }
+
+    final Future<FreightState> load = _startLoad();
+    state = const AsyncLoading<FreightState>();
+    try {
+      state = AsyncData<FreightState>(await load);
+    } catch (error, stack) {
+      state = AsyncError<FreightState>(error, stack);
+      rethrow;
+    }
+  }
+
+  /// Wait for an in-flight load and refuse to mutate on a failed state.
+  Future<void> _ensureReady() async {
+    final Future<FreightState>? pending = _loadInFlight;
+    if (pending != null) {
+      try {
+        await pending;
+      } on Object {
+        // The failure is already reflected in [state]; surface it there.
+      }
+    }
+    if (state.hasError && !state.hasValue) {
+      throw StateError('Freight data is unavailable; refresh before retrying.');
+    }
   }
 
   // ---- Shipment operations -------------------------------------------------
 
   Future<String> createShipment(Map<String, dynamic> payload) async {
+    await _ensureReady();
     final dto = await _shipmentsRepo.createShipment(payload);
     await refresh();
     return dto.id;
   }
 
   Future<void> updateShipment(String id, Map<String, dynamic> payload) async {
+    await _ensureReady();
     await _shipmentsRepo.updateShipment(id, payload);
     await refresh();
   }
 
   Future<void> deleteShipment(String id) async {
+    await _ensureReady();
     await _shipmentsRepo.deleteShipment(id);
     await refresh();
   }
 
   Future<void> cancelShipment(String id) async {
+    await _ensureReady();
     await _shipmentsRepo.cancelShipment(id);
     await refresh();
   }
@@ -186,17 +237,20 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
   // ---- Vehicle operations --------------------------------------------------
 
   Future<String> createVehicle(Map<String, dynamic> payload) async {
+    await _ensureReady();
     final dto = await _vehiclesRepo.createVehicle(payload);
     await refresh();
     return dto.id;
   }
 
   Future<void> updateVehicle(String id, Map<String, dynamic> payload) async {
+    await _ensureReady();
     await _vehiclesRepo.updateVehicle(id, payload);
     await refresh();
   }
 
   Future<void> deleteVehicle(String id) async {
+    await _ensureReady();
     await _vehiclesRepo.deleteVehicle(id);
     await refresh();
   }
@@ -204,21 +258,25 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
   // ---- Trip operations -----------------------------------------------------
 
   Future<void> acceptTrip(String id) async {
+    await _ensureReady();
     await _tripsRepo.acceptTrip(id);
     await refresh();
   }
 
   Future<void> rejectTrip(String id) async {
+    await _ensureReady();
     await _tripsRepo.rejectTrip(id);
     await refresh();
   }
 
   Future<void> startTrip(String id) async {
+    await _ensureReady();
     await _tripsRepo.startTrip(id);
     await refresh();
   }
 
   Future<void> completeTrip(String id) async {
+    await _ensureReady();
     await _tripsRepo.completeTrip(id);
     await refresh();
   }
@@ -226,22 +284,25 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
   // ---- Booking operations --------------------------------------------------
 
   Future<void> createBooking(String tripId) async {
+    await _ensureReady();
     await _bookingsRepo.createBooking(tripId);
     await refresh();
   }
 
   Future<void> cancelBooking(String id) async {
+    await _ensureReady();
     await _bookingsRepo.cancelBooking(id);
     await refresh();
   }
 
-  // ---- Stub methods called by screens / legacy code ------------------------
-  // These are placeholder implementations. Full logic will be added when
-  // the corresponding backend endpoints are available.
+  // ---- Legacy/compatibility operations -------------------------------------
+  // Operations without a backend endpoint throw explicitly instead of
+  // returning a placeholder success value.
 
   /// Accept an available load opportunity (porter flow).
   /// Returns a trip ID string (empty if the load is no longer available).
   Future<String> acceptOpportunity(String shipmentId) async {
+    await _ensureReady();
     final availableVehicle = state.valueOrNull?.vehicles
         .where((v) => v.status == 'available')
         .firstOrNull;
@@ -256,24 +317,17 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
     return trip.id;
   }
 
-  /// Reject an available load (porter flow).
-  void rejectLoad(String shipmentId) {
-    // TODO: track rejected loads locally or via API
-  }
-
-  /// Clear the list of rejected loads so they reappear.
-  void resetRejectedLoads() {
-    // TODO: clear local rejected-load tracking
-  }
-
   /// Run self-healing re-optimisation for a trip.
-  /// Returns the updated trip if successful, null otherwise.
+  ///
+  /// The backend has no re-optimisation endpoint; failing loudly is preferable
+  /// to rendering a success banner for an operation that never happened.
   Future<Trip?> selfHealTrip(String tripId) async {
-    return null;
+    throw UnsupportedError('Trip re-optimisation is not available on this server.');
   }
 
   /// Cancel an active trip.
   Future<void> cancelTrip(String tripId) async {
+    await _ensureReady();
     await _tripsRepo.cancelTrip(tripId);
     await refresh();
   }
@@ -289,8 +343,15 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
   }
 
   /// Assign a porter to a shipment (requester flow).
+  ///
+  /// The backend only allows a transporter to claim a shipment through
+  /// `POST /api/trips` with one of their own vehicles; there is no endpoint a
+  /// requester can call to assign a user by ID.
   Future<void> assignPorter(String shipmentId, String porterId) async {
-    // TODO: integrate assignment endpoint
+    await _ensureReady();
+    throw UnsupportedError(
+      'Direct porter assignment is not available on this server.',
+    );
   }
 
   /// Update the requester's profile.
@@ -301,6 +362,7 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
     UserCategory? category,
     AppLocation? location,
   }) async {
+    await _ensureReady();
     final repo = ProfileApi(apiClient: ref.read(apiClientProvider));
     await repo.updateProfile({
       if (name != null) 'full_name': name,
@@ -325,6 +387,7 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
     String? fuelType,
     String? dimensions,
   }) async {
+    await _ensureReady();
     final repo = ProfileApi(apiClient: ref.read(apiClientProvider));
     await repo.updateProfile({
       if (name != null) 'full_name': name,
@@ -349,18 +412,38 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
     }
   }
 
-  /// Mark a single notification as read.
+  /// Mark a single notification as read in local state.
+  ///
+  /// Notifications are derived locally; there is no backend endpoint to
+  /// persist read state, so this updates the visible state directly.
   void markNotificationRead(String notificationId) {
-    // TODO: persist via API when notification endpoint exists
+    final FreightState? current = state.valueOrNull;
+    if (current == null) return;
+    state = AsyncData<FreightState>(current.copyWith(
+      notifications: current.notifications
+          .map((notification) => notification.id == notificationId
+              ? notification.copyWith(isRead: true)
+              : notification)
+          .toList(),
+    ));
   }
 
-  /// Mark all notifications for a role as read.
+  /// Mark all notifications for a role as read in local state.
   void markAllNotificationsRead(UserRole role) {
-    // TODO: persist via API when notification endpoint exists
+    final FreightState? current = state.valueOrNull;
+    if (current == null) return;
+    state = AsyncData<FreightState>(current.copyWith(
+      notifications: current.notifications
+          .map((notification) => notification.role == role
+              ? notification.copyWith(isRead: true)
+              : notification)
+          .toList(),
+    ));
   }
 
   /// Update the porter's journey plan.
   Future<void> updateJourney(JourneyPlan plan) async {
+    await _ensureReady();
     final vehicles = state.valueOrNull?.vehicles ?? const <ApiVehicleModel>[];
     final payload = <String, dynamic>{
       'vehicle_name': plan.registrationNumber,
@@ -395,6 +478,7 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
   /// Post a new freight request (legacy compatibility).
   /// Returns a generated request ID string.
   Future<String> postRequest(FreightRequestDraft draft) async {
+    await _ensureReady();
     final created = await createShipment({
       'pickup_location': draft.pickup.shortLabel,
       'pickup_latitude': draft.pickup.latitude,
@@ -416,6 +500,7 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
 
   /// Cancel a freight request by ID (legacy compatibility).
   Future<void> cancelRequest(String id) async {
+    await _ensureReady();
     await cancelShipment(id);
   }
 
@@ -435,8 +520,9 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
     DateTime? deadline,
     String? instructions,
     double? budget,
-  }) {
-    return updateShipment(id, {
+  }) async {
+    await _ensureReady();
+    await updateShipment(id, {
       if (cargoName != null) 'goods_type': cargoName,
       if (weightKg != null) 'quantity_kg': weightKg,
       if (instructions != null) 'additional_notes': instructions,

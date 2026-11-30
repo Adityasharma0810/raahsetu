@@ -316,9 +316,20 @@ class _MatchingPortersScreenState
     setState(() => _assigning = true);
     await simulateDelay(duration: const Duration(milliseconds: 700));
     if (!mounted) return;
-    ref
-        .read(freightProvider.notifier)
-        .assignPorter(shipment.id, porter.id);
+    try {
+      await ref
+          .read(freightProvider.notifier)
+          .assignPorter(shipment.id, porter.id);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _assigning = false);
+      showAppSnackBar(
+        context,
+        'Could not assign ${porter.name}: $error',
+        icon: Icons.error_outline_rounded,
+      );
+      return;
+    }
     if (!mounted) return;
     setState(() => _assigning = false);
     showAppSnackBar(

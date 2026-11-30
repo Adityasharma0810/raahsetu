@@ -264,7 +264,19 @@ class _ExploreLoadsScreenState extends ConsumerState<ExploreLoadsScreen>
       icon: Icons.handshake_outlined,
     );
     if (!confirmed || !mounted) return;
-    ref.read(freightProvider.notifier).assignPorter(target.id, porter.id);
+    try {
+      await ref
+          .read(freightProvider.notifier)
+          .assignPorter(target.id, porter.id);
+    } catch (error) {
+      if (!mounted) return;
+      showAppSnackBar(
+        context,
+        'Could not assign ${porter.name}: $error',
+        icon: Icons.error_outline_rounded,
+      );
+      return;
+    }
     if (!mounted) return;
     showAppSnackBar(context, '${porter.name} assigned to ${target.id}.');
     context.push('/requester/request/${target.id}');

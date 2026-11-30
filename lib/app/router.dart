@@ -253,7 +253,8 @@ bool _isUserAuthenticated() {
   try {
     final session = Supabase.instance.client.auth.currentSession;
     return session != null;
-  } catch (_) {
+  } on Error {
+    // Supabase is not initialised (offline dev or widget tests).
     return false;
   }
 }
@@ -287,9 +288,9 @@ class _RouteErrorScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   TextButton.icon(
-                    onPressed: () => context.go(AppRoutes.requesterHome),
+                    onPressed: () => context.go(AppRoutes.splash),
                     icon: const Icon(Icons.home_outlined, size: 18),
-                    label: const Text('Go to requester home'),
+                    label: const Text('Go to app home'),
                   ),
                   if (error != null) ...<Widget>[
                     const SizedBox(height: 4),

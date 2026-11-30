@@ -11,9 +11,13 @@ import 'package:raahsetu/core/api/api_client.dart';
 import 'package:raahsetu/core/api/api_providers.dart';
 import 'package:raahsetu/models/app_location.dart';
 import 'package:raahsetu/models/freight_request_model.dart';
+import 'package:raahsetu/models/freight_state.dart';
+import 'package:raahsetu/models/notification_model.dart';
+import 'package:raahsetu/models/trip_model.dart';
 import 'package:raahsetu/models/user_model.dart';
 import 'package:raahsetu/providers/auth_provider.dart';
 import 'package:raahsetu/providers/freight_provider.dart';
+import 'package:raahsetu/providers/porter_provider.dart';
 
 class FakeApiClient extends ApiClient {
   final List<String> calls = <String>[];
@@ -163,4 +167,137 @@ void main() {
       'cancelled',
     );
   });
+
+  test('a trip without vehicle_id fails instead of using a fake ID', () {
+    expect(
+      () => TripModel.fromJson(<String, dynamic>{
+        'id': 'T-1',
+        'status': 'proposed',
+      }),
+      throwsA(isA<TypeError>()),
+    );
+  });
+
+  test('porter trips use real stop locations returned by the API', () {
+    final TripModel model = TripModel.fromJson(<String, dynamic>{
+      'id': 'T-1',
+      'vehicle_id': 'V-1',
+      'status': 'in_transit',
+      'trip_stops': <dynamic>[
+        <String, dynamic>{
+          'id': 'S-1',
+          'stop_type': 'pickup',
+          'stop_sequence': 1,
+          'location_name': 'Real pickup',
+          'latitude': 12.3,
+          'longitude': 77.4,
+          'shipment_id': 'SH-1',
+        },
+        <String, dynamic>{
+          'id': 'S-2',
+          'stop_type': 'delivery',
+          'stop_sequence': 2,
+          'location_name': 'Real drop',
+          'latitude': 13.1,
+          'longitude': 77.9,
+          'shipment_id': 'SH-1',
+        },
+      ],
+      'trip_orders': <dynamic>[
+        <String, dynamic>{'shipment_id': 'SH-1'},
+      ],
+    });
+
+    final Trip trip = tripFromApi(model);
+    expect(
+      trip.stops.map((TripStop stop) => stop.location.name).toList(),
+      <String>['Real pickup', 'Real drop'],
+    );
+    expect(trip.start.name, 'Real pickup');
+    expect(trip.end.name, 'Real drop');
+  });
+
+  test('concurrent refreshes share one in-flight load', () async {
+    final FakeApiClient api = FakeApiClient();
+    final ProviderContainer container = ProviderContainer(
+      overrides: <Override>[
+        apiClientProvider.overrideWithValue(api),
+        authControllerProvider.overrideWith(FakeAuthController.new),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await container.read(freightProvider.future);
+    api.calls.clear();
+    final FreightNotifier notifier = container.read(freightProvider.notifier);
+    await Future.wait<void>(<Future<void>>[
+      notifier.refresh(),
+      notifier.refresh(),
+    ]);
+
+    expect(
+      api.calls.where((String call) => call == 'GET /api/trips').length,
+      1,
+    );
+  });
+
+  test('porter assignment fails loudly instead of claiming success', () async {
+    final FakeApiClient api = FakeApiClient();
+    final ProviderContainer container = ProviderContainer(
+      overrides: <Override>[
+        apiClientProvider.overrideWithValue(api),
+        authControllerProvider.overrideWith(FakeAuthController.new),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await container.read(freightProvider.future);
+    final FreightNotifier notifier = container.read(freightProvider.notifier);
+    await expectLater(
+      notifier.assignPorter('SH-1', 'P-1'),
+      throwsA(isA<UnsupportedError>()),
+    );
+  });
+
+  test('notification read state is updated locally', () async {
+    final ProviderContainer container = ProviderContainer(
+      overrides: <Override>[
+        freightProvider.overrideWith(LocalNotificationsNotifier.new),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await container.read(freightProvider.future);
+    final FreightNotifier notifier = container.read(freightProvider.notifier);
+    notifier.markNotificationRead('N-1');
+    expect(container.read(freightProvider).value!.unreadCount, 1);
+    notifier.markAllNotificationsRead(UserRole.requester);
+    expect(container.read(freightProvider).value!.unreadCount, 0);
+  });
+}
+
+class LocalNotificationsNotifier extends FreightNotifier {
+  @override
+  Future<FreightState> build() async {
+    return FreightState(
+      notifications: <AppNotification>[
+        AppNotification(
+          id: 'N-1',
+          role: UserRole.requester,
+          kind: NotificationKind.system,
+          title: 'First',
+          message: 'First message',
+          createdAt: DateTime.utc(2026, 11, 30, 9),
+        ),
+        AppNotification(
+          id: 'N-2',
+          role: UserRole.requester,
+          kind: NotificationKind.system,
+          title: 'Second',
+          message: 'Second message',
+          createdAt: DateTime.utc(2026, 11, 30, 10),
+        ),
+      ],
+    );
+  }
 }

@@ -65,20 +65,24 @@ class AuthController extends AsyncNotifier<AppProfile?> {
   }
 
   Future<AppProfile?> _fetchProfile() async {
-    try {
-      final api = ref.read(apiClientProvider);
-      final repo = ProfileApi(apiClient: api);
-      final data = await repo.getMe();
-      if (data == null) return null;
-      return AppProfile.fromJson(data);
-    } catch (_) {
-      rethrow;
-    }
+    final api = ref.read(apiClientProvider);
+    final repo = ProfileApi(apiClient: api);
+    final data = await repo.getMe();
+    if (data == null) return null;
+    return AppProfile.fromJson(data);
   }
 
   Future<void> refreshProfile() async {
-    state = const AsyncLoading();
-    state = await AsyncValue.guard(() => _fetchProfile());
+    state = const AsyncLoading<AppProfile?>();
+    final AsyncValue<AppProfile?> result =
+        await AsyncValue.guard(_fetchProfile);
+    state = result;
+    if (result.hasError) {
+      Error.throwWithStackTrace(
+        result.error!,
+        result.stackTrace ?? StackTrace.empty,
+      );
+    }
   }
 
   Future<void> signUpWithEmail(String email, String password) async {

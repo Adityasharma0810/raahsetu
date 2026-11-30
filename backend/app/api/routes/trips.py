@@ -122,8 +122,11 @@ def list_trips(
     current_profile: Profile = Depends(get_current_profile),
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
+    status_filter: TripStatus | None = Query(default=None, alias="status"),
 ):
     stmt = select(Trip)
+    if status_filter is not None:
+        stmt = stmt.where(Trip.status == status_filter)
     if current_profile.role.value == "admin":
         pass
     elif current_profile.role.value == "transporter":
@@ -147,8 +150,11 @@ def list_my_trips(
     current_profile: Profile = Depends(get_current_profile),
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
+    status_filter: TripStatus | None = Query(default=None, alias="status"),
 ):
     stmt = select(Trip)
+    if status_filter is not None:
+        stmt = stmt.where(Trip.status == status_filter)
     if current_profile.role.value == "transporter":
         stmt = stmt.join(Vehicle, Vehicle.id == Trip.vehicle_id).where(Vehicle.transporter_id == current_profile.id)
     elif current_profile.role.value == "shipper":
