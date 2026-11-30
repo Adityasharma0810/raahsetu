@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:raahsetu/core/config/app_config.dart';
 import 'package:raahsetu/main.dart';
 import 'package:raahsetu/models/freight_state.dart';
 import 'package:raahsetu/models/user_model.dart';
@@ -18,7 +19,17 @@ Future<void> _launch(WidgetTester tester) async {
   tester.view.devicePixelRatio = 3.0;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
-  await tester.pumpWidget(const ProviderScope(child: RaahSetuApp()));
+  await tester.pumpWidget(
+    const ProviderScope(
+      child: RaahSetuApp(
+        config: AppConfig(
+          apiBaseUrl: 'http://localhost:8000',
+          supabaseUrl: 'https://example.supabase.co',
+          supabaseAnonKey: 'placeholder-key',
+        ),
+      ),
+    ),
+  );
   await tester.pump(const Duration(milliseconds: 100));
 }
 

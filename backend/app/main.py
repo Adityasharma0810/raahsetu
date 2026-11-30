@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -13,6 +14,8 @@ from app.core.config import settings
 
 _DEV_ORIGIN_REGEX = r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$"
 
+logger = logging.getLogger("raahsetu")
+
 
 def is_production() -> bool:
     return settings.app_env.strip().lower() == "production"
@@ -26,9 +29,19 @@ def validate_runtime_settings() -> None:
         raise RuntimeError("Wildcard CORS origins are not allowed when APP_ENV=production.")
 
 
+def auth_configuration_status() -> str:
+    """Describe auth mode without exposing any configured value."""
+    if settings.auth_dev_mode:
+        return "dev mode (X-Dev-User-Id), JWT verification disabled"
+    if settings.supabase_jwks_url or settings.supabase_url:
+        return "Supabase JWT verification enabled"
+    return "not configured (JWT requests will be rejected)"
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     validate_runtime_settings()
+    logger.info("Auth configuration: %s", auth_configuration_status())
     yield
 
 

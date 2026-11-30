@@ -6,8 +6,10 @@
 #   ./start.sh apk      -> install packages, then build the debug APK
 #   ./start.sh test     -> install packages, then run all tests
 #
-# If Flutter/JDK/Android SDK are not installed system-wide, the script
-# automatically uses the bundled offline toolchain in ../.tooling (if present).
+# Build settings come from env.json (a copy of env.example.json). Flutter
+# compiles them into the APK; the app cannot read .env files at runtime.
+# If Flutter/JDK/Android SDK are not installed system-wide, the script uses
+# the bundled offline toolchain in ../.tooling (if present).
 # ============================================================================
 set -e
 cd "$(dirname "$0")"
@@ -36,41 +38,29 @@ command -v flutter >/dev/null 2>&1 || {
 
 MODE="${1:-run}"
 
-# Load only client-safe Supabase values. Never source the backend .env: it also
-# contains database credentials and JWT signing secrets.
-BACKEND_ENV="$(dirname "$0")/backend/.env"
-if [ -f "$BACKEND_ENV" ]; then
-  while IFS='=' read -r key value || [ -n "$key" ]; do
-    case "$key" in
-      SUPABASE_URL|SUPABASE_ANON_KEY)
-        if [ -z "${!key:-}" ]; then
-          value="${value%$'\r'}"
-          value="${value#\"}"; value="${value%\"}"
-          value="${value#\'}"; value="${value%\'}"
-          printf -v "$key" '%s' "$value"
-          export "$key"
-        fi
-        ;;
-    esac
-  done < "$BACKEND_ENV"
-fi
-
+# --- 2. Build configuration -------------------------------------------------
+CONFIG_FILE="env.json"
 DART_DEFINE_ARGS=()
-[ -n "${RAAHSETU_API_BASE_URL:-}" ] && DART_DEFINE_ARGS+=("--dart-define=API_BASE_URL=$RAAHSETU_API_BASE_URL")
-[ -n "${SUPABASE_URL:-}" ] && DART_DEFINE_ARGS+=("--dart-define=SUPABASE_URL=$SUPABASE_URL")
-[ -n "${SUPABASE_ANON_KEY:-}" ] && DART_DEFINE_ARGS+=("--dart-define=SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY")
-if [ -z "${RAAHSETU_API_BASE_URL:-}" ]; then
-  echo "INFO: RAAHSETU_API_BASE_URL is not set; using http://10.0.2.2:8000 (Android emulator). Set it for web/desktop or a physical device. The backend must be running for API-backed screens."
-fi
-if [ -z "${SUPABASE_URL:-}" ] || [ -z "${SUPABASE_ANON_KEY:-}" ]; then
-  echo "WARNING: SUPABASE_URL and SUPABASE_ANON_KEY are not set; live sign-in is unavailable."
+if [ "$MODE" != "test" ]; then
+  if [ ! -f "$CONFIG_FILE" ]; then
+    echo "ERROR: env.json is missing." >&2
+    echo "Copy env.example.json to env.json, fill in the values, then re-run." >&2
+    echo "Use only the Supabase anon/publishable key; never a service_role key." >&2
+    exit 1
+  fi
+  if grep -qi 'service_role' "$CONFIG_FILE"; then
+    echo "ERROR: env.json appears to contain a service_role key." >&2
+    echo "Only the anon/publishable key belongs in env.json." >&2
+    exit 1
+  fi
+  DART_DEFINE_ARGS+=("--dart-define-from-file=$CONFIG_FILE")
 fi
 
-# --- 2. Install everything the app needs ------------------------------------
+# --- 3. Install everything the app needs ------------------------------------
 echo "==> Checking the app requirements (see requirements.txt)..."
 flutter pub get
 
-# --- 3. Do what was asked ----------------------------------------------------
+# --- 4. Do what was asked ---------------------------------------------------
 case "$MODE" in
   apk)
     echo "==> Building the debug APK..."

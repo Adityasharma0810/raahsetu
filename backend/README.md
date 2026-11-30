@@ -68,6 +68,12 @@ Notes:
 - Keep credentials only in your local `.env` file.
 - `.env.example` documents all supported settings, including Supabase JWT
   verification, `AUTH_DEV_MODE`, and `CORS_ALLOWED_ORIGINS`.
+- `SUPABASE_URL` in the backend **must be the same Supabase project** as the
+  app's `SUPABASE_URL` in `env.json`. A different project makes every
+  authenticated request return 401 because the JWT issuer/audience will not
+  match.
+- On startup the server logs whether auth is configured (dev mode, Supabase JWT,
+  or not configured). No secrets are logged.
 - `AUTH_DEV_MODE=true` allows the `X-Dev-User-Id` header to bypass JWT
   verification. Keep it false in production; startup fails when
   `APP_ENV=production` and `AUTH_DEV_MODE=true`.

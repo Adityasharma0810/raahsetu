@@ -5,6 +5,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app/router.dart';
 import 'app/theme.dart';
+import 'core/config/app_config.dart';
+import 'screens/shared/config_error_screen.dart';
 
 /// Global key for ScaffoldMessenger to show snackbars anywhere in the app.
 final GlobalKey<ScaffoldMessengerState> _scaffoldMessengerKey =
@@ -21,6 +23,21 @@ Future<void> _signOutIfInitialised() async {
   }
 }
 
+/// Returns a user-facing error, or null when Supabase initialized cleanly.
+Future<String?> _initializeSupabase(AppConfig config) async {
+  try {
+    await Supabase.initialize(
+      url: config.supabaseUrl,
+      publishableKey: config.supabaseAnonKey,
+    );
+    return null;
+  } on Object catch (error) {
+    // Never log the exception's contents: it may echo configuration values.
+    return 'Supabase initialization failed (${error.runtimeType}). '
+        'Check SUPABASE_URL and SUPABASE_ANON_KEY in env.json and rebuild.';
+  }
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations(<DeviceOrientation>[
@@ -28,25 +45,37 @@ Future<void> main() async {
     DeviceOrientation.portraitDown,
   ]);
 
-  const supabaseUrl = String.fromEnvironment('SUPABASE_URL',
-      defaultValue: '');
-  const supabaseAnonKey =
-      String.fromEnvironment('SUPABASE_ANON_KEY', defaultValue: '');
-  if (supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty) {
-    await Supabase.initialize(
-      url: supabaseUrl,
-      publishableKey: supabaseAnonKey,
-    );
+  final config = AppConfig.fromEnvironment();
+  config.logDebugStatus();
+
+  var effectiveConfig = config;
+  if (config.missingSetting == null) {
+    final initializationError = await _initializeSupabase(config);
+    if (initializationError != null) {
+      effectiveConfig = AppConfig(
+        apiBaseUrl: config.apiBaseUrl,
+        supabaseUrl: config.supabaseUrl,
+        supabaseAnonKey: config.supabaseAnonKey,
+        initializationError: initializationError,
+      );
+    }
   }
 
-  runApp(const ProviderScope(child: RaahSetuApp()));
+  runApp(ProviderScope(child: RaahSetuApp(config: effectiveConfig)));
 }
 
 class RaahSetuApp extends StatelessWidget {
-  const RaahSetuApp({super.key});
+  const RaahSetuApp({this.config, super.key});
+
+  final AppConfig? config;
 
   @override
   Widget build(BuildContext context) {
+    final config = this.config ?? AppConfig.fromEnvironment();
+    final errorMessage = config.errorMessage;
+    if (errorMessage != null) {
+      return ConfigErrorScreen(message: errorMessage);
+    }
     return MaterialApp.router(
       key: _scaffoldMessengerKey,
       title: 'RaahSetu',

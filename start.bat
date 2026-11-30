@@ -6,8 +6,10 @@ REM   start.bat          -> install packages, then run the app on a device
 REM   start.bat apk      -> install packages, then build the debug APK
 REM   start.bat test     -> install packages, then run all tests
 REM
-REM If Flutter/JDK/Android SDK are not installed system-wide, the script
-REM automatically uses the bundled offline toolchain in ..\.tooling (if present).
+REM Build settings come from env.json (a copy of env.example.json). Flutter
+REM compiles them into the APK; the app cannot read .env files at runtime.
+REM If Flutter/JDK/Android SDK are not installed system-wide, the script uses
+REM the bundled offline toolchain in ..\.tooling (if present).
 REM ============================================================================
 setlocal
 cd /d "%~dp0"
@@ -34,27 +36,31 @@ if errorlevel 1 (
 set "MODE=%1"
 if "%MODE%"=="" set "MODE=run"
 
-REM Read only the client-safe Supabase values. Never pass database or signing secrets.
-if exist "backend\.env" (
-  for /f "usebackq tokens=1,* delims==" %%A in ("backend\.env") do (
-    if "%%A"=="SUPABASE_URL" if not defined SUPABASE_URL set "SUPABASE_URL=%%B"
-    if "%%A"=="SUPABASE_ANON_KEY" if not defined SUPABASE_ANON_KEY set "SUPABASE_ANON_KEY=%%B"
-  )
-)
+REM --- 2. Build configuration -------------------------------------------------
+set "CONFIG_FILE=env.json"
 set "DART_DEFINE_ARGS="
-if defined RAAHSETU_API_BASE_URL set "DART_DEFINE_ARGS=%DART_DEFINE_ARGS% --dart-define=API_BASE_URL=%RAAHSETU_API_BASE_URL%"
-if defined SUPABASE_URL set "DART_DEFINE_ARGS=%DART_DEFINE_ARGS% --dart-define=SUPABASE_URL=%SUPABASE_URL%"
-if defined SUPABASE_ANON_KEY set "DART_DEFINE_ARGS=%DART_DEFINE_ARGS% --dart-define=SUPABASE_ANON_KEY=%SUPABASE_ANON_KEY%"
-if not defined RAAHSETU_API_BASE_URL echo INFO: RAAHSETU_API_BASE_URL is not set; using http://10.0.2.2:8000 (Android emulator). The backend must be running for API-backed screens.
-if not defined SUPABASE_URL echo WARNING: SUPABASE_URL is not set; live sign-in is unavailable.
-if not defined SUPABASE_ANON_KEY echo WARNING: SUPABASE_ANON_KEY is not set; live sign-in is unavailable.
+if /i not "%MODE%"=="test" (
+  if not exist "%CONFIG_FILE%" (
+    echo ERROR: env.json is missing.
+    echo Copy env.example.json to env.json, fill in the values, then re-run.
+    echo Use only the Supabase anon/publishable key - never a service_role key.
+    goto fail
+  )
+  findstr /i /c:"service_role" "%CONFIG_FILE%" >nul
+  if not errorlevel 1 (
+    echo ERROR: env.json appears to contain a service_role key.
+    echo Only the anon/publishable key belongs in env.json.
+    goto fail
+  )
+  set "DART_DEFINE_ARGS=--dart-define-from-file=%CONFIG_FILE%"
+)
 
-REM --- 2. Install everything the app needs ------------------------------------
+REM --- 3. Install everything the app needs ------------------------------------
 echo ==^> Checking the app requirements (see requirements.txt)...
 call flutter pub get
 if errorlevel 1 goto fail
 
-REM --- 3. Do what was asked ----------------------------------------------------
+REM --- 4. Do what was asked ----------------------------------------------------
 if /i "%MODE%"=="apk" (
   echo ==^> Building the debug APK...
   call flutter build apk --debug %DART_DEFINE_ARGS%

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/api/api_providers.dart';
 import '../core/auth/auth_providers.dart';
+import '../core/config/app_config.dart';
 import '../data/repositories/profile_api_repository.dart';
 import '../models/user_model.dart';
 
@@ -87,13 +88,25 @@ class AuthController extends AsyncNotifier<AppProfile?> {
 
   Future<void> signUpWithEmail(String email, String password) async {
     final client = ref.read(supabaseClientProvider);
-    if (client == null) throw Exception('Supabase not configured. Set SUPABASE_URL and SUPABASE_ANON_KEY.');
+    if (client == null) {
+      throw const AppConfigurationException(
+        'Supabase is not configured. Copy env.example.json to env.json, fill '
+        'in SUPABASE_URL and SUPABASE_ANON_KEY, then rebuild with '
+        '--dart-define-from-file=env.json.',
+      );
+    }
     await client.auth.signUp(email: email, password: password);
   }
 
   Future<void> signInWithEmail(String email, String password) async {
     final client = ref.read(supabaseClientProvider);
-    if (client == null) throw Exception('Supabase not configured. Set SUPABASE_URL and SUPABASE_ANON_KEY.');
+    if (client == null) {
+      throw const AppConfigurationException(
+        'Supabase is not configured. Copy env.example.json to env.json, fill '
+        'in SUPABASE_URL and SUPABASE_ANON_KEY, then rebuild with '
+        '--dart-define-from-file=env.json.',
+      );
+    }
     await client.auth.signInWithPassword(email: email, password: password);
     // After sign in, try to load profile
     await refreshProfile();

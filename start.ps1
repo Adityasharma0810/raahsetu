@@ -5,8 +5,10 @@
 #   .\start.ps1 apk      -> install packages, then build the debug APK
 #   .\start.ps1 test     -> install packages, then run all tests
 #
-# If Flutter/JDK/Android SDK are not installed system-wide, the script
-# automatically uses the bundled offline toolchain in ..\.tooling (if present).
+# Build settings come from env.json (a copy of env.example.json). Flutter
+# compiles them into the APK; the app cannot read .env files at runtime.
+# If Flutter/JDK/Android SDK are not installed system-wide, the script uses
+# the bundled offline toolchain in ..\.tooling (if present).
 # ============================================================================
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
@@ -32,43 +34,31 @@ if (-not (Get-Command flutter -ErrorAction SilentlyContinue)) {
 }
 
 $mode = if ($args.Count -gt 0) { $args[0] } else { "run" }
-# Keep local app credentials in backend/.env; parse only the client-safe values
-# needed by Flutter. Never pass the database URL or JWT signing secret to Flutter.
-$backendEnv = Join-Path $PSScriptRoot "backend\.env"
-if (Test-Path $backendEnv) {
-  foreach ($line in Get-Content $backendEnv) {
-    if ($line -match '^\s*(SUPABASE_URL|SUPABASE_ANON_KEY)\s*=\s*(.*?)\s*$') {
-      $key = $Matches[1]
-      $value = $Matches[2].Trim('"').Trim("'")
-      if (-not (Get-Item "Env:$key" -ErrorAction SilentlyContinue)) {
-        Set-Item "Env:$key" $value
-      }
-    }
-  }
-}
+
+# --- 2. Build configuration ---------------------------------------------------
+$configFile = Join-Path $PSScriptRoot "env.json"
 $dartDefineArgs = @()
-if ($env:RAAHSETU_API_BASE_URL) {
-  $dartDefineArgs += "--dart-define=API_BASE_URL=$($env:RAAHSETU_API_BASE_URL)"
-}
-if ($env:SUPABASE_URL) {
-  $dartDefineArgs += "--dart-define=SUPABASE_URL=$($env:SUPABASE_URL)"
-}
-if ($env:SUPABASE_ANON_KEY) {
-  $dartDefineArgs += "--dart-define=SUPABASE_ANON_KEY=$($env:SUPABASE_ANON_KEY)"
-}
-if (-not $env:RAAHSETU_API_BASE_URL) {
-  Write-Host "INFO: RAAHSETU_API_BASE_URL is not set; using http://10.0.2.2:8000 (Android emulator). Set it for web/desktop or a physical device. The backend must be running for API-backed screens." -ForegroundColor Yellow
-}
-if (-not $env:SUPABASE_URL -or -not $env:SUPABASE_ANON_KEY) {
-  Write-Host "WARNING: SUPABASE_URL and SUPABASE_ANON_KEY are not set; live sign-in is unavailable." -ForegroundColor Yellow
+if ($mode.ToLower() -ne "test") {
+  if (-not (Test-Path $configFile)) {
+    Write-Host "ERROR: env.json is missing." -ForegroundColor Red
+    Write-Host "Copy env.example.json to env.json, fill in the values, then re-run."
+    Write-Host "Use only the Supabase anon/publishable key; never a service_role key."
+    exit 1
+  }
+  if (Select-String -Path $configFile -Pattern 'service_role' -Quiet) {
+    Write-Host "ERROR: env.json appears to contain a service_role key." -ForegroundColor Red
+    Write-Host "Only the anon/publishable key belongs in env.json."
+    exit 1
+  }
+  $dartDefineArgs += "--dart-define-from-file=$configFile"
 }
 
-# --- 2. Install everything the app needs --------------------------------------
+# --- 3. Install everything the app needs --------------------------------------
 Write-Host "==> Checking the app requirements (see requirements.txt)..."
 flutter pub get
 if ($LASTEXITCODE -ne 0) { Write-Host "pub get failed - read the messages above." -ForegroundColor Red; exit 1 }
 
-# --- 3. Do what was asked -------------------------------------------------------
+# --- 4. Do what was asked -------------------------------------------------------
 switch ($mode.ToLower()) {
   "apk" {
     Write-Host "==> Building the debug APK..."

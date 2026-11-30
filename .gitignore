@@ -52,6 +52,9 @@ app.*.map.json
 .env.*
 !.env.example
 
+# Local Flutter build config (copy env.example.json)
+/env.json
+
 # Python
 .venv/
 .venv*/
