@@ -1,0 +1,26 @@
+Computing fixes in raahsetu (dry run)...
+
+15 proposed fixes in 5 files.
+
+lib/providers/freight_provider.dart
+  use_null_aware_elements - 11 fixes
+
+lib/screens/porter/porter_profile_screen.dart
+  use_null_aware_elements - 1 fix
+
+lib/screens/porter/return_loads_screen.dart
+  prefer_final_fields - 1 fix
+
+lib/screens/requester/requester_profile_screen.dart
+  use_null_aware_elements - 1 fix
+
+lib/screens/requester/tracking_screen.dart
+  unnecessary_string_interpolations - 1 fix
+
+To fix an individual diagnostic, run one of:
+  dart fix --apply --code=prefer_final_fields 
+  dart fix --apply --code=unnecessary_string_interpolations 
+  dart fix --apply --code=use_null_aware_elements 
+
+To fix all diagnostics, run:
+  dart fix --apply 

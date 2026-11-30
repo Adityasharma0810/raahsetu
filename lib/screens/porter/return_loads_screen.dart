@@ -26,7 +26,7 @@ class _FindReturnCargoButton extends StatefulWidget {
 }
 
 class _FindReturnCargoButtonState extends State<_FindReturnCargoButton> {
-  bool _searching = false;
+  final bool _searching = false;
 
   Future<void> _search() async {
     showAppSnackBar(

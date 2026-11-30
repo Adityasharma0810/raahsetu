@@ -126,7 +126,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '${shipment.id}',
+                      shipment.id,
                       style: text.bodySmall?.copyWith(
                         color: AppColors.textSecondary,
                       ),

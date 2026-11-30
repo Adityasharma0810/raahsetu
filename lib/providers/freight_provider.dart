@@ -365,9 +365,9 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
     await _ensureReady();
     final repo = ProfileApi(apiClient: ref.read(apiClientProvider));
     await repo.updateProfile({
-      if (name != null) 'full_name': name,
-      if (businessName != null) 'business_name': businessName,
-      if (phone != null) 'phone': phone,
+      'full_name': ?name,
+      'business_name': ?businessName,
+      'phone': ?phone,
       if (category != null) 'category': category.name,
       if (location != null) 'base_location_name': location.shortLabel,
       if (location != null) 'base_latitude': location.latitude,
@@ -390,8 +390,8 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
     await _ensureReady();
     final repo = ProfileApi(apiClient: ref.read(apiClientProvider));
     await repo.updateProfile({
-      if (name != null) 'full_name': name,
-      if (phone != null) 'phone': phone,
+      'full_name': ?name,
+      'phone': ?phone,
     });
     await ref.read(authControllerProvider.notifier).refreshProfile();
     final vehicles = state.valueOrNull?.vehicles ?? const <ApiVehicleModel>[];
@@ -400,9 +400,9 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
         'vehicle_name': registrationNumber,
         'vehicle_type': vehicleType.name,
         'capacity_kg': capacityKg,
-        if (capacityM3 != null) 'capacity_m3': capacityM3,
-        if (fuelType != null) 'fuel_type': fuelType,
-        if (dimensions != null) 'dimensions': dimensions,
+        'capacity_m3': ?capacityM3,
+        'fuel_type': ?fuelType,
+        'dimensions': ?dimensions,
       };
       if (vehicles.isEmpty) {
         await createVehicle(payload);
@@ -523,9 +523,9 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
   }) async {
     await _ensureReady();
     await updateShipment(id, {
-      if (cargoName != null) 'goods_type': cargoName,
-      if (weightKg != null) 'quantity_kg': weightKg,
-      if (instructions != null) 'additional_notes': instructions,
+      'goods_type': ?cargoName,
+      'quantity_kg': ?weightKg,
+      'additional_notes': ?instructions,
     });
   }
 }

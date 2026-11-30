@@ -1,0 +1,19 @@
+Computing fixes in raahsetu...
+Applying fixes...
+
+lib/providers/freight_provider.dart
+  use_null_aware_elements - 11 fixes
+
+lib/screens/porter/porter_profile_screen.dart
+  use_null_aware_elements - 1 fix
+
+lib/screens/porter/return_loads_screen.dart
+  prefer_final_fields - 1 fix
+
+lib/screens/requester/requester_profile_screen.dart
+  use_null_aware_elements - 1 fix
+
+lib/screens/requester/tracking_screen.dart
+  unnecessary_string_interpolations - 1 fix
+
+15 fixes made in 5 files.
