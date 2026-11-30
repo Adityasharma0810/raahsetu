@@ -71,8 +71,9 @@ flutter_test (sdk: flutter)      # widget + unit test framework
 # ----------------------------------------------------------------------------
 # 6. WHAT THE APP DOES *NOT* NEED
 # ----------------------------------------------------------------------------
-# - The backend/database are optional for the local sample-data screens.
-# - Supabase URL + anon/publishable key are required only for live auth.
+# - A running backend is required for core profile/shipment/vehicle/trip flows.
+# - Supabase URL + anon/publishable key are required only for live auth;
+#   local API work can use AUTH_DEV_MODE with X-Dev-User-Id instead.
 # - Internet is needed for package installation and configured live services.
 # - No iOS/macOS tooling (Android-first project)
 # ============================================================================

@@ -54,8 +54,11 @@ app.*.map.json
 
 # Python
 .venv/
+.venv*/
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+*.egg-info/
 
 # Flutter
 .dart_tool/

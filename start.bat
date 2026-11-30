@@ -45,11 +45,12 @@ set "DART_DEFINE_ARGS="
 if defined RAAHSETU_API_BASE_URL set "DART_DEFINE_ARGS=%DART_DEFINE_ARGS% --dart-define=API_BASE_URL=%RAAHSETU_API_BASE_URL%"
 if defined SUPABASE_URL set "DART_DEFINE_ARGS=%DART_DEFINE_ARGS% --dart-define=SUPABASE_URL=%SUPABASE_URL%"
 if defined SUPABASE_ANON_KEY set "DART_DEFINE_ARGS=%DART_DEFINE_ARGS% --dart-define=SUPABASE_ANON_KEY=%SUPABASE_ANON_KEY%"
+if not defined RAAHSETU_API_BASE_URL echo INFO: RAAHSETU_API_BASE_URL is not set; using http://10.0.2.2:8000 (Android emulator). The backend must be running for API-backed screens.
 if not defined SUPABASE_URL echo WARNING: SUPABASE_URL is not set; live sign-in is unavailable.
 if not defined SUPABASE_ANON_KEY echo WARNING: SUPABASE_ANON_KEY is not set; live sign-in is unavailable.
 
 REM --- 2. Install everything the app needs ------------------------------------
-echo ==^> Checking the demo requirements (see requirements.txt)...
+echo ==^> Checking the app requirements (see requirements.txt)...
 call flutter pub get
 if errorlevel 1 goto fail
 

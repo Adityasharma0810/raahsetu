@@ -34,7 +34,7 @@ if (-not (Get-Command flutter -ErrorAction SilentlyContinue)) {
 $mode = if ($args.Count -gt 0) { $args[0] } else { "run" }
 # Keep local app credentials in backend/.env; parse only the client-safe values
 # needed by Flutter. Never pass the database URL or JWT signing secret to Flutter.
-$backendEnv = Join-Path (Split-Path $PSScriptRoot -Parent) "raahsetu\backend\.env"
+$backendEnv = Join-Path $PSScriptRoot "backend\.env"
 if (Test-Path $backendEnv) {
   foreach ($line in Get-Content $backendEnv) {
     if ($line -match '^\s*(SUPABASE_URL|SUPABASE_ANON_KEY)\s*=\s*(.*?)\s*$') {
@@ -56,12 +56,15 @@ if ($env:SUPABASE_URL) {
 if ($env:SUPABASE_ANON_KEY) {
   $dartDefineArgs += "--dart-define=SUPABASE_ANON_KEY=$($env:SUPABASE_ANON_KEY)"
 }
+if (-not $env:RAAHSETU_API_BASE_URL) {
+  Write-Host "INFO: RAAHSETU_API_BASE_URL is not set; using http://10.0.2.2:8000 (Android emulator). Set it for web/desktop or a physical device. The backend must be running for API-backed screens." -ForegroundColor Yellow
+}
 if (-not $env:SUPABASE_URL -or -not $env:SUPABASE_ANON_KEY) {
   Write-Host "WARNING: SUPABASE_URL and SUPABASE_ANON_KEY are not set; live sign-in is unavailable." -ForegroundColor Yellow
 }
 
 # --- 2. Install everything the app needs --------------------------------------
-Write-Host "==> Checking the demo requirements (see requirements.txt)..."
+Write-Host "==> Checking the app requirements (see requirements.txt)..."
 flutter pub get
 if ($LASTEXITCODE -ne 0) { Write-Host "pub get failed - read the messages above." -ForegroundColor Red; exit 1 }
 

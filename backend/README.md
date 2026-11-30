@@ -16,8 +16,8 @@ backend/
     db/
       database.py
     api/
-      routes/
-        health.py
+      routes/         # health, profiles, vehicles, shipments, trips, bookings
+  tests/              # auth, route error and status-transition tests
   .env.example
   requirements.txt
   README.md
@@ -66,6 +66,22 @@ DATABASE_URL=postgresql+psycopg://postgres.<project-ref>:<password>@aws-0-<regio
 Notes:
 - Do not commit `.env`.
 - Keep credentials only in your local `.env` file.
+- `.env.example` documents all supported settings, including Supabase JWT
+  verification, `AUTH_DEV_MODE`, and `CORS_ALLOWED_ORIGINS`.
+- `AUTH_DEV_MODE=true` allows the `X-Dev-User-Id` header to bypass JWT
+  verification. Keep it false in production; startup fails when
+  `APP_ENV=production` and `AUTH_DEV_MODE=true`.
+- With no `CORS_ALLOWED_ORIGINS`, localhost is allowed in development and no
+  cross-origin requests are allowed in production. Set a comma-separated list
+  (or JSON array) of browser origins for deployed web clients.
+
+## Run the tests
+
+```bash
+python -m pytest tests -v
+```
+
+Route tests use a fake session; they do not require a live database.
 
 ## Run the server
 From the `backend/` directory (with venv activated):

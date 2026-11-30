@@ -59,12 +59,15 @@ DART_DEFINE_ARGS=()
 [ -n "${RAAHSETU_API_BASE_URL:-}" ] && DART_DEFINE_ARGS+=("--dart-define=API_BASE_URL=$RAAHSETU_API_BASE_URL")
 [ -n "${SUPABASE_URL:-}" ] && DART_DEFINE_ARGS+=("--dart-define=SUPABASE_URL=$SUPABASE_URL")
 [ -n "${SUPABASE_ANON_KEY:-}" ] && DART_DEFINE_ARGS+=("--dart-define=SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY")
+if [ -z "${RAAHSETU_API_BASE_URL:-}" ]; then
+  echo "INFO: RAAHSETU_API_BASE_URL is not set; using http://10.0.2.2:8000 (Android emulator). Set it for web/desktop or a physical device. The backend must be running for API-backed screens."
+fi
 if [ -z "${SUPABASE_URL:-}" ] || [ -z "${SUPABASE_ANON_KEY:-}" ]; then
   echo "WARNING: SUPABASE_URL and SUPABASE_ANON_KEY are not set; live sign-in is unavailable."
 fi
 
 # --- 2. Install everything the app needs ------------------------------------
-echo "==> Checking the demo requirements (see requirements.txt)..."
+echo "==> Checking the app requirements (see requirements.txt)..."
 flutter pub get
 
 # --- 3. Do what was asked ----------------------------------------------------
