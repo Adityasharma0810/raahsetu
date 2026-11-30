@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,17 +9,6 @@ import 'app/theme.dart';
 /// Global key for ScaffoldMessenger to show snackbars anywhere in the app.
 final GlobalKey<ScaffoldMessengerState> _scaffoldMessengerKey =
     GlobalKey<ScaffoldMessengerState>();
-
-/// Checks whether the current Supabase session is valid.
-/// Used by GoRouter's [redirect] to enforce auth guards.
-bool _isUserAuthenticated() {
-  try {
-    final session = Supabase.instance.client.auth.currentSession;
-    return session != null;
-  } catch (_) {
-    return false;
-  }
-}
 
 /// Sign out of Supabase, guarded for the not-initialised case.
 Future<void> _signOutIfInitialised() async {

@@ -34,6 +34,20 @@ if errorlevel 1 (
 set "MODE=%1"
 if "%MODE%"=="" set "MODE=run"
 
+REM Read only the client-safe Supabase values. Never pass database or signing secrets.
+if exist "backend\.env" (
+  for /f "usebackq tokens=1,* delims==" %%A in ("backend\.env") do (
+    if "%%A"=="SUPABASE_URL" if not defined SUPABASE_URL set "SUPABASE_URL=%%B"
+    if "%%A"=="SUPABASE_ANON_KEY" if not defined SUPABASE_ANON_KEY set "SUPABASE_ANON_KEY=%%B"
+  )
+)
+set "DART_DEFINE_ARGS="
+if defined RAAHSETU_API_BASE_URL set "DART_DEFINE_ARGS=%DART_DEFINE_ARGS% --dart-define=API_BASE_URL=%RAAHSETU_API_BASE_URL%"
+if defined SUPABASE_URL set "DART_DEFINE_ARGS=%DART_DEFINE_ARGS% --dart-define=SUPABASE_URL=%SUPABASE_URL%"
+if defined SUPABASE_ANON_KEY set "DART_DEFINE_ARGS=%DART_DEFINE_ARGS% --dart-define=SUPABASE_ANON_KEY=%SUPABASE_ANON_KEY%"
+if not defined SUPABASE_URL echo WARNING: SUPABASE_URL is not set; live sign-in is unavailable.
+if not defined SUPABASE_ANON_KEY echo WARNING: SUPABASE_ANON_KEY is not set; live sign-in is unavailable.
+
 REM --- 2. Install everything the app needs ------------------------------------
 echo ==^> Checking the demo requirements (see requirements.txt)...
 call flutter pub get
@@ -42,7 +56,7 @@ if errorlevel 1 goto fail
 REM --- 3. Do what was asked ----------------------------------------------------
 if /i "%MODE%"=="apk" (
   echo ==^> Building the debug APK...
-  call flutter build apk --debug
+  call flutter build apk --debug %DART_DEFINE_ARGS%
   if errorlevel 1 goto fail
   echo.
   echo DONE. Your APK is here:
@@ -68,7 +82,7 @@ if errorlevel 1 (
   goto end
 )
 echo ==^> Starting RaahSetu (first build can take a few minutes)...
-call flutter run
+call flutter run %DART_DEFINE_ARGS%
 goto end
 
 :fail

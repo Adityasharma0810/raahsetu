@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../core/utils/locations.dart';
 import '../models/app_location.dart';
 import '../models/freight_state.dart';
 import '../models/notification_model.dart';
