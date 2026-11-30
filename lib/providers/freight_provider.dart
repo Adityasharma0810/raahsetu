@@ -11,6 +11,9 @@ import '../models/freight_request_model.dart';
 import '../models/app_location.dart';
 import '../models/user_model.dart';
 import '../models/journey_plan.dart';
+import '../models/trip_model.dart';
+import '../models/return_load_model.dart';
+import '../models/vehicle_model.dart';
 import 'auth_provider.dart';
 
 /// API-backed freight notifier. All data is fetched from and persisted through
@@ -264,9 +267,8 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
   }
 
   /// Run self-healing re-optimisation for a trip.
-  /// Returns the updated Trip if successful, null otherwise.
-  // ignore: avoid_returning_null
-  dynamic selfHealTrip(String tripId) {
+  /// Returns the updated trip if successful, null otherwise.
+  Future<Trip?> selfHealTrip(String tripId) async {
     return null;
   }
 
@@ -277,15 +279,13 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
   }
 
   /// Join a cargo pool.
-  /// Returns null until pooling is integrated.
-  // ignore: avoid_returning_null
-  dynamic joinPool(String poolId) {
+  Future<void> joinPool(String poolId) async {
     throw UnsupportedError('Pooling is not enabled on this server.');
   }
 
-  /// Accept a return load (porter flow). Returns false until backend endpoint exists.
-  bool acceptReturnLoad(dynamic load) {
-    return false;
+  /// Accept a return load (porter flow).
+  Future<bool> acceptReturnLoad(ReturnLoad load) async {
+    throw UnsupportedError('Return-load matching is not connected to the backend.');
   }
 
   /// Assign a porter to a shipment (requester flow).
@@ -318,7 +318,7 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
   Future<void> updatePorterProfile({
     String? name,
     String? phone,
-    dynamic vehicleType,
+    VehicleType? vehicleType,
     String? registrationNumber,
     double? capacityKg,
     double? capacityM3,
@@ -335,7 +335,7 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
     if (vehicleType != null && registrationNumber != null && capacityKg != null) {
       final payload = <String, dynamic>{
         'vehicle_name': registrationNumber,
-        'vehicle_type': vehicleType.toString().split('.').last,
+        'vehicle_type': vehicleType.name,
         'capacity_kg': capacityKg,
         if (capacityM3 != null) 'capacity_m3': capacityM3,
         if (fuelType != null) 'fuel_type': fuelType,
@@ -355,7 +355,7 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
   }
 
   /// Mark all notifications for a role as read.
-  void markAllNotificationsRead(dynamic role) {
+  void markAllNotificationsRead(UserRole role) {
     // TODO: persist via API when notification endpoint exists
   }
 
@@ -387,7 +387,7 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
     String tripId, {
     double? additionalKm,
     int? additionalMinutes,
-    dynamic newRoute,
+    Object? newRoute,
   }) async {
     throw UnsupportedError('Live route changes are not configured on this server.');
   }

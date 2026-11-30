@@ -1,0 +1,20 @@
+Analyzing raahsetu...                                           
+
+   info • Angle brackets will be interpreted as HTML. Try using backticks around the content with angle brackets, or try replacing `<` with `&lt;` and `>` with `&gt;` • lib/core/constants/api_config.dart:4:35 • unintended_html_in_doc_comment
+   info • Use the null-aware marker '?' rather than a null check via an 'if'. Try using '?' • lib/providers/freight_provider.dart:306:7 • use_null_aware_elements
+   info • Use the null-aware marker '?' rather than a null check via an 'if'. Try using '?' • lib/providers/freight_provider.dart:307:7 • use_null_aware_elements
+   info • Use the null-aware marker '?' rather than a null check via an 'if'. Try using '?' • lib/providers/freight_provider.dart:308:7 • use_null_aware_elements
+   info • Use the null-aware marker '?' rather than a null check via an 'if'. Try using '?' • lib/providers/freight_provider.dart:330:7 • use_null_aware_elements
+   info • Use the null-aware marker '?' rather than a null check via an 'if'. Try using '?' • lib/providers/freight_provider.dart:331:7 • use_null_aware_elements
+   info • Use the null-aware marker '?' rather than a null check via an 'if'. Try using '?' • lib/providers/freight_provider.dart:340:9 • use_null_aware_elements
+   info • Use the null-aware marker '?' rather than a null check via an 'if'. Try using '?' • lib/providers/freight_provider.dart:341:9 • use_null_aware_elements
+   info • Use the null-aware marker '?' rather than a null check via an 'if'. Try using '?' • lib/providers/freight_provider.dart:342:9 • use_null_aware_elements
+   info • Use the null-aware marker '?' rather than a null check via an 'if'. Try using '?' • lib/providers/freight_provider.dart:440:7 • use_null_aware_elements
+   info • Use the null-aware marker '?' rather than a null check via an 'if'. Try using '?' • lib/providers/freight_provider.dart:441:7 • use_null_aware_elements
+   info • Use the null-aware marker '?' rather than a null check via an 'if'. Try using '?' • lib/providers/freight_provider.dart:442:7 • use_null_aware_elements
+   info • Use the null-aware marker '?' rather than a null check via an 'if'. Try using '?' • lib/screens/porter/porter_profile_screen.dart:241:13 • use_null_aware_elements
+   info • The private field _searching could be 'final'. Try making the field 'final' • lib/screens/porter/return_loads_screen.dart:29:8 • prefer_final_fields
+   info • Use the null-aware marker '?' rather than a null check via an 'if'. Try using '?' • lib/screens/requester/requester_profile_screen.dart:241:13 • use_null_aware_elements
+   info • Unnecessary use of string interpolation. Try replacing the string literal with the variable name • lib/screens/requester/tracking_screen.dart:129:23 • unnecessary_string_interpolations
+
+16 issues found. (ran in 3.5s)

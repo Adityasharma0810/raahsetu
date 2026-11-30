@@ -84,6 +84,7 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
       }
       return;
     }
+    if (!mounted) return;
     setState(() {
       _applying = false;
       _confirmed = true;

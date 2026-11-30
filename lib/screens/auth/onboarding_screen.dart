@@ -81,17 +81,23 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   const SizedBox(height: 24),
                   Text('I am a', style: text.titleSmall),
                   const SizedBox(height: 8),
-                  RadioListTile<UserRole>(
-                    title: const Text('Shipper (requester)'),
-                    value: UserRole.requester,
+                  RadioGroup<UserRole>(
                     groupValue: _role,
-                    onChanged: (v) => setState(() => _role = v!),
-                  ),
-                  RadioListTile<UserRole>(
-                    title: const Text('Transporter (porter)'),
-                    value: UserRole.porter,
-                    groupValue: _role,
-                    onChanged: (v) => setState(() => _role = v!),
+                    onChanged: (value) {
+                      if (value != null) setState(() => _role = value);
+                    },
+                    child: const Column(
+                      children: <Widget>[
+                        RadioListTile<UserRole>(
+                          title: Text('Shipper (requester)'),
+                          value: UserRole.requester,
+                        ),
+                        RadioListTile<UserRole>(
+                          title: Text('Transporter (porter)'),
+                          value: UserRole.porter,
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 16),
                   TextField(

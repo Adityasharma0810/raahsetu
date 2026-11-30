@@ -62,18 +62,20 @@ class _FindReturnCargoButtonState extends State<_FindReturnCargoButton> {
 class ReturnLoadsScreen extends ConsumerWidget {
   const ReturnLoadsScreen({super.key});
 
-  void _attach(BuildContext context, WidgetRef ref, ReturnLoad load) {
-    final bool accepted = ref
-        .read(freightProvider.notifier)
-        .acceptReturnLoad(load);
-    if (!accepted) {
-      showAppSnackBar(
-        context,
-        'Return-load matching is not enabled on the backend.',
-        icon: Icons.info_outline_rounded,
-      );
+  Future<void> _attach(BuildContext context, WidgetRef ref, ReturnLoad load) async {
+    try {
+      await ref.read(freightProvider.notifier).acceptReturnLoad(load);
+    } catch (error) {
+      if (context.mounted) {
+        showAppSnackBar(
+          context,
+          'Return-load matching is unavailable: $error',
+          icon: Icons.info_outline_rounded,
+        );
+      }
       return;
     }
+    if (!context.mounted) return;
     showAppSnackBar(
       context,
       '${load.cargoName} attached • +${formatRupees(load.earnings)} illustrative.',

@@ -32,7 +32,21 @@ class PorterTripDetailScreen extends ConsumerWidget {
   }
 
   Future<void> _heal(BuildContext context, WidgetRef ref, Trip trip) async {
-    final Trip? healed = ref.read(freightProvider.notifier).selfHealTrip(trip.id) as Trip?;
+    final Trip? healed;
+    try {
+      healed = await ref.read(freightProvider.notifier).selfHealTrip(trip.id);
+    } catch (error) {
+      if (context.mounted) {
+        showAppSnackBar(
+          context,
+          'Self-healing is unavailable: $error',
+          icon: Icons.error_outline_rounded,
+          iconColor: AppColors.error,
+        );
+      }
+      return;
+    }
+    if (!context.mounted) return;
     if (healed == null) {
       showAppSnackBar(
         context,
