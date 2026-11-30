@@ -1,6 +1,7 @@
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -10,6 +11,13 @@ from app.models.profile import Profile, ShipperProfile, TransporterProfile
 from app.schemas.profile import ProfileCreate, ProfileResponse, ProfileUpdate
 
 router = APIRouter(prefix="/api/profiles", tags=["profiles"])
+
+
+def _get_profile_for_update(db: Session, profile_id: UUID) -> Profile:
+    profile = db.scalar(select(Profile).where(Profile.id == profile_id).with_for_update())
+    if not profile:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Authenticated user has no profile.")
+    return profile
 
 
 @router.get("/me", response_model=ProfileResponse)
@@ -24,16 +32,17 @@ def update_my_profile(
     db: Session = Depends(get_db),
     current_profile: Profile = Depends(get_current_profile),
 ):
+    profile = _get_profile_for_update(db, current_profile.id)
     changes = payload.model_dump(exclude_unset=True)
     for field, value in changes.items():
-        setattr(current_profile, field, value)
+        setattr(profile, field, value)
     try:
         db.commit()
     except IntegrityError as exc:
         db.rollback()
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Phone number is already in use.") from exc
-    db.refresh(current_profile)
-    return current_profile
+    db.refresh(profile)
+    return profile
 
 
 @router.get("/{profile_id}", response_model=ProfileResponse)

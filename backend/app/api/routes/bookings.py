@@ -19,6 +19,26 @@ from app.schemas.booking import BookingCreate, BookingResponse
 router = APIRouter(prefix="/api/bookings", tags=["bookings"])
 
 
+def _get_trip_or_404(db: Session, trip_id: UUID, *, lock: bool = False) -> Trip:
+    stmt = select(Trip).where(Trip.id == trip_id)
+    if lock:
+        stmt = stmt.with_for_update()
+    trip = db.scalar(stmt)
+    if not trip:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Trip not found.")
+    return trip
+
+
+def _get_booking_or_404(db: Session, booking_id: UUID, *, lock: bool = False) -> Booking:
+    stmt = select(Booking).where(Booking.id == booking_id)
+    if lock:
+        stmt = stmt.with_for_update()
+    booking = db.scalar(stmt)
+    if not booking:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Booking not found.")
+    return booking
+
+
 def _transporter_owns_trip(db: Session, profile: Profile, trip: Trip) -> bool:
     if profile.role.value != "transporter":
         return False
@@ -37,9 +57,7 @@ def create_booking(
     if not db.get(ShipperProfile, current_profile.id):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Shipper profile not found.")
 
-    trip = db.get(Trip, payload.trip_id)
-    if not trip:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Trip not found.")
+    trip = _get_trip_or_404(db, payload.trip_id, lock=True)
 
     if trip.status not in {TripStatus.proposed, TripStatus.accepted}:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Booking not allowed for this trip status.")
@@ -95,9 +113,7 @@ def get_booking(
     db: Session = Depends(get_db),
     current_profile: Profile = Depends(get_current_profile),
 ):
-    booking = db.get(Booking, booking_id)
-    if not booking:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Booking not found.")
+    booking = _get_booking_or_404(db, booking_id)
     trip = db.get(Trip, booking.trip_id)
     if current_profile.role.value == "admin":
         return booking
@@ -114,9 +130,7 @@ def accept_booking(
     db: Session = Depends(get_db),
     current_profile: Profile = Depends(get_current_profile),
 ):
-    booking = db.get(Booking, booking_id)
-    if not booking:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Booking not found.")
+    booking = _get_booking_or_404(db, booking_id, lock=True)
     trip = db.get(Trip, booking.trip_id)
     if not trip or not _transporter_owns_trip(db, current_profile, trip):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only the owning transporter can accept this booking.")
@@ -139,9 +153,7 @@ def reject_booking(
     db: Session = Depends(get_db),
     current_profile: Profile = Depends(get_current_profile),
 ):
-    booking = db.get(Booking, booking_id)
-    if not booking:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Booking not found.")
+    booking = _get_booking_or_404(db, booking_id, lock=True)
     trip = db.get(Trip, booking.trip_id)
     if not trip or not _transporter_owns_trip(db, current_profile, trip):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only the owning transporter can reject this booking.")
@@ -163,9 +175,7 @@ def cancel_booking(
     db: Session = Depends(get_db),
     current_profile: Profile = Depends(get_current_profile),
 ):
-    booking = db.get(Booking, booking_id)
-    if not booking:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Booking not found.")
+    booking = _get_booking_or_404(db, booking_id, lock=True)
     trip = db.get(Trip, booking.trip_id)
     is_shipper_owner = current_profile.role.value == "shipper" and booking.shipper_id == current_profile.id
     is_transporter_owner = current_profile.role.value == "transporter" and trip and _transporter_owns_trip(db, current_profile, trip)

@@ -60,6 +60,10 @@ def main() -> None:
             "ON trip_orders (shipment_id) "
             "WHERE assignment_status IN ('proposed', 'accepted', 'in_transit')"
         ))
+        connection.execute(text(
+            "CREATE UNIQUE INDEX IF NOT EXISTS uq_bookings_trip_shipper "
+            "ON bookings (trip_id, shipper_id)"
+        ))
     print("Database schema created/verified. Existing rows were not modified.")
 
 

@@ -18,6 +18,7 @@ from fastapi.testclient import TestClient
 from app.main import app
 from app.db.database import get_db
 from app.core.config import settings
+from fakes import FakeSession
 
 
 # ---------------------------------------------------------------------------
@@ -63,6 +64,23 @@ def enable_dev_auth(monkeypatch):
 # ---------------------------------------------------------------------------
 # TestClient fixture
 # ---------------------------------------------------------------------------
+
+@pytest.fixture
+def db_session():
+    """Replace the default MagicMock with an observable per-test session."""
+    session = FakeSession()
+
+    def override_db():
+        yield session
+
+    previous = app.dependency_overrides.get(get_db)
+    app.dependency_overrides[get_db] = override_db
+    yield session
+    if previous is None:
+        app.dependency_overrides.pop(get_db, None)
+    else:
+        app.dependency_overrides[get_db] = previous
+
 
 @pytest.fixture
 def client(disable_dev_auth):

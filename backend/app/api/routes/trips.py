@@ -32,10 +32,13 @@ def create_trip(
     if vehicle.status != VehicleStatus.available:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Vehicle is not available.")
     if len(set(payload.shipment_ids)) != len(payload.shipment_ids):
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Shipment IDs must be unique.")
+        raise HTTPException(status_code=422, detail="Shipment IDs must be unique.")
 
     shipments = list(db.scalars(
-        select(Shipment).where(Shipment.id.in_(payload.shipment_ids)).with_for_update()
+        select(Shipment)
+        .where(Shipment.id.in_(payload.shipment_ids))
+        .order_by(Shipment.id)
+        .with_for_update()
     ).all())
     if len(shipments) != len(payload.shipment_ids):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="One or more shipments were not found.")
@@ -49,7 +52,7 @@ def create_trip(
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="A shipment already has an active trip.")
     total_weight = sum((s.quantity_kg for s in shipments), start=0)
     if total_weight > vehicle.capacity_kg:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Shipment weight exceeds vehicle capacity.")
+        raise HTTPException(status_code=422, detail="Shipment weight exceeds vehicle capacity.")
 
     trip = Trip(
         vehicle_id=vehicle.id,
@@ -85,17 +88,27 @@ def create_trip(
     return trip
 
 
-def _get_trip_or_404(db: Session, trip_id: UUID) -> Trip:
-    trip = db.get(Trip, trip_id)
+def _get_trip_or_404(db: Session, trip_id: UUID, *, lock: bool = False) -> Trip:
+    stmt = select(Trip).where(Trip.id == trip_id)
+    if lock:
+        stmt = stmt.with_for_update()
+    trip = db.scalar(stmt)
     if not trip:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Trip not found.")
     return trip
 
 
+def _get_vehicle_for_trip(db: Session, trip: Trip, *, lock: bool = False) -> Vehicle | None:
+    stmt = select(Vehicle).where(Vehicle.id == trip.vehicle_id)
+    if lock:
+        stmt = stmt.with_for_update()
+    return db.scalar(stmt)
+
+
 def _transporter_owns_trip(db: Session, profile: Profile, trip: Trip) -> bool:
     if profile.role.value != "transporter":
         return False
-    vehicle = db.get(Vehicle, trip.vehicle_id)
+    vehicle = _get_vehicle_for_trip(db, trip)
     return vehicle is not None and vehicle.transporter_id == profile.id
 
 
@@ -192,7 +205,7 @@ def accept_trip(
     db: Session = Depends(get_db),
     current_profile: Profile = Depends(get_current_profile),
 ):
-    trip = _get_trip_or_404(db, trip_id)
+    trip = _get_trip_or_404(db, trip_id, lock=True)
     _require_trip_manage_permission(db, current_profile, trip)
     if trip.status != TripStatus.proposed:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Only proposed trips can be accepted.")
@@ -215,15 +228,22 @@ def reject_trip(
     db: Session = Depends(get_db),
     current_profile: Profile = Depends(get_current_profile),
 ):
-    trip = _get_trip_or_404(db, trip_id)
+    trip = _get_trip_or_404(db, trip_id, lock=True)
     _require_trip_manage_permission(db, current_profile, trip)
     if trip.status != TripStatus.proposed:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Only proposed trips can be rejected.")
     old_status = trip.status
     trip.status = TripStatus.rejected
     for order in trip.trip_orders:
+        if order.assignment_status not in {
+            AssignmentStatus.proposed,
+            AssignmentStatus.accepted,
+            AssignmentStatus.in_transit,
+        }:
+            continue
         order.assignment_status = AssignmentStatus.released
-        order.shipment.status = ShipmentStatus.pending
+        if order.shipment.status not in {ShipmentStatus.delivered, ShipmentStatus.cancelled}:
+            order.shipment.status = ShipmentStatus.pending
     db.add(TripStatusHistory(trip_id=trip.id, old_status=old_status, new_status=TripStatus.rejected, changed_by=current_profile.id))
     try:
         db.commit()
@@ -240,21 +260,25 @@ def cancel_trip(
     db: Session = Depends(get_db),
     current_profile: Profile = Depends(get_current_profile),
 ):
-    trip = _get_trip_or_404(db, trip_id)
+    trip = _get_trip_or_404(db, trip_id, lock=True)
     _require_trip_manage_permission(db, current_profile, trip)
     if trip.status in {TripStatus.completed, TripStatus.cancelled}:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Trip cannot be cancelled in its current state.")
     old_status = trip.status
     trip.status = TripStatus.cancelled
-    vehicle = db.get(Vehicle, trip.vehicle_id)
+    vehicle = _get_vehicle_for_trip(db, trip, lock=True)
     if vehicle and vehicle.status == VehicleStatus.on_trip:
         vehicle.status = VehicleStatus.available
     for order in trip.trip_orders:
         order.assignment_status = AssignmentStatus.released
-        if order.shipment.status != ShipmentStatus.delivered:
+        if order.shipment.status not in {ShipmentStatus.delivered, ShipmentStatus.cancelled}:
             order.shipment.status = ShipmentStatus.pending
     db.add(TripStatusHistory(trip_id=trip.id, old_status=old_status, new_status=TripStatus.cancelled, changed_by=current_profile.id))
-    db.commit()
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
     db.refresh(trip)
     return trip
 
@@ -265,11 +289,11 @@ def start_trip(
     db: Session = Depends(get_db),
     current_profile: Profile = Depends(get_current_profile),
 ):
-    trip = _get_trip_or_404(db, trip_id)
+    trip = _get_trip_or_404(db, trip_id, lock=True)
     _require_trip_manage_permission(db, current_profile, trip)
     if trip.status != TripStatus.accepted:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Only accepted trips can be started.")
-    vehicle = db.get(Vehicle, trip.vehicle_id)
+    vehicle = _get_vehicle_for_trip(db, trip, lock=True)
     if not vehicle:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Trip vehicle not found.")
     old_status = trip.status
@@ -295,11 +319,11 @@ def complete_trip(
     db: Session = Depends(get_db),
     current_profile: Profile = Depends(get_current_profile),
 ):
-    trip = _get_trip_or_404(db, trip_id)
+    trip = _get_trip_or_404(db, trip_id, lock=True)
     _require_trip_manage_permission(db, current_profile, trip)
     if trip.status != TripStatus.in_transit:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Only in_transit trips can be completed.")
-    vehicle = db.get(Vehicle, trip.vehicle_id)
+    vehicle = _get_vehicle_for_trip(db, trip, lock=True)
     if not vehicle:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Trip vehicle not found.")
     old_status = trip.status

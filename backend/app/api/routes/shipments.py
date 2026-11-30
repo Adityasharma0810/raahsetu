@@ -17,6 +17,14 @@ from app.schemas.shipment import ShipmentCreate, ShipmentResponse, ShipmentUpdat
 router = APIRouter(prefix="/api/shipments", tags=["shipments"])
 
 
+def _commit(db: Session) -> None:
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+
+
 def _require_shipper_profile(db: Session, profile: Profile) -> ShipperProfile:
     if profile.role.value != "shipper":
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only shippers can perform this action.")
@@ -27,6 +35,16 @@ def _require_shipper_profile(db: Session, profile: Profile) -> ShipperProfile:
             detail="Shipper profile not found. Complete shipper setup first.",
         )
     return sp
+
+
+def _get_shipment_or_404(db: Session, shipment_id: UUID, *, lock: bool = False) -> Shipment:
+    stmt = select(Shipment).where(Shipment.id == shipment_id)
+    if lock:
+        stmt = stmt.with_for_update()
+    shipment = db.scalar(stmt)
+    if not shipment:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Shipment not found.")
+    return shipment
 
 
 def _has_active_trip_assignment(db: Session, shipment_id: UUID) -> bool:
@@ -48,7 +66,7 @@ def create_shipment(
 
     if payload.delivery_deadline <= payload.pickup_time:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=422,
             detail="delivery_deadline must be after pickup_time.",
         )
 
@@ -70,7 +88,7 @@ def create_shipment(
         additional_notes=payload.additional_notes,
     )
     db.add(shipment)
-    db.commit()
+    _commit(db)
     db.refresh(shipment)
     return shipment
 
@@ -114,9 +132,7 @@ def get_shipment(
     db: Session = Depends(get_db),
     current_profile: Profile = Depends(get_current_profile),
 ):
-    shipment = db.get(Shipment, shipment_id)
-    if not shipment:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Shipment not found.")
+    shipment = _get_shipment_or_404(db, shipment_id)
     if shipment.shipper_id != current_profile.id and current_profile.role.value != "admin":
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed to view this shipment.")
     return shipment
@@ -130,9 +146,7 @@ def update_shipment(
     current_profile: Profile = Depends(get_current_profile),
 ):
     _require_shipper_profile(db, current_profile)
-    shipment = db.get(Shipment, shipment_id)
-    if not shipment:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Shipment not found.")
+    shipment = _get_shipment_or_404(db, shipment_id, lock=True)
     if shipment.shipper_id != current_profile.id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed to modify this shipment.")
 
@@ -147,14 +161,14 @@ def update_shipment(
     new_deadline = update_data.get("delivery_deadline", shipment.delivery_deadline)
     if new_deadline <= new_pickup:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=422,
             detail="delivery_deadline must be after pickup_time.",
         )
 
     for field, value in update_data.items():
         setattr(shipment, field, value)
 
-    db.commit()
+    _commit(db)
     db.refresh(shipment)
     return shipment
 
@@ -166,9 +180,7 @@ def delete_shipment(
     current_profile: Profile = Depends(get_current_profile),
 ):
     _require_shipper_profile(db, current_profile)
-    shipment = db.get(Shipment, shipment_id)
-    if not shipment:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Shipment not found.")
+    shipment = _get_shipment_or_404(db, shipment_id, lock=True)
     if shipment.shipper_id != current_profile.id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed to delete this shipment.")
 
@@ -179,7 +191,7 @@ def delete_shipment(
         )
 
     db.delete(shipment)
-    db.commit()
+    _commit(db)
     return None
 
 
@@ -190,9 +202,7 @@ def cancel_shipment(
     current_profile: Profile = Depends(get_current_profile),
 ):
     _require_shipper_profile(db, current_profile)
-    shipment = db.get(Shipment, shipment_id)
-    if shipment is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Shipment not found.")
+    shipment = _get_shipment_or_404(db, shipment_id, lock=True)
     if shipment.shipper_id != current_profile.id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed to cancel this shipment.")
     if shipment.status in {ShipmentStatus.cancelled, ShipmentStatus.delivered, ShipmentStatus.in_transit}:
@@ -206,6 +216,6 @@ def cancel_shipment(
         cancellation_type="shipment_cancel",
         reason=None,
     ))
-    db.commit()
+    _commit(db)
     db.refresh(shipment)
     return shipment

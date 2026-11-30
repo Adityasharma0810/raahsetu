@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -7,30 +9,62 @@ from app.api.routes.vehicles import router as vehicles_router
 from app.api.routes.shipments import router as shipments_router
 from app.api.routes.trips import router as trips_router
 from app.api.routes.bookings import router as bookings_router
+from app.core.config import settings
 
-app = FastAPI(
-    title="RaahSetu Backend",
-    version="0.1.0",
-    description="Backend API for Rural Freight Aggregation & Optimization Platform.",
-)
-
-# Dev CORS for Flutter Web (Chrome). Restrict in production via env/config if needed.
-app.add_middleware(
-    CORSMiddleware,
-    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-app.include_router(health_router)
-app.include_router(profiles_router)
-app.include_router(vehicles_router)
-app.include_router(shipments_router)
-app.include_router(trips_router)
-app.include_router(bookings_router)
+_DEV_ORIGIN_REGEX = r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$"
 
 
-@app.get("/")
-def root():
-    return {"message": "RaahSetu backend is running", "docs": "/docs"}
+def is_production() -> bool:
+    return settings.app_env.strip().lower() == "production"
+
+
+def validate_runtime_settings() -> None:
+    """Refuse unsafe settings at startup instead of silently serving them."""
+    if is_production() and settings.auth_dev_mode:
+        raise RuntimeError("AUTH_DEV_MODE must be disabled when APP_ENV=production.")
+    if is_production() and "*" in settings.cors_allowed_origins:
+        raise RuntimeError("Wildcard CORS origins are not allowed when APP_ENV=production.")
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    validate_runtime_settings()
+    yield
+
+
+def cors_options() -> dict:
+    """Build CORS options from settings, with a localhost-only dev default."""
+    allowed_origins = list(settings.cors_allowed_origins)
+    origin_regex = None if allowed_origins or is_production() else _DEV_ORIGIN_REGEX
+    return {
+        "allow_origins": allowed_origins,
+        "allow_origin_regex": origin_regex,
+        "allow_credentials": settings.cors_allow_credentials,
+        "allow_methods": ["*"],
+        "allow_headers": ["*"],
+    }
+
+
+def create_app() -> FastAPI:
+    application = FastAPI(
+        title="RaahSetu Backend",
+        version="0.1.0",
+        description="Backend API for Rural Freight Aggregation & Optimization Platform.",
+        lifespan=lifespan,
+    )
+    application.add_middleware(CORSMiddleware, **cors_options())
+    application.include_router(health_router)
+    application.include_router(profiles_router)
+    application.include_router(vehicles_router)
+    application.include_router(shipments_router)
+    application.include_router(trips_router)
+    application.include_router(bookings_router)
+
+    @application.get("/")
+    def root():
+        return {"message": "RaahSetu backend is running", "docs": "/docs"}
+
+    return application
+
+
+app = create_app()

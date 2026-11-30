@@ -14,6 +14,24 @@ from app.schemas.vehicle import VehicleCreate, VehicleResponse, VehicleUpdate
 router = APIRouter(prefix="/api/vehicles", tags=["vehicles"])
 
 
+def _commit(db: Session) -> None:
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+
+
+def _get_vehicle_or_404(db: Session, vehicle_id: UUID, *, lock: bool = False) -> Vehicle:
+    stmt = select(Vehicle).where(Vehicle.id == vehicle_id)
+    if lock:
+        stmt = stmt.with_for_update()
+    vehicle = db.scalar(stmt)
+    if not vehicle:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Vehicle not found.")
+    return vehicle
+
+
 def _require_transporter_profile(db: Session, profile: Profile) -> TransporterProfile:
     if profile.role.value != "transporter":
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only transporters can perform this action.")
@@ -51,7 +69,7 @@ def create_vehicle(
         cargo_restrictions=payload.cargo_restrictions,
     )
     db.add(vehicle)
-    db.commit()
+    _commit(db)
     db.refresh(vehicle)
     return vehicle
 
@@ -78,9 +96,7 @@ def get_vehicle(
     db: Session = Depends(get_db),
     current_profile: Profile = Depends(get_current_profile),
 ):
-    vehicle = db.get(Vehicle, vehicle_id)
-    if not vehicle:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Vehicle not found.")
+    vehicle = _get_vehicle_or_404(db, vehicle_id)
     if current_profile.role.value != "admin" and vehicle.transporter_id != current_profile.id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed to view this vehicle.")
     return vehicle
@@ -94,9 +110,7 @@ def update_vehicle(
     current_profile: Profile = Depends(get_current_profile),
 ):
     _require_transporter_profile(db, current_profile)
-    vehicle = db.get(Vehicle, vehicle_id)
-    if not vehicle:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Vehicle not found.")
+    vehicle = _get_vehicle_or_404(db, vehicle_id, lock=True)
     if vehicle.transporter_id != current_profile.id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed to modify this vehicle.")
 
@@ -105,7 +119,7 @@ def update_vehicle(
     for field, value in update_data.items():
         setattr(vehicle, field, value)
 
-    db.commit()
+    _commit(db)
     db.refresh(vehicle)
     return vehicle
 
@@ -117,9 +131,7 @@ def delete_vehicle(
     current_profile: Profile = Depends(get_current_profile),
 ):
     _require_transporter_profile(db, current_profile)
-    vehicle = db.get(Vehicle, vehicle_id)
-    if not vehicle:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Vehicle not found.")
+    vehicle = _get_vehicle_or_404(db, vehicle_id, lock=True)
     if vehicle.transporter_id != current_profile.id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed to delete this vehicle.")
 
@@ -131,5 +143,5 @@ def delete_vehicle(
         )
 
     db.delete(vehicle)
-    db.commit()
+    _commit(db)
     return None

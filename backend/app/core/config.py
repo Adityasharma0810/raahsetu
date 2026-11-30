@@ -1,4 +1,10 @@
-from pydantic_settings import BaseSettings, SettingsConfigDict
+import json
+from typing import Annotated
+
+from pydantic import field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+CorsOriginList = Annotated[list[str], NoDecode]
 
 
 class Settings(BaseSettings):
@@ -14,6 +20,14 @@ class Settings(BaseSettings):
     app_name: str = "RaahSetu Backend"
     app_env: str = "development"
     app_debug: bool = False
+
+    # CORS
+    # Accepts either JSON (``["https://a.example"]``) or a comma-separated
+    # string (``https://a.example,https://b.example``) via CORS_ALLOWED_ORIGINS.
+    # An empty list means: localhost in development, no cross-origin access in
+    # production.
+    cors_allowed_origins: CorsOriginList = []
+    cors_allow_credentials: bool = True
 
     # Database
     database_url: str
@@ -32,6 +46,18 @@ class Settings(BaseSettings):
     auth_allow_legacy_hs256: bool = False
     # TEMP dev auth: disabled by default. Only enable in local dev with explicit flag.
     auth_dev_mode: bool = False
+
+    @field_validator("cors_allowed_origins", mode="before")
+    @classmethod
+    def _parse_cors_origins(cls, value):
+        if not isinstance(value, str):
+            return value
+        stripped = value.strip()
+        if not stripped:
+            return []
+        if stripped.startswith("["):
+            return [str(item).strip() for item in json.loads(stripped)]
+        return [origin.strip() for origin in stripped.split(",") if origin.strip()]
 
 
 settings = Settings()
