@@ -1,0 +1,18 @@
+00:00 +0: loading /Users/akshatk/projects/raahsetu/test/golden_screens_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: capture splash
+00:00 +1: capture welcome
+00:00 +2: capture requester_home
+00:00 +3: capture post_request
+00:00 +4: capture my_requests
+00:00 +5: capture request_detail
+00:01 +6: capture tracking
+00:01 +7: capture price_breakdown
+00:01 +8: capture porter_dashboard
+00:01 +9: capture optimiser
+00:01 +10: capture route_control
+00:01 +11: capture return_loads
+00:01 +12: capture earnings
+00:01 +13: capture requester_alerts
+00:01 +14: (tearDownAll)
+00:01 +14: All tests passed!

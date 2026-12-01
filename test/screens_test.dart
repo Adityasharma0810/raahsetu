@@ -107,6 +107,52 @@ void main() {
       });
     }
   }
+
+  // The post-request form has the densest fields, so it is also checked at
+  // large system font scales on the narrowest supported phone.
+  for (final double scale in <double>[1.3, 2.0]) {
+    testWidgets('post request renders at 360px with ${scale}x text', (
+      WidgetTester tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 780) * 3;
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            theme: AppTheme.light,
+            debugShowCheckedModeBanner: false,
+            builder: (BuildContext context, Widget? child) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(scale)),
+              child: child!,
+            ),
+            home: const PostRequestScreen(),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(tester.takeException(), isNull);
+
+      // Move to the route step, where the location and date pickers render.
+      final Finder fields = find.byType(TextFormField);
+      expect(fields, findsNWidgets(5));
+      await tester.enterText(fields.at(0), 'Rice bags');
+      await tester.enterText(fields.at(1), '10');
+      await tester.enterText(fields.at(2), '500');
+      await tester.enterText(fields.at(3), '2');
+      await tester.tap(find.text('Continue'));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(find.text('Pickup location'), findsOneWidget);
+      expect(find.text('Delivery location'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }
 
 Widget _requesterHome() => const RequesterHomeScreen();

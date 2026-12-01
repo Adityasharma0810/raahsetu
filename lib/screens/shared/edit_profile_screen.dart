@@ -238,6 +238,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                       isExpanded: true,
                       decoration: const InputDecoration(
                         labelText: 'Business category',
+                        floatingLabelBehavior: FloatingLabelBehavior.always,
                         prefixIcon: Icon(Icons.category_outlined, size: 20),
                       ),
                       items: UserCategory.values
@@ -276,6 +277,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                       isExpanded: true,
                       decoration: const InputDecoration(
                         labelText: 'Vehicle type',
+                        floatingLabelBehavior: FloatingLabelBehavior.always,
                         prefixIcon: Icon(
                           Icons.local_shipping_outlined,
                           size: 20,
@@ -360,6 +362,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                       isExpanded: true,
                       decoration: const InputDecoration(
                         labelText: 'Fuel type',
+                        floatingLabelBehavior: FloatingLabelBehavior.always,
                         prefixIcon: Icon(
                           Icons.local_gas_station_outlined,
                           size: 20,

@@ -426,6 +426,7 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
                 isExpanded: true,
                 decoration: const InputDecoration(
                   labelText: 'Cargo category',
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
                   prefixIcon: Icon(Icons.sell_outlined, size: 20),
                 ),
                 items: CargoCategory.values
@@ -478,7 +479,10 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
                     child: DropdownButtonFormField<WeightUnit>(
                       initialValue: _unit,
                       isExpanded: true,
-                      decoration: const InputDecoration(labelText: 'Unit'),
+                      decoration: const InputDecoration(
+                        labelText: 'Unit',
+                        floatingLabelBehavior: FloatingLabelBehavior.always,
+                      ),
                       items: WeightUnit.values
                           .map(
                             (WeightUnit unit) => DropdownMenuItem<WeightUnit>(
@@ -811,7 +815,8 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
               ),
             ] else
               Container(
-                height: 120,
+                constraints: const BoxConstraints(minHeight: 120),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                 decoration: BoxDecoration(
                   color: AppColors.softGrey,
                   borderRadius: BorderRadius.circular(14),
@@ -829,6 +834,7 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
                     const SizedBox(height: 6),
                     Text(
                       'Choose both locations to preview the demo route.',
+                      textAlign: TextAlign.center,
                       style: text.bodySmall,
                     ),
                   ],
@@ -978,6 +984,7 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
                 isExpanded: true,
                 decoration: const InputDecoration(
                   labelText: 'Vehicle preference',
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
                   prefixIcon: Icon(Icons.local_shipping_outlined, size: 20),
                 ),
                 items: _vehicles
@@ -1524,8 +1531,15 @@ class _BottomBar extends StatelessWidget {
                   style: FilledButton.styleFrom(minimumSize: const Size(0, 46)),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Text(step == 3 ? 'Publish request' : 'Continue'),
+                      Flexible(
+                        child: Text(
+                          step == 3 ? 'Publish request' : 'Continue',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                       const SizedBox(width: 5),
                       Icon(
                         step == 3

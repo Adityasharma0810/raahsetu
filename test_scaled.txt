@@ -1,0 +1,6 @@
+00:00 +0: loading /Users/akshatk/projects/raahsetu/test/screens_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: post request renders at 360px with 1.3x text
+00:00 +1: post request renders at 360px with 2.0x text
+00:00 +2: (tearDownAll)
+00:00 +2: All tests passed!

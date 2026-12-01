@@ -234,6 +234,7 @@ abstract final class AppTheme {
         filled: true,
         fillColor: Colors.white,
         isDense: true,
+        floatingLabelBehavior: FloatingLabelBehavior.always,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
           vertical: 15,

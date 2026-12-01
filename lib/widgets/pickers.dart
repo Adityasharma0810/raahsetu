@@ -152,19 +152,24 @@ class LocationPickerField extends StatelessWidget {
       child: InputDecorator(
         decoration: InputDecoration(
           labelText: label,
+          hintText: 'Choose a location',
+          maintainHintSize: false,
+          floatingLabelBehavior: FloatingLabelBehavior.always,
           prefixIcon: Icon(icon, size: 20),
           suffixIcon: const Icon(Icons.expand_more_rounded, size: 20),
         ),
         isEmpty: value == null,
-        child: Text(
-          value == null ? 'Choose a location' : value!.shortLabel,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: value == null ? AppColors.textMuted : AppColors.textPrimary,
-          ),
-        ),
+        child: value == null
+            ? const SizedBox.shrink()
+            : Text(
+                value!.shortLabel,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
+              ),
       ),
     );
   }
@@ -214,17 +219,24 @@ class AppDateField extends StatelessWidget {
       child: InputDecorator(
         decoration: InputDecoration(
           labelText: label,
+          hintText: 'Select a date',
+          maintainHintSize: false,
+          floatingLabelBehavior: FloatingLabelBehavior.always,
           prefixIcon: Icon(icon, size: 20),
           suffixIcon: const Icon(Icons.expand_more_rounded, size: 20),
         ),
         isEmpty: value == null,
-        child: Text(
-          value == null ? 'Select a date' : formatDate(value!),
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: value == null ? AppColors.textMuted : AppColors.textPrimary,
-          ),
-        ),
+        child: value == null
+            ? const SizedBox.shrink()
+            : Text(
+                formatDate(value!),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
+              ),
       ),
     );
   }

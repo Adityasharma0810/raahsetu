@@ -337,11 +337,15 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
                     child: InputDecorator(
                       decoration: const InputDecoration(
                         labelText: 'Departure time',
+                        floatingLabelBehavior: FloatingLabelBehavior.always,
                         prefixIcon: Icon(Icons.access_time_rounded, size: 20),
                         suffixIcon: Icon(Icons.expand_more_rounded, size: 20),
                       ),
+                      isEmpty: false,
                       child: Text(
                         formatTime(_departure),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: text.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
@@ -361,6 +365,7 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
                     isExpanded: true,
                     decoration: const InputDecoration(
                       labelText: 'Vehicle type',
+                      floatingLabelBehavior: FloatingLabelBehavior.always,
                       prefixIcon: Icon(Icons.local_shipping_outlined, size: 20),
                     ),
                     items: VehicleType.values
@@ -445,6 +450,7 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
                     isExpanded: true,
                     decoration: const InputDecoration(
                       labelText: 'Fuel type',
+                      floatingLabelBehavior: FloatingLabelBehavior.always,
                       prefixIcon: Icon(
                         Icons.local_gas_station_outlined,
                         size: 20,
