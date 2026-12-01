@@ -1,3 +1,4 @@
+import '../core/json_parsing.dart';
 import 'notification_model.dart';
 import 'user_model.dart';
 
@@ -208,13 +209,17 @@ class ShipmentModel {
       id: json['id'] as String,
       shipperId: json['shipper_id'] as String,
       pickupLocation: json['pickup_location'] as String,
-      pickupLatitude: (json['pickup_latitude'] as num).toDouble(),
-      pickupLongitude: (json['pickup_longitude'] as num).toDouble(),
+      pickupLatitude:
+          parseDoubleRequired(json['pickup_latitude'], 'pickup_latitude'),
+      pickupLongitude:
+          parseDoubleRequired(json['pickup_longitude'], 'pickup_longitude'),
       destination: json['destination'] as String,
-      destinationLatitude: (json['destination_latitude'] as num).toDouble(),
-      destinationLongitude: (json['destination_longitude'] as num).toDouble(),
+      destinationLatitude:
+          parseDoubleRequired(json['destination_latitude'], 'destination_latitude'),
+      destinationLongitude: parseDoubleRequired(
+          json['destination_longitude'], 'destination_longitude'),
       goodsType: json['goods_type'] as String,
-      quantityKg: (json['quantity_kg'] as num).toDouble(),
+      quantityKg: parseDoubleRequired(json['quantity_kg'], 'quantity_kg'),
       isPerishable: json['is_perishable'] as bool?,
       urgency: json['urgency'] as String?,
       pickupTime: json['pickup_time'] as String,
@@ -305,23 +310,19 @@ class ApiVehicleModel {
       transporterId: json['transporter_id'] as String,
       vehicleName: json['vehicle_name'] as String?,
       vehicleType: json['vehicle_type'] as String,
-      capacityKg: (json['capacity_kg'] as num).toDouble(),
-      capacityM3: (json['capacity_m3'] as num?)?.toDouble(),
+      capacityKg: parseDoubleRequired(json['capacity_kg'], 'capacity_kg'),
+      capacityM3: parseDouble(json['capacity_m3'], 'capacity_m3'),
       fuelType: json['fuel_type'] as String?,
       dimensions: json['dimensions'] as String?,
       status: json['status'] as String?,
       currentLocationName: json['current_location_name'] as String?,
-      currentLatitude: json['current_latitude'] != null
-          ? (json['current_latitude'] as num).toDouble()
-          : null,
-      currentLongitude: json['current_longitude'] != null
-          ? (json['current_longitude'] as num).toDouble()
-          : null,
+      currentLatitude: parseDouble(json['current_latitude'], 'current_latitude'),
+      currentLongitude:
+          parseDouble(json['current_longitude'], 'current_longitude'),
       availableFrom: json['available_from'] as String?,
       availableUntil: json['available_until'] as String?,
-      maxTripDurationHours: json['max_trip_duration_hours'] != null
-          ? (json['max_trip_duration_hours'] as num).toDouble()
-          : null,
+      maxTripDurationHours:
+          parseDouble(json['max_trip_duration_hours'], 'max_trip_duration_hours'),
       returnAvailableFrom: json['return_available_from'] as String?,
       cargoRestrictions: json['cargo_restrictions'],
       createdAt: json['created_at'] as String?,
@@ -385,21 +386,15 @@ class TripModel {
       optimizationRunId: json['optimization_run_id'] as String?,
       status: json['status'] as String? ?? 'proposed',
       description: json['description'] as String?,
-      distanceKm: json['distance_km'] != null
-          ? (json['distance_km'] as num).toDouble()
-          : null,
-      estimatedDurationHours: json['estimated_duration_hours'] != null
-          ? (json['estimated_duration_hours'] as num).toDouble()
-          : null,
-      estimatedTotalCost: json['estimated_total_cost'] != null
-          ? (json['estimated_total_cost'] as num).toDouble()
-          : null,
-      actualTotalCost: json['actual_total_cost'] != null
-          ? (json['actual_total_cost'] as num).toDouble()
-          : null,
-      totalCargoKg: json['total_cargo_kg'] != null
-          ? (json['total_cargo_kg'] as num).toDouble()
-          : null,
+      distanceKm: parseDouble(
+          json['total_distance_km'] ?? json['distance_km'], 'total_distance_km'),
+      estimatedDurationHours:
+          parseDouble(json['estimated_duration_hours'], 'estimated_duration_hours'),
+      estimatedTotalCost:
+          parseDouble(json['estimated_total_cost'], 'estimated_total_cost'),
+      actualTotalCost:
+          parseDouble(json['actual_total_cost'], 'actual_total_cost'),
+      totalCargoKg: parseDouble(json['total_cargo_kg'], 'total_cargo_kg'),
       proposedAt: json['proposed_at'] as String?,
       acceptedAt: json['accepted_at'] as String?,
       startedAt: json['started_at'] as String?,
@@ -474,33 +469,20 @@ class PorterApiProfile {
       phone: json['phone'] as String? ?? '',
       registrationNumber: json['registration_number'] as String?,
       vehicleType: json['vehicle_type'] as String? ?? 'truck',
-      capacityKg: json['capacity_kg'] != null
-          ? (json['capacity_kg'] as num).toDouble()
-          : 0,
-      capacityM3: json['capacity_m3'] != null
-          ? (json['capacity_m3'] as num).toDouble()
-          : null,
+      capacityKg: parseDouble(json['capacity_kg'], 'capacity_kg') ?? 0,
+      capacityM3: parseDouble(json['capacity_m3'], 'capacity_m3'),
       fuelType: json['fuel_type'] as String?,
       dimensions: json['dimensions'] as String?,
       locationName: json['location_name'] as String?,
-      latitude: json['latitude'] != null
-          ? (json['latitude'] as num).toDouble()
-          : null,
-      longitude: json['longitude'] != null
-          ? (json['longitude'] as num).toDouble()
-          : null,
+      latitude: parseDouble(json['latitude'], 'latitude'),
+      longitude: parseDouble(json['longitude'], 'longitude'),
       isAvailable: json['is_available'] as bool? ?? true,
       isOnline: json['is_online'] as bool? ?? false,
-      lastSeen: json['last_seen'] != null
-          ? DateTime.tryParse(json['last_seen'] as String)
-          : null,
-      joinedAt: json['joined_at'] != null
-          ? DateTime.tryParse(json['joined_at'] as String)
-          : null,
-      todayEarnings: json['today_earnings'] != null
-          ? (json['today_earnings'] as num).toDouble()
-          : null,
-      completedTrips: json['completed_trips'] as int? ?? 0,
+      lastSeen: parseDateTime(json['last_seen'], 'last_seen'),
+      joinedAt: parseDateTime(json['joined_at'], 'joined_at'),
+      todayEarnings: parseDouble(json['today_earnings'], 'today_earnings'),
+      completedTrips:
+          parseInteger(json['completed_trips'] ?? 0, 'completed_trips'),
     );
   }
 }

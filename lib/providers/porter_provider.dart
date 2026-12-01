@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/json_parsing.dart';
 import '../core/utils/locations.dart';
 import '../models/app_location.dart';
 import '../models/freight_request_model.dart';
@@ -118,17 +119,17 @@ Trip tripFromApi(TripModel model) {
         : StopType.pickup;
     final location = AppLocation.fromCoordinates(
       name: raw['location_name'] as String? ?? '',
-      lat: (raw['latitude'] as num?)?.toDouble() ?? 0,
-      lng: (raw['longitude'] as num?)?.toDouble() ?? 0,
+      lat: parseDouble(raw['latitude'], 'latitude') ?? 0,
+      lng: parseDouble(raw['longitude'], 'longitude') ?? 0,
     );
     return TripStop(
       id: raw['id'] as String? ?? '',
-      sequence: raw['stop_sequence'] as int? ?? 0,
+      sequence: parseInteger(raw['stop_sequence'] ?? 0, 'stop_sequence'),
       type: stopType,
       location: location,
       label: location.shortLabel,
       requestId: raw['shipment_id'] as String?,
-      scheduledAt: DateTime.tryParse(raw['planned_arrival'] as String? ?? ''),
+      scheduledAt: parseDateTime(raw['planned_arrival'], 'planned_arrival'),
       completed: raw['completed'] as bool? ?? false,
     );
   }).toList()..sort((a, b) => a.sequence.compareTo(b.sequence));
@@ -157,12 +158,12 @@ Trip tripFromApi(TripModel model) {
       'cancelled' => TripStatus.cancelled,
       _ => TripStatus.upcoming,
     },
-    departure: DateTime.tryParse(model.proposedAt ?? '') ?? DateTime.now(),
+    departure: parseDateTime(model.proposedAt, 'proposed_at') ?? DateTime.now(),
     stops: stops,
     vehicleLabel: vehicle['vehicle_type'] as String? ?? 'Vehicle',
     vehicleNumber: vehicle['vehicle_name'] as String? ?? '',
-    capacityKg: (vehicle['capacity_kg'] as num?)?.toDouble() ?? 0,
-    capacityM3: (vehicle['capacity_m3'] as num?)?.toDouble() ?? 0,
+    capacityKg: parseDouble(vehicle['capacity_kg'], 'capacity_kg') ?? 0,
+    capacityM3: parseDouble(vehicle['capacity_m3'], 'capacity_m3') ?? 0,
     notes: model.description ?? '',
   );
 }

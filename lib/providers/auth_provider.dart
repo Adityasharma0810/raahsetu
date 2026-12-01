@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api/api_providers.dart';
 import '../core/auth/auth_providers.dart';
 import '../core/config/app_config.dart';
+import '../core/json_parsing.dart';
 import '../data/repositories/profile_api_repository.dart';
 import '../models/user_model.dart';
 
@@ -44,8 +45,8 @@ class AppProfile {
       businessName: json['business_name'] as String?,
       category: json['category'] as String?,
       baseLocationName: json['base_location_name'] as String?,
-      baseLatitude: (json['base_latitude'] as num?)?.toDouble(),
-      baseLongitude: (json['base_longitude'] as num?)?.toDouble(),
+      baseLatitude: parseDouble(json['base_latitude'], 'base_latitude'),
+      baseLongitude: parseDouble(json['base_longitude'], 'base_longitude'),
       phone: json['phone'] as String?,
       role: role,
       village: json['village'] as String?,

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../../core/api/api_client.dart';
+import '../../core/json_parsing.dart';
 
 class VehicleDto {
   final String id;
@@ -51,17 +52,19 @@ class VehicleDto {
       transporterId: json['transporter_id'] as String,
       vehicleName: json['vehicle_name'] as String?,
       vehicleType: json['vehicle_type'] as String,
-      capacityKg: (json['capacity_kg'] as num).toDouble(),
-      capacityM3: (json['capacity_m3'] as num?)?.toDouble(),
+      capacityKg: parseDoubleRequired(json['capacity_kg'], 'capacity_kg'),
+      capacityM3: parseDouble(json['capacity_m3'], 'capacity_m3'),
       fuelType: json['fuel_type'] as String?,
       dimensions: json['dimensions'] as String?,
       status: json['status'] as String?,
       currentLocationName: json['current_location_name'] as String?,
-      currentLatitude: json['current_latitude'] != null ? (json['current_latitude'] as num).toDouble() : null,
-      currentLongitude: json['current_longitude'] != null ? (json['current_longitude'] as num).toDouble() : null,
+      currentLatitude: parseDouble(json['current_latitude'], 'current_latitude'),
+      currentLongitude:
+          parseDouble(json['current_longitude'], 'current_longitude'),
       availableFrom: json['available_from'] as String?,
       availableUntil: json['available_until'] as String?,
-      maxTripDurationHours: json['max_trip_duration_hours'] != null ? (json['max_trip_duration_hours'] as num).toDouble() : null,
+      maxTripDurationHours:
+          parseDouble(json['max_trip_duration_hours'], 'max_trip_duration_hours'),
       returnAvailableFrom: json['return_available_from'] as String?,
       cargoRestrictions: json['cargo_restrictions'],
       createdAt: json['created_at'] as String?,

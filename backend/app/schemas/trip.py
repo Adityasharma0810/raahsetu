@@ -6,6 +6,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.enums import AssignmentStatus, StopType, TripStatus
+from app.schemas.common import DecimalNumber
 from app.schemas.vehicle import VehicleResponse
 
 
@@ -52,11 +53,11 @@ class TripResponse(BaseModel):
     vehicle_id: UUID
     optimization_run_id: Optional[UUID] = None
     status: Optional[TripStatus] = None
-    total_distance_km: Optional[Decimal] = None
-    estimated_duration_hours: Optional[Decimal] = None
-    estimated_total_cost: Optional[Decimal] = None
-    actual_total_cost: Optional[Decimal] = None
-    total_cargo_kg: Optional[Decimal] = None
+    total_distance_km: Optional[DecimalNumber] = None
+    estimated_duration_hours: Optional[DecimalNumber] = None
+    estimated_total_cost: Optional[DecimalNumber] = None
+    actual_total_cost: Optional[DecimalNumber] = None
+    total_cargo_kg: Optional[DecimalNumber] = None
     proposed_at: Optional[datetime] = None
     accepted_at: Optional[datetime] = None
     started_at: Optional[datetime] = None

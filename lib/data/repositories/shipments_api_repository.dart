@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../../core/api/api_client.dart';
 import '../../core/api/api_exception.dart';
+import '../../core/json_parsing.dart';
 
 class ShipmentDto {
   final String id;
@@ -51,13 +52,17 @@ class ShipmentDto {
       id: json['id'] as String,
       shipperId: json['shipper_id'] as String,
       pickupLocation: json['pickup_location'] as String,
-      pickupLatitude: (json['pickup_latitude'] as num).toDouble(),
-      pickupLongitude: (json['pickup_longitude'] as num).toDouble(),
+      pickupLatitude:
+          parseDoubleRequired(json['pickup_latitude'], 'pickup_latitude'),
+      pickupLongitude:
+          parseDoubleRequired(json['pickup_longitude'], 'pickup_longitude'),
       destination: json['destination'] as String,
-      destinationLatitude: (json['destination_latitude'] as num).toDouble(),
-      destinationLongitude: (json['destination_longitude'] as num).toDouble(),
+      destinationLatitude:
+          parseDoubleRequired(json['destination_latitude'], 'destination_latitude'),
+      destinationLongitude: parseDoubleRequired(
+          json['destination_longitude'], 'destination_longitude'),
       goodsType: json['goods_type'] as String,
-      quantityKg: (json['quantity_kg'] as num).toDouble(),
+      quantityKg: parseDoubleRequired(json['quantity_kg'], 'quantity_kg'),
       isPerishable: json['is_perishable'] as bool?,
       urgency: json['urgency'] as String?,
       pickupTime: json['pickup_time'] as String,

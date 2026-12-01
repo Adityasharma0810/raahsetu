@@ -6,6 +6,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.enums import VehicleStatus
+from app.schemas.common import DecimalNumber
 
 
 class VehicleCreate(BaseModel):
@@ -49,8 +50,8 @@ class VehicleResponse(BaseModel):
     transporter_id: UUID
     vehicle_name: Optional[str] = None
     vehicle_type: str
-    capacity_kg: Decimal
-    capacity_m3: Optional[Decimal] = None
+    capacity_kg: DecimalNumber
+    capacity_m3: Optional[DecimalNumber] = None
     fuel_type: Optional[str] = None
     dimensions: Optional[str] = None
     status: Optional[VehicleStatus] = None
@@ -59,7 +60,7 @@ class VehicleResponse(BaseModel):
     current_longitude: Optional[float] = None
     available_from: Optional[datetime] = None
     available_until: Optional[datetime] = None
-    max_trip_duration_hours: Optional[Decimal] = None
+    max_trip_duration_hours: Optional[DecimalNumber] = None
     return_available_from: Optional[datetime] = None
     cargo_restrictions: Optional[Any] = None
     created_at: Optional[datetime] = None

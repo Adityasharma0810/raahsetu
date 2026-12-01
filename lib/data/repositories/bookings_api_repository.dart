@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../../core/api/api_client.dart';
+import '../../core/json_parsing.dart';
 
 class BookingDto {
   final String id;
@@ -33,12 +34,8 @@ class BookingDto {
       tripId: json['trip_id'] as String,
       shipperId: json['shipper_id'] as String,
       status: json['status'] as String,
-      estimatedCost: json['estimated_cost'] != null
-          ? (json['estimated_cost'] as num).toDouble()
-          : null,
-      confirmedCost: json['confirmed_cost'] != null
-          ? (json['confirmed_cost'] as num).toDouble()
-          : null,
+      estimatedCost: parseDouble(json['estimated_cost'], 'estimated_cost'),
+      confirmedCost: parseDouble(json['confirmed_cost'], 'confirmed_cost'),
       acceptedAt: json['accepted_at'] as String?,
       cancelledAt: json['cancelled_at'] as String?,
       createdAt: json['created_at'] as String?,

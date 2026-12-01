@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../../core/api/api_client.dart';
+import '../../core/json_parsing.dart';
 
 class TripDto {
   final String id;
@@ -46,21 +47,14 @@ class TripDto {
       id: json['id'] as String,
       vehicleId: json['vehicle_id'] as String,
       status: json['status'] as String? ?? 'proposed',
-      totalDistanceKm: json['total_distance_km'] != null
-          ? (json['total_distance_km'] as num).toDouble()
-          : null,
-      estimatedDurationHours: json['estimated_duration_hours'] != null
-          ? (json['estimated_duration_hours'] as num).toDouble()
-          : null,
-      estimatedTotalCost: json['estimated_total_cost'] != null
-          ? (json['estimated_total_cost'] as num).toDouble()
-          : null,
-      actualTotalCost: json['actual_total_cost'] != null
-          ? (json['actual_total_cost'] as num).toDouble()
-          : null,
-      totalCargoKg: json['total_cargo_kg'] != null
-          ? (json['total_cargo_kg'] as num).toDouble()
-          : null,
+      totalDistanceKm: parseDouble(json['total_distance_km'], 'total_distance_km'),
+      estimatedDurationHours:
+          parseDouble(json['estimated_duration_hours'], 'estimated_duration_hours'),
+      estimatedTotalCost:
+          parseDouble(json['estimated_total_cost'], 'estimated_total_cost'),
+      actualTotalCost:
+          parseDouble(json['actual_total_cost'], 'actual_total_cost'),
+      totalCargoKg: parseDouble(json['total_cargo_kg'], 'total_cargo_kg'),
       proposedAt: json['proposed_at'] as String?,
       acceptedAt: json['accepted_at'] as String?,
       startedAt: json['started_at'] as String?,

@@ -6,6 +6,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.enums import ShipmentStatus
+from app.schemas.common import DecimalNumber
 
 
 class ShipmentCreate(BaseModel):
@@ -54,7 +55,7 @@ class ShipmentResponse(BaseModel):
     destination_latitude: float
     destination_longitude: float
     goods_type: str
-    quantity_kg: Decimal
+    quantity_kg: DecimalNumber
     is_perishable: Optional[bool] = None
     urgency: Optional[str] = None
     pickup_time: datetime

@@ -6,6 +6,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict
 
 from app.models.enums import BookingStatus
+from app.schemas.common import DecimalNumber
 
 
 class BookingCreate(BaseModel):
@@ -19,8 +20,8 @@ class BookingResponse(BaseModel):
     trip_id: UUID
     shipper_id: UUID
     status: Optional[BookingStatus] = None
-    estimated_cost: Optional[Decimal] = None
-    confirmed_cost: Optional[Decimal] = None
+    estimated_cost: Optional[DecimalNumber] = None
+    confirmed_cost: Optional[DecimalNumber] = None
     accepted_at: Optional[datetime] = None
     cancelled_at: Optional[datetime] = None
     created_at: Optional[datetime] = None
