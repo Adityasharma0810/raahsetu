@@ -12,7 +12,9 @@ RaahSetu is a Flutter app for rural freight. It has two sides in one app:
 Core data (profiles, vehicles, shipments, trips and bookings) comes from the
 FastAPI backend in `backend/`. Supabase supplies live sign-in/sign-up.
 Pricing, route optimisation, live GPS, pooling and return-load suggestions are
-still illustrative/local.
+still illustrative/local. An optional Lyzr-powered assistant ("Saathi") can
+answer questions, fill the post-request form and propose actions for the user
+to confirm — see [Connect the AI assistant](#-connect-the-ai-assistant-lyzr).
 
 ---
 
@@ -120,11 +122,13 @@ raahsetu/
 ├── requirements.txt          ← toolchain + package versions
 ├── pubspec.yaml              ← Flutter package list
 ├── backend/                  ← FastAPI + PostgreSQL API
+├── docs/lyzr/                ← Lyzr prompts, tool spec, evals and setup guide
 ├── test/                     ← widget + API-backed provider tests
 └── lib/
     ├── main.dart             ← app entry point, Supabase init, config error screen
     ├── core/config/          ← build-time AppConfig
     ├── core/constants/       ← API base URL, colours, spacing, formatters
+    ├── features/assistant/   ← Saathi chat sheet, voice, form patch, UI actions
     ├── models/               ← data shapes (request, trip, porter, …)
     ├── data/repositories/    ← typed HTTP clients for the backend API
     ├── providers/            ← Riverpod state shared by both dashboards
@@ -230,6 +234,111 @@ and send `X-Dev-User-Id` from a client that can set headers.
 
 ---
 
+## 🤖 Connect the AI assistant (Lyzr)
+
+The "Saathi" assistant is a thin client: Flutter talks only to the FastAPI
+backend, and the backend talks to Lyzr with a server-side API key. **The Lyzr
+key never ships in the app or `env.json`.** The agent can read data, fill the
+post-request form and *propose* actions; only the backend writes, after the
+user taps **Confirm**.
+
+The complete reference is [`docs/lyzr/README.md`](docs/lyzr/README.md).
+Short version:
+
+### 1. Get Lyzr credentials
+
+1. Sign in at <https://studio.lyzr.ai/>.
+2. Open your workspace → **Settings / API keys** → create and copy an API key.
+3. You will create two agents in step 5 and copy their **agent IDs** from each
+   agent's **Deploy / Agent API** tab (the cURL shows `"agent_id"`).
+
+### 2. Configure the backend
+
+Generate the shared secret Lyzr will use to call your tool gateway:
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+Add these to `backend/.env` — **never** to `env.json`:
+
+```env
+ASSISTANT_ENABLED=true
+ASSISTANT_WRITES_ENABLED=true
+LYZR_API_KEY=<from Lyzr Studio>
+LYZR_BASE_URL=https://agent-prod.studio.lyzr.ai
+LYZR_REQUESTER_AGENT_ID=<filled in step 5>
+LYZR_PORTER_AGENT_ID=<filled in step 5>
+LYZR_AGENT_TOOL_KEY=<the generated secret>
+```
+
+Create the assistant tables and restart the backend:
+
+```bash
+cd backend
+# Use the same Python environment as the backend setup above
+# (Windows: .\.venv\Scripts\python.exe, macOS/Linux: .venv/bin/python).
+python manage_db.py      # creates assistant_sessions, _pending_actions, _audit
+python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+On Supabase, also run `docs/lyzr/sql/enable_rls.sql` once.
+
+### 3. Give Lyzr a public URL
+
+Lyzr runs in the cloud and cannot call `localhost`. While developing, expose
+the backend with a tunnel:
+
+```bash
+ngrok http 8000
+# or: cloudflared tunnel --url http://localhost:8000
+```
+
+Copy the HTTPS URL (no trailing slash).
+
+### 4. Add the tool gateway in Lyzr
+
+1. Edit `docs/lyzr/openapi/agent_tools.yaml` and replace
+   `https://YOUR-BACKEND-HOST` with your public URL.
+2. Studio → **Tools → Add Custom Tool → OpenAPI** → paste/upload the file.
+3. Authentication: **API key**, header `X-Agent-Key`, value =
+   `LYZR_AGENT_TOOL_KEY`.
+4. Save, then test `get_profile` with a real `lyzr_session_id`. Create a
+   session from the app first, then read the id:
+   ```sql
+   select lyzr_session_id from assistant_sessions order by created_at desc limit 1;
+   ```
+
+### 5. Create the two agents
+
+| Agent | Instructions | Tools to attach |
+|---|---|---|
+| `raahsetu_requester_v1` | `docs/lyzr/prompts/requester.md` + `docs/lyzr/prompts/_context_block.md` | `get_profile`, `resolve_location`, `get_price_estimate`, `list_my_shipments`, `get_shipment`, `propose_create_shipment`, `escalate_to_human` |
+| `raahsetu_porter_v1` | `docs/lyzr/prompts/porter.md` + `docs/lyzr/prompts/_context_block.md` | `get_profile`, `resolve_location`, `get_price_estimate`, `list_vehicles`, `list_available_loads`, `list_my_trips`, `propose_claim_load`, `escalate_to_human` |
+
+Attach `docs/lyzr/output_schema.json` as the response schema if Studio supports
+it. Deploy both agents, put their IDs in `backend/.env`, and restart the
+backend.
+
+### 6. Verify
+
+```bash
+# With AUTH_DEV_MODE=true and a real profile UUID:
+curl -H "X-Dev-User-Id: <profile-uuid>" http://localhost:8000/api/assistant/health
+# expected: {"enabled":true,"writes_enabled":true}
+```
+
+The **Saathi** button appears only when this returns `enabled: true`. Run the
+playground cases in `docs/lyzr/evals/cases.md` before enabling it for users.
+
+> The assistant is off by default. `ASSISTANT_ENABLED=false` hides it;
+> `ASSISTANT_WRITES_ENABLED=false` keeps read-only help but blocks proposals
+> and confirmations. In-app voice uses the phone's speech recognition and TTS;
+> the Lyzr telephony voice agent is **not** connected, because a phone call has
+> no signed-in app user to authorize tool calls.
+
+---
+
 ## 🛠 Troubleshooting
 
 | Symptom | Fix |
@@ -240,3 +349,8 @@ and send `X-Dev-User-Id` from a client that can set headers.
 | "Email not confirmed" on login | Confirm the user in Supabase Auth, or disable email confirmation in Supabase Auth settings for local testing. |
 | Launcher says `env.json is missing` | Copy `env.example.json` to `env.json` in the repo root and fill in the values. |
 | Launcher rejects `env.json` | It contains `service_role`; use only the anon/publishable key. |
+| Saathi button never appears | `/api/assistant/health` returns `enabled: false`. Set `ASSISTANT_ENABLED=true`, `LYZR_API_KEY` and the agent ID for that role in `backend/.env`, then restart the backend. |
+| Assistant returns 502 / 504 | Lyzr rejected the API key or agent ID, or the request timed out. Check the backend log, then test the agent directly with the cURL from `docs/lyzr/README.md`. |
+| Lyzr tool call returns 401 | The custom tool's `X-Agent-Key` does not match `LYZR_AGENT_TOOL_KEY`. |
+| Lyzr tool call returns 404 | The agent omitted `lyzr_session_id`, or the session is older than `ASSISTANT_SESSION_MAX_IDLE_MINUTES` (6 hours). |
+| Lyzr cannot reach the tools | The OpenAPI `servers.url` still points at localhost, or the tunnel URL changed. Update the custom tool in Studio. |
