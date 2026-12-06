@@ -1,0 +1,1071 @@
+"""Bridge between the pure optimization engine and the SQLAlchemy/FastAPI layer.
+
+This is the ONLY optimization module that imports ORM models or builds
+queries. Responsibilities:
+
+- Map ORM rows -> engine data models (strict input validation on the way in).
+- Load pending shipments and available vehicles with row locks, in the same
+  lock order as the existing trips routes (vehicles first, then shipments)
+  to minimize deadlock risk.
+- Take a Postgres advisory lock (pg_try_advisory_xact_lock) so two
+  optimization runs cannot interleave; fall back gracefully when the
+  backend cannot execute the statement (test fakes).
+- Invoke QISA (Phase 4) -> route optimization (Phase 5) -> cost allocation
+  (Phase 6).
+- Persist: optimization_runs (snapshot, seed, score, timing), trips,
+  trip_orders, trip_stops, cost_allocations — all with status 'proposed'.
+  Shipments flip to 'proposed'; nothing is ever auto-confirmed.
+- Recheck shipment status inside the transaction right before writing; rely
+  on the existing partial unique index (one active trip per shipment) and
+  translate IntegrityError into a 409 for the caller.
+
+Confirmed costs live only in bookings/allocations' final_amount columns and
+are never written by this module.
+"""
+
+from __future__ import annotations
+
+import logging
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+from typing import Any, Mapping
+from uuid import UUID
+
+from sqlalchemy import select, text
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy.orm import Session
+
+from app.models.booking import CostAllocation
+from app.models.enums import (
+    AssignmentStatus,
+    ShipmentStatus,
+    StopType,
+    TripStatus,
+    VehicleStatus,
+)
+from app.models.optimization import OptimizationRun
+from app.models.profile import Profile
+from app.models.shipment import Shipment as ORMAShipment
+from app.models.supporting import CancellationRecord
+from app.models.trip import Trip, TripOrder, TripStatusHistory, TripStop
+from app.models.vehicle import Vehicle as ORMVehicle
+from app.optimization.configuration import DEFAULT_CONFIG, EngineConfig
+from app.optimization.constraints import ConstraintChecker
+from app.optimization.cost_allocator import CostAllocator
+from app.optimization.data_models import Problem, Solution
+from app.optimization.distance_matrix import DeterministicTestProvider, HaversineProvider
+from app.optimization.initial_solution import build_initial_solution
+from app.optimization.input_validation import parse_problem
+from app.optimization.reoptimization import (
+    Disruption,
+    ReoptimizationEngine,
+    ReoptimizationRequest,
+)
+from app.optimization.return_load_optimizer import ReturnLoadOptimizer
+from app.optimization.route_optimizer import RouteOptimizer
+from app.optimization.simulated_annealing import QISAResult, quantum_inspired_anneal
+
+logger = logging.getLogger("raahsetu")
+
+_ADVISORY_LOCK_KEY = 732_911  # fixed app-level key for optimization runs
+_LOCK_TIMEOUT_SECONDS = 300.0
+
+
+class OptimizationConflictError(RuntimeError):
+    """Raised when another optimization holds the advisory lock or a row
+    was assigned concurrently (mapped to HTTP 409 by the routes)."""
+
+
+class StaleProposalError(RuntimeError):
+    """Raised when a proposal no longer matches current state (HTTP 409)."""
+
+
+# --------------------------------------------------------------------- mapping
+
+def shipment_payload(row: ORMAShipment, status_override: str | None = None) -> dict[str, Any]:
+    return {
+        "id": str(row.id),
+        "shipper_id": str(row.shipper_id),
+        "pickup_location": row.pickup_location,
+        "pickup_latitude": row.pickup_latitude,
+        "pickup_longitude": row.pickup_longitude,
+        "destination": row.destination,
+        "destination_latitude": row.destination_latitude,
+        "destination_longitude": row.destination_longitude,
+        "goods_type": row.goods_type,
+        "quantity_kg": str(row.quantity_kg),
+        "is_perishable": bool(row.is_perishable),
+        "urgency": row.urgency or "normal",
+        "pickup_time": row.pickup_time.isoformat(),
+        "delivery_deadline": row.delivery_deadline.isoformat(),
+        "vehicle_preference": row.vehicle_preference,
+        "status": status_override or (row.status.value if row.status else "pending"),
+    }
+
+
+def vehicle_payload(row: ORMVehicle) -> dict[str, Any]:
+    position = None
+    if row.current_latitude is not None and row.current_longitude is not None:
+        position = (float(row.current_latitude), float(row.current_longitude))
+    return {
+        "id": str(row.id),
+        "transporter_id": str(row.transporter_id),
+        "vehicle_type": row.vehicle_type,
+        "capacity_kg": str(row.capacity_kg),
+        "status": row.status.value if row.status else "available",
+        "current_latitude": position[0] if position else None,
+        "current_longitude": position[1] if position else None,
+        "available_from": row.available_from.isoformat() if row.available_from else None,
+        "available_until": row.available_until.isoformat() if row.available_until else None,
+        "max_trip_duration_hours": str(row.max_trip_duration_hours) if row.max_trip_duration_hours else None,
+        "cargo_restrictions": list(row.cargo_restrictions or []),
+    }
+
+
+def build_engine_config(overrides: Mapping[str, Any] | None = None) -> EngineConfig:
+    """API-supplied knobs merged over the defaults; invalid values raise."""
+    if not overrides:
+        return DEFAULT_CONFIG
+    annealing_kwargs = {
+        key: overrides[key]
+        for key in ("seed", "max_iterations", "replicas", "gamma_initial", "candidate_cloud_size")
+        if overrides.get(key) is not None
+    }
+    if not annealing_kwargs:
+        return DEFAULT_CONFIG
+    from dataclasses import replace
+
+    config = replace(DEFAULT_CONFIG, annealing=replace(DEFAULT_CONFIG.annealing, **annealing_kwargs))
+    config.validate()
+    return config
+
+
+# ------------------------------------------------------------------- loading
+
+def _try_advisory_lock(db: Session) -> bool:
+    """Non-blocking advisory lock; True when acquired (or unverifiable)."""
+    try:
+        result = db.execute(
+            text("SELECT pg_try_advisory_xact_lock(:key)"),
+            {"key": _ADVISORY_LOCK_KEY},
+        )
+        value = result.scalar()
+        return True if value is None else bool(value)
+    except (SQLAlchemyError, AttributeError, NotImplementedError):
+        # Test fakes / non-Postgres backends: rely on row locks + unique index.
+        return True
+
+
+def load_lock_and_build_problem(db: Session) -> tuple[Problem, list[ORMAShipment], list[ORMVehicle]]:
+    """Lock eligible rows (vehicles then shipments, consistent order), recheck
+    statuses in-transaction, and build the engine Problem."""
+    vehicles = list(
+        db.scalars(
+            select(ORMVehicle)
+            .where(ORMVehicle.status == VehicleStatus.available)
+            .order_by(ORMVehicle.id)
+            .with_for_update()
+        ).all()
+    )
+    shipments = list(
+        db.scalars(
+            select(ORMAShipment)
+            .where(ORMAShipment.status == ShipmentStatus.pending)
+            .order_by(ORMAShipment.id)
+            .with_for_update()
+        ).all()
+    )
+    # In-transaction recheck: rows may have changed between SELECT snapshots.
+    vehicles = [v for v in vehicles if v.status == VehicleStatus.available]
+    shipments = [s for s in shipments if s.status == ShipmentStatus.pending]
+    payload = {
+        "shipments": [shipment_payload(s) for s in shipments],
+        "vehicles": [vehicle_payload(v) for v in vehicles],
+        "reference_time": datetime.now(timezone.utc).isoformat(),
+    }
+    if not shipments:
+        # No pending shipments is a valid state (empty run); parse_problem
+        # requires a non-empty list, so build the Problem directly.
+        from app.optimization.input_validation import parse_vehicle
+
+        errors: list[str] = []
+        engine_vehicles = tuple(parse_vehicle(vehicle_payload(v), errors) for v in vehicles)
+        problem = Problem(
+            shipments=(),
+            vehicles=tuple(v for v in engine_vehicles if v is not None),
+            reference_time=datetime.now(timezone.utc),
+        )
+        return problem, shipments, vehicles
+    problem = parse_problem(payload)
+    return problem, shipments, vehicles
+
+
+def load_reoptimization_state(
+    db: Session,
+) -> tuple[Problem, list[ORMAShipment], list[ORMVehicle], Solution, dict[UUID, Trip], dict[UUID, str]]:
+    """Load the state for re-optimization / return-load matching.
+
+    Shipments that are pending OR assigned to a PROPOSED trip enter the engine
+    problem as 'pending' (the engine applies its own dissolution semantics);
+    shipments committed elsewhere (booked, in transit, accepted trips) keep
+    their real status and are therefore ineligible — they can never be
+    silently reassigned. Accepted/in-transit/completed trips are not loaded
+    into the solution at all: they are protected.
+    """
+    from app.optimization.data_models import RouteStop, StopKind, VehicleAssignment
+    from app.optimization.input_validation import parse_vehicle
+
+    vehicles = list(
+        db.scalars(
+            select(ORMVehicle)
+            .where(ORMVehicle.status == VehicleStatus.available)
+            .order_by(ORMVehicle.id)
+            .with_for_update()
+        ).all()
+    )
+    # ALL shipments are loaded (any status): cancelled/in-transit ones keep
+    # their real status (ineligible for new assignments) but remain visible so
+    # proposed trips referencing them can be dissolved by the engine.
+    shipment_rows = list(
+        db.scalars(select(ORMAShipment).order_by(ORMAShipment.id).with_for_update()).all()
+    )
+    trips = list(
+        db.scalars(select(Trip).where(Trip.status == TripStatus.proposed).order_by(Trip.id)).all()
+    )
+
+    in_proposed_trips: set[str] = set()
+    trip_stops_by_trip: dict[UUID, list[TripStop]] = {}
+    for trip in trips:
+        stops = list(
+            db.scalars(
+                select(TripStop).where(TripStop.trip_id == trip.id).order_by(TripStop.stop_sequence)
+            ).all()
+        )
+        trip_stops_by_trip[trip.id] = stops
+        in_proposed_trips.update(str(stop.shipment_id) for stop in stops)
+
+    errors: list[str] = []
+    engine_shipments = []
+    for row in shipment_rows:
+        override = (
+            "pending"
+            if (row.status == ShipmentStatus.pending or str(row.id) in in_proposed_trips)
+            else None
+        )
+        engine_shipments.append(shipment_payload(row, status_override=override))
+    engine_vehicles = [vehicle_payload(v) for v in vehicles]
+    reference_time = datetime.now(timezone.utc).isoformat()
+    if engine_shipments:
+        problem = parse_problem(
+            {
+                "shipments": engine_shipments,
+                "vehicles": engine_vehicles,
+                "reference_time": reference_time,
+            }
+        )
+    else:
+        engine_vehicles_parsed = [
+            v
+            for v in (parse_vehicle(vehicle_payload(v), errors) for v in vehicles)
+            if v is not None
+        ]
+        problem = Problem(
+            shipments=(),
+            vehicles=tuple(engine_vehicles_parsed),
+            reference_time=datetime.now(timezone.utc),
+        )
+
+    solution = Solution()
+    trips_by_vehicle: dict[UUID, Trip] = {}
+    statuses: dict[UUID, str] = {}
+    for trip in trips:
+        vehicle_id = trip.vehicle_id
+        if vehicle_id not in {v.id for v in vehicles}:
+            continue
+        shipment_ids: list[str] = []
+        sequence: list[RouteStop] = []
+        picked: set[str] = set()
+        valid = True
+        for stop in trip_stops_by_trip.get(trip.id, []):
+            sid = stop.shipment_id
+            shipment = problem.shipment_map.get(str(sid))
+            if shipment is None:
+                valid = False
+                break
+            kind = StopKind.pickup if stop.stop_type == StopType.pickup else StopKind.delivery
+            location = shipment.pickup if kind is StopKind.pickup else shipment.destination
+            sequence.append(RouteStop(str(sid), kind, location, stop.location_name))
+            if kind is StopKind.pickup:
+                if str(sid) in picked:  # duplicate pickup stop: corrupt row
+                    valid = False
+                    break
+                picked.add(str(sid))
+                shipment_ids.append(str(sid))
+        if not valid or not shipment_ids:
+            continue
+        try:
+            assignment = VehicleAssignment(str(vehicle_id), tuple(shipment_ids), tuple(sequence))
+        except ValueError:
+            continue
+        solution = solution.with_trip(assignment)
+        trips_by_vehicle[vehicle_id] = trip
+        # Engine id space is strings: keep trip_statuses keyed accordingly.
+        statuses[str(vehicle_id)] = trip.status.value if trip.status else "proposed"
+    return problem, shipment_rows, vehicles, solution, trips_by_vehicle, statuses
+
+
+# ---------------------------------------------------------------- runner
+
+def run_optimization(
+    db: Session,
+    requested_by: UUID,
+    overrides: Mapping[str, Any] | None = None,
+    distance_provider=None,
+) -> tuple[OptimizationRun, dict[str, Any]]:
+    """Full optimization run inside the caller's transaction.
+
+    Returns (OptimizationRun row, API-safe response dict). Raises
+    OptimizationConflictError on lock contention or concurrent assignment.
+    """
+    started = datetime.now(timezone.utc)
+    if not _try_advisory_lock(db):
+        raise OptimizationConflictError("Another optimization run is in progress.")
+
+    config = build_engine_config(overrides)
+    problem, shipment_rows, vehicle_rows = load_lock_and_build_problem(db)
+
+    run = OptimizationRun(
+        algorithm_name="quantum_inspired_simulated_annealing",
+        algorithm_version="qisa-1.0.0",
+        status="running",
+        requested_by=requested_by,
+    )
+    db.add(run)
+    db.flush()
+
+    if not problem.shipments:
+        run.status = "completed"
+        run.completed_at = datetime.now(timezone.utc)
+        run.execution_time_ms = 0
+        run.input_snapshot = _input_snapshot(problem, config)
+        run.output_snapshot = {"status": "no_work", "trips": []}
+        response = _run_response(run, trips_created=0, assigned=0, unassigned=0, reasons={})
+        return run, response
+
+    checker = ConstraintChecker(
+        problem, config=config,
+        distance_provider=distance_provider or HaversineProvider(
+            circuity_factor=config.operations.road_circuity_factor,
+            average_speed_kmh=config.operations.average_speed_kmh,
+        ),
+    )
+    initial = build_initial_solution(problem, checker=checker, seed=config.annealing.seed)
+    result = quantum_inspired_anneal(
+        problem, config=config, checker=checker,
+        initial_solution=initial.solution,
+    )
+    route_optimizer = RouteOptimizer(
+        problem, config=config, checker=checker,
+        distance_provider=checker.provider,
+    )
+    allocator = CostAllocator(config=config, distance_provider=checker.provider)
+
+    plans = route_optimizer.optimize_solution(result.best_solution)
+    allocations = {
+        vehicle_id: allocator.allocate_for_plan(plan, problem)
+        for vehicle_id, plan in plans.items()
+    }
+
+    trip_rows = _persist_trips(
+        db, run, problem, result, plans, allocations, shipment_rows, vehicle_rows
+    )
+
+    run.status = "completed"
+    run.completed_at = datetime.now(timezone.utc)
+    run.execution_time_ms = int((datetime.now(timezone.utc) - started).total_seconds() * 1000)
+    run.objective_score = Decimal(str(round(result.best_energy, 6)))
+    run.input_snapshot = _input_snapshot(problem, config)
+    run.output_snapshot = {
+        "status": result.status,
+        "seed": config.annealing.seed,
+        "stats": result.stats.as_dict(),
+        "energy_breakdown": result.best_breakdown.as_dict(),
+        "trips": [
+            {
+                "vehicle_id": vehicle_id,
+                "shipment_ids": list(plan.shipment_ids),
+                "distance_km": plan.total_route_distance_km,
+            }
+            for vehicle_id, plan in sorted(plans.items())
+        ],
+    }
+
+    unassigned = result.best_solution.unassigned
+    reasons = {
+        sid: initial.unassigned_reasons.get(sid, "no feasible assignment found")
+        for sid in unassigned
+    }
+    response = _run_response(
+        run,
+        trips_created=len(trip_rows),
+        assigned=len(result.best_solution.assigned_shipment_ids()),
+        unassigned=len(unassigned),
+        reasons=reasons,
+    )
+    return run, response
+
+
+def _input_snapshot(problem: Problem, config: EngineConfig) -> dict:
+    return {
+        "reference_time": problem.reference_time.isoformat(),
+        "shipment_ids": [s.id for s in problem.shipments],
+        "vehicle_ids": [v.id for v in problem.vehicles],
+        "config": config.to_dict(),
+    }
+
+
+def _run_response(run: OptimizationRun, *, trips_created, assigned, unassigned, reasons) -> dict:
+    return {
+        "id": str(run.id),
+        "algorithm_name": run.algorithm_name,
+        "algorithm_version": run.algorithm_version,
+        "status": run.status,
+        "objective_score": float(run.objective_score) if run.objective_score is not None else None,
+        "execution_time_ms": run.execution_time_ms,
+        "trips_created": trips_created,
+        "shipments_assigned": assigned,
+        "shipments_unassigned": unassigned,
+        "unassigned_reasons": reasons,
+        "error_message": run.error_message,
+        "created_at": run.created_at.isoformat() if run.created_at else None,
+        "completed_at": run.completed_at.isoformat() if run.completed_at else None,
+    }
+
+
+def _persist_trips(
+    db: Session,
+    run: OptimizationRun,
+    problem: Problem,
+    result: QISAResult,
+    plans,
+    allocations,
+    shipment_rows,
+    vehicle_rows,
+) -> list[Trip]:
+    """Create Trip/TripOrder/TripStop/CostAllocation rows for every assigned
+    trip. Rechecks shipment status immediately before writing."""
+    vehicle_row_map = {str(v.id): v for v in vehicle_rows}
+    shipment_row_map = {str(s.id): s for s in shipment_rows}
+    created: list[Trip] = []
+    for vehicle_id in sorted(plans):
+        plan = plans[vehicle_id]
+        if not plan.feasible:  # engine invariant; belt and braces
+            raise RuntimeError(f"Refusing to persist infeasible plan for {vehicle_id}.")
+        vehicle_row = vehicle_row_map[vehicle_id]
+        allocation = allocations[vehicle_id]
+        trip = Trip(
+            vehicle_id=vehicle_row.id,
+            optimization_run_id=run.id,
+            status=TripStatus.proposed,
+            total_distance_km=Decimal(str(round(plan.total_route_distance_km, 3))),
+            estimated_duration_hours=Decimal(str(round(plan.total_duration_hours, 3))),
+            estimated_total_cost=allocation.trip_cost,
+            total_cargo_kg=sum(
+                (problem.shipment_map[sid].quantity_kg for sid in plan.shipment_ids), Decimal(0)
+            ),
+        )
+        db.add(trip)
+        db.flush()
+        amounts = {b.shipment_id: b.allocated_cost for b in allocation.breakdowns}
+        trip_orders: list[TripOrder] = []
+        for shipment_id in plan.shipment_ids:
+            shipment_row = shipment_row_map[shipment_id]
+            # Recheck inside the transaction: never assign a shipment that is
+            # no longer pending (or already has an active assignment).
+            if shipment_row.status != ShipmentStatus.pending:
+                raise OptimizationConflictError(
+                    f"Shipment {shipment_id} changed state during optimization."
+                )
+            order = TripOrder(
+                trip_id=trip.id,
+                shipment_id=shipment_row.id,
+                assignment_status=AssignmentStatus.proposed,
+            )
+            trip_orders.append(order)
+            db.add(order)
+            shipment_row.status = ShipmentStatus.proposed
+        db.flush()  # populate order ids before referencing them in allocations
+        for index, row in enumerate(plan.trip_stop_rows(trip_id=None), start=1):
+            shipment = problem.shipment_map[row["shipment_id"]]
+            db.add(
+                TripStop(
+                    trip_id=trip.id,
+                    shipment_id=shipment_row_map[row["shipment_id"]].id,
+                    stop_type=StopType(row["stop_type"]),
+                    stop_sequence=row["stop_sequence"],
+                    location_name=row["location_name"],
+                    latitude=row["latitude"],
+                    longitude=row["longitude"],
+                    planned_arrival=row["planned_arrival"],
+                )
+            )
+        for order in trip_orders:
+            amount = amounts.get(str(order.shipment_id))
+            if amount is None:
+                continue
+            db.add(
+                CostAllocation(
+                    trip_order_id=order.id,
+                    estimated_amount=amount,
+                    allocation_method="quantity_distance",
+                )
+            )
+        created.append(trip)
+    return created
+
+
+# ------------------------------------------------------- proposal decisions
+
+def get_trip_or_404(db: Session, trip_id: UUID) -> Trip:
+    trip = db.get(Trip, trip_id)
+    if trip is None:
+        raise LookupError("Trip not found.")
+    return trip
+
+
+def trip_shipment_rows(db: Session, trip: Trip) -> list[ORMAShipment]:
+    """Shipments of one trip, locked. Filtered by the trip's own order rows so
+    the result is exactly the trip's shipments (robust even where the test
+    fakes ignore WHERE clauses)."""
+    order_rows = list(
+        db.scalars(select(TripOrder).where(TripOrder.trip_id == trip.id)).all()
+    )
+    order_shipment_ids = {order.shipment_id for order in order_rows}
+    rows = list(
+        db.scalars(
+            select(ORMAShipment)
+            .join(TripOrder, TripOrder.shipment_id == ORMAShipment.id)
+            .where(TripOrder.trip_id == trip.id)
+            .order_by(ORMAShipment.id)
+            .with_for_update()
+        ).all()
+    )
+    return [row for row in rows if row.id in order_shipment_ids]
+
+
+def _vehicle_for_update(db: Session, vehicle_id: UUID) -> ORMVehicle | None:
+    return db.scalar(
+        select(ORMVehicle).where(ORMVehicle.id == vehicle_id).with_for_update()
+    )
+
+
+def _mini_problem(
+    shipment_rows: list[ORMAShipment],
+    vehicle_row: ORMVehicle,
+    status_override: str | None = None,
+) -> tuple[Problem, ConstraintChecker, RouteOptimizer]:
+    payload = {
+        "shipments": [shipment_payload(s, status_override=status_override) for s in shipment_rows],
+        "vehicles": [vehicle_payload(vehicle_row)],
+        "reference_time": datetime.now(timezone.utc).isoformat(),
+    }
+    problem = parse_problem(payload)
+    checker = ConstraintChecker(problem)
+    optimizer = RouteOptimizer(problem, checker=checker)
+    return problem, checker, optimizer
+
+
+def accept_trip_proposal(db: Session, trip: Trip, profile: Profile) -> Trip:
+    """Transporter acceptance of a proposed trip, fully revalidated."""
+    if trip.status != TripStatus.proposed:
+        raise StaleProposalError("Only proposed trips can be accepted.")
+    vehicle = _vehicle_for_update(db, trip.vehicle_id)
+    if vehicle is None or vehicle.transporter_id != profile.id:
+        raise LookupError("Trip not found for this transporter.")
+    if vehicle.status != VehicleStatus.available:
+        raise StaleProposalError("The trip's vehicle is no longer available.")
+    shipment_rows = trip_shipment_rows(db, trip)
+    order_rows = list(
+        db.scalars(select(TripOrder).where(TripOrder.trip_id == trip.id)).all()
+    )
+    if len(shipment_rows) != len({order.shipment_id for order in order_rows}):
+        raise StaleProposalError("Trip shipments no longer match the proposal.")
+    for row in shipment_rows:
+        if row.status != ShipmentStatus.proposed:
+            raise StaleProposalError(
+                f"Shipment {row.id} is no longer part of this proposal."
+            )
+    # Shipments committed to THIS trip are validated for feasibility, not
+    # eligibility (they are 'proposed', committed here pending acceptance).
+    problem, checker, _optimizer = _mini_problem(shipment_rows, vehicle, status_override="pending")
+    stops = list(
+        db.scalars(
+            select(TripStop).where(TripStop.trip_id == trip.id).order_by(TripStop.stop_sequence)
+        ).all()
+    )
+    violations = checker.check_assignment(
+        str(vehicle.id), _assignment_of(trip.vehicle_id, stops, problem)
+    )
+    if violations:
+        raise StaleProposalError(
+            "Proposal is no longer feasible: " + violations[0].message
+        )
+    old_status = trip.status
+    trip.status = TripStatus.accepted
+    trip.accepted_at = datetime.now(timezone.utc)
+    db.add(
+        TripStatusHistory(
+            trip_id=trip.id, old_status=old_status,
+            new_status=TripStatus.accepted, changed_by=profile.id,
+            notes="accepted via optimization proposal",
+        )
+    )
+    return trip
+
+
+def _assignment_of(vehicle_id: UUID, stops, problem: Problem):
+    from app.optimization.data_models import RouteStop, StopKind, VehicleAssignment
+
+    sequence = []
+    for stop in sorted(stops, key=lambda s: s.stop_sequence):
+        shipment = problem.shipment_map[str(stop.shipment_id)]
+        kind = StopKind.pickup if stop.stop_type == StopType.pickup else StopKind.delivery
+        location = shipment.pickup if kind is StopKind.pickup else shipment.destination
+        sequence.append(RouteStop(str(stop.shipment_id), kind, location, stop.location_name))
+    shipment_ids = tuple(dict.fromkeys(str(s.shipment_id) for s in stops))
+    return VehicleAssignment(str(vehicle_id), shipment_ids, tuple(sequence))
+
+
+def reject_trip_proposal(
+    db: Session, trip: Trip, profile: Profile, reason: str | None = None
+) -> list[ORMAShipment]:
+    """Transporter rejection: release shipments to pending, record history,
+    and attempt replacement proposals on OTHER transporters' vehicles.
+    Returns the released shipment rows."""
+    if trip.status != TripStatus.proposed:
+        raise StaleProposalError("Only proposed trips can be rejected.")
+    vehicle = _vehicle_for_update(db, trip.vehicle_id)
+    if vehicle is None or vehicle.transporter_id != profile.id:
+        raise LookupError("Trip not found for this transporter.")
+    shipment_rows = trip_shipment_rows(db, trip)
+    orders = list(
+        db.scalars(select(TripOrder).where(TripOrder.trip_id == trip.id)).all()
+    )
+    old_status = trip.status
+    trip.status = TripStatus.rejected
+    for order in orders:
+        if order.assignment_status in {
+            AssignmentStatus.proposed, AssignmentStatus.accepted, AssignmentStatus.in_transit
+        }:
+            order.assignment_status = AssignmentStatus.released
+    for row in shipment_rows:
+        if row.status == ShipmentStatus.proposed:
+            row.status = ShipmentStatus.pending
+    db.add(
+        TripStatusHistory(
+            trip_id=trip.id, old_status=old_status,
+            new_status=TripStatus.rejected, changed_by=profile.id,
+            notes=reason or "rejected via optimization proposal",
+        )
+    )
+    # Light replacement search: try to propose the released shipments on other
+    # available vehicles (never the rejecting one). Full re-optimization is
+    # available through the reoptimize endpoint.
+    _search_replacements(db, shipment_rows, blocked_vehicle_id=vehicle.id)
+    return shipment_rows
+
+
+def _search_replacements(db: Session, shipment_rows, blocked_vehicle_id: UUID) -> list[Trip]:
+    created: list[Trip] = []
+    for shipment_row in shipment_rows:
+        if shipment_row.status != ShipmentStatus.pending:
+            continue
+        vehicles = list(
+            db.scalars(
+                select(ORMVehicle)
+                .where(
+                    ORMVehicle.status == VehicleStatus.available,
+                    ORMVehicle.id != blocked_vehicle_id,
+                )
+                .order_by(ORMVehicle.id)
+                .with_for_update()
+            ).all()
+        )
+        for vehicle_row in vehicles:
+            payload = {
+                "shipments": [shipment_payload(shipment_row)],
+                "vehicles": [vehicle_payload(vehicle_row)],
+                "reference_time": datetime.now(timezone.utc).isoformat(),
+            }
+            try:
+                problem = parse_problem(payload)
+            except Exception:
+                continue
+            checker = ConstraintChecker(problem)
+            eligibility = checker.check_shipment_eligibility(problem.shipments[0])
+            if eligibility:
+                continue
+            trips_for_vehicle = list(
+                db.scalars(
+                    select(Trip).where(
+                        Trip.vehicle_id == vehicle_row.id,
+                        Trip.status == TripStatus.proposed,
+                    )
+                ).all()
+            )
+            if trips_for_vehicle:
+                continue  # extending existing proposed trips is Phase 10 scope
+            problem, checker, optimizer = _mini_problem([shipment_row], vehicle_row)
+            plan = optimizer.optimize_trip(str(vehicle_row.id), (str(shipment_row.id),))
+            if not plan.feasible:
+                continue
+            trip = Trip(
+                vehicle_id=vehicle_row.id,
+                status=TripStatus.proposed,
+                total_distance_km=Decimal(str(round(plan.total_route_distance_km, 3))),
+                estimated_duration_hours=Decimal(str(round(plan.total_duration_hours, 3))),
+                total_cargo_kg=shipment_row.quantity_kg,
+            )
+            db.add(trip)
+            db.flush()
+            db.add(
+                TripOrder(
+                    trip_id=trip.id, shipment_id=shipment_row.id,
+                    assignment_status=AssignmentStatus.proposed,
+                )
+            )
+            shipment_row.status = ShipmentStatus.proposed
+            for row in plan.trip_stop_rows(trip_id=None):
+                db.add(
+                    TripStop(
+                        trip_id=trip.id, shipment_id=shipment_row.id,
+                        stop_type=StopType(row["stop_type"]),
+                        stop_sequence=row["stop_sequence"],
+                        location_name=row["location_name"],
+                        latitude=row["latitude"], longitude=row["longitude"],
+                        planned_arrival=row["planned_arrival"],
+                    )
+                )
+            created.append(trip)
+            break
+    return created
+
+
+def build_proposal_detail(db: Session, trip: Trip) -> dict:
+    """API-safe proposal detail: stops, per-shipment allocations (estimated
+    and confirmed kept separate)."""
+    stops = list(
+        db.scalars(
+            select(TripStop).where(TripStop.trip_id == trip.id).order_by(TripStop.stop_sequence)
+        ).all()
+    )
+    orders = list(
+        db.scalars(select(TripOrder).where(TripOrder.trip_id == trip.id)).all()
+    )
+    allocations = list(
+        db.scalars(
+            select(CostAllocation).where(
+                CostAllocation.trip_order_id.in_([order.id for order in orders])
+            )
+        ).all()
+        if orders
+        else []
+    )
+    allocation_by_order = {a.trip_order_id: a for a in allocations}
+    return {
+        "trip_id": str(trip.id),
+        "vehicle_id": str(trip.vehicle_id),
+        "optimization_run_id": str(trip.optimization_run_id) if trip.optimization_run_id else None,
+        "status": trip.status.value if trip.status else "proposed",
+        "shipment_ids": sorted({str(order.shipment_id) for order in orders}),
+        "total_distance_km": float(trip.total_distance_km) if trip.total_distance_km is not None else None,
+        "estimated_duration_hours": (
+            float(trip.estimated_duration_hours)
+            if trip.estimated_duration_hours is not None
+            else None
+        ),
+        "estimated_total_cost": float(trip.estimated_total_cost) if trip.estimated_total_cost is not None else None,
+        "total_cargo_kg": float(trip.total_cargo_kg) if trip.total_cargo_kg is not None else None,
+        "requires_acceptance": (trip.status == TripStatus.proposed),
+        "stops": [
+            {
+                "shipment_id": str(stop.shipment_id),
+                "stop_type": stop.stop_type.value,
+                "stop_sequence": stop.stop_sequence,
+                "location_name": stop.location_name,
+                "latitude": stop.latitude,
+                "longitude": stop.longitude,
+                "planned_arrival": stop.planned_arrival.isoformat() if stop.planned_arrival else None,
+            }
+            for stop in stops
+        ],
+        "allocations": [
+            {
+                "shipment_id": str(order.shipment_id),
+                "estimated_amount": (
+                    float(allocation_by_order[order.id].estimated_amount)
+                    if order.id in allocation_by_order
+                    else None
+                ),
+                "final_amount": (
+                    float(allocation_by_order[order.id].final_amount)
+                    if order.id in allocation_by_order
+                    and allocation_by_order[order.id].final_amount is not None
+                    else None
+                ),
+                "allocation_method": (
+                    allocation_by_order[order.id].allocation_method
+                    if order.id in allocation_by_order
+                    else None
+                ),
+            }
+            for order in orders
+        ],
+    }
+
+
+# ------------------------------------------------------------ reoptimization
+
+def reoptimize(db: Session, profile: Profile, disruptions_payload: list[dict]) -> dict:
+    """Phase 8 engine over the current DB state; persists revised proposals."""
+    if not _try_advisory_lock(db):
+        raise OptimizationConflictError("Another optimization run is in progress.")
+    problem, shipment_rows, vehicle_rows, solution, trips_by_vehicle, statuses = (
+        load_reoptimization_state(db)
+    )
+    vehicle_row_map = {str(v.id): v for v in vehicle_rows}
+
+    disruptions = tuple(
+        Disruption(
+            kind=item["kind"],
+            shipment_ids=tuple(str(sid) for sid in item.get("shipment_ids", [])),
+            vehicle_ids=tuple(str(vid) for vid in item.get("vehicle_ids", [])),
+            transporter_ids=tuple(str(tid) for tid in item.get("transporter_ids", [])),
+            reason=item.get("reason") or "",
+        )
+        for item in disruptions_payload
+    )
+    engine = ReoptimizationEngine(config=DEFAULT_CONFIG, distance_provider=self_provider(problem))
+    result = engine.handle(
+        ReoptimizationRequest(
+            problem=problem, solution=solution, trip_statuses=statuses,
+            disruptions=disruptions,
+            existing_history=(),
+        )
+    )
+
+    dissolved: list[UUID] = []
+    for vehicle_id in result.affected_trips:
+        trip = trips_by_vehicle.get(UUID(vehicle_id))
+        if trip is None:
+            continue
+        old_status = trip.status
+        trip.status = TripStatus.cancelled
+        orders = list(
+            db.scalars(select(TripOrder).where(TripOrder.trip_id == trip.id)).all()
+        )
+        for order in orders:
+            if order.assignment_status in {
+                AssignmentStatus.proposed, AssignmentStatus.accepted, AssignmentStatus.in_transit
+            }:
+                order.assignment_status = AssignmentStatus.released
+        db.add(
+            TripStatusHistory(
+                trip_id=trip.id, old_status=old_status,
+                new_status=TripStatus.cancelled, changed_by=profile.id,
+                notes="dissolved by re-optimization",
+            )
+        )
+        dissolved.append(trip.id)
+    for shipment_row in shipment_rows:
+        sid = str(shipment_row.id)
+        if sid in result.removed_shipments and shipment_row.status == ShipmentStatus.proposed:
+            shipment_row.status = ShipmentStatus.pending
+        elif (
+            shipment_row.status == ShipmentStatus.pending
+            and sid in result.final_solution.assigned_shipment_ids()
+        ):
+            # Re-proposed on another vehicle: keep the proposed status in sync.
+            shipment_row.status = ShipmentStatus.proposed
+
+    revised_ids = _persist_revised_proposals(db, result, problem, vehicle_row_map)
+    return {
+        "status": result.status,
+        "affected_trips": [str(trips_by_vehicle[UUID(vid)].id) if UUID(vid) in trips_by_vehicle else vid
+                           for vid in result.affected_trips],
+        "protected_trips": [str(trips_by_vehicle[UUID(vid)].id) if UUID(vid) in trips_by_vehicle else vid
+                            for vid in result.protected_trips],
+        "manual_conflicts": [
+            {"vehicle_id": vid, "reason": reason} for vid, reason in result.manual_conflicts
+        ],
+        "removed_shipments": list(result.removed_shipments),
+        "revised_trip_ids": revised_ids,
+        "unassigned_reasons": result.unassigned_reasons,
+        "qisa_used": result.qisa_used,
+    }
+
+
+def self_provider(problem: Problem):
+    return HaversineProvider(
+        circuity_factor=DEFAULT_CONFIG.operations.road_circuity_factor,
+        average_speed_kmh=DEFAULT_CONFIG.operations.average_speed_kmh,
+    )
+
+
+def _persist_revised_proposals(db: Session, result, problem, vehicle_row_map) -> list[UUID]:
+    created_ids: list[UUID] = []
+    checker = ConstraintChecker(problem)
+    route_optimizer = RouteOptimizer(problem, checker=checker)
+    allocator = CostAllocator(config=DEFAULT_CONFIG)
+    shipment_row_map = {str(s.id): s for s in (
+        db.scalars(select(ORMAShipment).where(ORMAShipment.status == ShipmentStatus.pending)).all()
+    )}
+    for proposal in result.revised_proposals:
+        vehicle_row = vehicle_row_map.get(proposal.vehicle_id)
+        if vehicle_row is None or not proposal.plan.feasible:
+            continue
+        trip = Trip(
+            vehicle_id=vehicle_row.id,
+            status=TripStatus.proposed,
+            total_distance_km=Decimal(str(round(proposal.plan.total_route_distance_km, 3))),
+            estimated_duration_hours=Decimal(str(round(proposal.plan.total_duration_hours, 3))),
+            estimated_total_cost=proposal.estimated_total_cost,
+            total_cargo_kg=sum(
+                (problem.shipment_map[sid].quantity_kg for sid in proposal.shipment_ids), Decimal(0)
+            ),
+        )
+        db.add(trip)
+        db.flush()
+        for shipment_id in proposal.shipment_ids:
+            shipment_row = shipment_row_map.get(shipment_id)
+            if shipment_row is None or shipment_row.status != ShipmentStatus.pending:
+                raise OptimizationConflictError(
+                    f"Shipment {shipment_id} changed state during re-optimization."
+                )
+            db.add(
+                TripOrder(
+                    trip_id=trip.id, shipment_id=shipment_row.id,
+                    assignment_status=AssignmentStatus.proposed,
+                )
+            )
+            shipment_row.status = ShipmentStatus.proposed
+        for row in proposal.plan.trip_stop_rows(trip_id=None):
+            db.add(
+                TripStop(
+                    trip_id=trip.id,
+                    shipment_id=shipment_row_map[row["shipment_id"]].id,
+                    stop_type=StopType(row["stop_type"]),
+                    stop_sequence=row["stop_sequence"],
+                    location_name=row["location_name"],
+                    latitude=row["latitude"], longitude=row["longitude"],
+                    planned_arrival=row["planned_arrival"],
+                )
+            )
+        created_ids.append(trip.id)
+    return created_ids
+
+
+# ------------------------------------------------------------- return loads
+
+def list_return_load_proposals(db: Session, profile: Profile, trip_id: UUID | None = None) -> list[dict]:
+    """Generate return-load proposals on the fly for the transporter's trips.
+    Nothing is persisted and nothing is assigned."""
+    problem, _shipment_rows, vehicle_rows, solution, trips_by_vehicle, _statuses = (
+        load_reoptimization_state(db)
+    )
+    vehicle_row_map = {str(v.id): v for v in vehicle_rows}
+    if not solution.trips:
+        return []
+    optimizer = ReturnLoadOptimizer(
+        problem, checker=ConstraintChecker(problem), distance_provider=self_provider(problem)
+    )
+    matches = optimizer.find_return_loads(solution)
+    out = []
+    for proposal in matches.proposals:
+        if profile.role.value == "transporter":
+            vehicle_row = vehicle_row_map.get(proposal.vehicle_id)
+            if vehicle_row is None or vehicle_row.transporter_id != profile.id:
+                continue
+        trip_row = trips_by_vehicle.get(UUID(proposal.vehicle_id))
+        out.append(
+            {
+                "proposal_id": proposal.proposal_id,
+                "vehicle_id": proposal.vehicle_id,
+                "trip_id": str(trip_row.id) if trip_row else None,
+                "shipment_id": proposal.shipment_id,
+                "status": proposal.status,
+                "requires_transporter_acceptance": proposal.requires_transporter_acceptance,
+                "corridor_deviation_km": proposal.corridor_deviation_km,
+                "additional_distance_km": proposal.additional_distance_km,
+                "additional_duration_hours": proposal.additional_duration_hours,
+                "capacity_utilization_after": proposal.capacity_utilization_after,
+                "estimated_revenue": float(proposal.estimated_revenue),
+                "score": proposal.score.total,
+            }
+        )
+    return out
+
+
+def accept_return_load(db: Session, trip: Trip, profile: Profile, shipment_id: UUID) -> dict:
+    """Explicit transporter acceptance: extend the PROPOSED trip with the
+    return shipment after full revalidation. Nothing happens without this call."""
+    if trip.status != TripStatus.proposed:
+        raise StaleProposalError("Return loads can only extend proposed trips.")
+    vehicle = _vehicle_for_update(db, trip.vehicle_id)
+    if vehicle is None or vehicle.transporter_id != profile.id:
+        raise LookupError("Trip not found for this transporter.")
+    shipment_row = db.get(ORMAShipment, shipment_id)
+    if shipment_row is None or shipment_row.status != ShipmentStatus.pending:
+        raise StaleProposalError("Return shipment is no longer available.")
+    existing_rows = trip_shipment_rows(db, trip)
+    if shipment_row in existing_rows:
+        raise StaleProposalError("Shipment already belongs to this trip.")
+    problem, checker, optimizer = _mini_problem(
+        [*existing_rows, shipment_row], vehicle, status_override="pending"
+    )
+    plan = optimizer.optimize_trip(str(vehicle.id), tuple(str(s.id) for s in [*existing_rows, shipment_row]))
+    if not plan.feasible:
+        raise StaleProposalError(
+            "Return load no longer feasible: "
+            + (plan.violations[0].message if plan.violations else "infeasible route")
+        )
+    # Persist the extension: replace stops, add the order, update totals.
+    for stop in list(db.scalars(select(TripStop).where(TripStop.trip_id == trip.id)).all()):
+        db.delete(stop)
+    existing_order_ids = {
+        order.shipment_id
+        for order in db.scalars(select(TripOrder).where(TripOrder.trip_id == trip.id)).all()
+    }
+    if shipment_row.id not in existing_order_ids:
+        db.add(
+            TripOrder(
+                trip_id=trip.id, shipment_id=shipment_row.id,
+                assignment_status=AssignmentStatus.proposed,
+            )
+        )
+    shipment_row.status = ShipmentStatus.proposed
+    shipment_row_map = {str(s.id): s for s in [*existing_rows, shipment_row]}
+    for row in plan.trip_stop_rows(trip_id=None):
+        db.add(
+            TripStop(
+                trip_id=trip.id,
+                shipment_id=shipment_row_map[row["shipment_id"]].id,
+                stop_type=StopType(row["stop_type"]),
+                stop_sequence=row["stop_sequence"],
+                location_name=row["location_name"],
+                latitude=row["latitude"], longitude=row["longitude"],
+                planned_arrival=row["planned_arrival"],
+            )
+        )
+    trip.total_distance_km = Decimal(str(round(plan.total_route_distance_km, 3)))
+    trip.estimated_duration_hours = Decimal(str(round(plan.total_duration_hours, 3)))
+    trip.total_cargo_kg = sum((s.quantity_kg for s in [*existing_rows, shipment_row]), Decimal(0))
+    return {
+        "trip_id": str(trip.id),
+        "shipment_id": str(shipment_row.id),
+        "status": "proposed_extended",
+        "requires_shipper_booking": True,
+    }
+
+
+

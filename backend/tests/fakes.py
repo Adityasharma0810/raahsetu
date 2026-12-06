@@ -32,9 +32,16 @@ class ScalarResult:
     def all(self):
         return list(self._rows)
 
+    def scalar(self):
+        return self._rows[0] if self._rows else None
+
+    def first(self):
+        return self._rows[0] if self._rows else None
+
 
 class FakeSession:
     def __init__(self):
+        self.execute_results = []
         self.rows = {}
         self.get_results = {}
         self.scalar_results = []
@@ -65,6 +72,9 @@ class FakeSession:
 
     def set_scalar_for(self, table_name, *rows):
         self.scalar_by_table[table_name] = list(rows)
+
+    def set_execute_result(self, value):
+        self.execute_results.append(value)
 
     def fail_commit(self, error):
         self.commit_error = error
@@ -105,6 +115,15 @@ class FakeSession:
         if getattr(row, "id", None) is None:
             row.id = uuid4()
         self.added.append(row)
+
+    def execute(self, statement, params=None):
+        # Minimal stand-in for advisory-lock statements: pops a queued scalar
+        # result if one was set (e.g. False for lock contention), else None
+        # (treated as acquired).
+        self.queries.append(str(statement))
+        if self.execute_results:
+            return ScalarResult([self.execute_results.pop(0)])
+        return ScalarResult([])
 
     def flush(self):
         pass

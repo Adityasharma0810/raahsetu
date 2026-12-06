@@ -8,3 +8,8 @@ python-dotenv>=1.0.0,<2.0.0
 PyJWT[crypto]>=2.8.0,<3.0.0
 httpx>=0.27.0,<1.0.0
 pytest>=8.0.0,<9.0.0
+
+# Optional dev dependency for property-based testing (tests fall back to
+# deterministic seeded random loops when hypothesis cannot import, e.g. on
+# hosts where its native extension is blocked by OS application policy).
+hypothesis>=6.100.0
