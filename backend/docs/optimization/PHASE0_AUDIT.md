@@ -152,6 +152,7 @@ database.
 | 8 | reoptimization (cancel/reject/unavailable/remove; revalidate; replacement search) | history preserved; revised proposals require re-acceptance | DONE: 19 tests passing (518 total); protected-trip safeguards; transporter-rejection blocking; stale fingerprints |
 | 9 | service.py + API route + persistence + advisory-lock concurrency guard | API integration tests with fakes; concurrent-run test; full existing suite still green | DONE: 35 tests passing (553 total); no DB migrations; Flutter trip_stops contract verified compatible |
 | 10 | metrics, randomized property tests, performance timing, e2e | benchmark report artifact incl. QISA vs plain-SA vs greedy ablation; all invariant checks over randomized runs | DONE: report in PHASE10_BENCHMARK_REPORT.md; 560 passed / 3 skipped; live-DB E2E all checks passed |
+| 11 | Flutter frontend integration (optimization trigger, proposals, accept/reject, return loads, route view) | Flutter analyze/test green; live-DB E2E of the app-level scenario; DTOs parse real API payloads | DONE: report in PHASE11_FLUTTER_INTEGRATION.md; 127 Flutter tests passed; live E2E all checks passed (fixed 2 reoptimize bugs it exposed); Chrome boot verified |
 
 ## 7. Risks to existing functionality
 

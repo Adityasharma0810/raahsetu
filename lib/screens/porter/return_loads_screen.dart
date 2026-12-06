@@ -16,24 +16,57 @@ import '../../widgets/pickers.dart';
 import '../../widgets/route_map.dart';
 
 
-class _FindReturnCargoButton extends StatefulWidget {
+class _FindReturnCargoButton extends ConsumerStatefulWidget {
   const _FindReturnCargoButton({required this.corridor});
 
   final String corridor;
 
   @override
-  State<_FindReturnCargoButton> createState() => _FindReturnCargoButtonState();
+  ConsumerState<_FindReturnCargoButton> createState() => _FindReturnCargoButtonState();
 }
 
-class _FindReturnCargoButtonState extends State<_FindReturnCargoButton> {
-  final bool _searching = false;
+/// Fetches live return-load proposals from the backend and updates
+/// [returnLoadsProvider]. Returns the mapped list.
+Future<List<ReturnLoad>> fetchReturnLoads(WidgetRef ref) async {
+  final proposals = await ref.read(freightProvider.notifier).loadReturnLoads();
+  final shipments = ref.read(freightProvider).valueOrNull?.shipments ??
+      const <ShipmentModel>[];
+  final byId = <String, ShipmentModel>{
+    for (final shipment in shipments) shipment.id: shipment,
+  };
+  final mapped = proposals
+      .map((proposal) => returnLoadFromApi(proposal, byId[proposal.shipmentId]))
+      .toList();
+  ref.read(returnLoadsProvider.notifier).state = mapped;
+  return mapped;
+}
+
+class _FindReturnCargoButtonState extends ConsumerState<_FindReturnCargoButton> {
+  bool _searching = false;
 
   Future<void> _search() async {
-    showAppSnackBar(
-      context,
-      'Return-load matching is not connected to live shipment data.',
-      icon: Icons.info_outline_rounded,
-    );
+    setState(() => _searching = true);
+    try {
+      final List<ReturnLoad> found = await fetchReturnLoads(ref);
+      if (!mounted) return;
+      showAppSnackBar(
+        context,
+        found.isEmpty
+            ? 'No compatible return loads found right now.'
+            : '${found.length} return-load proposal(s) found — proposals only, nothing assigned.',
+        icon: Icons.radar_rounded,
+      );
+    } catch (error) {
+      if (mounted) {
+        showAppSnackBar(
+          context,
+          'Return-load scan failed: $error',
+          icon: Icons.info_outline_rounded,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _searching = false);
+    }
   }
 
   @override
@@ -63,24 +96,57 @@ class ReturnLoadsScreen extends ConsumerWidget {
   const ReturnLoadsScreen({super.key});
 
   Future<void> _attach(BuildContext context, WidgetRef ref, ReturnLoad load) async {
+    final String? tripId = load.tripId;
+    if (tripId == null) {
+      showAppSnackBar(
+        context,
+        'This return load has no live trip attached.',
+        icon: Icons.info_outline_rounded,
+      );
+      return;
+    }
+    final String? shipmentId = _shipmentIdFromProposal(load.id);
+    if (shipmentId == null) {
+      showAppSnackBar(
+        context,
+        'This proposal is missing its shipment reference.',
+        icon: Icons.info_outline_rounded,
+      );
+      return;
+    }
     try {
-      await ref.read(freightProvider.notifier).acceptReturnLoad(load);
+      await ref.read(freightProvider.notifier).acceptReturnLoad(tripId, shipmentId);
     } catch (error) {
       if (context.mounted) {
         showAppSnackBar(
           context,
-          'Return-load matching is unavailable: $error',
+          'Return-load acceptance failed: $error',
           icon: Icons.info_outline_rounded,
         );
       }
       return;
     }
+    // Track the accepted proposal for the accepted list.
+    final List<ReturnLoad> accepted =
+        List<ReturnLoad>.from(ref.read(acceptedReturnLoadsProvider));
+    accepted.add(load);
+    ref.read(acceptedReturnLoadsProvider.notifier).state = accepted;
+    final List<ReturnLoad> remaining = ref.read(returnLoadsProvider);
+    ref.read(returnLoadsProvider.notifier).state = remaining
+        .where((ReturnLoad candidate) => candidate.id != load.id)
+        .toList();
     if (!context.mounted) return;
     showAppSnackBar(
       context,
-      '${load.cargoName} attached • +${formatRupees(load.earnings)} illustrative.',
+      '${load.cargoName} attached to the trip proposal (still requires acceptance flow).',
       icon: Icons.replay_circle_filled_rounded,
     );
+  }
+
+  /// Proposal ids look like `return-load:{vehicle_id}:{shipment_id}`.
+  String? _shipmentIdFromProposal(String proposalId) {
+    final List<String> parts = proposalId.split(':');
+    return parts.length >= 3 ? parts.sublist(2).join(':') : null;
   }
 
   void _whyNot(BuildContext context, ReturnLoad load) {

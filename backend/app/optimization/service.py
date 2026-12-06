@@ -855,10 +855,8 @@ def reoptimize(db: Session, profile: Profile, disruptions_payload: list[dict]) -
     )
 
     dissolved: list[UUID] = []
-    for vehicle_id in result.affected_trips:
-        trip = trips_by_vehicle.get(UUID(vehicle_id))
-        if trip is None:
-            continue
+
+    def _dissolve_trip(trip: Trip) -> None:
         old_status = trip.status
         trip.status = TripStatus.cancelled
         orders = list(
@@ -877,16 +875,53 @@ def reoptimize(db: Session, profile: Profile, disruptions_payload: list[dict]) -
             )
         )
         dissolved.append(trip.id)
+
+    # 1. Trips the engine explicitly marked affected.
+    for vehicle_id in result.affected_trips:
+        trip = trips_by_vehicle.get(UUID(vehicle_id))
+        if trip is not None and trip.status == TripStatus.proposed:
+            _dissolve_trip(trip)
+
+    # 2. Every other proposed trip whose members the engine re-planned. The
+    # engine re-solves the whole pending + proposed-trip-member space, so an
+    # unchanged assignment is still re-persisted as a fresh proposed trip;
+    # the old trip must be dissolved first or the one-active-trip-per-shipment
+    # invariant and the persistence status check both break.
+    assigned_ids = set(result.final_solution.assigned_shipment_ids())
+    removed_ids = set(result.removed_shipments)
+    for trip in trips_by_vehicle.values():
+        if trip.status != TripStatus.proposed or trip.id in dissolved:
+            continue
+        member_ids = {
+            str(o.shipment_id)
+            for o in db.scalars(select(TripOrder).where(TripOrder.trip_id == trip.id)).all()
+            if o.shipment_id is not None
+        }
+        if member_ids & (assigned_ids | removed_ids):
+            _dissolve_trip(trip)
+
+    # Release every shipment whose proposed trip was dissolved in this call —
+    # not only disruption-scope removals. Replacement proposals created after
+    # a rejection are proposed trips too, and the engine may re-plan their
+    # members; persistence requires them to be pending again.
+    dissolved_ids = set(dissolved)
+    if dissolved_ids:
+        released_orders = db.scalars(
+            select(TripOrder).where(TripOrder.trip_id.in_(dissolved_ids))
+        ).all()
+        released_shipment_ids = {
+            str(o.shipment_id)
+            for o in released_orders
+            if o.assignment_status == AssignmentStatus.released and o.shipment_id is not None
+        }
+    else:
+        released_shipment_ids = set()
     for shipment_row in shipment_rows:
         sid = str(shipment_row.id)
-        if sid in result.removed_shipments and shipment_row.status == ShipmentStatus.proposed:
-            shipment_row.status = ShipmentStatus.pending
-        elif (
-            shipment_row.status == ShipmentStatus.pending
-            and sid in result.final_solution.assigned_shipment_ids()
+        if shipment_row.status == ShipmentStatus.proposed and (
+            sid in result.removed_shipments or sid in released_shipment_ids
         ):
-            # Re-proposed on another vehicle: keep the proposed status in sync.
-            shipment_row.status = ShipmentStatus.proposed
+            shipment_row.status = ShipmentStatus.pending
 
     revised_ids = _persist_revised_proposals(db, result, problem, vehicle_row_map)
     return {
@@ -913,6 +948,11 @@ def self_provider(problem: Problem):
 
 
 def _persist_revised_proposals(db: Session, result, problem, vehicle_row_map) -> list[UUID]:
+    # The session runs with autoflush=False, so the pending-shipments query
+    # below would not see status transitions made earlier in this transaction
+    # (e.g. shipments released from dissolved proposed trips) without an
+    # explicit flush.
+    db.flush()
     created_ids: list[UUID] = []
     checker = ConstraintChecker(problem)
     route_optimizer = RouteOptimizer(problem, checker=checker)

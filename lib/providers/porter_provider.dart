@@ -5,6 +5,7 @@ import '../core/utils/locations.dart';
 import '../models/app_location.dart';
 import '../models/freight_request_model.dart';
 import '../models/freight_state.dart';
+import '../data/repositories/optimization_api_repository.dart';
 import '../models/journey_plan.dart';
 import '../models/notification_model.dart';
 import '../models/porter_model.dart';
@@ -266,21 +267,70 @@ final Provider<int> porterUnreadProvider = Provider<int>(
 );
 
 // Return loads - now from API
-final Provider<List<ReturnLoad>> returnLoadsProvider =
-    Provider<List<ReturnLoad>>(
-  (Ref ref) {
-    // Load from API or return empty until backend supports it
-    return <ReturnLoad>[];
-  },
-);
+/// Return-load proposals fetched from the backend
+/// (GET /api/optimization/return-loads). Populated by the Find Return Cargo
+/// button; empty until a scan runs. Proposals only — nothing is assigned
+/// until the transporter explicitly accepts one.
+final StateProvider<List<ReturnLoad>> returnLoadsProvider =
+    StateProvider<List<ReturnLoad>>((Ref ref) => <ReturnLoad>[]);
 
-final Provider<List<ReturnLoad>> acceptedReturnLoadsProvider =
-    Provider<List<ReturnLoad>>(
-  (Ref ref) {
-    // Load accepted returns from API
-    return <ReturnLoad>[];
-  },
-);
+/// Return loads accepted in this session (accepted on the backend, tracked
+/// here only for the accepted list UI).
+final StateProvider<List<ReturnLoad>> acceptedReturnLoadsProvider =
+    StateProvider<List<ReturnLoad>>((Ref ref) => <ReturnLoad>[]);
+
+/// Maps an API return-load proposal plus the matching shipment into the
+/// return-load card model used by the screen.
+ReturnLoad returnLoadFromApi(
+  ReturnLoadProposal proposal,
+  ShipmentModel? shipment,
+) {
+  return ReturnLoad(
+    id: proposal.proposalId,
+    supplier: shipment?.pickupLocation ?? 'Shipment ${proposal.shipmentId}',
+    supplierType: 'farmer',
+    cargoName: shipment?.goodsType ?? 'cargo',
+    pickup: AppLocation.fromCoordinates(
+      name: shipment?.pickupLocation ?? 'pickup',
+      lat: shipment?.pickupLatitude ?? 0,
+      lng: shipment?.pickupLongitude ?? 0,
+    ),
+    drop: AppLocation.fromCoordinates(
+      name: shipment?.destination ?? 'delivery',
+      lat: shipment?.destinationLatitude ?? 0,
+      lng: shipment?.destinationLongitude ?? 0,
+    ),
+    weightKg: shipment?.quantityKg ?? 0,
+    volumeM3: 0,
+    earnings: proposal.estimatedRevenue,
+    extraKm: proposal.additionalDistanceKm,
+    extraMin: (proposal.additionalDurationHours * 60).round(),
+    fitsCapacity: true,
+    compatibility: 'Verified compatible by the optimization engine',
+    badge: proposal.requiresTransporterAcceptance
+        ? 'Requires your acceptance'
+        : null,
+    tripId: proposal.tripId,
+  );
+}
+
+/// Fetches live return-load proposals from the backend and updates
+/// [returnLoadsProvider]. Returns the mapped list.
+Future<List<ReturnLoad>> fetchReturnLoads(Ref ref) async {
+  final notifier = ref.read(freightProvider.notifier);
+  final proposals = await notifier.loadReturnLoads();
+  final shipments = ref.read(freightProvider).valueOrNull?.shipments ??
+      const <ShipmentModel>[];
+  final byId = <String, ShipmentModel>{
+    for (final shipment in shipments) shipment.id: shipment,
+  };
+  final mapped = proposals
+      .map((proposal) =>
+          returnLoadFromApi(proposal, byId[proposal.shipmentId]))
+      .toList();
+  ref.read(returnLoadsProvider.notifier).state = mapped;
+  return mapped;
+}
 
 final Provider<double> projectedTourEarningsProvider = Provider<double>(
   (Ref ref) {

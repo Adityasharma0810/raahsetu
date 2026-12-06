@@ -1,0 +1,117 @@
+{
+  "run_response": {
+    "id": "6a0a1b9b-4bd4-41f2-b2e5-5dde8cf2e237",
+    "algorithm_name": "quantum_inspired_simulated_annealing",
+    "algorithm_version": "qisa-1.0.0",
+    "status": "completed",
+    "objective_score": 30056.178333,
+    "execution_time_ms": 32224,
+    "trips_created": 1,
+    "shipments_assigned": 3,
+    "shipments_unassigned": 6,
+    "unassigned_reasons": {
+      "0dfbdc68-6c0f-4d69-946e-04921db66f41": "Shipment 0dfbdc68-6c0f-4d69-946e-04921db66f41 delivery deadline (2026-12-01T18:00:00+00:00) is before the reference time (2026-12-06T19:25:51.806717+00:00).",
+      "10d86b61-0c3b-4601-b7f2-9d7f6d60462e": "Shipment 10d86b61-0c3b-4601-b7f2-9d7f6d60462e delivery deadline (2026-12-01T18:00:00+00:00) is before the reference time (2026-12-06T19:25:51.806717+00:00).",
+      "94425c97-e88f-40a9-ac1f-cd8879dc31f6": "Shipment 94425c97-e88f-40a9-ac1f-cd8879dc31f6 delivery deadline (2026-12-01T18:00:00+00:00) is before the reference time (2026-12-06T19:25:51.806717+00:00).",
+      "36852644-e312-4eae-ba5b-0e819559209a": "Shipment 36852644-e312-4eae-ba5b-0e819559209a delivery deadline (2026-12-02T18:00:00+00:00) is before the reference time (2026-12-06T19:25:51.806717+00:00).",
+      "8286c0f7-dd93-428d-b903-b4784976b34c": "Shipment 8286c0f7-dd93-428d-b903-b4784976b34c delivery deadline (2026-12-02T18:00:00+00:00) is before the reference time (2026-12-06T19:25:51.806717+00:00).",
+      "a5874a10-8342-4d82-bcab-53f8f832932c": "Shipment a5874a10-8342-4d82-bcab-53f8f832932c delivery deadline (2026-12-02T18:00:00+00:00) is before the reference time (2026-12-06T19:25:51.806717+00:00)."
+    },
+    "error_message": null,
+    "created_at": "2026-12-06T19:25:50.983911+00:00",
+    "completed_at": "2026-12-06T19:26:22.982343+00:00"
+  },
+  "proposal_detail": {
+    "trip_id": "6580faab-8d0c-4178-8b65-7606dd599b82",
+    "vehicle_id": "11fdf99e-b8d7-464a-8caa-29af51edd8db",
+    "optimization_run_id": "6a0a1b9b-4bd4-41f2-b2e5-5dde8cf2e237",
+    "status": "proposed",
+    "shipment_ids": [
+      "3f67f301-3cf5-4561-8793-878f16e53ed0",
+      "74111509-76af-4791-b307-d46fb4a608ae",
+      "f59c5a21-f7e5-41ff-a5f7-eef8fa53c73e"
+    ],
+    "total_distance_km": 107.64,
+    "estimated_duration_hours": 5.69,
+    "estimated_total_cost": 3513.89,
+    "total_cargo_kg": 1300.0,
+    "requires_acceptance": true,
+    "stops": [
+      {
+        "shipment_id": "74111509-76af-4791-b307-d46fb4a608ae",
+        "stop_type": "pickup",
+        "stop_sequence": 1,
+        "location_name": "PHASE11-E2E farm 0",
+        "latitude": 12.9,
+        "longitude": 77.6,
+        "planned_arrival": "2026-12-06T19:25:51.806717+00:00"
+      },
+      {
+        "shipment_id": "f59c5a21-f7e5-41ff-a5f7-eef8fa53c73e",
+        "stop_type": "pickup",
+        "stop_sequence": 2,
+        "location_name": "PHASE11-E2E farm 1",
+        "latitude": 12.95,
+        "longitude": 77.65,
+        "planned_arrival": "2026-12-06T20:10:25.224398+00:00"
+      },
+      {
+        "shipment_id": "3f67f301-3cf5-4561-8793-878f16e53ed0",
+        "stop_type": "pickup",
+        "stop_sequence": 3,
+        "location_name": "PHASE11-E2E farm 2",
+        "latitude": 13.0,
+        "longitude": 77.7,
+        "planned_arrival": "2026-12-06T20:54:58.556706+00:00"
+      },
+      {
+        "shipment_id": "74111509-76af-4791-b307-d46fb4a608ae",
+        "stop_type": "delivery",
+        "stop_sequence": 4,
+        "location_name": "PHASE11-E2E mandi 0",
+        "latitude": 13.4,
+        "longitude": 78.0,
+        "planned_arrival": "2026-12-06T23:08:14.290152+00:00"
+      },
+      {
+        "shipment_id": "f59c5a21-f7e5-41ff-a5f7-eef8fa53c73e",
+        "stop_type": "delivery",
+        "stop_sequence": 5,
+        "location_name": "PHASE11-E2E mandi 1",
+        "latitude": 13.45,
+        "longitude": 78.05,
+        "planned_arrival": "2026-12-06T23:52:46.839949+00:00"
+      },
+      {
+        "shipment_id": "3f67f301-3cf5-4561-8793-878f16e53ed0",
+        "stop_type": "delivery",
+        "stop_sequence": 6,
+        "location_name": "PHASE11-E2E mandi 2",
+        "latitude": 13.5,
+        "longitude": 78.1,
+        "planned_arrival": "2026-12-07T00:37:19.301230+00:00"
+      }
+    ],
+    "allocations": [
+      {
+        "shipment_id": "3f67f301-3cf5-4561-8793-878f16e53ed0",
+        "estimated_amount": 810.79,
+        "final_amount": null,
+        "allocation_method": "quantity_distance"
+      },
+      {
+        "shipment_id": "f59c5a21-f7e5-41ff-a5f7-eef8fa53c73e",
+        "estimated_amount": 1081.17,
+        "final_amount": null,
+        "allocation_method": "quantity_distance"
+      },
+      {
+        "shipment_id": "74111509-76af-4791-b307-d46fb4a608ae",
+        "estimated_amount": 1621.93,
+        "final_amount": null,
+        "allocation_method": "quantity_distance"
+      }
+    ]
+  },
+  "return_loads": []
+}

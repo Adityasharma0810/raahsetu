@@ -17,6 +17,7 @@ class ReturnLoad {
     required this.compatibility,
     this.badge,
     this.note = '',
+    this.tripId,
   });
 
   final String id;
@@ -34,6 +35,9 @@ class ReturnLoad {
   final String compatibility;
   final String? badge;
   final String note;
+
+  /// Backend trip that this return-load proposal extends (null for demo data).
+  final String? tripId;
 
   String get routeLabel => '${pickup.town} → ${drop.town}';
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api/api_providers.dart';
 import '../data/repositories/profile_api_repository.dart';
 import '../data/repositories/bookings_api_repository.dart';
+import '../data/repositories/optimization_api_repository.dart';
 import '../data/repositories/shipments_api_repository.dart';
 import '../data/repositories/trips_api_repository.dart';
 import '../data/repositories/vehicles_api_repository.dart';
@@ -12,7 +13,6 @@ import '../models/app_location.dart';
 import '../models/user_model.dart';
 import '../models/journey_plan.dart';
 import '../models/trip_model.dart';
-import '../models/return_load_model.dart';
 import '../models/vehicle_model.dart';
 import 'auth_provider.dart';
 
@@ -26,6 +26,7 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
   late VehiclesApiRepository _vehiclesRepo;
   late TripsApiRepository _tripsRepo;
   late BookingsApiRepository _bookingsRepo;
+  late OptimizationApiRepository _optimizationRepo;
 
   /// The currently running initial load/refresh. Shared so that a mutation
   /// never starts on top of a half-finished load (and so two refreshes do not
@@ -41,6 +42,8 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
     _tripsRepo = TripsApiRepository(apiClient: ref.read(apiClientProvider));
     _bookingsRepo =
         BookingsApiRepository(apiClient: ref.read(apiClientProvider));
+    _optimizationRepo =
+        OptimizationApiRepository(apiClient: ref.read(apiClientProvider));
 
     return _startLoad();
   }
@@ -231,6 +234,19 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
   Future<void> cancelShipment(String id) async {
     await _ensureReady();
     await _shipmentsRepo.cancelShipment(id);
+    // Notify the engine so proposed trips carrying this shipment are
+    // dissolved and the rest is re-optimized. Best effort: the cancellation
+    // already succeeded, so a re-optimization failure must not mask it.
+    try {
+      await _optimizationRepo.reoptimize(<Map<String, dynamic>>[
+        <String, dynamic>{
+          'kind': 'shipment_cancelled',
+          'shipment_ids': <String>[id],
+        },
+      ]);
+    } on Object {
+      // Surfaced on the next optimization run instead.
+    }
     await refresh();
   }
 
@@ -335,11 +351,6 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
   /// Join a cargo pool.
   Future<void> joinPool(String poolId) async {
     throw UnsupportedError('Pooling is not enabled on this server.');
-  }
-
-  /// Accept a return load (porter flow).
-  Future<bool> acceptReturnLoad(ReturnLoad load) async {
-    throw UnsupportedError('Return-load matching is not connected to the backend.');
   }
 
   /// Assign a porter to a shipment (requester flow).
@@ -521,10 +532,64 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
     await cancelShipment(id);
   }
 
-  /// Accept an optimised route from the demo optimiser.
-  /// Returns a demo trip ID string.
-  String acceptOptimisedRoute() {
-    throw UnsupportedError('The optimizer is not connected to a live solver.');
+  /// Trigger the server-side QISA optimization run.
+  ///
+  /// The backend gathers all eligible pending shipments and available
+  /// vehicles, runs the engine, and persists PROPOSED trips (never
+  /// confirmed). Callers must refresh() to see the new proposals.
+  Future<OptimizationRunResult> runOptimization({int? seed}) async {
+    await _ensureReady();
+    final result = await _optimizationRepo.runOptimization(seed: seed);
+    await refresh();
+    return result;
+  }
+
+  /// Fetch one proposal's detail (stops, per-farmer cost allocations).
+  Future<TripProposalDetail> getProposalDetail(String tripId) {
+    return _optimizationRepo.getProposalDetail(tripId);
+  }
+
+  /// Accept a proposed trip through the optimization endpoints, which
+  /// revalidate feasibility and current state server-side before accepting.
+  Future<void> acceptProposal(String tripId) async {
+    await _ensureReady();
+    await _optimizationRepo.acceptProposal(tripId);
+    await refresh();
+  }
+
+  /// Reject a proposed trip: the backend releases the shipments to pending
+  /// and runs the replacement search on other transporters' vehicles.
+  Future<void> rejectProposal(String tripId, {String? reason}) async {
+    await _ensureReady();
+    await _optimizationRepo.rejectProposal(tripId, reason: reason);
+    await refresh();
+  }
+
+  /// Trigger server-side re-optimization after a disruption.
+  Future<ReoptimizeResult?> reoptimize(
+      List<Map<String, dynamic>> disruptions) async {
+    await _ensureReady();
+    return _optimizationRepo.reoptimize(disruptions);
+  }
+
+  /// Fetch the transporter's return-load proposals (proposals only).
+  Future<List<ReturnLoadProposal>> loadReturnLoads() {
+    return _optimizationRepo.listReturnLoads();
+  }
+
+  /// Accept a return load. Requires explicit transporter action; the backend
+  /// revalidates and extends the proposed trip. Returns the updated trip id.
+  Future<String> acceptReturnLoad(String tripId, String shipmentId) async {
+    await _ensureReady();
+    final result =
+        await _optimizationRepo.acceptReturnLoad(tripId, shipmentId);
+    await refresh();
+    return result['trip_id'] as String? ?? tripId;
+  }
+
+  /// Dismiss a return-load proposal (nothing was assigned).
+  Future<void> dismissReturnLoad(String tripId, String shipmentId) async {
+    await _optimizationRepo.rejectReturnLoad(tripId, shipmentId);
   }
 
   /// Legacy: update a request field (noop until backend edit endpoint exists).
