@@ -1,11 +1,13 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app/router.dart';
 import 'app/theme.dart';
 import 'core/config/app_config.dart';
+import 'features/assistant/assistant_overlay.dart';
 import 'screens/shared/config_error_screen.dart';
 
 /// Global key for ScaffoldMessenger to show snackbars anywhere in the app.
@@ -64,14 +66,23 @@ Future<void> main() async {
   runApp(ProviderScope(child: RaahSetuApp(config: effectiveConfig)));
 }
 
-class RaahSetuApp extends StatelessWidget {
+class RaahSetuApp extends StatefulWidget {
   const RaahSetuApp({this.config, super.key});
 
   final AppConfig? config;
 
   @override
+  State<RaahSetuApp> createState() => _RaahSetuAppState();
+}
+
+class _RaahSetuAppState extends State<RaahSetuApp> {
+  // Built once: the assistant overlay listens to this router, and recreating
+  // it on every rebuild would also reset navigation.
+  late final GoRouter _router = appRouter(on401: _signOutIfInitialised);
+
+  @override
   Widget build(BuildContext context) {
-    final config = this.config ?? AppConfig.fromEnvironment();
+    final config = widget.config ?? AppConfig.fromEnvironment();
     final errorMessage = config.errorMessage;
     if (errorMessage != null) {
       return ConfigErrorScreen(message: errorMessage);
@@ -82,9 +93,9 @@ class RaahSetuApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       themeMode: ThemeMode.light,
-      routerConfig: appRouter(
-        on401: _signOutIfInitialised,
-      ),
+      routerConfig: _router,
+      builder: (BuildContext context, Widget? child) =>
+          AssistantOverlay(router: _router, child: child),
     );
   }
 }

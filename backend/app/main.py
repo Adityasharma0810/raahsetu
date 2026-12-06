@@ -10,6 +10,8 @@ from app.api.routes.vehicles import router as vehicles_router
 from app.api.routes.shipments import router as shipments_router
 from app.api.routes.trips import router as trips_router
 from app.api.routes.bookings import router as bookings_router
+from app.api.routes.assistant import router as assistant_router
+from app.api.routes.agent_tools import router as agent_tools_router
 from app.core.config import settings
 
 _DEV_ORIGIN_REGEX = r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$"
@@ -72,6 +74,9 @@ def create_app() -> FastAPI:
     application.include_router(shipments_router)
     application.include_router(trips_router)
     application.include_router(bookings_router)
+    application.include_router(assistant_router)
+    # Called by Lyzr with X-Agent-Key; kept out of the public /docs schema.
+    application.include_router(agent_tools_router, include_in_schema=False)
 
     @application.get("/")
     def root():

@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/constants/app_colors.dart';
 import '../models/user_model.dart';
+import 'navigator_keys.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/onboarding_screen.dart';
 import '../screens/auth/signup_screen.dart';
@@ -71,6 +72,7 @@ GoRouter appRouter({
   required VoidCallback on401,
 }) {
   return GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: AppRoutes.splash,
     redirect: (BuildContext context, GoRouterState state) {
       // Splash and welcome are always accessible (they handle auth flow).

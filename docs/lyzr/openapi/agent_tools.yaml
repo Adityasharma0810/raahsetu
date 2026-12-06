@@ -1,0 +1,182 @@
+openapi: 3.0.3
+info:
+  title: RaahSetu Agent Tool Gateway
+  version: 1.0.0
+  description: >
+    Tools the RaahSetu Lyzr agents call. Every call needs the lyzr_session_id
+    given in the prompt context; the server derives the user from it. Never
+    invent a session id and never pass a user id.
+servers:
+  # Replace with your public backend URL (ngrok / Cloudflare tunnel in dev).
+  - url: https://YOUR-BACKEND-HOST
+security:
+  - AgentKey: []
+components:
+  securitySchemes:
+    AgentKey:
+      type: apiKey
+      in: header
+      name: X-Agent-Key
+  parameters:
+    SessionId:
+      name: lyzr_session_id
+      in: query
+      required: true
+      description: Copy the lyzr_session_id value from the context block exactly.
+      schema: { type: string }
+  schemas:
+    AnyObject:
+      type: object
+      additionalProperties: true
+  responses:
+    Ok:
+      description: Tool result. If ok is false, read message/error and tell the user; do not retry blindly.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/AnyObject' }
+paths:
+  /internal/agent/tools/get_profile:
+    get:
+      operationId: get_profile
+      summary: Get the signed-in user's first name, role and base town
+      description: Use once near the start if you need the user's name or base town. Never returns phone or address.
+      parameters: [ { $ref: '#/components/parameters/SessionId' } ]
+      responses: { '200': { $ref: '#/components/responses/Ok' } }
+  /internal/agent/tools/resolve_location:
+    get:
+      operationId: resolve_location
+      summary: Map a spoken or typed town (Hindi, Kannada, English) to a supported location
+      description: >
+        Use whenever the user names a pickup or delivery place, before proposing anything.
+        If match is null and candidates is non-empty, ask the user which one they mean.
+        If nothing matches, offer the known_locations list. Do not guess places.
+      parameters:
+        - { $ref: '#/components/parameters/SessionId' }
+        - { name: q, in: query, required: true, description: The place as the user said it., schema: { type: string } }
+      responses: { '200': { $ref: '#/components/responses/Ok' } }
+  /internal/agent/tools/get_price_estimate:
+    get:
+      operationId: get_price_estimate
+      summary: Illustrative price estimate for a route and weight
+      description: >
+        Use when the user asks about price or before confirming a request. The result is an
+        ESTIMATE, never a promise: always call it an estimate. Do not invent discounts.
+      parameters:
+        - { $ref: '#/components/parameters/SessionId' }
+        - { name: pickup, in: query, required: true, schema: { type: string } }
+        - { name: delivery, in: query, required: true, schema: { type: string } }
+        - { name: weight_kg, in: query, required: true, description: Weight in kilograms (1 quintal = 100 kg; 1 tonne = 1000 kg)., schema: { type: number } }
+        - { name: pooled, in: query, required: false, description: Allow sharing the truck with other loads (cheaper). Default true., schema: { type: boolean, default: true } }
+      responses: { '200': { $ref: '#/components/responses/Ok' } }
+  /internal/agent/tools/list_my_shipments:
+    get:
+      operationId: list_my_shipments
+      summary: REQUESTER ONLY. List the user's own freight requests
+      description: Use when a requester asks about their requests or loads ("where is my load", "last request"). Returns newest first.
+      parameters:
+        - { $ref: '#/components/parameters/SessionId' }
+        - { name: status, in: query, required: false, description: 'pending, proposed, booked, in_transit, delivered or cancelled.', schema: { type: string } }
+        - { name: limit, in: query, required: false, schema: { type: integer, default: 5, minimum: 1, maximum: 10 } }
+      responses: { '200': { $ref: '#/components/responses/Ok' } }
+  /internal/agent/tools/get_shipment:
+    get:
+      operationId: get_shipment
+      summary: REQUESTER ONLY. One of the user's requests with its trip status and stops
+      description: Use to answer "where is my load" for a specific request. Use an id from list_my_shipments; never invent ids.
+      parameters:
+        - { $ref: '#/components/parameters/SessionId' }
+        - { name: shipment_id, in: query, required: true, schema: { type: string, format: uuid } }
+      responses: { '200': { $ref: '#/components/responses/Ok' } }
+  /internal/agent/tools/propose_create_shipment:
+    post:
+      operationId: propose_create_shipment
+      summary: REQUESTER ONLY. Propose a new freight request for the user to confirm
+      description: >
+        Use only when you have ALL required details and the user wants to post the load.
+        This does NOT create the shipment: it stores a proposal the user must confirm in the app.
+        After calling it, read the summary back and tell the user to review and tap Confirm.
+        Never say the request is posted. Dates must be ISO-8601 with +05:30 and resolved from today's date in the context.
+      parameters: [ { $ref: '#/components/parameters/SessionId' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pickup_location, destination, goods_type, quantity_kg, pickup_time, delivery_deadline]
+              properties:
+                pickup_location: { type: string, description: Town name as the user said it or the id from resolve_location. }
+                destination: { type: string, description: Delivery town; must differ from pickup. }
+                goods_type: { type: string, maxLength: 80 }
+                quantity_kg: { type: number, minimum: 1, maximum: 15000, description: Total weight in kilograms. }
+                is_perishable: { type: boolean, default: false }
+                urgency: { type: string, enum: [normal, urgent, standard, priority, critical], default: normal }
+                pickup_time: { type: string, format: date-time }
+                delivery_deadline: { type: string, format: date-time, description: Must be after pickup_time. }
+                vehicle_preference: { type: string, description: 'Any available vehicle, Mini truck, Pickup, Tempo, 5-tonne truck, Closed container or Tractor + trailer.' }
+                additional_notes: { type: string, maxLength: 500 }
+      responses: { '200': { $ref: '#/components/responses/Ok' } }
+  /internal/agent/tools/list_vehicles:
+    get:
+      operationId: list_vehicles
+      summary: PORTER ONLY. List the porter's vehicles with capacity and status
+      description: Use before suggesting or claiming loads so you know capacity and which vehicle is available.
+      parameters: [ { $ref: '#/components/parameters/SessionId' } ]
+      responses: { '200': { $ref: '#/components/responses/Ok' } }
+  /internal/agent/tools/list_available_loads:
+    get:
+      operationId: list_available_loads
+      summary: PORTER ONLY. Find open loads (top few, soonest pickup first)
+      description: >
+        Use when a porter asks for loads. Filter by pickup/destination and max_weight_kg when given.
+        Pass vehicle_id to learn whether each load fits. Offer at most 2-3 options. Prices are estimates.
+      parameters:
+        - { $ref: '#/components/parameters/SessionId' }
+        - { name: pickup, in: query, required: false, schema: { type: string } }
+        - { name: destination, in: query, required: false, schema: { type: string } }
+        - { name: max_weight_kg, in: query, required: false, schema: { type: number } }
+        - { name: vehicle_id, in: query, required: false, schema: { type: string, format: uuid } }
+        - { name: limit, in: query, required: false, schema: { type: integer, default: 3, minimum: 1, maximum: 5 } }
+      responses: { '200': { $ref: '#/components/responses/Ok' } }
+  /internal/agent/tools/list_my_trips:
+    get:
+      operationId: list_my_trips
+      summary: PORTER ONLY. List the porter's trips with stops
+      description: Use when a porter asks about their trips or what is next.
+      parameters:
+        - { $ref: '#/components/parameters/SessionId' }
+        - { name: status, in: query, required: false, description: 'proposed, accepted, in_transit, completed, cancelled or rejected.', schema: { type: string } }
+        - { name: limit, in: query, required: false, schema: { type: integer, default: 5, minimum: 1, maximum: 10 } }
+      responses: { '200': { $ref: '#/components/responses/Ok' } }
+  /internal/agent/tools/propose_claim_load:
+    post:
+      operationId: propose_claim_load
+      summary: PORTER ONLY. Propose claiming one or more loads with one of the porter's vehicles
+      description: >
+        Use only after the user clearly picked specific loads and a vehicle. Ids must come from
+        list_available_loads and list_vehicles. This does NOT claim anything: it stores a proposal the
+        porter must confirm in the app. Read route, weight and vehicle back and wait. If it returns
+        over_capacity, tell the porter and suggest fewer loads or a bigger vehicle.
+      parameters: [ { $ref: '#/components/parameters/SessionId' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [vehicle_id, shipment_ids]
+              properties:
+                vehicle_id: { type: string, format: uuid }
+                shipment_ids: { type: array, minItems: 1, maxItems: 5, items: { type: string, format: uuid } }
+      responses: { '200': { $ref: '#/components/responses/Ok' } }
+  /internal/agent/tools/escalate_to_human:
+    post:
+      operationId: escalate_to_human
+      summary: Hand the user to human support
+      description: >
+        Use for accidents, emergencies, disputes, payment problems or harassment, or when the user asks for a person.
+        Then stop the task and share the support contact the tool returns.
+      parameters:
+        - { $ref: '#/components/parameters/SessionId' }
+        - { name: category, in: query, required: true, schema: { type: string, enum: [accident, emergency, dispute, payment, harassment, other] } }
+      responses: { '200': { $ref: '#/components/responses/Ok' } }

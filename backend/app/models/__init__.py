@@ -14,6 +14,7 @@ from app.models.optimization import OptimizationRun
 from app.models.trip import Trip, TripOrder, TripStop, TripStatusHistory
 from app.models.booking import Booking, CostAllocation
 from app.models.supporting import CancellationRecord
+from app.models.assistant import AssistantAudit, AssistantPendingAction, AssistantSession
 
 __all__ = [
     "AssignmentStatus",
@@ -36,4 +37,7 @@ __all__ = [
     "Booking",
     "CostAllocation",
     "CancellationRecord",
+    "AssistantSession",
+    "AssistantPendingAction",
+    "AssistantAudit",
 ]

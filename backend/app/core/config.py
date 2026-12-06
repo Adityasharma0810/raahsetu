@@ -47,6 +47,27 @@ class Settings(BaseSettings):
     # TEMP dev auth: disabled by default. Only enable in local dev with explicit flag.
     auth_dev_mode: bool = False
 
+    # AI assistant (Lyzr). Everything is off until ASSISTANT_ENABLED=true.
+    # The Lyzr API key and agent ids live ONLY here, never in the Flutter app.
+    assistant_enabled: bool = False
+    assistant_requester_enabled: bool = True
+    assistant_porter_enabled: bool = True
+    # False = read-only help: agents can look things up but cannot propose writes.
+    assistant_writes_enabled: bool = True
+    lyzr_api_key: str | None = None
+    lyzr_base_url: str = "https://agent-prod.studio.lyzr.ai"
+    lyzr_requester_agent_id: str | None = None
+    lyzr_porter_agent_id: str | None = None
+    lyzr_timeout_seconds: float = 25.0
+    # Shared secret Lyzr sends as X-Agent-Key when it calls the tool gateway.
+    lyzr_agent_tool_key: str | None = None
+    assistant_daily_message_limit: int = 200
+    assistant_max_message_chars: int = 1000
+    assistant_pending_ttl_minutes: int = 15
+    # Tool calls are only honoured for a session seen this recently.
+    assistant_session_max_idle_minutes: int = 360
+    assistant_support_contact: str | None = None
+
     @field_validator("cors_allowed_origins", mode="before")
     @classmethod
     def _parse_cors_origins(cls, value):

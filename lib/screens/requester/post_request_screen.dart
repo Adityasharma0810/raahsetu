@@ -6,8 +6,12 @@ import 'package:go_router/go_router.dart';
 import '../../core/api/publish_errors.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/utils/locations.dart';
 import '../../core/utils/mock_geo.dart';
 import '../../models/app_location.dart';
+import '../../features/assistant/assistant_repository.dart';
+import '../../features/assistant/assistant_sheet.dart';
+import '../../features/assistant/form_patch.dart';
 import '../../models/freight_request_model.dart';
 import '../../providers/freight_provider.dart';
 import '../../widgets/common.dart';
@@ -85,8 +89,24 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
     'Tractor + trailer',
   ];
 
+  // ---- Assistant (Saathi) integration ----------------------------------
+  int _lastPatchNonce = 0;
+  _FormSnapshot? _undo;
+  int _patchCount = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    AssistantFormRegistry.register('post_request', _assistantSnapshot);
+    // A patch may already be waiting if the assistant opened this screen.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _consumePendingPatch();
+    });
+  }
+
   @override
   void dispose() {
+    AssistantFormRegistry.unregister('post_request');
     _cargoName.dispose();
     _quantity.dispose();
     _weight.dispose();
@@ -114,6 +134,159 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
     discountPercent: _discount,
     extraStops: _allowPooling ? 1 : 0,
   );
+
+  /// What the assistant is told about this form on every message.
+  /// Deliberately small: no instructions text, no phone numbers.
+  Map<String, dynamic> _assistantSnapshot() {
+    String day(DateTime d) =>
+        '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+    return <String, dynamic>{
+      'step': _step,
+      'draft': <String, dynamic>{
+        'cargo.name': _cargoName.text.trim(),
+        'cargo.weight_kg': _weightKg,
+        'cargo.perishable': _perishable,
+        'cargo.urgency': _urgency.name,
+        'route.pickup': _pickup?.id,
+        'route.delivery': _delivery?.id,
+        'route.pickup_date': day(_pickupDate),
+        'route.deadline': _deadline.toIso8601String(),
+        'prefs.vehicle': _vehiclePreference,
+      },
+    };
+  }
+
+  void _consumePendingPatch() {
+    final FormPatch? patch = ref.read(assistantFormPatchProvider);
+    if (patch == null || patch.form != 'post_request') return;
+    ref.read(assistantFormPatchProvider.notifier).state = null;
+    _applyPatch(patch);
+  }
+
+  _FormSnapshot _takeSnapshot() => _FormSnapshot(
+        cargoName: _cargoName.text,
+        quantity: _quantity.text,
+        weight: _weight.text,
+        instructions: _instructions.text,
+        category: _category,
+        unit: _unit,
+        urgency: _urgency,
+        perishable: _perishable,
+        pickup: _pickup,
+        delivery: _delivery,
+        pickupDate: _pickupDate,
+        deadline: _deadline,
+        vehicle: _vehiclePreference,
+        step: _step,
+      );
+
+  void _restoreSnapshot(_FormSnapshot snap) {
+    setState(() {
+      _cargoName.text = snap.cargoName;
+      _quantity.text = snap.quantity;
+      _weight.text = snap.weight;
+      _instructions.text = snap.instructions;
+      _category = snap.category;
+      _unit = snap.unit;
+      _urgency = snap.urgency;
+      _perishable = snap.perishable;
+      _pickup = snap.pickup;
+      _delivery = snap.delivery;
+      _pickupDate = snap.pickupDate;
+      _deadline = snap.deadline;
+      _vehiclePreference = snap.vehicle;
+      _step = snap.step;
+      _routeError = null;
+      _undo = null;
+    });
+  }
+
+  static String _formatNumber(Object? value) {
+    final double number = (value as num).toDouble();
+    return number == number.roundToDouble() ? number.toInt().toString() : number.toString();
+  }
+
+  /// Applies one validated field. Returns false (and changes nothing) for an
+  /// unknown field or a value the form cannot represent. `terms.accepted` is
+  /// intentionally not handled: only the user can accept the notice.
+  bool _setField(String key, Object? value) {
+    try {
+      switch (key) {
+        case 'cargo.name':
+          _cargoName.text = (value as String).trim();
+        case 'cargo.category':
+          _category = CargoCategory.values.byName(value as String);
+        case 'cargo.quantity':
+          _quantity.text = _formatNumber(value);
+        case 'cargo.unit':
+          _unit = WeightUnit.values.byName(value as String);
+        case 'cargo.weight_kg':
+          _weight.text = _formatNumber(value);
+        case 'cargo.instructions':
+          _instructions.text = (value as String).trim();
+        case 'cargo.perishable':
+          _perishable = value as bool;
+        case 'cargo.urgency':
+          _urgency = Urgency.values.byName(value as String);
+        case 'route.pickup':
+          _pickup = Locations.all.firstWhere((AppLocation l) => l.id == value);
+        case 'route.delivery':
+          _delivery = Locations.all.firstWhere((AppLocation l) => l.id == value);
+        case 'route.pickup_date':
+          final DateTime day = DateTime.parse(value as String);
+          _pickupDate = DateTime(day.year, day.month, day.day);
+        case 'route.deadline':
+          _deadline = DateTime.parse(value as String);
+        case 'prefs.vehicle':
+          if (!_vehicles.contains(value)) return false;
+          _vehiclePreference = value as String;
+        default:
+          return false;
+      }
+      return true;
+    } on Object {
+      return false;
+    }
+  }
+
+  /// Never jump past a step whose required details are still missing.
+  int _firstIncompleteStep() {
+    if (_cargoName.text.trim().isEmpty || _weightKg <= 0) return 0;
+    if (_validateRoute() != null) return 1;
+    return 3;
+  }
+
+  void _applyPatch(FormPatch patch) {
+    if (patch.nonce == _lastPatchNonce) return;
+    _lastPatchNonce = patch.nonce;
+    final _FormSnapshot before = _takeSnapshot();
+    int applied = 0;
+    setState(() {
+      for (final MapEntry<String, dynamic> entry in patch.fields.entries) {
+        if (_setField(entry.key, entry.value)) applied++;
+      }
+      if (applied == 0) return;
+      // The weight and quantity boxes are separate inputs; keep them in step
+      // unless the user spoke in another unit.
+      if (patch.fields.containsKey('cargo.weight_kg') &&
+          !patch.fields.containsKey('cargo.quantity') &&
+          !patch.fields.containsKey('cargo.unit') &&
+          _unit == WeightUnit.kilograms) {
+        _quantity.text = _weight.text;
+      }
+      if (!_deadline.isAfter(_pickupDate)) {
+        _deadline = DateTime(_pickupDate.year, _pickupDate.month, _pickupDate.day, 18);
+      }
+      _routeError = null;
+      int target = patch.step ?? _step;
+      final int limit = _firstIncompleteStep();
+      if (target > limit) target = limit;
+      if (target < 0) target = 0;
+      _step = target;
+      _undo = before;
+      _patchCount = applied;
+    });
+  }
 
   void _next() {
     FocusScope.of(context).unfocus();
@@ -282,6 +455,13 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
       'Review & publish',
     ];
     final TextTheme text = Theme.of(context).textTheme;
+    ref.listen<FormPatch?>(assistantFormPatchProvider, (FormPatch? _, FormPatch? next) {
+      if (next == null) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _consumePendingPatch();
+      });
+    });
+    final bool assistantOn = ref.watch(assistantAvailableProvider).valueOrNull ?? false;
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -292,6 +472,12 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
           icon: const Icon(Icons.close_rounded),
         ),
         actions: <Widget>[
+          if (assistantOn)
+            IconButton(
+              tooltip: 'Ask Saathi',
+              onPressed: () => showAssistantSheet(GoRouter.of(context)),
+              icon: const Icon(Icons.support_agent_rounded, color: AppColors.primary),
+            ),
           Padding(
             padding: const EdgeInsets.only(right: 16),
             child: Center(
@@ -310,6 +496,12 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
         children: <Widget>[
           Column(
             children: <Widget>[
+              if (_undo != null)
+                _AssistantPatchBanner(
+                  count: _patchCount,
+                  onUndo: () => _restoreSnapshot(_undo!),
+                  onDismiss: () => setState(() => _undo = null),
+                ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
                 child: Column(
@@ -1627,6 +1819,87 @@ class _PriceLine extends StatelessWidget {
               color: color ?? AppColors.textPrimary,
               fontWeight: FontWeight.w700,
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
+/// Everything an assistant patch can change, so "Undo" restores it exactly.
+class _FormSnapshot {
+  const _FormSnapshot({
+    required this.cargoName,
+    required this.quantity,
+    required this.weight,
+    required this.instructions,
+    required this.category,
+    required this.unit,
+    required this.urgency,
+    required this.perishable,
+    required this.pickup,
+    required this.delivery,
+    required this.pickupDate,
+    required this.deadline,
+    required this.vehicle,
+    required this.step,
+  });
+
+  final String cargoName;
+  final String quantity;
+  final String weight;
+  final String instructions;
+  final CargoCategory category;
+  final WeightUnit unit;
+  final Urgency urgency;
+  final bool perishable;
+  final AppLocation? pickup;
+  final AppLocation? delivery;
+  final DateTime pickupDate;
+  final DateTime deadline;
+  final String vehicle;
+  final int step;
+}
+
+class _AssistantPatchBanner extends StatelessWidget {
+  const _AssistantPatchBanner({
+    required this.count,
+    required this.onUndo,
+    required this.onDismiss,
+  });
+
+  final int count;
+  final VoidCallback onUndo;
+  final VoidCallback onDismiss;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme text = Theme.of(context).textTheme;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+      decoration: BoxDecoration(
+        color: AppColors.primaryLight,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: <Widget>[
+          const Icon(Icons.auto_awesome_rounded, size: 18, color: AppColors.primary),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'Saathi filled $count field${count == 1 ? '' : 's'}. Please check them before you publish.',
+              style: text.bodySmall,
+            ),
+          ),
+          TextButton(onPressed: onUndo, child: const Text('Undo')),
+          IconButton(
+            tooltip: 'Dismiss',
+            onPressed: onDismiss,
+            icon: const Icon(Icons.close_rounded, size: 18),
           ),
         ],
       ),
