@@ -613,7 +613,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeRequesterTag3.
   ///
   /// In en, this message translates to:
-  /// **'Save with pooling'**
+  /// **'Share the truck and save money'**
   String get welcomeRequesterTag3;
 
   /// No description provided for @welcomePorterTitle.
@@ -625,7 +625,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomePorterSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Porters and fleet owners fill their journey, carry pooled cargo and earn more per kilometre.'**
+  /// **'Drivers fill empty truck space, carry shared loads, and earn more per trip.'**
   String get welcomePorterSubtitle;
 
   /// No description provided for @welcomePorterTag1.
@@ -637,7 +637,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomePorterTag2.
   ///
   /// In en, this message translates to:
-  /// **'Optimise routes'**
+  /// **'Plan routes'**
   String get welcomePorterTag2;
 
   /// No description provided for @welcomePorterTag3.
@@ -649,13 +649,13 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeContinueRequester.
   ///
   /// In en, this message translates to:
-  /// **'Continue as Requester'**
+  /// **'Continue as Sender'**
   String get welcomeContinueRequester;
 
   /// No description provided for @welcomeContinuePorter.
   ///
   /// In en, this message translates to:
-  /// **'Continue as Porter'**
+  /// **'Continue as Driver'**
   String get welcomeContinuePorter;
 
   /// No description provided for @welcomeSignIn.
@@ -667,7 +667,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomePrivacy.
   ///
   /// In en, this message translates to:
-  /// **'No sign-up needed • all data is illustrative'**
+  /// **'Easy sign-in with your phone or email'**
   String get welcomePrivacy;
 
   /// No description provided for @welcomeEmptyKm.
@@ -679,7 +679,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeSharedRoute.
   ///
   /// In en, this message translates to:
-  /// **'Illustrative pooled route'**
+  /// **'Shared truck route'**
   String get welcomeSharedRoute;
 
   /// No description provided for @signIn.
@@ -769,13 +769,13 @@ abstract class AppLocalizations {
   /// No description provided for @shipperRequester.
   ///
   /// In en, this message translates to:
-  /// **'Shipper (requester)'**
+  /// **'Sender'**
   String get shipperRequester;
 
   /// No description provided for @transporterDriver.
   ///
   /// In en, this message translates to:
-  /// **'Transporter (porter)'**
+  /// **'Driver'**
   String get transporterDriver;
 
   /// No description provided for @fullNameRequired.
@@ -817,7 +817,7 @@ abstract class AppLocalizations {
   /// No description provided for @illustrativeLocations.
   ///
   /// In en, this message translates to:
-  /// **'Illustrative locations across the Bengaluru rural belt.'**
+  /// **'Locations across the Bengaluru rural belt.'**
   String get illustrativeLocations;
 
   /// No description provided for @searchMandiTown.
@@ -1195,13 +1195,13 @@ abstract class AppLocalizations {
   /// No description provided for @porterHome_helloPorter.
   ///
   /// In en, this message translates to:
-  /// **'Hello, Porter'**
+  /// **'Hello, Driver'**
   String get porterHome_helloPorter;
 
   /// No description provided for @porterHome_rolePorter.
   ///
   /// In en, this message translates to:
-  /// **'Porter'**
+  /// **'Driver'**
   String get porterHome_rolePorter;
 
   /// No description provided for @porterHome_readyForTrips.
@@ -1273,7 +1273,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterHome_availableLoadsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Shipments posted by requesters looking for porters.'**
+  /// **'Loads posted by senders looking for drivers.'**
   String get porterHome_availableLoadsSubtitle;
 
   /// No description provided for @porterHome_noAvailableLoads.
@@ -1403,7 +1403,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterHome_scanningReverseCorridor.
   ///
   /// In en, this message translates to:
-  /// **'Scanning the reverse corridor…'**
+  /// **'Checking loads for your return trip…'**
   String get porterHome_scanningReverseCorridor;
 
   /// No description provided for @porterHome_findReturnCargo.
@@ -1421,7 +1421,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterHome_returnLoadAttached.
   ///
   /// In en, this message translates to:
-  /// **'{cargoName} attached • +{earnings} illustrative.'**
+  /// **'{cargoName} added • +{earnings} estimated.'**
   String porterHome_returnLoadAttached(String cargoName, String earnings);
 
   /// No description provided for @porterHome_capacityCheck.
@@ -1456,7 +1456,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterHome_reverseCorridorScan.
   ///
   /// In en, this message translates to:
-  /// **'{from} → {to} • reverse corridor scan'**
+  /// **'{from} → {to} • return trip check'**
   String porterHome_reverseCorridorScan(String from, String to);
 
   /// No description provided for @porterHome_autopilot.
@@ -1510,7 +1510,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterHome_earningsBreakdown.
   ///
   /// In en, this message translates to:
-  /// **'{tripEarnings} trip + {returnEarnings} return cargo • illustrative'**
+  /// **'{tripEarnings} trip + {returnEarnings} return load'**
   String porterHome_earningsBreakdown(
     String tripEarnings,
     String returnEarnings,
@@ -1549,7 +1549,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterHome_homeLegFullMessage.
   ///
   /// In en, this message translates to:
-  /// **'Every return opportunity in this demo is attached. Check earnings or open route control to review the corridor.'**
+  /// **'All return loads are added. Check earnings or open route control.'**
   String get porterHome_homeLegFullMessage;
 
   /// No description provided for @porterHome_reviewRouteControl.
@@ -1597,7 +1597,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterHome_deviationAlert.
   ///
   /// In en, this message translates to:
-  /// **'Deviation alert'**
+  /// **'Route alert'**
   String get porterHome_deviationAlert;
 
   /// No description provided for @porterHome_tripNotFound.
@@ -1609,13 +1609,13 @@ abstract class AppLocalizations {
   /// No description provided for @porterHome_tripNotFoundMessage.
   ///
   /// In en, this message translates to:
-  /// **'Deviation alerts need an active trip. Return to My Trips to choose one.'**
+  /// **'Route alerts need an active trip. Return to Trips to choose one.'**
   String get porterHome_tripNotFoundMessage;
 
   /// No description provided for @porterHome_driverDeviationAlert.
   ///
   /// In en, this message translates to:
-  /// **'Driver deviation alert'**
+  /// **'Driver left the planned route'**
   String get porterHome_driverDeviationAlert;
 
   /// No description provided for @porterHome_tripDetails.
@@ -1723,13 +1723,13 @@ abstract class AppLocalizations {
   /// No description provided for @porterHome_deviationHandled.
   ///
   /// In en, this message translates to:
-  /// **'Deviation handled'**
+  /// **'Route alert handled'**
   String get porterHome_deviationHandled;
 
   /// No description provided for @porterHome_deviationHandledMessage.
   ///
   /// In en, this message translates to:
-  /// **'The alert has been acknowledged and the trip reflects the latest instruction. Open route control to review the alternative corridor.'**
+  /// **'The alert has been noted and the trip is updated. Open route control to check the new route.'**
   String get porterHome_deviationHandledMessage;
 
   /// No description provided for @porterHome_openRouteControl.
@@ -1873,7 +1873,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterHome_routeOptimizationNotConnected.
   ///
   /// In en, this message translates to:
-  /// **'Route optimization is not connected to a live routing service.'**
+  /// **'Automatic route planning is not connected yet.'**
   String get porterHome_routeOptimizationNotConnected;
 
   /// No description provided for @porterHome_tripsRefreshed.
@@ -1885,7 +1885,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterHome_porterWorkspace.
   ///
   /// In en, this message translates to:
-  /// **'Porter workspace'**
+  /// **'Driver workspace'**
   String get porterHome_porterWorkspace;
 
   /// No description provided for @porterHome_myTrips.
@@ -1957,13 +1957,13 @@ abstract class AppLocalizations {
   /// No description provided for @porterHome_corridorTip.
   ///
   /// In en, this message translates to:
-  /// **'Build a full corridor in one run: the optimiser can combine up to three loads within your time and detour budget.'**
+  /// **'Carry up to three loads on the same route to earn more on one trip.'**
   String get porterHome_corridorTip;
 
   /// No description provided for @porterHome_optimise.
   ///
   /// In en, this message translates to:
-  /// **'Optimise'**
+  /// **'Plan route'**
   String get porterHome_optimise;
 
   /// No description provided for @porterHome_statusProposed.
@@ -2017,7 +2017,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterHome_routeOptimizationNotConnectedYet.
   ///
   /// In en, this message translates to:
-  /// **'Automated route optimization is not connected to a live routing service yet.'**
+  /// **'Automatic route planning is not connected yet.'**
   String get porterHome_routeOptimizationNotConnectedYet;
 
   /// No description provided for @porterHome_browseLiveShipments.
@@ -2041,7 +2041,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_demoStatementMessage.
   ///
   /// In en, this message translates to:
-  /// **'Demo statement prepared. No file is written in this offline build.'**
+  /// **'Statement prepared.'**
   String get porterTrips_demoStatementMessage;
 
   /// No description provided for @porterTrips_payoutSettings.
@@ -2053,7 +2053,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_payoutSettingsDemoNote.
   ///
   /// In en, this message translates to:
-  /// **'Demo payouts are illustrative. No money moves and no bank or UPI details are stored.'**
+  /// **'Payouts are settled weekly. Bank and UPI details are kept safe.'**
   String get porterTrips_payoutSettingsDemoNote;
 
   /// No description provided for @porterTrips_bankAccountDemo.
@@ -2065,7 +2065,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_weeklySettlementIllustrative.
   ///
   /// In en, this message translates to:
-  /// **'Weekly settlement • illustrative'**
+  /// **'Weekly settlement'**
   String get porterTrips_weeklySettlementIllustrative;
 
   /// No description provided for @porterTrips_upiDemo.
@@ -2083,13 +2083,13 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_payoutSettingsReadOnly.
   ///
   /// In en, this message translates to:
-  /// **'Payout settings are read-only in this demo.'**
+  /// **'Payout settings cannot be edited right now.'**
   String get porterTrips_payoutSettingsReadOnly;
 
   /// No description provided for @porterTrips_porterWorkspace.
   ///
   /// In en, this message translates to:
-  /// **'Porter workspace'**
+  /// **'Driver workspace'**
   String get porterTrips_porterWorkspace;
 
   /// No description provided for @porterTrips_earningsTitle.
@@ -2101,7 +2101,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_earningsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Illustrative payouts, route savings and return-load income.'**
+  /// **'Your earnings, route savings, and return-load income.'**
   String get porterTrips_earningsSubtitle;
 
   /// No description provided for @porterTrips_thisWeekEarnings.
@@ -2125,7 +2125,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_grossPayoutSummary.
   ///
   /// In en, this message translates to:
-  /// **'Illustrative gross payout • {average} average per trip'**
+  /// **'Estimated total • {average} average per trip'**
   String porterTrips_grossPayoutSummary(String average);
 
   /// No description provided for @porterTrips_vsPreviousPeriod.
@@ -2137,7 +2137,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_demoCurrency.
   ///
   /// In en, this message translates to:
-  /// **'Demo currency ₹'**
+  /// **'Currency ₹'**
   String get porterTrips_demoCurrency;
 
   /// No description provided for @porterTrips_today.
@@ -2149,7 +2149,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_illustrativePayout.
   ///
   /// In en, this message translates to:
-  /// **'Illustrative payout'**
+  /// **'Estimated payout'**
   String get porterTrips_illustrativePayout;
 
   /// No description provided for @porterTrips_totalTrips.
@@ -2209,7 +2209,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_demoSplitSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Transparent demo split, not a real settlement'**
+  /// **'How your trip earnings add up'**
   String get porterTrips_demoSplitSubtitle;
 
   /// No description provided for @porterTrips_totalLabel.
@@ -2227,7 +2227,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_efficiencySubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Utilisation and empty-kilometre savings, all illustrative'**
+  /// **'Truck space used and empty kilometres saved'**
   String get porterTrips_efficiencySubtitle;
 
   /// No description provided for @porterTrips_vehicleCapacityUtilisation.
@@ -2251,7 +2251,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_loadedDistanceHelper.
   ///
   /// In en, this message translates to:
-  /// **'1,020 of 1,500 demo corridor km carried cargo'**
+  /// **'1,020 of 1,500 km carried cargo'**
   String get porterTrips_loadedDistanceHelper;
 
   /// No description provided for @porterTrips_emptyDistance.
@@ -2263,13 +2263,13 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_emptyDistanceHelper.
   ///
   /// In en, this message translates to:
-  /// **'480 km ran without cargo before optimisation'**
+  /// **'480 km ran empty before return loads'**
   String get porterTrips_emptyDistanceHelper;
 
   /// No description provided for @porterTrips_withVsWithoutTitle.
   ///
   /// In en, this message translates to:
-  /// **'With vs without return-load optimisation'**
+  /// **'With vs without return loads'**
   String get porterTrips_withVsWithoutTitle;
 
   /// No description provided for @porterTrips_outboundOnly.
@@ -2293,7 +2293,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_downloadStatementDemo.
   ///
   /// In en, this message translates to:
-  /// **'Download statement (demo)'**
+  /// **'Download statement'**
   String get porterTrips_downloadStatementDemo;
 
   /// No description provided for @porterTrips_preparing.
@@ -2341,7 +2341,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_demoDisclaimer.
   ///
   /// In en, this message translates to:
-  /// **'All earnings, distances and utilisation figures are illustrative demo values. No real payment, GPS or settlement is connected.'**
+  /// **'Earnings and distances are estimates based on your trips.'**
   String get porterTrips_demoDisclaimer;
 
   /// No description provided for @porterTrips_tripPayouts.
@@ -2395,7 +2395,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_cannotReoptimise.
   ///
   /// In en, this message translates to:
-  /// **'This trip cannot be re-optimised.'**
+  /// **'This trip cannot be re-ordered.'**
   String get porterTrips_cannotReoptimise;
 
   /// No description provided for @porterTrips_stopsResequenced.
@@ -2449,7 +2449,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_tripNotFoundMessage.
   ///
   /// In en, this message translates to:
-  /// **'This trip is not in the shared demo state. Return to My Trips to choose another journey.'**
+  /// **'This trip could not be found. Return to Trips to choose another.'**
   String get porterTrips_tripNotFoundMessage;
 
   /// No description provided for @porterTrips_copyTripId.
@@ -2479,7 +2479,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_simulateDeviation.
   ///
   /// In en, this message translates to:
-  /// **'Simulate deviation'**
+  /// **'Report route change'**
   String get porterTrips_simulateDeviation;
 
   /// No description provided for @porterTrips_vehicleCargoSummary.
@@ -2507,7 +2507,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_reoptimiseNow.
   ///
   /// In en, this message translates to:
-  /// **'Re-optimise now'**
+  /// **'Update stops now'**
   String get porterTrips_reoptimiseNow;
 
   /// No description provided for @porterTrips_earningsLabel.
@@ -2519,7 +2519,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_illustrative.
   ///
   /// In en, this message translates to:
-  /// **'Illustrative'**
+  /// **'Estimated'**
   String get porterTrips_illustrative;
 
   /// No description provided for @porterTrips_distanceLabel.
@@ -2549,7 +2549,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_weightUtilisationHelper.
   ///
   /// In en, this message translates to:
-  /// **'{percent}% of legal demo capacity'**
+  /// **'{percent}% of truck weight limit'**
   String porterTrips_weightUtilisationHelper(int percent);
 
   /// No description provided for @porterTrips_volumeUtilisation.
@@ -2579,13 +2579,13 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_stopSequenceSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Pickups before deliveries within the demo time budget'**
+  /// **'Pick-ups before drop-offs'**
   String get porterTrips_stopSequenceSubtitle;
 
   /// No description provided for @porterTrips_illustrativeStop.
   ///
   /// In en, this message translates to:
-  /// **'Illustrative stop'**
+  /// **'Planned stop'**
   String get porterTrips_illustrativeStop;
 
   /// No description provided for @porterTrips_stopCode.
@@ -2627,7 +2627,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_deviation.
   ///
   /// In en, this message translates to:
-  /// **'Deviation'**
+  /// **'Route change'**
   String get porterTrips_deviation;
 
   /// No description provided for @porterTrips_selfHealRemainingStops.
@@ -2693,25 +2693,25 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_journeyReset.
   ///
   /// In en, this message translates to:
-  /// **'Journey form reset to the demo corridor.'**
+  /// **'Journey form reset.'**
   String get porterTrips_journeyReset;
 
   /// No description provided for @porterTrips_planDrivesOptimiser.
   ///
   /// In en, this message translates to:
-  /// **'This plan drives the optimiser'**
+  /// **'This plan helps match loads'**
   String get porterTrips_planDrivesOptimiser;
 
   /// No description provided for @porterTrips_planDrivesOptimiserMessage.
   ///
   /// In en, this message translates to:
-  /// **'Your corridor, departure window, vehicle capacity and detour limit are used to screen candidate loads. All values stay in the local demo.'**
+  /// **'Your route, start time, truck size, and extra distance limit are used to find loads along your way.'**
   String get porterTrips_planDrivesOptimiserMessage;
 
   /// No description provided for @porterTrips_corridor.
   ///
   /// In en, this message translates to:
-  /// **'Corridor'**
+  /// **'Route'**
   String get porterTrips_corridor;
 
   /// No description provided for @porterTrips_corridorSubtitle.
@@ -2879,7 +2879,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_detourHelper.
   ///
   /// In en, this message translates to:
-  /// **'Candidates that push the journey beyond this detour are rejected by the demo optimiser.'**
+  /// **'Loads that add more than this distance are skipped.'**
   String get porterTrips_detourHelper;
 
   /// No description provided for @porterTrips_routePreference.
@@ -2909,7 +2909,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_preferredRouteDemo.
   ///
   /// In en, this message translates to:
-  /// **'{preference} • demo corridor'**
+  /// **'{preference}'**
   String porterTrips_preferredRouteDemo(String preference);
 
   /// No description provided for @porterTrips_journeyTimeBudget.
@@ -2939,19 +2939,19 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_journeyTimeBudgetHelper.
   ///
   /// In en, this message translates to:
-  /// **'Maximum journey-time budget = 1.5 × direct ETA. The optimiser rejects any route plan that exceeds it.'**
+  /// **'Maximum trip time is 1.5x the direct travel time.'**
   String get porterTrips_journeyTimeBudgetHelper;
 
   /// No description provided for @porterTrips_resetToDemoCorridor.
   ///
   /// In en, this message translates to:
-  /// **'Reset to demo corridor'**
+  /// **'Reset to default'**
   String get porterTrips_resetToDemoCorridor;
 
   /// No description provided for @porterTrips_saveAndRunOptimiser.
   ///
   /// In en, this message translates to:
-  /// **'Save & run optimiser'**
+  /// **'Save & find loads'**
   String get porterTrips_saveAndRunOptimiser;
 
   /// No description provided for @porterTrips_saving.
@@ -2981,19 +2981,19 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_roadBlockageMessage.
   ///
   /// In en, this message translates to:
-  /// **'A tree fall and utility works have closed the Doddaballapur cross-road. The demo route is rerouted via Nelamangala.'**
+  /// **'A tree fall and road work closed the Doddaballapur cross-road. The route goes via Nelamangala.'**
   String get porterTrips_roadBlockageMessage;
 
   /// No description provided for @porterTrips_driverFailureMessage.
   ///
   /// In en, this message translates to:
-  /// **'The assigned driver reports a vehicle issue near Nelamangala. A handover and a revised corridor is required.'**
+  /// **'The driver reported a vehicle issue near Nelamangala. A handover and new route are needed.'**
   String get porterTrips_driverFailureMessage;
 
   /// No description provided for @porterTrips_bridgeCollapseMessage.
   ///
   /// In en, this message translates to:
-  /// **'A major culvert on the corridor has collapsed. The only detour adds far more time than the journey budget allows.'**
+  /// **'A culvert on the route is closed. The only detour adds more time than the trip limit allows.'**
   String get porterTrips_bridgeCollapseMessage;
 
   /// No description provided for @porterTrips_alternativeRouteConfirmedSnack.
@@ -3023,7 +3023,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_routeControlTripNotFoundMessage.
   ///
   /// In en, this message translates to:
-  /// **'Route control needs an active trip from the shared demo state.'**
+  /// **'Route control needs an active trip.'**
   String get porterTrips_routeControlTripNotFoundMessage;
 
   /// No description provided for @porterTrips_tripSummary.
@@ -3057,13 +3057,13 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_corridorMonitoringOn.
   ///
   /// In en, this message translates to:
-  /// **'Corridor monitoring is on'**
+  /// **'Route monitoring is on'**
   String get porterTrips_corridorMonitoringOn;
 
   /// No description provided for @porterTrips_corridorMonitoringMessage.
   ///
   /// In en, this message translates to:
-  /// **'This demo can inject a blockage, a driver failure or a bridge collapse into the active trip. You will see the impact before confirming a new route.'**
+  /// **'Check how a road blockage, vehicle issue, or closed bridge affects your trip.'**
   String get porterTrips_corridorMonitoringMessage;
 
   /// No description provided for @porterTrips_simulateAnIncident.
@@ -3087,7 +3087,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_openDriverDeviationAlert.
   ///
   /// In en, this message translates to:
-  /// **'Open driver deviation alert'**
+  /// **'Open driver route alert'**
   String get porterTrips_openDriverDeviationAlert;
 
   /// No description provided for @porterTrips_incidentDetected.
@@ -3183,7 +3183,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_detourIllustrativeNote.
   ///
   /// In en, this message translates to:
-  /// **'The dashed line is the proposed detour. It is illustrative and not a live road closure.'**
+  /// **'The dashed line shows the proposed detour.'**
   String get porterTrips_detourIllustrativeNote;
 
   /// No description provided for @porterTrips_alternativeRouteConfirmedTitle.
@@ -3195,7 +3195,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_alternativeRouteConfirmedMessage.
   ///
   /// In en, this message translates to:
-  /// **'{tripId} now uses the revised corridor. Updated distance: {distance} km • {duration}. The requester dashboard reflects the change.'**
+  /// **'{tripId} now uses the new route. Distance: {distance} km • {duration}.'**
   String porterTrips_alternativeRouteConfirmedMessage(
     String tripId,
     String distance,
@@ -3211,7 +3211,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_deviationAlert.
   ///
   /// In en, this message translates to:
-  /// **'Deviation alert'**
+  /// **'Route alert'**
   String get porterTrips_deviationAlert;
 
   /// No description provided for @porterTrips_backToTripDetails.
@@ -3223,7 +3223,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterTrips_routeControlDemoNote.
   ///
   /// In en, this message translates to:
-  /// **'Route control is a deterministic demo. No GPS, traffic feed or external routing service is contacted.'**
+  /// **'Live road traffic monitoring is not connected yet.'**
   String get porterTrips_routeControlDemoNote;
 
   /// No description provided for @porterTrips_cargoCountChip.
@@ -3277,7 +3277,7 @@ abstract class AppLocalizations {
   /// No description provided for @postReqPublishingSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Adding your load to the shared porter feed.'**
+  /// **'Sending your load to nearby drivers.'**
   String get postReqPublishingSubtitle;
 
   /// No description provided for @postReqShipmentPublished.
@@ -3289,7 +3289,7 @@ abstract class AppLocalizations {
   /// No description provided for @postReqTermsRequired.
   ///
   /// In en, this message translates to:
-  /// **'Please accept the illustrative-pricing notice before publishing.'**
+  /// **'Please accept the price notice before sending.'**
   String get postReqTermsRequired;
 
   /// No description provided for @postReqDiscardTitle.
@@ -3475,7 +3475,7 @@ abstract class AppLocalizations {
   /// No description provided for @postReqWeightLimit.
   ///
   /// In en, this message translates to:
-  /// **'Demo limit is 15,000 kg.'**
+  /// **'Maximum load weight is 15,000 kg.'**
   String get postReqWeightLimit;
 
   /// No description provided for @postReqVolumeLabel.
@@ -3511,13 +3511,13 @@ abstract class AppLocalizations {
   /// No description provided for @postReqPerishableCardSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Helps the demo prioritise time-sensitive loads.'**
+  /// **'Helps drivers prioritise loads that spoil quickly.'**
   String get postReqPerishableCardSubtitle;
 
   /// No description provided for @postReqPerishableCargo.
   ///
   /// In en, this message translates to:
-  /// **'Perishable cargo'**
+  /// **'Spoils quickly'**
   String get postReqPerishableCargo;
 
   /// No description provided for @postReqPerishableCargoSubtitle.
@@ -3589,7 +3589,7 @@ abstract class AppLocalizations {
   /// No description provided for @postReqCargoInfoBanner.
   ///
   /// In en, this message translates to:
-  /// **'Weight, volume and handling values are illustrative and are used only for local capacity matching in this demo.'**
+  /// **'Weight and size help match your load to the right truck.'**
   String get postReqCargoInfoBanner;
 
   /// No description provided for @postReqRouteCheckTitle.
@@ -3607,7 +3607,7 @@ abstract class AppLocalizations {
   /// No description provided for @postReqPickupDeliverySubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Select two different demo locations.'**
+  /// **'Choose two different places.'**
   String get postReqPickupDeliverySubtitle;
 
   /// No description provided for @postReqPickupLocationLabel.
@@ -3637,13 +3637,13 @@ abstract class AppLocalizations {
   /// No description provided for @postReqDistanceChip.
   ///
   /// In en, this message translates to:
-  /// **'{distance} km illustrative road distance'**
+  /// **'{distance} km road distance'**
   String postReqDistanceChip(int distance);
 
   /// No description provided for @postReqMapEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Choose both locations to preview the demo route.'**
+  /// **'Choose both places to see the route.'**
   String get postReqMapEmpty;
 
   /// No description provided for @postReqScheduleTitle.
@@ -3655,7 +3655,7 @@ abstract class AppLocalizations {
   /// No description provided for @postReqScheduleSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'All schedules are illustrative and editable later.'**
+  /// **'You can change the date and time later.'**
   String get postReqScheduleSubtitle;
 
   /// No description provided for @postReqPickupDateLabel.
@@ -3715,7 +3715,7 @@ abstract class AppLocalizations {
   /// No description provided for @postReqFlexiblePickupSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Allow the porter to arrive within the window.'**
+  /// **'Allow the driver to arrive within this time window.'**
   String get postReqFlexiblePickupSubtitle;
 
   /// No description provided for @postReqMaxWaiting.
@@ -3733,7 +3733,7 @@ abstract class AppLocalizations {
   /// No description provided for @postReqRouteInfoBanner.
   ///
   /// In en, this message translates to:
-  /// **'Road distances are estimated from a small demo matrix. No live GPS, traffic service or geocoding is used.'**
+  /// **'Road distances are estimated between towns.'**
   String get postReqRouteInfoBanner;
 
   /// No description provided for @postReqVehicleCardTitle.
@@ -3799,7 +3799,7 @@ abstract class AppLocalizations {
   /// No description provided for @postReqInstructionsLabel.
   ///
   /// In en, this message translates to:
-  /// **'Instructions for the porter (optional)'**
+  /// **'Notes for the driver (optional)'**
   String get postReqInstructionsLabel;
 
   /// No description provided for @postReqInstructionsHint.
@@ -3817,7 +3817,7 @@ abstract class AppLocalizations {
   /// No description provided for @postReqBudgetHelper.
   ///
   /// In en, this message translates to:
-  /// **'The demo estimate is not limited by this value.'**
+  /// **'Used as a guide for your price.'**
   String get postReqBudgetHelper;
 
   /// No description provided for @postReqBudgetInvalid.
@@ -3829,7 +3829,7 @@ abstract class AppLocalizations {
   /// No description provided for @postReqPoolingCardTitle.
   ///
   /// In en, this message translates to:
-  /// **'Pooling & shared routes'**
+  /// **'Share the truck and save money'**
   String get postReqPoolingCardTitle;
 
   /// No description provided for @postReqPoolingCardSubtitle.
@@ -3841,13 +3841,13 @@ abstract class AppLocalizations {
   /// No description provided for @postReqAllowPooled.
   ///
   /// In en, this message translates to:
-  /// **'Allow pooled loads'**
+  /// **'Share truck space'**
   String get postReqAllowPooled;
 
   /// No description provided for @postReqAllowPooledSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Nearby part-loads can join your corridor and reduce your price.'**
+  /// **'Other loads going the same way can share the truck to lower your price.'**
   String get postReqAllowPooledSubtitle;
 
   /// No description provided for @postReqExpectedDiscount.
@@ -3871,19 +3871,19 @@ abstract class AppLocalizations {
   /// No description provided for @postReqSavingsSummary.
   ///
   /// In en, this message translates to:
-  /// **'Dedicated trip {dedicated} → pooled {pooled}. You save {saved} in this illustration.'**
+  /// **'Full truck {dedicated} → shared {pooled}. You save {saved}.'**
   String postReqSavingsSummary(String dedicated, String pooled, String saved);
 
   /// No description provided for @postReqNoPoolInfoBanner.
   ///
   /// In en, this message translates to:
-  /// **'This request will be priced as a dedicated trip. You can enable pooling later by editing the request before pickup.'**
+  /// **'This load uses a dedicated truck. You can allow sharing later before pick-up.'**
   String get postReqNoPoolInfoBanner;
 
   /// No description provided for @postReqPoolInfoBanner.
   ///
   /// In en, this message translates to:
-  /// **'Pooling, discounts and additional-stop logic are simulated with local rules. They do not represent a live matching engine.'**
+  /// **'Sharing a truck with other loads on the same route lowers your cost.'**
   String get postReqPoolInfoBanner;
 
   /// No description provided for @postReqCargoSummary.
@@ -3949,7 +3949,7 @@ abstract class AppLocalizations {
   /// No description provided for @postReqPerishableDetailLabel.
   ///
   /// In en, this message translates to:
-  /// **'Perishable'**
+  /// **'Spoils quickly'**
   String get postReqPerishableDetailLabel;
 
   /// No description provided for @postReqPerishableValue.
@@ -3985,7 +3985,7 @@ abstract class AppLocalizations {
   /// No description provided for @postReqDistanceValue.
   ///
   /// In en, this message translates to:
-  /// **'{distance} km (illustrative)'**
+  /// **'{distance} km'**
   String postReqDistanceValue(int distance);
 
   /// No description provided for @postReqPickupScheduleValue.
@@ -4027,7 +4027,7 @@ abstract class AppLocalizations {
   /// No description provided for @postReqPoolingDetailLabel.
   ///
   /// In en, this message translates to:
-  /// **'Pooling'**
+  /// **'Share truck'**
   String get postReqPoolingDetailLabel;
 
   /// No description provided for @postReqPoolingEnabledValue.
@@ -4081,19 +4081,19 @@ abstract class AppLocalizations {
   /// No description provided for @postReqPriceEstimateTitle.
   ///
   /// In en, this message translates to:
-  /// **'Illustrative price estimate'**
+  /// **'Estimated price'**
   String get postReqPriceEstimateTitle;
 
   /// No description provided for @postReqPriceEstimateShared.
   ///
   /// In en, this message translates to:
-  /// **'Shared-route estimate before final porter match.'**
+  /// **'Shared truck estimate before a driver accepts.'**
   String get postReqPriceEstimateShared;
 
   /// No description provided for @postReqPriceEstimateDedicated.
   ///
   /// In en, this message translates to:
-  /// **'Dedicated-trip estimate before final porter match.'**
+  /// **'Dedicated truck estimate before a driver accepts.'**
   String get postReqPriceEstimateDedicated;
 
   /// No description provided for @postReqBaseHandling.
@@ -4147,7 +4147,7 @@ abstract class AppLocalizations {
   /// No description provided for @postReqTerms.
   ///
   /// In en, this message translates to:
-  /// **'I understand that RaahSetu is a demonstration app. Prices, routes, transporter availability and tracking are illustrative and no real booking is created.'**
+  /// **'I understand this is an estimated price and final confirmation happens when a driver accepts.'**
   String get postReqTerms;
 
   /// No description provided for @postReqPublishRequest.
@@ -4201,7 +4201,7 @@ abstract class AppLocalizations {
   /// No description provided for @reqHome_availableShipmentsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Shipments posted by you or available in your corridor.'**
+  /// **'Loads posted by you or going your way.'**
   String get reqHome_availableShipmentsSubtitle;
 
   /// No description provided for @reqHome_backToRequest.
@@ -4249,7 +4249,7 @@ abstract class AppLocalizations {
   /// No description provided for @reqHome_cargoDetailsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Changes recalculate the illustrative price.'**
+  /// **'Changes update the estimated price.'**
   String get reqHome_cargoDetailsSubtitle;
 
   /// No description provided for @reqHome_clearFilters.
@@ -4339,7 +4339,7 @@ abstract class AppLocalizations {
   /// No description provided for @reqHome_estimateClipboard.
   ///
   /// In en, this message translates to:
-  /// **'{id} • {goodsType} • {pickup} → {destination} • {total} (illustrative)'**
+  /// **'{id} • {goodsType} • {pickup} → {destination} • {total}'**
   String reqHome_estimateClipboard(
     String id,
     String goodsType,
@@ -4387,7 +4387,7 @@ abstract class AppLocalizations {
   /// No description provided for @reqHome_faqTollsAnswer.
   ///
   /// In en, this message translates to:
-  /// **'No. Tolls, taxes, loading labour, waiting charges and return-trip costs are outside this illustrative formula.'**
+  /// **'No. Tolls, taxes, loading help, and waiting charges are separate.'**
   String get reqHome_faqTollsAnswer;
 
   /// No description provided for @reqHome_faqTollsQuestion.
@@ -4477,13 +4477,13 @@ abstract class AppLocalizations {
   /// No description provided for @reqHome_illustrative.
   ///
   /// In en, this message translates to:
-  /// **'illustrative'**
+  /// **'estimated'**
   String get reqHome_illustrative;
 
   /// No description provided for @reqHome_illustrativeFormulaMessage.
   ///
   /// In en, this message translates to:
-  /// **'This is an illustrative formula, not a real freight quote. No tolls, taxes, waiting charges or live market rates are included.'**
+  /// **'This is an estimated price. Tolls, taxes, and waiting charges are not included.'**
   String get reqHome_illustrativeFormulaMessage;
 
   /// No description provided for @reqHome_knowEveryRupee.
@@ -4567,7 +4567,7 @@ abstract class AppLocalizations {
   /// No description provided for @reqHome_notesHint.
   ///
   /// In en, this message translates to:
-  /// **'Anything the porter should know'**
+  /// **'Anything the driver should know'**
   String get reqHome_notesHint;
 
   /// No description provided for @reqHome_notifications.
@@ -4579,7 +4579,7 @@ abstract class AppLocalizations {
   /// No description provided for @reqHome_perishable.
   ///
   /// In en, this message translates to:
-  /// **'Perishable'**
+  /// **'Spoils quickly'**
   String get reqHome_perishable;
 
   /// No description provided for @reqHome_personalInformation.
@@ -4693,13 +4693,13 @@ abstract class AppLocalizations {
   /// No description provided for @reqHome_requester.
   ///
   /// In en, this message translates to:
-  /// **'Requester'**
+  /// **'Sender'**
   String get reqHome_requester;
 
   /// No description provided for @reqHome_requesterWorkspace.
   ///
   /// In en, this message translates to:
-  /// **'Requester workspace'**
+  /// **'Sender workspace'**
   String get reqHome_requesterWorkspace;
 
   /// No description provided for @reqHome_requestsLoadedFromApi.
@@ -4909,7 +4909,7 @@ abstract class AppLocalizations {
   /// No description provided for @sharedUi_porterProfile.
   ///
   /// In en, this message translates to:
-  /// **'Porter profile'**
+  /// **'Driver profile'**
   String get sharedUi_porterProfile;
 
   /// No description provided for @sharedUi_save.
@@ -4939,13 +4939,13 @@ abstract class AppLocalizations {
   /// No description provided for @sharedUi_requesterProfileChangesNote.
   ///
   /// In en, this message translates to:
-  /// **'Changes update your name on every open request and on the porter load board.'**
+  /// **'Changes update your name on your open requests.'**
   String get sharedUi_requesterProfileChangesNote;
 
   /// No description provided for @sharedUi_porterProfileChangesNote.
   ///
   /// In en, this message translates to:
-  /// **'Changes update your vehicle details on active trips and the requester transporter list.'**
+  /// **'Changes update your vehicle details on active trips.'**
   String get sharedUi_porterProfileChangesNote;
 
   /// No description provided for @sharedUi_contactDetails.
@@ -5167,7 +5167,7 @@ abstract class AppLocalizations {
   /// No description provided for @sharedUi_porterProfileFooterNote.
   ///
   /// In en, this message translates to:
-  /// **'Vehicle capacity changes are reflected in future optimiser runs. Existing trips keep their recorded capacity.'**
+  /// **'Vehicle size changes apply to future trips.'**
   String get sharedUi_porterProfileFooterNote;
 
   /// No description provided for @sharedUi_saving.
@@ -5203,13 +5203,13 @@ abstract class AppLocalizations {
   /// No description provided for @sharedUi_porterNotifications.
   ///
   /// In en, this message translates to:
-  /// **'Porter notifications'**
+  /// **'Driver alerts'**
   String get sharedUi_porterNotifications;
 
   /// No description provided for @sharedUi_requesterNotifications.
   ///
   /// In en, this message translates to:
-  /// **'Requester notifications'**
+  /// **'Sender alerts'**
   String get sharedUi_requesterNotifications;
 
   /// No description provided for @sharedUi_markAllRead.
@@ -5227,13 +5227,13 @@ abstract class AppLocalizations {
   /// No description provided for @sharedUi_porterAlertsMarkedAsRead.
   ///
   /// In en, this message translates to:
-  /// **'All porter alerts marked as read.'**
+  /// **'All driver alerts marked as read.'**
   String get sharedUi_porterAlertsMarkedAsRead;
 
   /// No description provided for @sharedUi_requesterAlertsMarkedAsRead.
   ///
   /// In en, this message translates to:
-  /// **'All requester alerts marked as read.'**
+  /// **'All sender alerts marked as read.'**
   String get sharedUi_requesterAlertsMarkedAsRead;
 
   /// No description provided for @sharedUi_notificationsRefreshed.
@@ -5245,13 +5245,13 @@ abstract class AppLocalizations {
   /// No description provided for @sharedUi_porterWorkspace.
   ///
   /// In en, this message translates to:
-  /// **'Porter workspace'**
+  /// **'Driver workspace'**
   String get sharedUi_porterWorkspace;
 
   /// No description provided for @sharedUi_requesterWorkspace.
   ///
   /// In en, this message translates to:
-  /// **'Requester workspace'**
+  /// **'Sender workspace'**
   String get sharedUi_requesterWorkspace;
 
   /// No description provided for @sharedUi_notifications.
@@ -5269,7 +5269,7 @@ abstract class AppLocalizations {
   /// No description provided for @sharedUi_unreadUpdates.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{{count} unread update across your demo activity.} other{{count} unread updates across your demo activity.}}'**
+  /// **'{count, plural, =1{{count} unread update.} other{{count} unread updates.}}'**
   String sharedUi_unreadUpdates(int count);
 
   /// No description provided for @sharedUi_markAll.
@@ -5293,13 +5293,13 @@ abstract class AppLocalizations {
   /// No description provided for @sharedUi_porter.
   ///
   /// In en, this message translates to:
-  /// **'Porter'**
+  /// **'Driver'**
   String get sharedUi_porter;
 
   /// No description provided for @sharedUi_requester.
   ///
   /// In en, this message translates to:
-  /// **'Requester'**
+  /// **'Sender'**
   String get sharedUi_requester;
 
   /// No description provided for @sharedUi_noNewNotifications.
@@ -5317,7 +5317,7 @@ abstract class AppLocalizations {
   /// No description provided for @sharedUi_noNotificationsMessage.
   ///
   /// In en, this message translates to:
-  /// **'Matching, pooling, route and payment updates will appear here as you use the demo.'**
+  /// **'Driver matches, route updates, and payment alerts will appear here.'**
   String get sharedUi_noNotificationsMessage;
 
   /// No description provided for @sharedUi_filterReadMessage.
@@ -5335,7 +5335,7 @@ abstract class AppLocalizations {
   /// No description provided for @sharedUi_demoNotificationsNote.
   ///
   /// In en, this message translates to:
-  /// **'Notifications are generated locally by the demo repository. No push service is connected.'**
+  /// **'Alerts update as your loads and trips move.'**
   String get sharedUi_demoNotificationsNote;
 
   /// No description provided for @sharedUi_tapToOpen.
@@ -5359,7 +5359,7 @@ abstract class AppLocalizations {
   /// No description provided for @sharedUi_perishable.
   ///
   /// In en, this message translates to:
-  /// **'Perishable'**
+  /// **'Spoils quickly'**
   String get sharedUi_perishable;
 
   /// No description provided for @sharedUi_sharedEstimateSave.
@@ -5371,7 +5371,7 @@ abstract class AppLocalizations {
   /// No description provided for @sharedUi_illustrativeEstimate.
   ///
   /// In en, this message translates to:
-  /// **'Illustrative estimate'**
+  /// **'Estimated price'**
   String get sharedUi_illustrativeEstimate;
 
   /// No description provided for @sharedUi_cargoCount.
@@ -5389,19 +5389,19 @@ abstract class AppLocalizations {
   /// No description provided for @sharedUi_completedEarningsIllustrative.
   ///
   /// In en, this message translates to:
-  /// **'Completed earnings • illustrative'**
+  /// **'Completed earnings'**
   String get sharedUi_completedEarningsIllustrative;
 
   /// No description provided for @sharedUi_expectedEarningsIllustrative.
   ///
   /// In en, this message translates to:
-  /// **'Expected earnings • illustrative'**
+  /// **'Expected earnings'**
   String get sharedUi_expectedEarningsIllustrative;
 
   /// No description provided for @sharedUi_reoptimisationAvailable.
   ///
   /// In en, this message translates to:
-  /// **'Re-optimisation available'**
+  /// **'Route update available'**
   String get sharedUi_reoptimisationAvailable;
 
   /// No description provided for @sharedUi_cargoChangedMessage.
@@ -5461,7 +5461,7 @@ abstract class AppLocalizations {
   /// No description provided for @sharedUi_illustrativeMap.
   ///
   /// In en, this message translates to:
-  /// **'Illustrative map'**
+  /// **'Route map'**
   String get sharedUi_illustrativeMap;
 
   /// No description provided for @sharedUi_start.

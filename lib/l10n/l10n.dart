@@ -80,6 +80,17 @@ extension LocalizedRequestStatus on RequestStatus {
       };
 }
 
+RequestStatus requestStatusFromApi(String? raw) {
+  return switch ((raw ?? '').toLowerCase()) {
+    'pooling' || 'pooled' || 'shared' => RequestStatus.pooling,
+    'matched' || 'assigned' || 'accepted' => RequestStatus.matched,
+    'in_transit' || 'in transit' || 'dispatched' => RequestStatus.inTransit,
+    'delivered' || 'completed' => RequestStatus.delivered,
+    'cancelled' || 'canceled' => RequestStatus.cancelled,
+    _ => RequestStatus.waiting,
+  };
+}
+
 extension LocalizedUrgency on Urgency {
   String localizedLabel(AppLocalizations l10n) => switch (this) {
         Urgency.standard => l10n.urgencyStandard,

@@ -113,11 +113,9 @@ class _MatchingPortersScreenState
                             style: text.titleSmall,
                           ),
                         ),
-                        SoftChip(
-                          label: shipment.status ?? 'pending',
+                        StatusChip(
+                          status: requestStatusFromApi(shipment.status),
                           dense: true,
-                          foreground: AppColors.textSecondary,
-                          background: AppColors.softGrey,
                         ),
                       ],
                     ),

@@ -243,8 +243,8 @@ class _LoadCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              SoftChip(
-                label: load.status ?? 'pending',
+              StatusChip(
+                status: requestStatusFromApi(load.status),
                 dense: true,
               ),
             ],

@@ -272,7 +272,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get welcomeRequesterTag2 => 'ಪ್ರಯಾಣ ಟ್ರ್ಯಾಕ್ ಮಾಡಿ';
 
   @override
-  String get welcomeRequesterTag3 => 'ಹಂಚಿಕೆಯಿಂದ ಉಳಿಸಿ';
+  String get welcomeRequesterTag3 => 'ಟ್ರಕ್ ಹಂಚಿಕೊಂಡು ಹಣ ಉಳಿಸಿ';
 
   @override
   String get welcomePorterTitle => 'ನಾನು ಸರಕು ವಾಹನ ಚಾಲಕ';
@@ -799,7 +799,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get porterHome_homeLegFullMessage =>
-      'ಈ ಡೆಮೊದಲ್ಲಿನ ಪ್ರತಿ ಮರಳು ಅವಕಾಶವೂ ಜೋಡಿಸಲಾಗಿದೆ. ಆದಾಯ ನೋಡಿ ಅಥವಾ ಕಾರಿಡಾರ್ ಪರಿಶೀಲಿಸಲು ಮಾರ್ಗ ನಿಯಂತ್ರಣ ತೆರೆಯಿರಿ.';
+      'ಈ ದಲ್ಲಿನ ಪ್ರತಿ ಮರಳು ಅವಕಾಶವೂ ಜೋಡಿಸಲಾಗಿದೆ. ಆದಾಯ ನೋಡಿ ಅಥವಾ ಕಾರಿಡಾರ್ ಪರಿಶೀಲಿಸಲು ಮಾರ್ಗ ನಿಯಂತ್ರಣ ತೆರೆಯಿರಿ.';
 
   @override
   String get porterHome_reviewRouteControl => 'ಮಾರ್ಗ ನಿಯಂತ್ರಣ ಪರಿಶೀಲಿಸಿ';
@@ -1084,14 +1084,14 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get porterTrips_demoStatementMessage =>
-      'ಡೆಮೊ ಸ್ಟೇಟ್‌ಮೆಂಟ್ ಸಿದ್ಧವಾಗಿದೆ. ಈ ಆಫ್‌ಲೈನ್ ಬಿಲ್ಡ್‌ನಲ್ಲಿ ಯಾವುದೇ ಫೈಲ್ ಬರೆಯಲಾಗುವುದಿಲ್ಲ.';
+      'ಸ್ಟೇಟ್‌ಮೆಂಟ್ ಸಿದ್ಧವಾಗಿದೆ. ಈ ಆಫ್‌ಲೈನ್ ಬಿಲ್ಡ್‌ನಲ್ಲಿ ಯಾವುದೇ ಫೈಲ್ ಬರೆಯಲಾಗುವುದಿಲ್ಲ.';
 
   @override
   String get porterTrips_payoutSettings => 'ಪಾವತಿ ಸೆಟ್ಟಿಂಗ್‌ಗಳು';
 
   @override
   String get porterTrips_payoutSettingsDemoNote =>
-      'ಡೆಮೊ ಪಾವತಿಗಳು ಉದಾಹರಣಾರ್ಥ ಮಾತ್ರ. ಯಾವುದೇ ಹಣ ವರ್ಗಾವಣೆ ಆಗುವುದಿಲ್ಲ ಮತ್ತು ಬ್ಯಾಂಕ್ ಅಥವಾ UPI ವಿವರಗಳನ್ನು ಸಂಗ್ರಹಿಸಲಾಗುವುದಿಲ್ಲ.';
+      'ಪಾವತಿಗಳು ಉದಾಹರಣಾರ್ಥ ಮಾತ್ರ. ಯಾವುದೇ ಹಣ ವರ್ಗಾವಣೆ ಆಗುವುದಿಲ್ಲ ಮತ್ತು ಬ್ಯಾಂಕ್ ಅಥವಾ UPI ವಿವರಗಳನ್ನು ಸಂಗ್ರಹಿಸಲಾಗುವುದಿಲ್ಲ.';
 
   @override
   String get porterTrips_bankAccountDemo => 'ಬ್ಯಾಂಕ್ ಖಾತೆ •••• 4821';
@@ -1109,7 +1109,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get porterTrips_payoutSettingsReadOnly =>
-      'ಈ ಡೆಮೊದಲ್ಲಿ ಪಾವತಿ ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಓದಲು ಮಾತ್ರ.';
+      'ಈ ದಲ್ಲಿ ಪಾವತಿ ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಓದಲು ಮಾತ್ರ.';
 
   @override
   String get porterTrips_porterWorkspace => 'ಪೋರ್ಟರ್ ಕಾರ್ಯಸ್ಥಳ';
@@ -1143,7 +1143,7 @@ class AppLocalizationsKn extends AppLocalizations {
   }
 
   @override
-  String get porterTrips_demoCurrency => 'ಡೆಮೊ ಕರೆನ್ಸಿ ₹';
+  String get porterTrips_demoCurrency => 'ಕರೆನ್ಸಿ ₹';
 
   @override
   String get porterTrips_today => 'ಇಂದು';
@@ -1181,7 +1181,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get porterTrips_demoSplitSubtitle =>
-      'ಪಾರದರ್ಶಕ ಡೆಮೊ ವಿಭಜನೆ, ನಿಜವಾದ ಸೆಟಲ್‌ಮೆಂಟ್ ಅಲ್ಲ';
+      'ಪಾರದರ್ಶಕ ವಿಭಜನೆ, ನಿಜವಾದ ಸೆಟಲ್‌ಮೆಂಟ್ ಅಲ್ಲ';
 
   @override
   String get porterTrips_totalLabel => 'ಒಟ್ಟು';
@@ -1206,7 +1206,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get porterTrips_loadedDistanceHelper =>
-      '1,500 ಡೆಮೊ ಕಾರಿಡಾರ್ ಕಿಮೀಗಳಲ್ಲಿ 1,020 ಕಿಮೀ ಸರಕು ಸಾಗಿಸಲಾಗಿದೆ';
+      '1,500 ಕಾರಿಡಾರ್ ಕಿಮೀಗಳಲ್ಲಿ 1,020 ಕಿಮೀ ಸರಕು ಸಾಗಿಸಲಾಗಿದೆ';
 
   @override
   String get porterTrips_emptyDistance => 'ಖಾಲಿ ದೂರ';
@@ -1231,8 +1231,7 @@ class AppLocalizationsKn extends AppLocalizations {
   }
 
   @override
-  String get porterTrips_downloadStatementDemo =>
-      'ಸ್ಟೇಟ್‌ಮೆಂಟ್ ಡೌನ್‌ಲೋಡ್ (ಡೆಮೊ)';
+  String get porterTrips_downloadStatementDemo => 'ಸ್ಟೇಟ್‌ಮೆಂಟ್ ಡೌನ್‌ಲೋಡ್ ()';
 
   @override
   String get porterTrips_preparing => 'ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ…';
@@ -1262,7 +1261,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get porterTrips_demoDisclaimer =>
-      'ಎಲ್ಲಾ ಆದಾಯ, ದೂರ ಮತ್ತು ಬಳಕೆ ಅಂಕಿಅಂಶಗಳು ಉದಾಹರಣಾರ್ಥ ಡೆಮೊ ಮೌಲ್ಯಗಳು. ಯಾವುದೇ ನಿಜವಾದ ಪಾವತಿ, GPS ಅಥವಾ ಸೆಟಲ್‌ಮೆಂಟ್ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.';
+      'ಎಲ್ಲಾ ಆದಾಯ, ದೂರ ಮತ್ತು ಬಳಕೆ ಅಂಕಿಅಂಶಗಳು ಉದಾಹರಣಾರ್ಥ ಮೌಲ್ಯಗಳು. ಯಾವುದೇ ನಿಜವಾದ ಪಾವತಿ, GPS ಅಥವಾ ಸೆಟಲ್‌ಮೆಂಟ್ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.';
 
   @override
   String get porterTrips_tripPayouts => 'ಪ್ರಯಾಣ ಪಾವತಿಗಳು';
@@ -1327,7 +1326,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get porterTrips_tripNotFoundMessage =>
-      'ಈ ಪ್ರಯಾಣ ಹಂಚಿಕೊಂಡ ಡೆಮೊ ಸ್ಥಿತಿಯಲ್ಲಿ ಇಲ್ಲ. ಇನ್ನೊಂದು ಪ್ರಯಾಣವನ್ನು ಆಯ್ಕೆ ಮಾಡಲು My Trips ಗೆ ಹಿಂತಿರುಗಿ.';
+      'ಈ ಪ್ರಯಾಣ ಹಂಚಿಕೊಂಡ ಸ್ಥಿತಿಯಲ್ಲಿ ಇಲ್ಲ. ಇನ್ನೊಂದು ಪ್ರಯಾಣವನ್ನು ಆಯ್ಕೆ ಮಾಡಲು My Trips ಗೆ ಹಿಂತಿರುಗಿ.';
 
   @override
   String get porterTrips_copyTripId => 'ಪ್ರಯಾಣ ID ನಕಲಿಸಿ';
@@ -1386,7 +1385,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String porterTrips_weightUtilisationHelper(int percent) {
-    return 'ಕಾನೂನುಬದ್ಧ ಡೆಮೊ ಸಾಮರ್ಥ್ಯದ $percent%';
+    return 'ಕಾನೂನುಬದ್ಧ ಸಾಮರ್ಥ್ಯದ $percent%';
   }
 
   @override
@@ -1407,7 +1406,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get porterTrips_stopSequenceSubtitle =>
-      'ಡೆಮೊ ಸಮಯ ಮಿತಿಯಲ್ಲಿ ಡೆಲಿವರಿಗಳ ಮೊದಲು ಪಿಕಪ್‌ಗಳು';
+      'ಸಮಯ ಮಿತಿಯಲ್ಲಿ ಡೆಲಿವರಿಗಳ ಮೊದಲು ಪಿಕಪ್‌ಗಳು';
 
   @override
   String get porterTrips_illustrativeStop => 'ಉದಾಹರಣಾರ್ಥ ನಿಲ್ದಾಣ';
@@ -1481,7 +1480,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get porterTrips_journeyReset =>
-      'ಪ್ರಯಾಣ ಫಾರ್ಮ್ ಅನ್ನು ಡೆಮೊ ಕಾರಿಡಾರ್‌ಗೆ ಮರುಹೊಂದಿಸಲಾಗಿದೆ.';
+      'ಪ್ರಯಾಣ ಫಾರ್ಮ್ ಅನ್ನು ಕಾರಿಡಾರ್‌ಗೆ ಮರುಹೊಂದಿಸಲಾಗಿದೆ.';
 
   @override
   String get porterTrips_planDrivesOptimiser =>
@@ -1489,7 +1488,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get porterTrips_planDrivesOptimiserMessage =>
-      'ನಿಮ್ಮ ಕಾರಿಡಾರ್, ನಿರ್ಗಮನ ವಿಂಡೋ, ವಾಹನ ಸಾಮರ್ಥ್ಯ ಮತ್ತು ಡಿಟೂರ್ ಮಿತಿಯನ್ನು ಅಭ್ಯರ್ಥಿ ಲೋಡ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಲು ಬಳಸಲಾಗುತ್ತದೆ. ಎಲ್ಲಾ ಮೌಲ್ಯಗಳು ಸ್ಥಳೀಯ ಡೆಮೊದಲ್ಲೇ ಇರುತ್ತವೆ.';
+      'ನಿಮ್ಮ ಕಾರಿಡಾರ್, ನಿರ್ಗಮನ ವಿಂಡೋ, ವಾಹನ ಸಾಮರ್ಥ್ಯ ಮತ್ತು ಡಿಟೂರ್ ಮಿತಿಯನ್ನು ಅಭ್ಯರ್ಥಿ ಲೋಡ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಲು ಬಳಸಲಾಗುತ್ತದೆ. ಎಲ್ಲಾ ಮೌಲ್ಯಗಳು ಸ್ಥಳೀಯ ದಲ್ಲೇ ಇರುತ್ತವೆ.';
 
   @override
   String get porterTrips_corridor => 'ಕಾರಿಡಾರ್';
@@ -1588,7 +1587,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get porterTrips_detourHelper =>
-      'ಈ ಡಿಟೂರ್ ಮೀರಿ ಪ್ರಯಾಣವನ್ನು ತಳ್ಳುವ ಅಭ್ಯರ್ಥಿಗಳನ್ನು ಡೆಮೊ ಆಪ್ಟಿಮೈಸರ್ ತಿರಸ್ಕರಿಸುತ್ತದೆ.';
+      'ಈ ಡಿಟೂರ್ ಮೀರಿ ಪ್ರಯಾಣವನ್ನು ತಳ್ಳುವ ಅಭ್ಯರ್ಥಿಗಳನ್ನು ಆಪ್ಟಿಮೈಸರ್ ತಿರಸ್ಕರಿಸುತ್ತದೆ.';
 
   @override
   String get porterTrips_routePreference => 'ಮಾರ್ಗ ಆದ್ಯತೆ';
@@ -1604,7 +1603,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String porterTrips_preferredRouteDemo(String preference) {
-    return '$preference • ಡೆಮೊ ಕಾರಿಡಾರ್';
+    return '$preference • ಕಾರಿಡಾರ್';
   }
 
   @override
@@ -1624,7 +1623,7 @@ class AppLocalizationsKn extends AppLocalizations {
       'ಗರಿಷ್ಠ ಪ್ರಯಾಣ-ಸಮಯ ಬಜೆಟ್ = 1.5 × ನೇರ ETA. ಇದನ್ನು ಮೀರಿದ ಯಾವುದೇ ಮಾರ್ಗ ಯೋಜನೆಯನ್ನು ಆಪ್ಟಿಮೈಸರ್ ತಿರಸ್ಕರಿಸುತ್ತದೆ.';
 
   @override
-  String get porterTrips_resetToDemoCorridor => 'ಡೆಮೊ ಕಾರಿಡಾರ್‌ಗೆ ಮರುಹೊಂದಿಸಿ';
+  String get porterTrips_resetToDemoCorridor => 'ಕಾರಿಡಾರ್‌ಗೆ ಮರುಹೊಂದಿಸಿ';
 
   @override
   String get porterTrips_saveAndRunOptimiser =>
@@ -1644,7 +1643,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get porterTrips_roadBlockageMessage =>
-      'ಮರ ಬಿದ್ದಿರುವುದು ಮತ್ತು ಉಪಯುಕ್ತತಾ ಕೆಲಸಗಳ কারণে ದೊಡ್ಡಬಳ್ಳಾಪುರ ಕ್ರಾಸ್-ರೋಡ್ ಮುಚ್ಚಲಾಗಿದೆ. ಡೆಮೊ ಮಾರ್ಗವನ್ನು ನೆಲಮಂಗಲ ಮೂಲಕ ಮರುಮಾರ್ಗಗೊಳಿಸಲಾಗಿದೆ.';
+      'ಮರ ಬಿದ್ದಿರುವುದು ಮತ್ತು ಉಪಯುಕ್ತತಾ ಕೆಲಸಗಳ কারণে ದೊಡ್ಡಬಳ್ಳಾಪುರ ಕ್ರಾಸ್-ರೋಡ್ ಮುಚ್ಚಲಾಗಿದೆ. ಮಾರ್ಗವನ್ನು ನೆಲಮಂಗಲ ಮೂಲಕ ಮರುಮಾರ್ಗಗೊಳಿಸಲಾಗಿದೆ.';
 
   @override
   String get porterTrips_driverFailureMessage =>
@@ -1673,7 +1672,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get porterTrips_routeControlTripNotFoundMessage =>
-      'ಮಾರ್ಗ ನಿಯಂತ್ರಣಕ್ಕೆ ಹಂಚಿಕೊಂಡ ಡೆಮೊ ಸ್ಥಿತಿಯಿಂದ ಸಕ್ರಿಯ ಪ್ರಯಾಣ ಬೇಕು.';
+      'ಮಾರ್ಗ ನಿಯಂತ್ರಣಕ್ಕೆ ಹಂಚಿಕೊಂಡ ಸ್ಥಿತಿಯಿಂದ ಸಕ್ರಿಯ ಪ್ರಯಾಣ ಬೇಕು.';
 
   @override
   String porterTrips_tripSummary(
@@ -1699,7 +1698,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get porterTrips_corridorMonitoringMessage =>
-      'ಈ ಡೆಮೊ ಸಕ್ರಿಯ ಪ್ರಯಾಣಕ್ಕೆ ತಡೆ, ಚಾಲಕ ವೈಫಲ್ಯ ಅಥವಾ ಸೇತುವೆ ಕುಸಿತವನ್ನು ಸೇರಿಸಬಹುದು. ಹೊಸ ಮಾರ್ಗವನ್ನು ದೃಢೀಕರಿಸುವ ಮೊದಲು ನೀವು ಪರಿಣಾಮವನ್ನು ನೋಡುತ್ತೀರಿ.';
+      'ಈ ಸಕ್ರಿಯ ಪ್ರಯಾಣಕ್ಕೆ ತಡೆ, ಚಾಲಕ ವೈಫಲ್ಯ ಅಥವಾ ಸೇತುವೆ ಕುಸಿತವನ್ನು ಸೇರಿಸಬಹುದು. ಹೊಸ ಮಾರ್ಗವನ್ನು ದೃಢೀಕರಿಸುವ ಮೊದಲು ನೀವು ಪರಿಣಾಮವನ್ನು ನೋಡುತ್ತೀರಿ.';
 
   @override
   String get porterTrips_simulateAnIncident => 'ಘಟನೆಯನ್ನು ಅನುಕರಿಸಿ';
@@ -1800,7 +1799,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get porterTrips_routeControlDemoNote =>
-      'ಮಾರ್ಗ ನಿಯಂತ್ರಣ ನಿರ್ಧಾರಿತ ಡೆಮೊ. ಯಾವುದೇ GPS, ಟ್ರಾಫಿಕ್ ಫೀಡ್ ಅಥವಾ ಬಾಹ್ಯ ರೂಟಿಂಗ್ ಸೇವೆಯನ್ನು ಸಂಪರ್ಕಿಸಲಾಗುವುದಿಲ್ಲ.';
+      'ಮಾರ್ಗ ನಿಯಂತ್ರಣ ನಿರ್ಧಾರಿತ . ಯಾವುದೇ GPS, ಟ್ರಾಫಿಕ್ ಫೀಡ್ ಅಥವಾ ಬಾಹ್ಯ ರೂಟಿಂಗ್ ಸೇವೆಯನ್ನು ಸಂಪರ್ಕಿಸಲಾಗುವುದಿಲ್ಲ.';
 
   @override
   String porterTrips_cargoCountChip(int count) {
@@ -1938,7 +1937,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get postReqWeightInvalid => 'ತೂಕ 0 ಕೆ.ಜಿ.ಗಿಂತ ಹೆಚ್ಚಿರಬೇಕು.';
 
   @override
-  String get postReqWeightLimit => 'ಡೆಮೊ ಮಿತಿ 15,000 ಕೆ.ಜಿ.';
+  String get postReqWeightLimit => 'ಮಿತಿ 15,000 ಕೆ.ಜಿ.';
 
   @override
   String get postReqVolumeLabel => 'ಪರಿಮಾಣ';
@@ -1958,10 +1957,10 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get postReqPerishableCardSubtitle =>
-      'ಸಮಯ-ಸೂಕ್ಷ್ಮ ಲೋಡ್‌ಗಳಿಗೆ ಆದ್ಯತೆ ನೀಡಲು ಡೆಮೊಗೆ ಸಹಾಯ ಮಾಡುತ್ತದೆ.';
+      'ಸಮಯ-ಸೂಕ್ಷ್ಮ ಲೋಡ್‌ಗಳಿಗೆ ಆದ್ಯತೆ ನೀಡಲು ಗೆ ಸಹಾಯ ಮಾಡುತ್ತದೆ.';
 
   @override
-  String get postReqPerishableCargo => 'ನಶಿಸುವ ಸರಕು';
+  String get postReqPerishableCargo => 'ಬೇಗ ಹಾಳಾಗುತ್ತದೆ';
 
   @override
   String get postReqPerishableCargoSubtitle =>
@@ -1999,7 +1998,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get postReqCargoInfoBanner =>
-      'ತೂಕ, ಪರಿಮಾಣ ಮತ್ತು ನಿರ್ವಹಣೆ ಮೌಲ್ಯಗಳು ನಿದರ್ಶನಾತ್ಮಕವಾಗಿವೆ ಮತ್ತು ಈ ಡೆಮೊದಲ್ಲಿ ಸ್ಥಳೀಯ ಸಾಮರ್ಥ್ಯ ಹೊಂದಾಣಿಕೆಗೆ ಮಾತ್ರ ಬಳಸಲಾಗುತ್ತವೆ.';
+      'ತೂಕ, ಪರಿಮಾಣ ಮತ್ತು ನಿರ್ವಹಣೆ ಮೌಲ್ಯಗಳು ನಿದರ್ಶನಾತ್ಮಕವಾಗಿವೆ ಮತ್ತು ಈ ದಲ್ಲಿ ಸ್ಥಳೀಯ ಸಾಮರ್ಥ್ಯ ಹೊಂದಾಣಿಕೆಗೆ ಮಾತ್ರ ಬಳಸಲಾಗುತ್ತವೆ.';
 
   @override
   String get postReqRouteCheckTitle => 'ಮಾರ್ಗ ವಿವರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ';
@@ -2009,7 +2008,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get postReqPickupDeliverySubtitle =>
-      'ಎರಡು ವಿಭಿನ್ನ ಡೆಮೊ ಸ್ಥಳಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ.';
+      'ಎರಡು ವಿಭಿನ್ನ ಸ್ಥಳಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ.';
 
   @override
   String get postReqPickupLocationLabel => 'ಪಿಕಪ್ ಸ್ಥಳ';
@@ -2030,7 +2029,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get postReqMapEmpty =>
-      'ಡೆಮೊ ಮಾರ್ಗವನ್ನು ಪೂರ್ವವೀಕ್ಷಿಸಲು ಎರಡೂ ಸ್ಥಳಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ.';
+      'ಮಾರ್ಗವನ್ನು ಪೂರ್ವವೀಕ್ಷಿಸಲು ಎರಡೂ ಸ್ಥಳಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ.';
 
   @override
   String get postReqScheduleTitle => 'ಅದು ಯಾವಾಗ ಸಾಗಬೇಕು?';
@@ -2081,7 +2080,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get postReqRouteInfoBanner =>
-      'ರಸ್ತೆ ದೂರಗಳನ್ನು ಸಣ್ಣ ಡೆಮೊ ಮ್ಯಾಟ್ರಿಕ್ಸ್‌ನಿಂದ ಅಂದಾಜಿಸಲಾಗಿದೆ. ಯಾವುದೇ ಲೈವ್ GPS, ಟ್ರಾಫಿಕ್ ಸೇವೆ ಅಥವಾ ಜಿಯೋಕೋಡಿಂಗ್ ಬಳಸಲಾಗಿಲ್ಲ.';
+      'ರಸ್ತೆ ದೂರಗಳನ್ನು ಸಣ್ಣ ಮ್ಯಾಟ್ರಿಕ್ಸ್‌ನಿಂದ ಅಂದಾಜಿಸಲಾಗಿದೆ. ಯಾವುದೇ ಲೈವ್ GPS, ಟ್ರಾಫಿಕ್ ಸೇವೆ ಅಥವಾ ಜಿಯೋಕೋಡಿಂಗ್ ಬಳಸಲಾಗಿಲ್ಲ.';
 
   @override
   String get postReqVehicleCardTitle => 'ವಾಹನ ಮತ್ತು ಸೂಚನೆಗಳು';
@@ -2124,13 +2123,13 @@ class AppLocalizationsKn extends AppLocalizations {
   String get postReqBudgetLabel => 'ಗುರಿ ಬಜೆಟ್ (ಐಚ್ಛಿಕ)';
 
   @override
-  String get postReqBudgetHelper => 'ಡೆಮೊ ಅಂದಾಜು ಈ ಮೌಲ್ಯದಿಂದ ಸೀಮಿತವಾಗಿಲ್ಲ.';
+  String get postReqBudgetHelper => 'ಅಂದಾಜು ಈ ಮೌಲ್ಯದಿಂದ ಸೀಮಿತವಾಗಿಲ್ಲ.';
 
   @override
   String get postReqBudgetInvalid => 'ಕನಿಷ್ಠ ₹500 ಬಜೆಟ್ ನಮೂದಿಸಿ.';
 
   @override
-  String get postReqPoolingCardTitle => 'ಪೂಲಿಂಗ್ ಮತ್ತು ಹಂಚಿಕೆ ಮಾರ್ಗಗಳು';
+  String get postReqPoolingCardTitle => 'ಟ್ರಕ್ ಹಂಚಿಕೊಂಡು ಹಣ ಉಳಿಸಿ';
 
   @override
   String get postReqPoolingCardSubtitle =>
@@ -2564,7 +2563,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get reqHome_notifications => 'ಅಧಿಸೂಚನೆಗಳು';
 
   @override
-  String get reqHome_perishable => 'ಬೇಗ ಹಾಳಾಗುವ';
+  String get reqHome_perishable => 'ಬೇಗ ಹಾಳಾಗುತ್ತದೆ';
 
   @override
   String get reqHome_personalInformation => 'ವೈಯಕ್ತಿಕ ಮಾಹಿತಿ';
@@ -3010,7 +3009,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get sharedUi_shared => 'ಹಂಚಿಕೆ';
 
   @override
-  String get sharedUi_perishable => 'ಹಾಳಾಗುವ';
+  String get sharedUi_perishable => 'ಬೇಗ ಹಾಳಾಗುತ್ತದೆ';
 
   @override
   String sharedUi_sharedEstimateSave(String amount) {
@@ -3067,7 +3066,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String sharedUi_ratingTripsExperience(int trips, int years) {
-    return ' • $trips ಪ್ರಯಾಣಗಳು • $years ವರ್ಷ';
+    return '• $trips ಪ್ರಯಾಣಗಳು • $years ವರ್ಷ';
   }
 
   @override

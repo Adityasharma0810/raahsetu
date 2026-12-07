@@ -271,7 +271,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get welcomeRequesterTag2 => 'यात्रा ट्रैक करें';
 
   @override
-  String get welcomeRequesterTag3 => 'साझा करके बचाएं';
+  String get welcomeRequesterTag3 => 'ट्रक साझा करें और पैसे बचाएं';
 
   @override
   String get welcomePorterTitle => 'मैं माल वाहन चलाता हूँ';
@@ -794,7 +794,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get porterHome_homeLegFullMessage =>
-      'इस डेमो में हर वापसी अवसर जुड़ा हुआ है। कमाई देखें या कॉरिडोर देखने के लिए रूट नियंत्रण खोलें।';
+      'इस में हर वापसी अवसर जुड़ा हुआ है। कमाई देखें या कॉरिडोर देखने के लिए रूट नियंत्रण खोलें।';
 
   @override
   String get porterHome_reviewRouteControl => 'रूट नियंत्रण देखें';
@@ -1078,14 +1078,14 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get porterTrips_demoStatementMessage =>
-      'डेमो स्टेटमेंट तैयार है। इस ऑफ़लाइन बिल्ड में कोई फ़ाइल नहीं लिखी जाती।';
+      'स्टेटमेंट तैयार है। इस ऑफ़लाइन बिल्ड में कोई फ़ाइल नहीं लिखी जाती।';
 
   @override
   String get porterTrips_payoutSettings => 'भुगतान सेटिंग्स';
 
   @override
   String get porterTrips_payoutSettingsDemoNote =>
-      'डेमो भुगतान केवल उदाहरण के लिए हैं। कोई पैसा नहीं भेजा जाता और कोई बैंक या UPI विवरण संग्रहीत नहीं होता।';
+      'भुगतान केवल उदाहरण के लिए हैं। कोई पैसा नहीं भेजा जाता और कोई बैंक या UPI विवरण संग्रहीत नहीं होता।';
 
   @override
   String get porterTrips_bankAccountDemo => 'बैंक खाता •••• 4821';
@@ -1103,7 +1103,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get porterTrips_payoutSettingsReadOnly =>
-      'इस डेमो में भुगतान सेटिंग्स केवल पढ़ने के लिए हैं।';
+      'इस में भुगतान सेटिंग्स केवल पढ़ने के लिए हैं।';
 
   @override
   String get porterTrips_porterWorkspace => 'पोर्टर कार्यक्षेत्र';
@@ -1137,7 +1137,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get porterTrips_demoCurrency => 'डेमो मुद्रा ₹';
+  String get porterTrips_demoCurrency => 'मुद्रा ₹';
 
   @override
   String get porterTrips_today => 'आज';
@@ -1175,7 +1175,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get porterTrips_demoSplitSubtitle =>
-      'पारदर्शी डेमो विभाजन, वास्तविक सेटलमेंट नहीं';
+      'पारदर्शी विभाजन, वास्तविक सेटलमेंट नहीं';
 
   @override
   String get porterTrips_totalLabel => 'कुल';
@@ -1200,7 +1200,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get porterTrips_loadedDistanceHelper =>
-      '1,500 डेमो कॉरिडोर किमी में से 1,020 किमी पर माल ढोया गया';
+      '1,500 कॉरिडोर किमी में से 1,020 किमी पर माल ढोया गया';
 
   @override
   String get porterTrips_emptyDistance => 'खाली दूरी';
@@ -1225,8 +1225,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get porterTrips_downloadStatementDemo =>
-      'स्टेटमेंट डाउनलोड करें (डेमो)';
+  String get porterTrips_downloadStatementDemo => 'स्टेटमेंट डाउनलोड करें ()';
 
   @override
   String get porterTrips_preparing => 'तैयार हो रहा है…';
@@ -1255,7 +1254,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get porterTrips_demoDisclaimer =>
-      'सभी कमाई, दूरी और उपयोग आंकड़े उदाहरणात्मक डेमो मान हैं। कोई वास्तविक भुगतान, GPS या सेटलमेंट जुड़ा नहीं है।';
+      'सभी कमाई, दूरी और उपयोग आंकड़े उदाहरणात्मक मान हैं। कोई वास्तविक भुगतान, GPS या सेटलमेंट जुड़ा नहीं है।';
 
   @override
   String get porterTrips_tripPayouts => 'यात्रा भुगतान';
@@ -1320,7 +1319,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get porterTrips_tripNotFoundMessage =>
-      'यह यात्रा साझा डेमो स्थिति में नहीं है। दूसरी यात्रा चुनने के लिए My Trips पर वापस जाएँ।';
+      'यह यात्रा साझा स्थिति में नहीं है। दूसरी यात्रा चुनने के लिए My Trips पर वापस जाएँ।';
 
   @override
   String get porterTrips_copyTripId => 'यात्रा ID कॉपी करें';
@@ -1379,7 +1378,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String porterTrips_weightUtilisationHelper(int percent) {
-    return 'कानूनी डेमो क्षमता का $percent%';
+    return 'कानूनी क्षमता का $percent%';
   }
 
   @override
@@ -1400,7 +1399,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get porterTrips_stopSequenceSubtitle =>
-      'डेमो समय सीमा में डिलीवरी से पहले पिकअप';
+      'समय सीमा में डिलीवरी से पहले पिकअप';
 
   @override
   String get porterTrips_illustrativeStop => 'उदाहरणात्मक स्टॉप';
@@ -1473,14 +1472,14 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get porterTrips_journeyReset =>
-      'यात्रा फ़ॉर्म डेमो कॉरिडोर पर रीसेट किया गया।';
+      'यात्रा फ़ॉर्म कॉरिडोर पर रीसेट किया गया।';
 
   @override
   String get porterTrips_planDrivesOptimiser => 'यह योजना ऑप्टिमाइज़र चलाती है';
 
   @override
   String get porterTrips_planDrivesOptimiserMessage =>
-      'आपका कॉरिडोर, प्रस्थान विंडो, वाहन क्षमता और डिटूर सीमा उम्मीदवार लोड की जाँच के लिए उपयोग होती है। सभी मान स्थानीय डेमो में रहते हैं।';
+      'आपका कॉरिडोर, प्रस्थान विंडो, वाहन क्षमता और डिटूर सीमा उम्मीदवार लोड की जाँच के लिए उपयोग होती है। सभी मान स्थानीय में रहते हैं।';
 
   @override
   String get porterTrips_corridor => 'कॉरिडोर';
@@ -1577,7 +1576,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get porterTrips_detourHelper =>
-      'जो उम्मीदवार इस डिटूर से आगे यात्रा बढ़ाते हैं, उन्हें डेमो ऑप्टिमाइज़र अस्वीकार करता है।';
+      'जो उम्मीदवार इस डिटूर से आगे यात्रा बढ़ाते हैं, उन्हें ऑप्टिमाइज़र अस्वीकार करता है।';
 
   @override
   String get porterTrips_routePreference => 'रूट प्राथमिकता';
@@ -1593,7 +1592,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String porterTrips_preferredRouteDemo(String preference) {
-    return '$preference • डेमो कॉरिडोर';
+    return '$preference • कॉरिडोर';
   }
 
   @override
@@ -1613,7 +1612,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'अधिकतम यात्रा-समय बजट = 1.5 × सीधा ETA। ऑप्टिमाइज़र इससे अधिक वाली किसी भी रूट योजना को अस्वीकार करता है।';
 
   @override
-  String get porterTrips_resetToDemoCorridor => 'डेमो कॉरिडोर पर रीसेट करें';
+  String get porterTrips_resetToDemoCorridor => 'कॉरिडोर पर रीसेट करें';
 
   @override
   String get porterTrips_saveAndRunOptimiser => 'सहेजें और ऑप्टिमाइज़र चलाएँ';
@@ -1632,7 +1631,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get porterTrips_roadBlockageMessage =>
-      'पेड़ गिरने और उपयोगिता कार्यों के कारण दोड्डाबल्लापुर क्रॉस-रोड बंद है। डेमो रूट को नेलमंगला के रास्ते मोड़ा गया है।';
+      'पेड़ गिरने और उपयोगिता कार्यों के कारण दोड्डाबल्लापुर क्रॉस-रोड बंद है। रूट को नेलमंगला के रास्ते मोड़ा गया है।';
 
   @override
   String get porterTrips_driverFailureMessage =>
@@ -1661,7 +1660,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get porterTrips_routeControlTripNotFoundMessage =>
-      'रूट नियंत्रण के लिए साझा डेमो स्थिति से एक सक्रिय यात्रा चाहिए।';
+      'रूट नियंत्रण के लिए साझा स्थिति से एक सक्रिय यात्रा चाहिए।';
 
   @override
   String porterTrips_tripSummary(
@@ -1686,7 +1685,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get porterTrips_corridorMonitoringMessage =>
-      'यह डेमो सक्रिय यात्रा में अवरोध, ड्राइवर विफलता या पुल ढहने की घटना जोड़ सकता है। नया रूट पुष्टि करने से पहले आप प्रभाव देखेंगे।';
+      'यह सक्रिय यात्रा में अवरोध, ड्राइवर विफलता या पुल ढहने की घटना जोड़ सकता है। नया रूट पुष्टि करने से पहले आप प्रभाव देखेंगे।';
 
   @override
   String get porterTrips_simulateAnIncident => 'घटना सिमुलेट करें';
@@ -1787,7 +1786,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get porterTrips_routeControlDemoNote =>
-      'रूट नियंत्रण एक निश्चित डेमो है। कोई GPS, ट्रैफ़िक फ़ीड या बाहरी रूटिंग सेवा कनेक्ट नहीं है।';
+      'रूट नियंत्रण एक निश्चित है। कोई GPS, ट्रैफ़िक फ़ीड या बाहरी रूटिंग सेवा कनेक्ट नहीं है।';
 
   @override
   String porterTrips_cargoCountChip(int count) {
@@ -1924,7 +1923,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get postReqWeightInvalid => 'वज़न 0 किग्रा से अधिक होना चाहिए।';
 
   @override
-  String get postReqWeightLimit => 'डेमो सीमा 15,000 किग्रा है।';
+  String get postReqWeightLimit => 'सीमा 15,000 किग्रा है।';
 
   @override
   String get postReqVolumeLabel => 'आयतन';
@@ -1945,10 +1944,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get postReqPerishableCardSubtitle =>
-      'समय-संवेदनशील लोड को प्राथमिकता देने में डेमो की मदद करता है।';
+      'समय-संवेदनशील लोड को प्राथमिकता देने में की मदद करता है।';
 
   @override
-  String get postReqPerishableCargo => 'जल्द खराब होने वाला सामान';
+  String get postReqPerishableCargo => 'जल्दी खराब होता है';
 
   @override
   String get postReqPerishableCargoSubtitle =>
@@ -1986,7 +1985,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get postReqCargoInfoBanner =>
-      'वज़न, आयतन और हैंडलिंग मान उदाहरणात्मक हैं और इस डेमो में केवल स्थानीय क्षमता मिलान के लिए उपयोग किए जाते हैं।';
+      'वज़न, आयतन और हैंडलिंग मान उदाहरणात्मक हैं और इस में केवल स्थानीय क्षमता मिलान के लिए उपयोग किए जाते हैं।';
 
   @override
   String get postReqRouteCheckTitle => 'मार्ग विवरण जाँचें';
@@ -1995,7 +1994,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get postReqPickupDeliveryTitle => 'पिकअप और डिलीवरी';
 
   @override
-  String get postReqPickupDeliverySubtitle => 'दो अलग-अलग डेमो स्थान चुनें।';
+  String get postReqPickupDeliverySubtitle => 'दो अलग-अलग स्थान चुनें।';
 
   @override
   String get postReqPickupLocationLabel => 'पिकअप स्थान';
@@ -2016,7 +2015,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get postReqMapEmpty =>
-      'डेमो मार्ग का पूर्वावलोकन करने के लिए दोनों स्थान चुनें।';
+      'मार्ग का पूर्वावलोकन करने के लिए दोनों स्थान चुनें।';
 
   @override
   String get postReqScheduleTitle => 'यह कब जाना चाहिए?';
@@ -2067,7 +2066,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get postReqRouteInfoBanner =>
-      'सड़क दूरियों का अनुमान एक छोटे डेमो मैट्रिक्स से लगाया जाता है। कोई लाइव GPS, ट्रैफ़िक सेवा या जियोकोडिंग उपयोग नहीं की जाती।';
+      'सड़क दूरियों का अनुमान एक छोटे मैट्रिक्स से लगाया जाता है। कोई लाइव GPS, ट्रैफ़िक सेवा या जियोकोडिंग उपयोग नहीं की जाती।';
 
   @override
   String get postReqVehicleCardTitle => 'वाहन और निर्देश';
@@ -2111,13 +2110,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get postReqBudgetLabel => 'लक्ष्य बजट (वैकल्पिक)';
 
   @override
-  String get postReqBudgetHelper => 'डेमो अनुमान इस मान तक सीमित नहीं है।';
+  String get postReqBudgetHelper => 'अनुमान इस मान तक सीमित नहीं है।';
 
   @override
   String get postReqBudgetInvalid => 'कम से कम ₹500 का बजट दर्ज करें।';
 
   @override
-  String get postReqPoolingCardTitle => 'पूलिंग और साझा मार्ग';
+  String get postReqPoolingCardTitle => 'ट्रक साझा करें और पैसे बचाएं';
 
   @override
   String get postReqPoolingCardSubtitle =>
@@ -2552,7 +2551,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get reqHome_notifications => 'सूचनाएं';
 
   @override
-  String get reqHome_perishable => 'जल्दी खराब होने वाला';
+  String get reqHome_perishable => 'जल्दी खराब होता है';
 
   @override
   String get reqHome_personalInformation => 'व्यक्तिगत जानकारी';
@@ -2934,8 +2933,8 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'आपकी डेमो गतिविधि में $count अपठित अपडेट हैं।',
-      one: 'आपकी डेमो गतिविधि में $count अपठित अपडेट है।',
+      other: 'आपकी गतिविधि में $count अपठित अपडेट हैं।',
+      one: 'आपकी गतिविधि में $count अपठित अपडेट है।',
     );
     return '$_temp0';
   }
@@ -2967,7 +2966,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sharedUi_noNotificationsMessage =>
-      'मैचिंग, पूलिंग, रूट और भुगतान अपडेट डेमो उपयोग करते समय यहाँ दिखेंगे।';
+      'मैचिंग, पूलिंग, रूट और भुगतान अपडेट उपयोग करते समय यहाँ दिखेंगे।';
 
   @override
   String get sharedUi_filterReadMessage =>
@@ -2978,7 +2977,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sharedUi_demoNotificationsNote =>
-      'सूचनाएँ डेमो रिपॉज़िटरी द्वारा स्थानीय रूप से बनाई जाती हैं। कोई पुश सेवा जुड़ी नहीं है।';
+      'सूचनाएँ रिपॉज़िटरी द्वारा स्थानीय रूप से बनाई जाती हैं। कोई पुश सेवा जुड़ी नहीं है।';
 
   @override
   String get sharedUi_tapToOpen => 'खोलने के लिए टैप करें';
@@ -2990,7 +2989,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sharedUi_shared => 'साझा';
 
   @override
-  String get sharedUi_perishable => 'नाशवान';
+  String get sharedUi_perishable => 'जल्दी खराब होता है';
 
   @override
   String sharedUi_sharedEstimateSave(String amount) {
@@ -3047,7 +3046,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String sharedUi_ratingTripsExperience(int trips, int years) {
-    return ' • $trips यात्राएँ • $years वर्ष';
+    return '• $trips यात्राएँ • $years वर्ष';
   }
 
   @override

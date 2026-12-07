@@ -65,18 +65,18 @@ void main() {
 
   testWidgets('welcome screen offers both roles', (WidgetTester tester) async {
     await _enterWelcome(tester);
-    expect(find.text('Continue as Requester'), findsOneWidget);
+    expect(find.text('Continue as Sender'), findsOneWidget);
     expect(find.text('I need to move goods'), findsOneWidget);
     expect(find.text('I drive a goods vehicle'), findsOneWidget);
 
     await _tapVisible(tester, find.text('I drive a goods vehicle'));
-    expect(find.text('Continue as Porter'), findsOneWidget);
+    expect(find.text('Continue as Driver'), findsOneWidget);
   });
 
   testWidgets('requester dashboard renders', (WidgetTester tester) async {
     await _enterWelcome(tester);
-    await _tapVisible(tester, find.text('Continue as Requester'));
-    // After tapping continue as requester the router redirects to welcome
+    await _tapVisible(tester, find.text('Continue as Sender'));
+    // After tapping continue as sender the router redirects to welcome
     // (no active session), so we just verify the welcome screen is present.
     expect(find.byType(Scaffold), findsWidgets);
   });
@@ -85,7 +85,7 @@ void main() {
     await _enterWelcome(tester);
     await _tapVisible(tester, find.text('I drive a goods vehicle'));
     // Tapping continue navigates; verify scaffold is present.
-    await _tapVisible(tester, find.text('Continue as Porter'));
+    await _tapVisible(tester, find.text('Continue as Driver'));
     expect(find.byType(Scaffold), findsWidgets);
   });
 

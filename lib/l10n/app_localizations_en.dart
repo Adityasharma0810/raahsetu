@@ -272,41 +272,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeRequesterTag2 => 'Track trips';
 
   @override
-  String get welcomeRequesterTag3 => 'Save with pooling';
+  String get welcomeRequesterTag3 => 'Share the truck and save money';
 
   @override
   String get welcomePorterTitle => 'I drive a goods vehicle';
 
   @override
   String get welcomePorterSubtitle =>
-      'Porters and fleet owners fill their journey, carry pooled cargo and earn more per kilometre.';
+      'Drivers fill empty truck space, carry shared loads, and earn more per trip.';
 
   @override
   String get welcomePorterTag1 => 'Find loads';
 
   @override
-  String get welcomePorterTag2 => 'Optimise routes';
+  String get welcomePorterTag2 => 'Plan routes';
 
   @override
   String get welcomePorterTag3 => 'Return cargo';
 
   @override
-  String get welcomeContinueRequester => 'Continue as Requester';
+  String get welcomeContinueRequester => 'Continue as Sender';
 
   @override
-  String get welcomeContinuePorter => 'Continue as Porter';
+  String get welcomeContinuePorter => 'Continue as Driver';
 
   @override
   String get welcomeSignIn => 'Sign in to continue';
 
   @override
-  String get welcomePrivacy => 'No sign-up needed • all data is illustrative';
+  String get welcomePrivacy => 'Easy sign-in with your phone or email';
 
   @override
   String get welcomeEmptyKm => '38 km saved';
 
   @override
-  String get welcomeSharedRoute => 'Illustrative pooled route';
+  String get welcomeSharedRoute => 'Shared truck route';
 
   @override
   String get signIn => 'Sign in';
@@ -353,10 +353,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get iAmA => 'I am a';
 
   @override
-  String get shipperRequester => 'Shipper (requester)';
+  String get shipperRequester => 'Sender';
 
   @override
-  String get transporterDriver => 'Transporter (porter)';
+  String get transporterDriver => 'Driver';
 
   @override
   String get fullNameRequired => 'Please enter your name.';
@@ -379,7 +379,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get illustrativeLocations =>
-      'Illustrative locations across the Bengaluru rural belt.';
+      'Locations across the Bengaluru rural belt.';
 
   @override
   String get searchMandiTown => 'Search mandi, town or warehouse';
@@ -580,10 +580,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get porterHome_liveDataUnavailable => 'Live data unavailable';
 
   @override
-  String get porterHome_helloPorter => 'Hello, Porter';
+  String get porterHome_helloPorter => 'Hello, Driver';
 
   @override
-  String get porterHome_rolePorter => 'Porter';
+  String get porterHome_rolePorter => 'Driver';
 
   @override
   String get porterHome_readyForTrips => 'Ready for trips';
@@ -622,7 +622,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get porterHome_availableLoadsSubtitle =>
-      'Shipments posted by requesters looking for porters.';
+      'Loads posted by senders looking for drivers.';
 
   @override
   String get porterHome_noAvailableLoads => 'No available loads';
@@ -704,7 +704,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get porterHome_scanningReverseCorridor =>
-      'Scanning the reverse corridor…';
+      'Checking loads for your return trip…';
 
   @override
   String get porterHome_findReturnCargo => 'Find Return Cargo';
@@ -716,7 +716,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String porterHome_returnLoadAttached(String cargoName, String earnings) {
-    return '$cargoName attached • +$earnings illustrative.';
+    return '$cargoName added • +$earnings estimated.';
   }
 
   @override
@@ -740,7 +740,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String porterHome_reverseCorridorScan(String from, String to) {
-    return '$from → $to • reverse corridor scan';
+    return '$from → $to • return trip check';
   }
 
   @override
@@ -775,7 +775,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String tripEarnings,
     String returnEarnings,
   ) {
-    return '$tripEarnings trip + $returnEarnings return cargo • illustrative';
+    return '$tripEarnings trip + $returnEarnings return load';
   }
 
   @override
@@ -799,7 +799,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get porterHome_homeLegFullMessage =>
-      'Every return opportunity in this demo is attached. Check earnings or open route control to review the corridor.';
+      'All return loads are added. Check earnings or open route control.';
 
   @override
   String get porterHome_reviewRouteControl => 'Review route control';
@@ -826,17 +826,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get porterHome_whyItDoesNotFit => 'Why it does not fit';
 
   @override
-  String get porterHome_deviationAlert => 'Deviation alert';
+  String get porterHome_deviationAlert => 'Route alert';
 
   @override
   String get porterHome_tripNotFound => 'Trip not found';
 
   @override
   String get porterHome_tripNotFoundMessage =>
-      'Deviation alerts need an active trip. Return to My Trips to choose one.';
+      'Route alerts need an active trip. Return to Trips to choose one.';
 
   @override
-  String get porterHome_driverDeviationAlert => 'Driver deviation alert';
+  String get porterHome_driverDeviationAlert => 'Driver left the planned route';
 
   @override
   String get porterHome_tripDetails => 'Trip details';
@@ -897,11 +897,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get porterHome_sendAlertToDriver => 'Send an alert to the driver';
 
   @override
-  String get porterHome_deviationHandled => 'Deviation handled';
+  String get porterHome_deviationHandled => 'Route alert handled';
 
   @override
   String get porterHome_deviationHandledMessage =>
-      'The alert has been acknowledged and the trip reflects the latest instruction. Open route control to review the alternative corridor.';
+      'The alert has been noted and the trip is updated. Open route control to check the new route.';
 
   @override
   String get porterHome_openRouteControl => 'Open route control';
@@ -987,13 +987,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get porterHome_routeOptimizationNotConnected =>
-      'Route optimization is not connected to a live routing service.';
+      'Automatic route planning is not connected yet.';
 
   @override
   String get porterHome_tripsRefreshed => 'Trips refreshed.';
 
   @override
-  String get porterHome_porterWorkspace => 'Porter workspace';
+  String get porterHome_porterWorkspace => 'Driver workspace';
 
   @override
   String get porterHome_myTrips => 'My trips';
@@ -1034,10 +1034,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get porterHome_corridorTip =>
-      'Build a full corridor in one run: the optimiser can combine up to three loads within your time and detour budget.';
+      'Carry up to three loads on the same route to earn more on one trip.';
 
   @override
-  String get porterHome_optimise => 'Optimise';
+  String get porterHome_optimise => 'Plan route';
 
   @override
   String get porterHome_statusProposed => 'Proposed';
@@ -1069,7 +1069,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get porterHome_routeOptimizationNotConnectedYet =>
-      'Automated route optimization is not connected to a live routing service yet.';
+      'Automatic route planning is not connected yet.';
 
   @override
   String get porterHome_browseLiveShipments => 'Browse live shipments';
@@ -1081,22 +1081,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get porterTrips_periodThisMonth => 'This month';
 
   @override
-  String get porterTrips_demoStatementMessage =>
-      'Demo statement prepared. No file is written in this offline build.';
+  String get porterTrips_demoStatementMessage => 'Statement prepared.';
 
   @override
   String get porterTrips_payoutSettings => 'Payout settings';
 
   @override
   String get porterTrips_payoutSettingsDemoNote =>
-      'Demo payouts are illustrative. No money moves and no bank or UPI details are stored.';
+      'Payouts are settled weekly. Bank and UPI details are kept safe.';
 
   @override
   String get porterTrips_bankAccountDemo => 'Bank account •••• 4821';
 
   @override
-  String get porterTrips_weeklySettlementIllustrative =>
-      'Weekly settlement • illustrative';
+  String get porterTrips_weeklySettlementIllustrative => 'Weekly settlement';
 
   @override
   String get porterTrips_upiDemo => 'UPI • mohan@raahsetu';
@@ -1107,17 +1105,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get porterTrips_payoutSettingsReadOnly =>
-      'Payout settings are read-only in this demo.';
+      'Payout settings cannot be edited right now.';
 
   @override
-  String get porterTrips_porterWorkspace => 'Porter workspace';
+  String get porterTrips_porterWorkspace => 'Driver workspace';
 
   @override
   String get porterTrips_earningsTitle => 'Earnings';
 
   @override
   String get porterTrips_earningsSubtitle =>
-      'Illustrative payouts, route savings and return-load income.';
+      'Your earnings, route savings, and return-load income.';
 
   @override
   String get porterTrips_thisWeekEarnings => 'This week’s earnings';
@@ -1132,7 +1130,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String porterTrips_grossPayoutSummary(String average) {
-    return 'Illustrative gross payout • $average average per trip';
+    return 'Estimated total • $average average per trip';
   }
 
   @override
@@ -1141,13 +1139,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get porterTrips_demoCurrency => 'Demo currency ₹';
+  String get porterTrips_demoCurrency => 'Currency ₹';
 
   @override
   String get porterTrips_today => 'Today';
 
   @override
-  String get porterTrips_illustrativePayout => 'Illustrative payout';
+  String get porterTrips_illustrativePayout => 'Estimated payout';
 
   @override
   String get porterTrips_totalTrips => 'Total trips';
@@ -1177,8 +1175,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get porterTrips_whereItComesFrom => 'Where it comes from';
 
   @override
-  String get porterTrips_demoSplitSubtitle =>
-      'Transparent demo split, not a real settlement';
+  String get porterTrips_demoSplitSubtitle => 'How your trip earnings add up';
 
   @override
   String get porterTrips_totalLabel => 'total';
@@ -1188,7 +1185,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get porterTrips_efficiencySubtitle =>
-      'Utilisation and empty-kilometre savings, all illustrative';
+      'Truck space used and empty kilometres saved';
 
   @override
   String get porterTrips_vehicleCapacityUtilisation =>
@@ -1204,18 +1201,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get porterTrips_loadedDistanceHelper =>
-      '1,020 of 1,500 demo corridor km carried cargo';
+      '1,020 of 1,500 km carried cargo';
 
   @override
   String get porterTrips_emptyDistance => 'Empty distance';
 
   @override
   String get porterTrips_emptyDistanceHelper =>
-      '480 km ran without cargo before optimisation';
+      '480 km ran empty before return loads';
 
   @override
-  String get porterTrips_withVsWithoutTitle =>
-      'With vs without return-load optimisation';
+  String get porterTrips_withVsWithoutTitle => 'With vs without return loads';
 
   @override
   String get porterTrips_outboundOnly => 'Outbound only';
@@ -1229,7 +1225,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get porterTrips_downloadStatementDemo => 'Download statement (demo)';
+  String get porterTrips_downloadStatementDemo => 'Download statement';
 
   @override
   String get porterTrips_preparing => 'Preparing…';
@@ -1258,7 +1254,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get porterTrips_demoDisclaimer =>
-      'All earnings, distances and utilisation figures are illustrative demo values. No real payment, GPS or settlement is connected.';
+      'Earnings and distances are estimates based on your trips.';
 
   @override
   String get porterTrips_tripPayouts => 'Trip payouts';
@@ -1287,8 +1283,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get porterTrips_cannotReoptimise =>
-      'This trip cannot be re-optimised.';
+  String get porterTrips_cannotReoptimise => 'This trip cannot be re-ordered.';
 
   @override
   String porterTrips_stopsResequenced(String duration) {
@@ -1323,7 +1318,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get porterTrips_tripNotFoundMessage =>
-      'This trip is not in the shared demo state. Return to My Trips to choose another journey.';
+      'This trip could not be found. Return to Trips to choose another.';
 
   @override
   String get porterTrips_copyTripId => 'Copy trip ID';
@@ -1340,7 +1335,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get porterTrips_routeControl => 'Route control';
 
   @override
-  String get porterTrips_simulateDeviation => 'Simulate deviation';
+  String get porterTrips_simulateDeviation => 'Report route change';
 
   @override
   String porterTrips_vehicleCargoSummary(
@@ -1359,13 +1354,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Cargo changed after a cancellation. Re-sequence the remaining stops while keeping completed stops fixed.';
 
   @override
-  String get porterTrips_reoptimiseNow => 'Re-optimise now';
+  String get porterTrips_reoptimiseNow => 'Update stops now';
 
   @override
   String get porterTrips_earningsLabel => 'Earnings';
 
   @override
-  String get porterTrips_illustrative => 'Illustrative';
+  String get porterTrips_illustrative => 'Estimated';
 
   @override
   String get porterTrips_distanceLabel => 'Distance';
@@ -1381,7 +1376,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String porterTrips_weightUtilisationHelper(int percent) {
-    return '$percent% of legal demo capacity';
+    return '$percent% of truck weight limit';
   }
 
   @override
@@ -1401,11 +1396,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get porterTrips_stopSequence => 'Stop sequence';
 
   @override
-  String get porterTrips_stopSequenceSubtitle =>
-      'Pickups before deliveries within the demo time budget';
+  String get porterTrips_stopSequenceSubtitle => 'Pick-ups before drop-offs';
 
   @override
-  String get porterTrips_illustrativeStop => 'Illustrative stop';
+  String get porterTrips_illustrativeStop => 'Planned stop';
 
   @override
   String porterTrips_stopCode(int sequence) {
@@ -1431,7 +1425,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Open dynamic route control';
 
   @override
-  String get porterTrips_deviation => 'Deviation';
+  String get porterTrips_deviation => 'Route change';
 
   @override
   String get porterTrips_selfHealRemainingStops => 'Self-heal remaining stops';
@@ -1474,19 +1468,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get porterTrips_journeyReset =>
-      'Journey form reset to the demo corridor.';
+  String get porterTrips_journeyReset => 'Journey form reset.';
 
   @override
-  String get porterTrips_planDrivesOptimiser =>
-      'This plan drives the optimiser';
+  String get porterTrips_planDrivesOptimiser => 'This plan helps match loads';
 
   @override
   String get porterTrips_planDrivesOptimiserMessage =>
-      'Your corridor, departure window, vehicle capacity and detour limit are used to screen candidate loads. All values stay in the local demo.';
+      'Your route, start time, truck size, and extra distance limit are used to find loads along your way.';
 
   @override
-  String get porterTrips_corridor => 'Corridor';
+  String get porterTrips_corridor => 'Route';
 
   @override
   String get porterTrips_corridorSubtitle =>
@@ -1582,7 +1574,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get porterTrips_detourHelper =>
-      'Candidates that push the journey beyond this detour are rejected by the demo optimiser.';
+      'Loads that add more than this distance are skipped.';
 
   @override
   String get porterTrips_routePreference => 'Route preference';
@@ -1598,7 +1590,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String porterTrips_preferredRouteDemo(String preference) {
-    return '$preference • demo corridor';
+    return '$preference';
   }
 
   @override
@@ -1615,13 +1607,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get porterTrips_journeyTimeBudgetHelper =>
-      'Maximum journey-time budget = 1.5 × direct ETA. The optimiser rejects any route plan that exceeds it.';
+      'Maximum trip time is 1.5x the direct travel time.';
 
   @override
-  String get porterTrips_resetToDemoCorridor => 'Reset to demo corridor';
+  String get porterTrips_resetToDemoCorridor => 'Reset to default';
 
   @override
-  String get porterTrips_saveAndRunOptimiser => 'Save & run optimiser';
+  String get porterTrips_saveAndRunOptimiser => 'Save & find loads';
 
   @override
   String get porterTrips_saving => 'Saving…';
@@ -1637,15 +1629,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get porterTrips_roadBlockageMessage =>
-      'A tree fall and utility works have closed the Doddaballapur cross-road. The demo route is rerouted via Nelamangala.';
+      'A tree fall and road work closed the Doddaballapur cross-road. The route goes via Nelamangala.';
 
   @override
   String get porterTrips_driverFailureMessage =>
-      'The assigned driver reports a vehicle issue near Nelamangala. A handover and a revised corridor is required.';
+      'The driver reported a vehicle issue near Nelamangala. A handover and new route are needed.';
 
   @override
   String get porterTrips_bridgeCollapseMessage =>
-      'A major culvert on the corridor has collapsed. The only detour adds far more time than the journey budget allows.';
+      'A culvert on the route is closed. The only detour adds more time than the trip limit allows.';
 
   @override
   String porterTrips_alternativeRouteConfirmedSnack(String km, int min) {
@@ -1666,7 +1658,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get porterTrips_routeControlTripNotFoundMessage =>
-      'Route control needs an active trip from the shared demo state.';
+      'Route control needs an active trip.';
 
   @override
   String porterTrips_tripSummary(
@@ -1687,11 +1679,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get porterTrips_monitoring => 'Monitoring';
 
   @override
-  String get porterTrips_corridorMonitoringOn => 'Corridor monitoring is on';
+  String get porterTrips_corridorMonitoringOn => 'Route monitoring is on';
 
   @override
   String get porterTrips_corridorMonitoringMessage =>
-      'This demo can inject a blockage, a driver failure or a bridge collapse into the active trip. You will see the impact before confirming a new route.';
+      'Check how a road blockage, vehicle issue, or closed bridge affects your trip.';
 
   @override
   String get porterTrips_simulateAnIncident => 'Simulate an incident';
@@ -1706,8 +1698,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get porterTrips_openDriverDeviationAlert =>
-      'Open driver deviation alert';
+  String get porterTrips_openDriverDeviationAlert => 'Open driver route alert';
 
   @override
   String porterTrips_incidentDetected(String label) {
@@ -1766,7 +1757,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get porterTrips_detourIllustrativeNote =>
-      'The dashed line is the proposed detour. It is illustrative and not a live road closure.';
+      'The dashed line shows the proposed detour.';
 
   @override
   String get porterTrips_alternativeRouteConfirmedTitle =>
@@ -1778,21 +1769,21 @@ class AppLocalizationsEn extends AppLocalizations {
     String distance,
     String duration,
   ) {
-    return '$tripId now uses the revised corridor. Updated distance: $distance km • $duration. The requester dashboard reflects the change.';
+    return '$tripId now uses the new route. Distance: $distance km • $duration.';
   }
 
   @override
   String get porterTrips_resetScenario => 'Reset scenario';
 
   @override
-  String get porterTrips_deviationAlert => 'Deviation alert';
+  String get porterTrips_deviationAlert => 'Route alert';
 
   @override
   String get porterTrips_backToTripDetails => 'Back to trip details';
 
   @override
   String get porterTrips_routeControlDemoNote =>
-      'Route control is a deterministic demo. No GPS, traffic feed or external routing service is contacted.';
+      'Live road traffic monitoring is not connected yet.';
 
   @override
   String porterTrips_cargoCountChip(int count) {
@@ -1824,14 +1815,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get postReqPublishingSubtitle =>
-      'Adding your load to the shared porter feed.';
+      'Sending your load to nearby drivers.';
 
   @override
   String get postReqShipmentPublished => 'Shipment published.';
 
   @override
   String get postReqTermsRequired =>
-      'Please accept the illustrative-pricing notice before publishing.';
+      'Please accept the price notice before sending.';
 
   @override
   String get postReqDiscardTitle => 'Discard this request?';
@@ -1930,7 +1921,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postReqWeightInvalid => 'Weight must be above 0 kg.';
 
   @override
-  String get postReqWeightLimit => 'Demo limit is 15,000 kg.';
+  String get postReqWeightLimit => 'Maximum load weight is 15,000 kg.';
 
   @override
   String get postReqVolumeLabel => 'Volume';
@@ -1949,10 +1940,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get postReqPerishableCardSubtitle =>
-      'Helps the demo prioritise time-sensitive loads.';
+      'Helps drivers prioritise loads that spoil quickly.';
 
   @override
-  String get postReqPerishableCargo => 'Perishable cargo';
+  String get postReqPerishableCargo => 'Spoils quickly';
 
   @override
   String get postReqPerishableCargoSubtitle =>
@@ -1990,7 +1981,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get postReqCargoInfoBanner =>
-      'Weight, volume and handling values are illustrative and are used only for local capacity matching in this demo.';
+      'Weight and size help match your load to the right truck.';
 
   @override
   String get postReqRouteCheckTitle => 'Check the route details';
@@ -1999,8 +1990,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postReqPickupDeliveryTitle => 'Pickup & delivery';
 
   @override
-  String get postReqPickupDeliverySubtitle =>
-      'Select two different demo locations.';
+  String get postReqPickupDeliverySubtitle => 'Choose two different places.';
 
   @override
   String get postReqPickupLocationLabel => 'Pickup location';
@@ -2016,19 +2006,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String postReqDistanceChip(int distance) {
-    return '$distance km illustrative road distance';
+    return '$distance km road distance';
   }
 
   @override
-  String get postReqMapEmpty =>
-      'Choose both locations to preview the demo route.';
+  String get postReqMapEmpty => 'Choose both places to see the route.';
 
   @override
   String get postReqScheduleTitle => 'When should it move?';
 
   @override
   String get postReqScheduleSubtitle =>
-      'All schedules are illustrative and editable later.';
+      'You can change the date and time later.';
 
   @override
   String get postReqPickupDateLabel => 'Pickup date';
@@ -2060,7 +2049,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get postReqFlexiblePickupSubtitle =>
-      'Allow the porter to arrive within the window.';
+      'Allow the driver to arrive within this time window.';
 
   @override
   String get postReqMaxWaiting => 'Maximum waiting time';
@@ -2072,7 +2061,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get postReqRouteInfoBanner =>
-      'Road distances are estimated from a small demo matrix. No live GPS, traffic service or geocoding is used.';
+      'Road distances are estimated between towns.';
 
   @override
   String get postReqVehicleCardTitle => 'Vehicle & instructions';
@@ -2106,8 +2095,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postReqVehicleTractor => 'Tractor + trailer';
 
   @override
-  String get postReqInstructionsLabel =>
-      'Instructions for the porter (optional)';
+  String get postReqInstructionsLabel => 'Notes for the driver (optional)';
 
   @override
   String get postReqInstructionsHint =>
@@ -2117,25 +2105,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postReqBudgetLabel => 'Target budget (optional)';
 
   @override
-  String get postReqBudgetHelper =>
-      'The demo estimate is not limited by this value.';
+  String get postReqBudgetHelper => 'Used as a guide for your price.';
 
   @override
   String get postReqBudgetInvalid => 'Enter a budget of at least ₹500.';
 
   @override
-  String get postReqPoolingCardTitle => 'Pooling & shared routes';
+  String get postReqPoolingCardTitle => 'Share the truck and save money';
 
   @override
   String get postReqPoolingCardSubtitle =>
       'Share space and pass the savings back to you.';
 
   @override
-  String get postReqAllowPooled => 'Allow pooled loads';
+  String get postReqAllowPooled => 'Share truck space';
 
   @override
   String get postReqAllowPooledSubtitle =>
-      'Nearby part-loads can join your corridor and reduce your price.';
+      'Other loads going the same way can share the truck to lower your price.';
 
   @override
   String get postReqExpectedDiscount => 'Expected shared discount';
@@ -2149,16 +2136,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String postReqSavingsSummary(String dedicated, String pooled, String saved) {
-    return 'Dedicated trip $dedicated → pooled $pooled. You save $saved in this illustration.';
+    return 'Full truck $dedicated → shared $pooled. You save $saved.';
   }
 
   @override
   String get postReqNoPoolInfoBanner =>
-      'This request will be priced as a dedicated trip. You can enable pooling later by editing the request before pickup.';
+      'This load uses a dedicated truck. You can allow sharing later before pick-up.';
 
   @override
   String get postReqPoolInfoBanner =>
-      'Pooling, discounts and additional-stop logic are simulated with local rules. They do not represent a live matching engine.';
+      'Sharing a truck with other loads on the same route lowers your cost.';
 
   @override
   String get postReqCargoSummary => 'Cargo summary';
@@ -2195,7 +2182,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postReqUrgencyDetailLabel => 'Urgency';
 
   @override
-  String get postReqPerishableDetailLabel => 'Perishable';
+  String get postReqPerishableDetailLabel => 'Spoils quickly';
 
   @override
   String postReqPerishableValue(String shelfLife, String maxTransit) {
@@ -2216,7 +2203,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String postReqDistanceValue(int distance) {
-    return '$distance km (illustrative)';
+    return '$distance km';
   }
 
   @override
@@ -2242,7 +2229,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postReqVehicleDetailLabel => 'Vehicle';
 
   @override
-  String get postReqPoolingDetailLabel => 'Pooling';
+  String get postReqPoolingDetailLabel => 'Share truck';
 
   @override
   String postReqPoolingEnabledValue(int discount) {
@@ -2271,15 +2258,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postReqInstructionsDetailLabel => 'Instructions';
 
   @override
-  String get postReqPriceEstimateTitle => 'Illustrative price estimate';
+  String get postReqPriceEstimateTitle => 'Estimated price';
 
   @override
   String get postReqPriceEstimateShared =>
-      'Shared-route estimate before final porter match.';
+      'Shared truck estimate before a driver accepts.';
 
   @override
   String get postReqPriceEstimateDedicated =>
-      'Dedicated-trip estimate before final porter match.';
+      'Dedicated truck estimate before a driver accepts.';
 
   @override
   String get postReqBaseHandling => 'Base handling';
@@ -2309,7 +2296,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get postReqTerms =>
-      'I understand that RaahSetu is a demonstration app. Prices, routes, transporter availability and tracking are illustrative and no real booking is created.';
+      'I understand this is an estimated price and final confirmation happens when a driver accepts.';
 
   @override
   String get postReqPublishRequest => 'Publish request';
@@ -2346,7 +2333,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reqHome_availableShipmentsSubtitle =>
-      'Shipments posted by you or available in your corridor.';
+      'Loads posted by you or going your way.';
 
   @override
   String get reqHome_backToRequest => 'Back to request';
@@ -2373,7 +2360,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reqHome_cargoDetailsSubtitle =>
-      'Changes recalculate the illustrative price.';
+      'Changes update the estimated price.';
 
   @override
   String get reqHome_clearFilters => 'Clear filters';
@@ -2430,7 +2417,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String destination,
     String total,
   ) {
-    return '$id • $goodsType • $pickup → $destination • $total (illustrative)';
+    return '$id • $goodsType • $pickup → $destination • $total';
   }
 
   @override
@@ -2455,7 +2442,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reqHome_faqTollsAnswer =>
-      'No. Tolls, taxes, loading labour, waiting charges and return-trip costs are outside this illustrative formula.';
+      'No. Tolls, taxes, loading help, and waiting charges are separate.';
 
   @override
   String get reqHome_faqTollsQuestion =>
@@ -2503,11 +2490,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reqHome_heroTitle => 'What do you need to move today?';
 
   @override
-  String get reqHome_illustrative => 'illustrative';
+  String get reqHome_illustrative => 'estimated';
 
   @override
   String get reqHome_illustrativeFormulaMessage =>
-      'This is an illustrative formula, not a real freight quote. No tolls, taxes, waiting charges or live market rates are included.';
+      'This is an estimated price. Tolls, taxes, and waiting charges are not included.';
 
   @override
   String get reqHome_knowEveryRupee => 'Know every rupee';
@@ -2553,13 +2540,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reqHome_notSet => 'Not set';
 
   @override
-  String get reqHome_notesHint => 'Anything the porter should know';
+  String get reqHome_notesHint => 'Anything the driver should know';
 
   @override
   String get reqHome_notifications => 'Notifications';
 
   @override
-  String get reqHome_perishable => 'Perishable';
+  String get reqHome_perishable => 'Spoils quickly';
 
   @override
   String get reqHome_personalInformation => 'Personal Information';
@@ -2624,10 +2611,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reqHome_requestNotFound => 'Request not found';
 
   @override
-  String get reqHome_requester => 'Requester';
+  String get reqHome_requester => 'Sender';
 
   @override
-  String get reqHome_requesterWorkspace => 'Requester workspace';
+  String get reqHome_requesterWorkspace => 'Sender workspace';
 
   @override
   String get reqHome_requestsLoadedFromApi =>
@@ -2742,7 +2729,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sharedUi_businessProfile => 'Business profile';
 
   @override
-  String get sharedUi_porterProfile => 'Porter profile';
+  String get sharedUi_porterProfile => 'Driver profile';
 
   @override
   String get sharedUi_save => 'Save';
@@ -2761,11 +2748,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sharedUi_requesterProfileChangesNote =>
-      'Changes update your name on every open request and on the porter load board.';
+      'Changes update your name on your open requests.';
 
   @override
   String get sharedUi_porterProfileChangesNote =>
-      'Changes update your vehicle details on active trips and the requester transporter list.';
+      'Changes update your vehicle details on active trips.';
 
   @override
   String get sharedUi_contactDetails => 'Contact details';
@@ -2881,7 +2868,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sharedUi_porterProfileFooterNote =>
-      'Vehicle capacity changes are reflected in future optimiser runs. Existing trips keep their recorded capacity.';
+      'Vehicle size changes apply to future trips.';
 
   @override
   String get sharedUi_saving => 'Saving…';
@@ -2899,10 +2886,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sharedUi_notificationsUnread => 'Unread';
 
   @override
-  String get sharedUi_porterNotifications => 'Porter notifications';
+  String get sharedUi_porterNotifications => 'Driver alerts';
 
   @override
-  String get sharedUi_requesterNotifications => 'Requester notifications';
+  String get sharedUi_requesterNotifications => 'Sender alerts';
 
   @override
   String get sharedUi_markAllRead => 'Mark all read';
@@ -2912,20 +2899,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sharedUi_porterAlertsMarkedAsRead =>
-      'All porter alerts marked as read.';
+      'All driver alerts marked as read.';
 
   @override
   String get sharedUi_requesterAlertsMarkedAsRead =>
-      'All requester alerts marked as read.';
+      'All sender alerts marked as read.';
 
   @override
   String get sharedUi_notificationsRefreshed => 'Notifications refreshed.';
 
   @override
-  String get sharedUi_porterWorkspace => 'Porter workspace';
+  String get sharedUi_porterWorkspace => 'Driver workspace';
 
   @override
-  String get sharedUi_requesterWorkspace => 'Requester workspace';
+  String get sharedUi_requesterWorkspace => 'Sender workspace';
 
   @override
   String get sharedUi_notifications => 'Notifications';
@@ -2938,8 +2925,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count unread updates across your demo activity.',
-      one: '$count unread update across your demo activity.',
+      other: '$count unread updates.',
+      one: '$count unread update.',
     );
     return '$_temp0';
   }
@@ -2958,10 +2945,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sharedUi_porter => 'Porter';
+  String get sharedUi_porter => 'Driver';
 
   @override
-  String get sharedUi_requester => 'Requester';
+  String get sharedUi_requester => 'Sender';
 
   @override
   String get sharedUi_noNewNotifications => 'No new notifications';
@@ -2971,7 +2958,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sharedUi_noNotificationsMessage =>
-      'Matching, pooling, route and payment updates will appear here as you use the demo.';
+      'Driver matches, route updates, and payment alerts will appear here.';
 
   @override
   String get sharedUi_filterReadMessage =>
@@ -2982,7 +2969,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sharedUi_demoNotificationsNote =>
-      'Notifications are generated locally by the demo repository. No push service is connected.';
+      'Alerts update as your loads and trips move.';
 
   @override
   String get sharedUi_tapToOpen => 'Tap to open';
@@ -2994,7 +2981,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sharedUi_shared => 'Shared';
 
   @override
-  String get sharedUi_perishable => 'Perishable';
+  String get sharedUi_perishable => 'Spoils quickly';
 
   @override
   String sharedUi_sharedEstimateSave(String amount) {
@@ -3002,7 +2989,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sharedUi_illustrativeEstimate => 'Illustrative estimate';
+  String get sharedUi_illustrativeEstimate => 'Estimated price';
 
   @override
   String sharedUi_cargoCount(int count) {
@@ -3015,15 +3002,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sharedUi_completedEarningsIllustrative =>
-      'Completed earnings • illustrative';
+  String get sharedUi_completedEarningsIllustrative => 'Completed earnings';
 
   @override
-  String get sharedUi_expectedEarningsIllustrative =>
-      'Expected earnings • illustrative';
+  String get sharedUi_expectedEarningsIllustrative => 'Expected earnings';
 
   @override
-  String get sharedUi_reoptimisationAvailable => 'Re-optimisation available';
+  String get sharedUi_reoptimisationAvailable => 'Route update available';
 
   @override
   String get sharedUi_cargoChangedMessage =>
@@ -3070,7 +3055,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sharedUi_illustrativeMap => 'Illustrative map';
+  String get sharedUi_illustrativeMap => 'Route map';
 
   @override
   String get sharedUi_start => 'Start';
