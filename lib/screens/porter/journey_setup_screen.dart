@@ -7,6 +7,7 @@ import '../../core/constants/app_spacing.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/locations.dart';
 import '../../core/utils/mock_geo.dart';
+import '../../core/api/error_mapper.dart';
 import '../../l10n/l10n.dart';
 import '../../models/app_location.dart';
 import '../../models/journey_plan.dart';
@@ -212,7 +213,7 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
     } catch (error) {
       if (mounted) {
         setState(() => _saving = false);
-        showAppSnackBar(context, l10n.js_couldNotSaveVehicle('$error'));
+        showAppSnackBar(context, friendlyErrorMessage(l10n, error));
       }
       return;
     }

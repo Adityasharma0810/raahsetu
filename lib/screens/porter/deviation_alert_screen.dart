@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/api/error_mapper.dart';
 import '../../l10n/l10n.dart';
 import '../../models/trip_model.dart';
 import '../../providers/freight_provider.dart';
@@ -54,7 +55,7 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
     } catch (error) {
       if (mounted) {
         setState(() => _resolving = false);
-        showAppSnackBar(context, l10n.dev_updateRouteFailed('$error'));
+        showAppSnackBar(context, friendlyErrorMessage(l10n, error));
       }
       return;
     }

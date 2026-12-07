@@ -21,7 +21,9 @@ class LanguagePickerScreen extends ConsumerWidget {
     await ref.read(localeProvider.notifier).setLanguage(code);
     if (!context.mounted) return;
     final SharedPreferences? prefs = ref.read(sharedPreferencesProvider);
-    final bool introSeen = prefs?.getBool(introSeenPreferenceKey) ?? true;
+    final bool introSeen = prefs == null
+        ? true
+        : (prefs.getBool(introSeenPreferenceKey) ?? false);
     context.go(introSeen ? AppRoutes.welcome : AppRoutes.intro);
   }
 

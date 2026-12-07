@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
+import '../../core/api/error_mapper.dart';
 import '../../l10n/l10n.dart';
 import '../../models/freight_state.dart';
 import '../../providers/freight_provider.dart';
@@ -42,7 +43,7 @@ class _PorterFindLoadsScreenState extends ConsumerState<PorterFindLoadsScreen> {
     } catch (error) {
       if (!mounted) return;
       setState(() => _acceptingId = null);
-      showAppSnackBar(context, l10n.porterHome_acceptShipmentFailed('$error'),
+      showAppSnackBar(context, friendlyErrorMessage(l10n, error),
           icon: Icons.error_outline_rounded, iconColor: AppColors.error);
     }
   }
@@ -93,7 +94,7 @@ class _PorterFindLoadsScreenState extends ConsumerState<PorterFindLoadsScreen> {
               }
             } catch (error) {
               if (context.mounted) {
-                showAppSnackBar(context, l10n.porterHome_refreshFailed('$error'));
+                showAppSnackBar(context, friendlyErrorMessage(l10n, error));
               }
             }
           },
@@ -104,9 +105,11 @@ class _PorterFindLoadsScreenState extends ConsumerState<PorterFindLoadsScreen> {
               if (loadError != null) ...<Widget>[
                 InfoBanner(
                   title: l10n.porterHome_liveDataUnavailable,
-                  message: '$loadError',
+                  message: friendlyErrorMessage(l10n, loadError),
                   tone: BannerTone.error,
                   icon: Icons.cloud_off_outlined,
+                  actionLabel: l10n.retry,
+                  onAction: () => ref.read(freightProvider.notifier).refresh(),
                 ),
                 const SizedBox(height: 12),
               ],
@@ -165,7 +168,7 @@ class _PorterFindLoadsScreenState extends ConsumerState<PorterFindLoadsScreen> {
                             if (context.mounted) {
                               showAppSnackBar(
                                 context,
-                                l10n.porterHome_refreshFailed('$error'),
+                                friendlyErrorMessage(l10n, error),
                               );
                             }
                           }

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/phone_actions.dart';
+import '../../core/api/error_mapper.dart';
 import '../../l10n/l10n.dart';
 import '../../models/app_location.dart';
 import '../../models/trip_model.dart';
@@ -42,7 +43,7 @@ class PorterTripDetailScreen extends ConsumerWidget {
       if (context.mounted) {
         showAppSnackBar(
           context,
-          l10n.tripDetail_selfHealUnavailable('$error'),
+          friendlyErrorMessage(l10n, error),
           icon: Icons.error_outline_rounded,
           iconColor: AppColors.error,
         );
@@ -88,7 +89,7 @@ class PorterTripDetailScreen extends ConsumerWidget {
       context.pop();
     } catch (error) {
       if (context.mounted) {
-        showAppSnackBar(context, l10n.tripDetail_cancelFailed('$error'));
+        showAppSnackBar(context, friendlyErrorMessage(l10n, error));
       }
     }
   }

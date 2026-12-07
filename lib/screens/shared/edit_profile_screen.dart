@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/api/error_mapper.dart';
 import '../../l10n/l10n.dart';
 import '../../models/app_location.dart';
 import '../../models/user_model.dart';
@@ -121,7 +122,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     } catch (error) {
       if (mounted) {
         setState(() => _saving = false);
-        showAppSnackBar(context, l10n.sharedUi_couldNotSaveProfile('$error'));
+        showAppSnackBar(context, friendlyErrorMessage(l10n, error));
       }
     }
   }

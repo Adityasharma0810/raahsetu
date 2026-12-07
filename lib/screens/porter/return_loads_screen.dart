@@ -6,6 +6,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/mock_geo.dart';
 import '../../core/utils/locations.dart';
+import '../../core/api/error_mapper.dart';
 import '../../l10n/l10n.dart';
 import '../../models/app_location.dart';
 import '../../models/freight_state.dart';
@@ -126,7 +127,7 @@ class ReturnLoadsScreen extends ConsumerWidget {
       if (context.mounted) {
         showAppSnackBar(
           context,
-          'Return-load acceptance failed: $error',
+          friendlyErrorMessage(context.l10n, error),
           icon: Icons.info_outline_rounded,
         );
       }

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/phone_actions.dart';
+import '../../core/api/error_mapper.dart';
 import '../../l10n/l10n.dart';
 import '../../models/app_location.dart';
 import '../../models/freight_request_model.dart';
@@ -464,7 +465,7 @@ class RequestDetailScreen extends ConsumerWidget {
       );
     } catch (error) {
       if (context.mounted) {
-        showAppSnackBar(context, l10n.reqDetail_cancelFailed('$error'));
+        showAppSnackBar(context, friendlyErrorMessage(l10n, error));
       }
     }
   }

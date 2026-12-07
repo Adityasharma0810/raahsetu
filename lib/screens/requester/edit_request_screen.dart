@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/api/error_mapper.dart';
 import '../../l10n/l10n.dart';
 import '../../models/freight_request_model.dart';
 import '../../models/freight_state.dart';
@@ -67,7 +68,7 @@ class _EditRequestScreenState extends ConsumerState<EditRequestScreen> {
         setState(() => _saving = false);
         showAppSnackBar(
           context,
-          context.l10n.reqHome_couldNotUpdateShipment('$error'),
+          friendlyErrorMessage(context.l10n, error),
         );
       }
     }

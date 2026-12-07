@@ -6,6 +6,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/mock_geo.dart';
 import '../../core/utils/locations.dart';
+import '../../core/api/error_mapper.dart';
 import '../../l10n/l10n.dart';
 import '../../models/app_location.dart';
 import '../../models/trip_model.dart';
@@ -68,7 +69,7 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
     } catch (error) {
       if (mounted) {
         setState(() => _applying = false);
-        showAppSnackBar(context, l10n.dev_updateRouteFailed('$error'));
+        showAppSnackBar(context, friendlyErrorMessage(l10n, error));
       }
       return;
     }

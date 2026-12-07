@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/api/error_mapper.dart';
 import '../../l10n/l10n.dart';
 import '../../models/app_location.dart';
 import '../../models/freight_state.dart';
@@ -328,7 +329,7 @@ class _MatchingPortersScreenState
       setState(() => _assigning = false);
       showAppSnackBar(
         context,
-        l10n.reqDetail_assignFailed(porter.name, '$error'),
+        friendlyErrorMessage(l10n, error),
         icon: Icons.error_outline_rounded,
       );
       return;

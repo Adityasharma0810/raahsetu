@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/api/error_mapper.dart';
 import '../../l10n/l10n.dart';
 import '../../models/freight_state.dart';
 import '../../models/user_model.dart';
@@ -38,7 +39,7 @@ class RequesterHomeScreen extends ConsumerWidget {
               if (context.mounted) {
                 showAppSnackBar(
                   context,
-                  l10n.reqHome_refreshFailed('$error'),
+                  friendlyErrorMessage(l10n, error),
                 );
               }
             }
@@ -50,9 +51,11 @@ class RequesterHomeScreen extends ConsumerWidget {
               if (freight.hasError) ...<Widget>[
                 InfoBanner(
                   title: l10n.reqHome_liveDataUnavailable,
-                  message: '${freight.error}',
+                  message: friendlyErrorMessage(l10n, freight.error!),
                   tone: BannerTone.error,
                   icon: Icons.cloud_off_outlined,
+                  actionLabel: l10n.retry,
+                  onAction: () => ref.read(freightProvider.notifier).refresh(),
                 ),
                 const SizedBox(height: 12),
               ],
