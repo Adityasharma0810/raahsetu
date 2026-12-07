@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../l10n/l10n.dart';
 import '../../models/freight_state.dart';
 import '../../models/freight_request_model.dart';
 import '../../models/porter_model.dart';
@@ -42,6 +43,7 @@ class _ExploreLoadsScreenState extends ConsumerState<ExploreLoadsScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final String query = _search.text.trim().toLowerCase();
     final List<ShipmentModel> pools = ref
         .watch(poolingRequestsProvider)
@@ -79,15 +81,15 @@ class _ExploreLoadsScreenState extends ConsumerState<ExploreLoadsScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  const PageIntro(
-                    eyebrow: 'Marketplace',
-                    title: 'Explore Loads',
-                    subtitle: 'Join a shared corridor or compare verified transporters near your route.',
+                  PageIntro(
+                    eyebrow: l10n.reqDetail_marketplace,
+                    title: l10n.reqDetail_exploreLoads,
+                    subtitle: l10n.reqDetail_exploreSubtitle,
                   ),
                   const SizedBox(height: 14),
                   AppSearchField(
                     controller: _search,
-                    hint: 'Search cargo, route, porter or vehicle',
+                    hint: l10n.reqDetail_searchHint,
                     onChanged: (_) => setState(() {}),
                   ),
                 ],
@@ -103,7 +105,7 @@ class _ExploreLoadsScreenState extends ConsumerState<ExploreLoadsScreen>
                     children: <Widget>[
                       const Icon(Icons.groups_outlined, size: 16),
                       const SizedBox(width: 6),
-                      Text('Pooled loads (${pools.length})'),
+                      Text(l10n.reqDetail_pooledLoadsCount('${pools.length}')),
                     ],
                   ),
                 ),
@@ -113,7 +115,9 @@ class _ExploreLoadsScreenState extends ConsumerState<ExploreLoadsScreen>
                     children: <Widget>[
                       const Icon(Icons.local_shipping_outlined, size: 16),
                       const SizedBox(width: 6),
-                      Text('Transporters (${porters.length})'),
+                      Text(
+                        l10n.reqDetail_transportersCount('${porters.length}'),
+                      ),
                     ],
                   ),
                 ),
@@ -151,23 +155,27 @@ class _ExploreLoadsScreenState extends ConsumerState<ExploreLoadsScreen>
   }
 
   Future<void> _joinPool(ShipmentModel pool) async {
+    final l10n = context.l10n;
     final bool confirmed = await showConfirmDialog(
       context,
-      title: 'Join this pool?',
-      message:
-          'Your part-load will share the ${pool.pickupLocation} to ${pool.destination} corridor.',
-      confirmLabel: 'Join pool',
+      title: l10n.reqDetail_joinPoolQuestion,
+      message: l10n.reqDetail_joinPoolMessage(
+        pool.pickupLocation,
+        pool.destination,
+      ),
+      confirmLabel: l10n.reqDetail_joinPool,
       icon: Icons.groups_outlined,
     );
     if (!confirmed || !mounted) return;
     showAppSnackBar(
       context,
-      'Pooling is not yet supported in the live backend.',
+      l10n.reqDetail_poolingUnsupported,
       icon: Icons.info_outline_rounded,
     );
   }
 
   Future<void> _assignPorter(PorterModel porter) async {
+    final l10n = context.l10n;
     final List<ShipmentModel> open = ref
         .read(requesterRequestsProvider)
         .where(
@@ -179,7 +187,7 @@ class _ExploreLoadsScreenState extends ConsumerState<ExploreLoadsScreen>
     if (open.isEmpty) {
       showAppSnackBar(
         context,
-        'Post an open request before assigning a transporter.',
+        l10n.reqDetail_postRequestFirst,
         icon: Icons.info_outline_rounded,
       );
       return;
@@ -199,12 +207,12 @@ class _ExploreLoadsScreenState extends ConsumerState<ExploreLoadsScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  'Assign ${porter.name}',
+                  l10n.reqDetail_assignPorterTitle(porter.name),
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Choose which open request should use this transporter.',
+                  l10n.reqDetail_chooseOpenRequest,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 12),
@@ -232,7 +240,11 @@ class _ExploreLoadsScreenState extends ConsumerState<ExploreLoadsScreen>
                                 style: Theme.of(context).textTheme.titleSmall,
                               ),
                               Text(
-                                '${s.pickupLocation} → ${s.destination} • ${s.quantityKg.round()} kg',
+                                l10n.reqDetail_routeWeightSummary(
+                                  s.pickupLocation,
+                                  s.destination,
+                                  '${s.quantityKg.round()}',
+                                ),
                                 style: Theme.of(context).textTheme.bodySmall
                                     ?.copyWith(fontSize: 10.5),
                               ),
@@ -257,10 +269,13 @@ class _ExploreLoadsScreenState extends ConsumerState<ExploreLoadsScreen>
     if (target == null || !mounted) return;
     final bool confirmed = await showConfirmDialog(
       context,
-      title: 'Assign ${porter.name}?',
-      message:
-          '${porter.vehicle.type.label} • ${porter.vehicle.registrationNumber} will be assigned to ${target.id}.',
-      confirmLabel: 'Assign transporter',
+      title: l10n.reqDetail_assignPorterQuestion(porter.name),
+      message: l10n.reqDetail_assignPorterConfirmMessage(
+        porter.vehicle.type.label,
+        porter.vehicle.registrationNumber,
+        target.id,
+      ),
+      confirmLabel: l10n.reqDetail_assignTransporter,
       icon: Icons.handshake_outlined,
     );
     if (!confirmed || !mounted) return;
@@ -272,17 +287,21 @@ class _ExploreLoadsScreenState extends ConsumerState<ExploreLoadsScreen>
       if (!mounted) return;
       showAppSnackBar(
         context,
-        'Could not assign ${porter.name}: $error',
+        l10n.reqDetail_assignFailed(porter.name, '$error'),
         icon: Icons.error_outline_rounded,
       );
       return;
     }
     if (!mounted) return;
-    showAppSnackBar(context, '${porter.name} assigned to ${target.id}.');
+    showAppSnackBar(
+      context,
+      l10n.reqDetail_porterAssigned(porter.name, target.id),
+    );
     context.push('/requester/request/${target.id}');
   }
 
   Future<void> _showPorterSheet(PorterModel porter) async {
+    final l10n = context.l10n;
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -317,7 +336,9 @@ class _ExploreLoadsScreenState extends ConsumerState<ExploreLoadsScreen>
                     ),
                   ),
                   SoftChip(
-                    label: porter.isAvailable ? 'Available' : 'On trip',
+                    label: porter.isAvailable
+                        ? l10n.reqDetail_available
+                        : l10n.reqDetail_onTrip,
                     dense: true,
                     foreground: porter.isAvailable
                         ? AppColors.success
@@ -333,7 +354,7 @@ class _ExploreLoadsScreenState extends ConsumerState<ExploreLoadsScreen>
                 children: <Widget>[
                   Expanded(
                     child: StatTile(
-                      label: 'Rating',
+                      label: l10n.reqDetail_rating,
                       value: porter.rating.toStringAsFixed(1),
                       icon: Icons.star_outline_rounded,
                       accent: AppColors.warning,
@@ -343,7 +364,7 @@ class _ExploreLoadsScreenState extends ConsumerState<ExploreLoadsScreen>
                   const SizedBox(width: 8),
                   Expanded(
                     child: StatTile(
-                      label: 'Trips done',
+                      label: l10n.reqDetail_tripsDone,
                       value: '${porter.completedTrips}',
                       icon: Icons.check_circle_outline_rounded,
                       accent: AppColors.success,
@@ -353,8 +374,8 @@ class _ExploreLoadsScreenState extends ConsumerState<ExploreLoadsScreen>
                   const SizedBox(width: 8),
                   Expanded(
                     child: StatTile(
-                      label: 'Experience',
-                      value: '${porter.experienceYears} yrs',
+                      label: l10n.reqDetail_experience,
+                      value: l10n.reqDetail_years('${porter.experienceYears}'),
                       icon: Icons.workspace_premium_outlined,
                       accent: AppColors.secondary,
                       background: AppColors.softBlue,
@@ -368,28 +389,30 @@ class _ExploreLoadsScreenState extends ConsumerState<ExploreLoadsScreen>
                 child: Column(
                   children: <Widget>[
                     DetailRow(
-                      label: 'Current location',
+                      label: l10n.reqDetail_currentLocation,
                       value: porter.currentLocation.shortLabel,
                       icon: Icons.location_on_outlined,
                     ),
                     DetailRow(
-                      label: 'Free capacity',
-                      value:
-                          '${porter.availableSpaceKg.round()} kg • ${porter.vehicle.capacityM3} m³',
+                      label: l10n.reqDetail_freeCapacity,
+                      value: l10n.reqDetail_capacitySummary(
+                        '${porter.availableSpaceKg.round()}',
+                        '${porter.vehicle.capacityM3}',
+                      ),
                       icon: Icons.inventory_2_outlined,
                     ),
                     DetailRow(
-                      label: 'Body type',
+                      label: l10n.reqDetail_bodyType,
                       value: porter.vehicle.bodyType,
                       icon: Icons.local_shipping_outlined,
                     ),
                     DetailRow(
-                      label: 'Usual corridors',
+                      label: l10n.reqDetail_usualCorridors,
                       value: porter.corridors.first,
                       icon: Icons.route_outlined,
                     ),
                     DetailRow(
-                      label: 'Cargo accepted',
+                      label: l10n.reqDetail_cargoAccepted,
                       value: porter.acceptedCargo
                           .take(2)
                           .map((CargoCategory category) => category.label)
@@ -400,8 +423,8 @@ class _ExploreLoadsScreenState extends ConsumerState<ExploreLoadsScreen>
                 ),
               ),
               const SizedBox(height: 12),
-              const InfoBanner(
-                message: 'Transporter profiles are loaded from the backend API. No real driver is contacted.',
+              InfoBanner(
+                message: l10n.reqDetail_porterProfilesApi,
                 tone: BannerTone.neutral,
                 icon: Icons.cloud_outlined,
               ),
@@ -411,7 +434,7 @@ class _ExploreLoadsScreenState extends ConsumerState<ExploreLoadsScreen>
                   Expanded(
                     child: OutlinedButton(
                       onPressed: () => Navigator.of(sheetContext).pop(),
-                      child: const Text('Close'),
+                      child: Text(l10n.close),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -421,7 +444,7 @@ class _ExploreLoadsScreenState extends ConsumerState<ExploreLoadsScreen>
                         Navigator.of(sheetContext).pop();
                         _assignPorter(porter);
                       },
-                      child: const Text('Assign to a load'),
+                      child: Text(l10n.reqDetail_assignToLoad),
                     ),
                   ),
                 ],
@@ -449,12 +472,13 @@ class _PooledLoadsTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
       children: <Widget>[
-        const InfoBanner(
-          title: 'Share the truck, split the cost',
-          message: 'Pooled loads travel on a corridor already booked by another business. Your part-load is priced on weight and detour contribution.',
+        InfoBanner(
+          title: l10n.reqDetail_shareTruckTitle,
+          message: l10n.reqDetail_shareTruckMessage,
           tone: BannerTone.info,
           icon: Icons.groups_outlined,
         ),
@@ -462,11 +486,11 @@ class _PooledLoadsTab extends StatelessWidget {
         if (pools.isEmpty)
           EmptyState(
             icon: Icons.groups_outlined,
-            title: 'No shared loads right now',
+            title: l10n.reqDetail_noSharedLoadsTitle,
             message: query.isEmpty
-                ? 'New pooled corridors will appear here when other businesses publish loads.'
-                : 'No pooled load matches "$query".',
-            actionLabel: query.isEmpty ? null : 'Clear search',
+                ? l10n.reqDetail_noSharedLoadsMessage
+                : l10n.reqDetail_noPooledMatch(query),
+            actionLabel: query.isEmpty ? null : l10n.clearSearch,
             onAction: query.isEmpty ? null : onClear,
           )
         else
@@ -555,7 +579,7 @@ class _PooledLoadsTab extends StatelessWidget {
                       children: <Widget>[
                         Expanded(
                           child: Text(
-                            'Available to join',
+                            l10n.reqDetail_availableToJoin,
                             style: Theme.of(context).textTheme.labelSmall
                                 ?.copyWith(
                                   color: AppColors.secondary,
@@ -572,7 +596,7 @@ class _PooledLoadsTab extends StatelessWidget {
                             textStyle: Theme.of(context).textTheme.labelLarge
                                 ?.copyWith(color: Colors.white, fontSize: 11.5),
                           ),
-                          child: const Text('Join pool'),
+                          child: Text(l10n.reqDetail_joinPool),
                         ),
                       ],
                     ),
@@ -603,6 +627,7 @@ class _PortersTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
       children: <Widget>[
@@ -612,17 +637,17 @@ class _PortersTab extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             children: <Widget>[
               _FilterPill(
-                label: 'All transporters',
+                label: l10n.reqDetail_allTransporters,
                 selected: filter == 0,
                 onTap: () => onFilterChanged(0),
               ),
               _FilterPill(
-                label: '1,000 kg+ free',
+                label: l10n.reqDetail_thousandKgFree,
                 selected: filter == 1,
                 onTap: () => onFilterChanged(1),
               ),
               _FilterPill(
-                label: 'Within 30 min',
+                label: l10n.reqDetail_within30Min,
                 selected: filter == 2,
                 onTap: () => onFilterChanged(2),
               ),
@@ -631,10 +656,10 @@ class _PortersTab extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         if (porters.isEmpty)
-          const EmptyState(
+          EmptyState(
             icon: Icons.search_off_rounded,
-            title: 'No transporters match',
-            message: 'Try clearing the search or choosing a different capacity filter.',
+            title: l10n.reqDetail_noTransportersMatchTitle,
+            message: l10n.reqDetail_noTransportersMatchMessage,
           )
         else
           ...porters.map(
@@ -644,8 +669,8 @@ class _PortersTab extends StatelessWidget {
                 porter: porter,
                 onTap: () => onPorterTap(porter),
                 fitNote: porter.availableSpaceKg >= 1000
-                    ? 'Fits 1 t+'
-                    : 'Part-load only',
+                    ? l10n.reqDetail_fitsTonPlus
+                    : l10n.reqDetail_partLoadOnly,
                 action: Row(
                   children: <Widget>[
                     Expanded(
@@ -656,7 +681,7 @@ class _PortersTab extends StatelessWidget {
                           textStyle: Theme.of(context).textTheme.labelLarge
                               ?.copyWith(fontSize: 11.5),
                         ),
-                        child: const Text('View profile'),
+                        child: Text(l10n.reqDetail_viewProfile),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -668,7 +693,7 @@ class _PortersTab extends StatelessWidget {
                           textStyle: Theme.of(context).textTheme.labelLarge
                               ?.copyWith(color: Colors.white, fontSize: 11.5),
                         ),
-                        child: const Text('Assign'),
+                        child: Text(l10n.reqDetail_assign),
                       ),
                     ),
                   ],
@@ -677,8 +702,8 @@ class _PortersTab extends StatelessWidget {
             ),
           ),
         const SizedBox(height: 4),
-        const InfoBanner(
-          message: 'Transporter profiles are loaded from the backend API.',
+        InfoBanner(
+          message: l10n.reqDetail_porterProfilesApiShort,
           tone: BannerTone.neutral,
           icon: Icons.cloud_outlined,
         ),

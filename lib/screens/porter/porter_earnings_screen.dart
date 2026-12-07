@@ -5,20 +5,14 @@ import 'package:go_router/go_router.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/utils/formatters.dart';
+import '../../l10n/l10n.dart';
 import '../../models/trip_model.dart';
 import '../../providers/porter_provider.dart';
 import '../../widgets/charts.dart';
 import '../../widgets/common.dart';
 import '../../widgets/pickers.dart';
 
-enum _EarningsPeriod {
-  week('This week'),
-  month('This month');
-
-  const _EarningsPeriod(this.label);
-
-  final String label;
-}
+enum _EarningsPeriod { week, month }
 
 class PorterEarningsScreen extends ConsumerStatefulWidget {
   const PorterEarningsScreen({super.key});
@@ -67,18 +61,20 @@ class _PorterEarningsScreenState extends ConsumerState<PorterEarningsScreen> {
   ];
 
   Future<void> _download() async {
+    final l10n = context.l10n;
     setState(() => _downloading = true);
     await simulateDelay(duration: const Duration(milliseconds: 750));
     if (!mounted) return;
     setState(() => _downloading = false);
     showAppSnackBar(
       context,
-      'Demo statement prepared. No file is written in this offline build.',
+      l10n.porterTrips_demoStatementMessage,
       icon: Icons.description_outlined,
     );
   }
 
   void _payoutSettings() {
+    final l10n = context.l10n;
     showModalBottomSheet<void>(
       context: context,
       useSafeArea: true,
@@ -90,24 +86,24 @@ class _PorterEarningsScreenState extends ConsumerState<PorterEarningsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                'Payout settings',
+                l10n.porterTrips_payoutSettings,
                 style: Theme.of(sheetContext).textTheme.titleLarge,
               ),
               const SizedBox(height: 4),
               Text(
-                'Demo payouts are illustrative. No money moves and no bank or UPI details are stored.',
+                l10n.porterTrips_payoutSettingsDemoNote,
                 style: Theme.of(sheetContext).textTheme.bodySmall
                     ?.copyWith(color: AppColors.textSecondary, height: 1.45),
               ),
               const SizedBox(height: 14),
-              const AppCard(
-                padding: EdgeInsets.all(13),
+              AppCard(
+                padding: const EdgeInsets.all(13),
                 elevated: false,
                 child: ActionTile(
                   icon: Icons.account_balance_outlined,
-                  title: 'Bank account •••• 4821',
-                  subtitle: 'Weekly settlement • illustrative',
-                  trailing: Icon(
+                  title: l10n.porterTrips_bankAccountDemo,
+                  subtitle: l10n.porterTrips_weeklySettlementIllustrative,
+                  trailing: const Icon(
                     Icons.check_circle_rounded,
                     color: AppColors.success,
                     size: 20,
@@ -115,14 +111,14 @@ class _PorterEarningsScreenState extends ConsumerState<PorterEarningsScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              const AppCard(
-                padding: EdgeInsets.all(13),
+              AppCard(
+                padding: const EdgeInsets.all(13),
                 elevated: false,
                 child: ActionTile(
                   icon: Icons.qr_code_2_rounded,
-                  title: 'UPI • mohan@raahsetu',
-                  subtitle: 'Instant payout in a future release',
-                  trailing: Icon(
+                  title: l10n.porterTrips_upiDemo,
+                  subtitle: l10n.porterTrips_instantPayoutFuture,
+                  trailing: const Icon(
                     Icons.radio_button_unchecked_rounded,
                     color: AppColors.textMuted,
                     size: 20,
@@ -135,11 +131,11 @@ class _PorterEarningsScreenState extends ConsumerState<PorterEarningsScreen> {
                   Navigator.of(sheetContext).pop();
                   showAppSnackBar(
                     context,
-                    'Payout settings are read-only in this demo.',
+                    l10n.porterTrips_payoutSettingsReadOnly,
                     icon: Icons.lock_outline_rounded,
                   );
                 },
-                child: const Text('Close'),
+                child: Text(l10n.close),
               ),
             ],
           ),
@@ -150,6 +146,7 @@ class _PorterEarningsScreenState extends ConsumerState<PorterEarningsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final List<Trip> completed = ref.watch(porterCompletedTripsProvider);
     final TextTheme text = Theme.of(context).textTheme;
     final bool week = _period == _EarningsPeriod.week;
@@ -159,19 +156,20 @@ class _PorterEarningsScreenState extends ConsumerState<PorterEarningsScreen> {
     final double returnEarnings = week ? 2100 : 6840;
     final List<ChartDatum> bars = week ? _weekBars : _monthBars;
     final List<ChartDatum> line = week ? _weekLine : _monthLine;
+    final String periodLabel = week ? l10n.porterTrips_week : l10n.porterTrips_month;
     final List<DonutSegment> segments = <DonutSegment>[
       DonutSegment(
-        label: 'Trip payouts',
+        label: l10n.porterTrips_tripPayouts,
         value: total * 0.62,
         color: AppColors.primary,
       ),
       DonutSegment(
-        label: 'Return loads',
+        label: l10n.porterTrips_returnLoadsSegment,
         value: returnEarnings,
         color: AppColors.secondary,
       ),
       DonutSegment(
-        label: 'Bonuses',
+        label: l10n.porterTrips_bonuses,
         value: total * 0.15,
         color: AppColors.warning,
       ),
@@ -185,18 +183,18 @@ class _PorterEarningsScreenState extends ConsumerState<PorterEarningsScreen> {
             await simulateDelay(duration: const Duration(milliseconds: 550));
             if (!context.mounted) return;
             setState(() {});
-            showAppSnackBar(context, 'Earnings refreshed.');
+            showAppSnackBar(context, l10n.porterTrips_earningsRefreshed);
           },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: AppSpacing.screen,
             children: <Widget>[
               PageIntro(
-                eyebrow: 'Porter workspace',
-                title: 'Earnings',
-                subtitle: 'Illustrative payouts, route savings and return-load income.',
+                eyebrow: l10n.porterTrips_porterWorkspace,
+                title: l10n.porterTrips_earningsTitle,
+                subtitle: l10n.porterTrips_earningsSubtitle,
                 trailing: IconButton(
-                  tooltip: 'Payout settings',
+                  tooltip: l10n.porterTrips_payoutSettings,
                   onPressed: _payoutSettings,
                   style: IconButton.styleFrom(
                     backgroundColor: Colors.white,
@@ -207,18 +205,20 @@ class _PorterEarningsScreenState extends ConsumerState<PorterEarningsScreen> {
                 ),
               ),
               const SizedBox(height: 14),
-              Row(
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
                 children: <Widget>[
-                  for (final _EarningsPeriod period
-                      in _EarningsPeriod.values) ...<Widget>[
+                  for (final _EarningsPeriod period in _EarningsPeriod.values)
                     ChoiceChip(
-                      label: Text(period.label),
+                      label: Text(
+                        period == _EarningsPeriod.week
+                            ? l10n.porterTrips_periodThisWeek
+                            : l10n.porterTrips_periodThisMonth,
+                      ),
                       selected: _period == period,
                       onSelected: (_) => setState(() => _period = period),
                     ),
-                    if (period != _EarningsPeriod.values.last)
-                      const SizedBox(width: 6),
-                  ],
                 ],
               ),
               const SizedBox(height: 12),
@@ -234,8 +234,8 @@ class _PorterEarningsScreenState extends ConsumerState<PorterEarningsScreen> {
                         Expanded(
                           child: Text(
                             week
-                                ? 'This week’s earnings'
-                                : 'This month’s earnings',
+                                ? l10n.porterTrips_thisWeekEarnings
+                                : l10n.porterTrips_thisMonthEarnings,
                             style: text.labelMedium?.copyWith(
                               color: Colors.white.withValues(alpha: 0.78),
                               fontWeight: FontWeight.w600,
@@ -243,7 +243,7 @@ class _PorterEarningsScreenState extends ConsumerState<PorterEarningsScreen> {
                           ),
                         ),
                         SoftChip(
-                          label: week ? '6 trips' : '21 trips',
+                          label: l10n.porterTrips_tripsCount(tripCount),
                           dense: true,
                           foreground: Colors.white,
                           background: Colors.white.withValues(alpha: 0.16),
@@ -262,40 +262,39 @@ class _PorterEarningsScreenState extends ConsumerState<PorterEarningsScreen> {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      'Illustrative gross payout • ${formatRupees(average)} average per trip',
+                      l10n.porterTrips_grossPayoutSummary(formatRupees(average)),
                       style: text.labelSmall?.copyWith(
                         color: Colors.white.withValues(alpha: 0.72),
                         fontSize: 10.5,
                       ),
                     ),
                     const SizedBox(height: 12),
-                    SizedBox(
-                      height: 40,
-                      child: Row(
-                        children: <Widget>[
-                          const Icon(
-                            Icons.trending_up_rounded,
-                            size: 17,
-                            color: AppColors.logoMint,
-                          ),
-                          const SizedBox(width: 5),
-                          Text(
-                            '+12.4% vs previous ${week ? 'week' : 'month'}',
+                    Row(
+                      children: <Widget>[
+                        const Icon(
+                          Icons.trending_up_rounded,
+                          size: 17,
+                          color: AppColors.logoMint,
+                        ),
+                        const SizedBox(width: 5),
+                        Expanded(
+                          child: Text(
+                            l10n.porterTrips_vsPreviousPeriod(periodLabel),
                             style: text.labelSmall?.copyWith(
                               color: AppColors.logoMint,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                          const Spacer(),
-                          Text(
-                            'Demo currency ₹',
-                            style: text.labelSmall?.copyWith(
-                              color: Colors.white.withValues(alpha: 0.55),
-                              fontSize: 9.5,
-                            ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          l10n.porterTrips_demoCurrency,
+                          style: text.labelSmall?.copyWith(
+                            color: Colors.white.withValues(alpha: 0.55),
+                            fontSize: 9.5,
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -305,17 +304,17 @@ class _PorterEarningsScreenState extends ConsumerState<PorterEarningsScreen> {
                 children: <Widget>[
                   Expanded(
                     child: StatTile(
-                      label: 'Today',
+                      label: l10n.porterTrips_today,
                       value: formatCompactRupees(3850),
                       icon: Icons.today_outlined,
-                      helper: 'Illustrative payout',
+                      helper: l10n.porterTrips_illustrativePayout,
                     ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: StatTile(
-                      label: 'Total trips',
-                  value: '${ref.watch(porterMetricsProvider).completedTrips}',
+                      label: l10n.porterTrips_totalTrips,
+                      value: '${ref.watch(porterMetricsProvider).completedTrips}',
                       icon: Icons.check_circle_outline_rounded,
                       accent: AppColors.success,
                       background: AppColors.successLight,
@@ -328,7 +327,7 @@ class _PorterEarningsScreenState extends ConsumerState<PorterEarningsScreen> {
                 children: <Widget>[
                   Expanded(
                     child: StatTile(
-                      label: 'Avg / trip',
+                      label: l10n.porterTrips_avgPerTrip,
                       value: formatCompactRupees(average),
                       icon: Icons.show_chart_rounded,
                     ),
@@ -336,7 +335,7 @@ class _PorterEarningsScreenState extends ConsumerState<PorterEarningsScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: StatTile(
-                      label: 'Return loads',
+                      label: l10n.porterTrips_returnLoads,
                       value: formatCompactRupees(returnEarnings),
                       icon: Icons.replay_rounded,
                       accent: AppColors.secondary,
@@ -346,7 +345,7 @@ class _PorterEarningsScreenState extends ConsumerState<PorterEarningsScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: StatTile(
-                      label: 'Bonus',
+                      label: l10n.porterTrips_bonus,
                       value: formatCompactRupees(total * 0.15),
                       icon: Icons.workspace_premium_outlined,
                       accent: AppColors.success,
@@ -357,8 +356,10 @@ class _PorterEarningsScreenState extends ConsumerState<PorterEarningsScreen> {
               ),
               const SizedBox(height: 18),
               SectionHeader(
-                title: week ? 'Daily payouts' : 'Weekly payouts',
-                subtitle: 'Tap a bar label to compare the period',
+                title: week
+                    ? l10n.porterTrips_dailyPayouts
+                    : l10n.porterTrips_weeklyPayouts,
+                subtitle: l10n.porterTrips_tapBarHint,
               ),
               const SizedBox(height: 8),
               AppCard(
@@ -383,13 +384,13 @@ class _PorterEarningsScreenState extends ConsumerState<PorterEarningsScreen> {
                         children: <Widget>[
                           Expanded(
                             child: Text(
-                              'Earnings trend',
+                              l10n.porterTrips_earningsTrend,
                               style: text.titleSmall?.copyWith(fontSize: 13.5),
                             ),
                           ),
-                          const ChartLegendDot(
+                          ChartLegendDot(
                             color: AppColors.secondary,
-                            label: 'Illustrative payout',
+                            label: l10n.porterTrips_illustrativePayout,
                           ),
                         ],
                       ),
@@ -400,9 +401,9 @@ class _PorterEarningsScreenState extends ConsumerState<PorterEarningsScreen> {
                 ),
               ),
               const SizedBox(height: 18),
-              const SectionHeader(
-                title: 'Where it comes from',
-                subtitle: 'Transparent demo split, not a real settlement',
+              SectionHeader(
+                title: l10n.porterTrips_whereItComesFrom,
+                subtitle: l10n.porterTrips_demoSplitSubtitle,
               ),
               const SizedBox(height: 9),
               AppCard(
@@ -425,7 +426,7 @@ class _PorterEarningsScreenState extends ConsumerState<PorterEarningsScreen> {
                             ),
                           ),
                           Text(
-                            'total',
+                            l10n.porterTrips_totalLabel,
                             style: text.labelSmall?.copyWith(
                               fontSize: 9,
                               color: AppColors.textMuted,
@@ -466,9 +467,9 @@ class _PorterEarningsScreenState extends ConsumerState<PorterEarningsScreen> {
                 ),
               ),
               const SizedBox(height: 18),
-              const SectionHeader(
-                title: 'Efficiency & return-load impact',
-                subtitle: 'Utilisation and empty-kilometre savings, all illustrative',
+              SectionHeader(
+                title: l10n.porterTrips_efficiencyTitle,
+                subtitle: l10n.porterTrips_efficiencySubtitle,
               ),
               const SizedBox(height: 9),
               AppCard(
@@ -478,30 +479,32 @@ class _PorterEarningsScreenState extends ConsumerState<PorterEarningsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     MetricBar(
-                      label: 'Vehicle capacity utilisation',
+                      label: l10n.porterTrips_vehicleCapacityUtilisation,
                       valueLabel:
                           '${(ref.watch(journeyPlanProvider).weightUtilisation * 100).round()}%',
                       fraction: ref
                           .watch(journeyPlanProvider)
                           .weightUtilisation,
-                      helper:
-                          '${formatWeight(ref.watch(journeyPlanProvider).bookedWeightKg)} booked of ${formatWeight(ref.watch(journeyPlanProvider).capacityKg)} capacity',
+                      helper: l10n.porterTrips_bookedOfCapacity(
+                        formatWeight(ref.watch(journeyPlanProvider).bookedWeightKg),
+                        formatWeight(ref.watch(journeyPlanProvider).capacityKg),
+                      ),
                     ),
                     const SizedBox(height: 14),
                     MetricBar(
-                      label: 'Loaded distance',
+                      label: l10n.porterTrips_loadedDistance,
                       valueLabel: '68%',
                       fraction: 0.68,
                       color: AppColors.primary,
-                      helper: '1,020 of 1,500 demo corridor km carried cargo',
+                      helper: l10n.porterTrips_loadedDistanceHelper,
                     ),
                     const SizedBox(height: 14),
                     MetricBar(
-                      label: 'Empty distance',
+                      label: l10n.porterTrips_emptyDistance,
                       valueLabel: '32%',
                       fraction: 0.32,
                       color: AppColors.warning,
-                      helper: '480 km ran without cargo before optimisation',
+                      helper: l10n.porterTrips_emptyDistanceHelper,
                     ),
                   ],
                 ),
@@ -525,7 +528,7 @@ class _PorterEarningsScreenState extends ConsumerState<PorterEarningsScreen> {
                         const SizedBox(width: 7),
                         Expanded(
                           child: Text(
-                            'With vs without return-load optimisation',
+                            l10n.porterTrips_withVsWithoutTitle,
                             style: text.titleSmall?.copyWith(fontSize: 13.5),
                           ),
                         ),
@@ -533,14 +536,14 @@ class _PorterEarningsScreenState extends ConsumerState<PorterEarningsScreen> {
                     ),
                     const SizedBox(height: 12),
                     _ComparisonBar(
-                      label: 'Outbound only',
+                      label: l10n.porterTrips_outboundOnly,
                       value: week ? 19800 : 65200,
                       maxValue: week ? 25100 : 82400,
                       color: AppColors.textMuted,
                     ),
                     const SizedBox(height: 8),
                     _ComparisonBar(
-                      label: 'With return cargo',
+                      label: l10n.porterTrips_withReturnCargo,
                       value: week ? 25100 : 82400,
                       maxValue: week ? 25100 : 82400,
                       color: AppColors.primary,
@@ -556,105 +559,136 @@ class _PorterEarningsScreenState extends ConsumerState<PorterEarningsScreen> {
                         const SizedBox(width: 5),
                         Expanded(
                           child: Text(
-                            'Projected gain ${formatRupees(week ? 5300 : 17200)} per ${week ? 'week' : 'month'} • ${week ? 148 : 496} empty km avoided',
+                            l10n.porterTrips_projectedGain(
+                              formatRupees(week ? 5300 : 17200),
+                              periodLabel,
+                              week ? 148 : 496,
+                            ),
                             style: text.labelMedium?.copyWith(
                               color: AppColors.success,
                               fontWeight: FontWeight.w700,
+                              height: 1.35,
                             ),
                           ),
                         ),
                       ],
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Projection only — simulated savings, not measured earnings.',
-                      style: text.labelSmall?.copyWith(
-                        fontSize: 10,
-                        color: AppColors.textMuted,
-                      ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: _downloading ? null : _download,
+                  icon: _downloading
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.download_outlined, size: 18),
+                  label: Text(
+                    _downloading
+                        ? l10n.porterTrips_preparing
+                        : l10n.porterTrips_downloadStatementDemo,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
               SectionHeader(
-                title: 'Recent trip payouts',
-                subtitle: completed.isEmpty
-                    ? 'Completed trips will appear here'
-                    : '${completed.length} completed trips in demo state',
-                actionLabel: 'All trips',
-                onAction: () => context.go('/porter/trips'),
+                title: l10n.porterTrips_recentCompletedTrips,
+                subtitle: l10n.porterTrips_recentCompletedSubtitle,
+                actionLabel: completed.length > 4
+                    ? l10n.porterTrips_viewAll
+                    : null,
+                onAction: completed.length > 4
+                    ? () => context.go('/porter/trips')
+                    : null,
               ),
               const SizedBox(height: 9),
               if (completed.isEmpty)
                 EmptyState(
-                  icon: Icons.receipt_long_outlined,
-                  title: 'No completed trips yet',
-                  message: 'Finish a trip or accept an optimised route to build the payout history in this demo.',
-                  actionLabel: 'View my trips',
-                  onAction: () => context.go('/porter/trips'),
+                  icon: Icons.local_shipping_outlined,
+                  title: l10n.porterTrips_noCompletedTrips,
+                  message: l10n.porterTrips_noCompletedTripsMessage,
                   compact: true,
                 )
               else
-                AppCard(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 6,
-                  ),
-                  elevated: false,
-                  child: Column(
-                    children: <Widget>[
-                      for (final Trip trip in completed.take(4)) ...<Widget>[
-                        ActionTile(
-                          icon: Icons.local_shipping_outlined,
-                          title: '${trip.start.town} → ${trip.end.town}',
-                          subtitle:
-                              '${trip.id} • ${formatDate(trip.completedAt ?? trip.departure)} • ${trip.cargoCount} cargo',
-                          trailing: Text(
-                            formatRupees(trip.displayEarnings),
-                            style: text.labelMedium?.copyWith(
-                              color: AppColors.success,
-                              fontWeight: FontWeight.w800,
+                for (final Trip trip in completed.take(4)) ...<Widget>[
+                  AppCard(
+                    onTap: () => context.push('/porter/trips/${trip.id}'),
+                    padding: const EdgeInsets.all(15),
+                    elevated: false,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: Text(
+                                '${trip.start.town} → ${trip.end.town}',
+                                style: text.titleSmall?.copyWith(fontSize: 13.5),
+                              ),
                             ),
+                            Text(
+                              formatRupees(trip.displayEarnings),
+                              style: text.titleMedium?.copyWith(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 5),
+                        Wrap(
+                          spacing: 5,
+                          runSpacing: 5,
+                          children: <Widget>[
+                            SoftChip(
+                              label: formatDateShort(trip.departure),
+                              dense: true,
+                              icon: Icons.calendar_today_rounded,
+                              foreground: AppColors.textSecondary,
+                              background: AppColors.softGrey,
+                            ),
+                            SoftChip(
+                              label: '${trip.distanceKm.round()} km',
+                              dense: true,
+                              foreground: AppColors.textSecondary,
+                              background: AppColors.softGrey,
+                            ),
+                            SoftChip(
+                              label: l10n.porterTrips_cargoCountChip(trip.cargoCount),
+                              dense: true,
+                              foreground: AppColors.textSecondary,
+                              background: AppColors.softGrey,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 7),
+                        Text(
+                          l10n.porterTrips_completedOn(formatDateShort(trip.departure)),
+                          style: text.labelSmall?.copyWith(
+                            color: AppColors.textMuted,
                           ),
-                          onTap: () => context.push('/porter/trips/${trip.id}'),
                         ),
-                        if (trip != completed.take(4).last)
-                          const Divider(height: 1),
                       ],
-                    ],
+                    ),
                   ),
-                ),
-              const SizedBox(height: 14),
-              FilledButton.icon(
-                onPressed: _downloading ? null : _download,
-                icon: _downloading
-                    ? const SizedBox(
-                        width: 17,
-                        height: 17,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Icon(Icons.download_outlined, size: 19),
-                label: Text(
-                  _downloading ? 'Preparing…' : 'Download demo statement',
+                  const SizedBox(height: 9),
+                ],
+              const SizedBox(height: 8),
+              Text(
+                l10n.porterTrips_demoDisclaimer,
+                textAlign: TextAlign.center,
+                style: text.labelSmall?.copyWith(
+                  color: AppColors.textMuted,
+                  height: 1.55,
                 ),
               ),
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
-                onPressed: _payoutSettings,
-                icon: const Icon(Icons.account_balance_outlined, size: 18),
-                label: const Text('Payout settings'),
-              ),
-              const SizedBox(height: 12),
-              InfoBanner(
-                message: 'Earnings, bonuses and return-load income are generated from mock values. No payment gateway, bank account or tax calculation is connected.',
-                tone: BannerTone.neutral,
-                icon: Icons.info_outline_rounded,
-              ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
             ],
           ),
         ),

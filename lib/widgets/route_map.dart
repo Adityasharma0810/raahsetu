@@ -4,6 +4,7 @@ import 'dart:ui' show PathMetric;
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_colors.dart';
+import '../l10n/l10n.dart';
 import '../models/app_location.dart';
 import 'common.dart';
 
@@ -116,7 +117,7 @@ class RouteMap extends StatelessWidget {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        'Illustrative map',
+                        context.l10n.sharedUi_illustrativeMap,
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           fontSize: 9.5,
                           color: AppColors.textSecondary,
@@ -145,20 +146,20 @@ class RouteMap extends StatelessWidget {
                     spacing: 12,
                     runSpacing: 4,
                     children: <Widget>[
-                      _MapLegendItem(color: AppColors.success, label: 'Start'),
+                      _MapLegendItem(color: AppColors.success, label: context.l10n.sharedUi_start),
                       _MapLegendItem(
                         color: AppColors.secondary,
-                        label: 'Pickup',
+                        label: context.l10n.sharedUi_pickup,
                       ),
                       _MapLegendItem(
                         color: AppColors.warning,
-                        label: 'Delivery',
+                        label: context.l10n.sharedUi_delivery,
                       ),
-                      _MapLegendItem(color: AppColors.primary, label: 'End'),
+                      _MapLegendItem(color: AppColors.primary, label: context.l10n.sharedUi_end),
                       if (blockedSegmentIndex != null)
-                        const _MapLegendItem(
+                        _MapLegendItem(
                           color: AppColors.error,
-                          label: 'Blocked',
+                          label: context.l10n.sharedUi_blocked,
                           dashed: true,
                         ),
                     ],
@@ -323,7 +324,7 @@ class RouteSummaryBar extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: <Widget>[
               SoftChip(
-                label: '${distanceKm.round()} km',
+                label: context.l10n.sharedUi_distanceKm('${distanceKm.round()}'),
                 icon: Icons.straighten_rounded,
                 dense: true,
                 foreground: AppColors.textSecondary,
@@ -331,7 +332,7 @@ class RouteSummaryBar extends StatelessWidget {
               ),
               const SizedBox(height: 5),
               SoftChip(
-                label: _duration(durationMin),
+                label: _duration(context.l10n, durationMin),
                 icon: Icons.schedule_rounded,
                 dense: true,
                 foreground: AppColors.textSecondary,
@@ -344,11 +345,11 @@ class RouteSummaryBar extends StatelessWidget {
     );
   }
 
-  static String _duration(int minutes) {
-    if (minutes < 60) return '$minutes min';
+  static String _duration(AppLocalizations l10n, int minutes) {
+    if (minutes < 60) return l10n.sharedUi_durationMinutes(minutes);
     final int hours = minutes ~/ 60;
     final int rest = minutes % 60;
-    return rest == 0 ? '${hours}h' : '${hours}h ${rest}m';
+    return rest == 0 ? l10n.sharedUi_durationHours(hours) : l10n.sharedUi_durationHoursMinutes(hours, rest);
   }
 }
 

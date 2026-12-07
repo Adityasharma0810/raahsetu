@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
+import '../../l10n/l10n.dart';
 import '../../models/freight_request_model.dart';
 import '../../models/freight_state.dart';
 import '../../providers/requester_provider.dart';
@@ -19,17 +20,18 @@ class PriceBreakdownScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final ShipmentModel? shipment = ref.watch(
       requesterRequestByIdProvider(requestId),
     );
     if (shipment == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Price breakdown')),
+        appBar: AppBar(title: Text(l10n.reqHome_priceBreakdown)),
         body: Padding(
           padding: const EdgeInsets.all(20),
           child: ErrorState(
-            title: 'Estimate not found',
-            message: 'This request is no longer available.',
+            title: l10n.reqHome_estimateNotFound,
+            message: l10n.reqHome_requestNoLongerAvailable,
             onRetry: () => context.go('/requester/requests'),
           ),
         ),
@@ -45,12 +47,12 @@ class PriceBreakdownScreen extends ConsumerWidget {
     final TextTheme text = Theme.of(context).textTheme;
     final List<DonutSegment> segments = <DonutSegment>[
       DonutSegment(
-        label: 'Base',
+        label: l10n.reqHome_base,
         value: price.baseCost.toDouble(),
         color: AppColors.primary,
       ),
       DonutSegment(
-        label: 'Weight',
+        label: l10n.reqHome_weight,
         value: price.weightShare.toDouble(),
         color: AppColors.warning,
       ),
@@ -58,18 +60,23 @@ class PriceBreakdownScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Price breakdown'),
+        title: Text(l10n.reqHome_priceBreakdown),
         actions: <Widget>[
           IconButton(
-            tooltip: 'Copy estimate',
+            tooltip: l10n.reqHome_copyEstimate,
             onPressed: () {
               Clipboard.setData(
                 ClipboardData(
-                  text:
-                      '${shipment.id} • ${shipment.goodsType} • ${shipment.pickupLocation} → ${shipment.destination} • ${formatRupees(price.total)} (illustrative)',
+                  text: l10n.reqHome_estimateClipboard(
+                    shipment.id,
+                    shipment.goodsType,
+                    shipment.pickupLocation,
+                    shipment.destination,
+                    formatRupees(price.total),
+                  ),
                 ),
               );
-              showAppSnackBar(context, 'Estimate summary copied.');
+              showAppSnackBar(context, l10n.reqHome_estimateSummaryCopied);
             },
             icon: const Icon(Icons.copy_rounded, size: 19),
           ),
@@ -98,8 +105,8 @@ class PriceBreakdownScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              const SoftChip(
-                label: 'Dedicated',
+              SoftChip(
+                label: l10n.reqHome_dedicated,
                 dense: true,
                 icon: Icons.person_outline_rounded,
                 foreground: AppColors.primary,
@@ -123,7 +130,7 @@ class PriceBreakdownScreen extends ConsumerWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
                           Text(
-                            'TOTAL',
+                            l10n.reqHome_total,
                             style: text.labelSmall?.copyWith(
                               fontSize: 8.5,
                               letterSpacing: 0.8,
@@ -140,7 +147,7 @@ class PriceBreakdownScreen extends ConsumerWidget {
                             ),
                           ),
                           Text(
-                            'illustrative',
+                            l10n.reqHome_illustrative,
                             style: text.labelSmall?.copyWith(
                               fontSize: 8,
                               color: AppColors.textMuted,
@@ -156,12 +163,12 @@ class PriceBreakdownScreen extends ConsumerWidget {
                         children: <Widget>[
                           _LegendRow(
                             color: AppColors.primary,
-                            label: 'Base handling',
+                            label: l10n.reqHome_baseHandling,
                             value: formatRupees(price.baseCost),
                           ),
                           _LegendRow(
                             color: AppColors.warning,
-                            label: 'Weight share',
+                            label: l10n.reqHome_weightShare,
                             value: formatRupees(price.weightShare),
                           ),
                         ],
@@ -190,11 +197,11 @@ class PriceBreakdownScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            'Why am I paying this amount?',
+                            l10n.reqHome_whyPayThisAmount,
                             style: text.titleSmall?.copyWith(fontSize: 14.5),
                           ),
                           Text(
-                            'Every line is calculated locally from your load.',
+                            l10n.reqHome_everyLineCalculated,
                             style: text.labelSmall?.copyWith(
                               fontSize: 10,
                               color: AppColors.textSecondary,
@@ -208,15 +215,16 @@ class PriceBreakdownScreen extends ConsumerWidget {
                 const SizedBox(height: 12),
                 _CostLine(
                   color: AppColors.primary,
-                  label: 'Base handling',
-                  formula: 'Fixed base for loading, documentation and coordination.',
+                  label: l10n.reqHome_baseHandling,
+                  formula: l10n.reqHome_baseHandlingFormula,
                   amount: formatRupees(price.baseCost),
                 ),
                 _CostLine(
                   color: AppColors.warning,
-                  label: 'Weight share',
-                  formula:
-                      '${shipment.quantityKg.round()} kg × ₹2.2 per kg handling factor.',
+                  label: l10n.reqHome_weightShare,
+                  formula: l10n.reqHome_weightShareFormula(
+                    shipment.quantityKg.round().toString(),
+                  ),
                   amount: formatRupees(price.weightShare),
                 ),
                 const Divider(height: 18),
@@ -224,7 +232,7 @@ class PriceBreakdownScreen extends ConsumerWidget {
                   children: <Widget>[
                     Expanded(
                       child: Text(
-                        'Your estimate',
+                        l10n.reqHome_yourEstimate,
                         style: text.titleSmall,
                       ),
                     ),
@@ -238,8 +246,8 @@ class PriceBreakdownScreen extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: 10),
-                const InfoBanner(
-                  message: 'This is an illustrative formula, not a real freight quote. No tolls, taxes, waiting charges or live market rates are included.',
+                InfoBanner(
+                  message: l10n.reqHome_illustrativeFormulaMessage,
                   tone: BannerTone.neutral,
                   icon: Icons.info_outline_rounded,
                 ),
@@ -251,7 +259,7 @@ class PriceBreakdownScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text('Common questions', style: text.titleSmall),
+                Text(l10n.reqHome_commonQuestions, style: text.titleSmall),
                 const SizedBox(height: 4),
                 Theme(
                   data: Theme.of(context).copyWith(
@@ -259,15 +267,15 @@ class PriceBreakdownScreen extends ConsumerWidget {
                     splashColor: Colors.transparent,
                     highlightColor: Colors.transparent,
                   ),
-                  child: const Column(
+                  child: Column(
                     children: <Widget>[
                       _FaqTile(
-                        question: 'Is this a real quote?',
-                        answer: 'No. The price is generated by a simple formula and does not come from a transporter, market rate or payment system.',
+                        question: l10n.reqHome_faqRealQuoteQuestion,
+                        answer: l10n.reqHome_faqRealQuoteAnswer,
                       ),
                       _FaqTile(
-                        question: 'Are tolls and waiting charges included?',
-                        answer: 'No. Tolls, taxes, loading labour, waiting charges and return-trip costs are outside this illustrative formula.',
+                        question: l10n.reqHome_faqTollsQuestion,
+                        answer: l10n.reqHome_faqTollsAnswer,
                       ),
                     ],
                   ),
@@ -285,7 +293,7 @@ class PriceBreakdownScreen extends ConsumerWidget {
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(0, 46),
                   ),
-                  child: const Text('Back to request'),
+                  child: Text(l10n.reqHome_backToRequest),
                 ),
               ),
               const SizedBox(width: 8),
@@ -293,7 +301,7 @@ class PriceBreakdownScreen extends ConsumerWidget {
                 child: FilledButton(
                   onPressed: () => context.push('/requester/post'),
                   style: FilledButton.styleFrom(minimumSize: const Size(0, 46)),
-                  child: const Text('Post similar load'),
+                  child: Text(l10n.reqHome_postSimilarLoad),
                 ),
               ),
             ],

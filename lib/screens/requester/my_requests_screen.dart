@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
+import '../../l10n/l10n.dart';
 import '../../models/freight_state.dart';
 import '../../providers/freight_provider.dart';
 import '../../providers/requester_provider.dart';
@@ -11,17 +12,13 @@ import '../../widgets/common.dart';
 import '../../widgets/pickers.dart';
 
 enum _RequestFilter {
-  all('All'),
-  active('Active'),
-  waiting('Waiting'),
-  matched('Matched'),
-  inTransit('In transit'),
-  delivered('Delivered'),
-  cancelled('Cancelled');
-
-  const _RequestFilter(this.label);
-
-  final String label;
+  all,
+  active,
+  waiting,
+  matched,
+  inTransit,
+  delivered,
+  cancelled;
 
   bool matches(ShipmentModel shipment) {
     switch (this) {
@@ -65,8 +62,22 @@ class _MyRequestsScreenState extends ConsumerState<MyRequestsScreen> {
     super.dispose();
   }
 
+  String _filterLabel(_RequestFilter filter) {
+    final l10n = context.l10n;
+    return switch (filter) {
+      _RequestFilter.all => l10n.reqHome_filterAll,
+      _RequestFilter.active => l10n.active,
+      _RequestFilter.waiting => l10n.reqHome_filterWaiting,
+      _RequestFilter.matched => l10n.reqHome_filterMatched,
+      _RequestFilter.inTransit => l10n.reqHome_filterInTransit,
+      _RequestFilter.delivered => l10n.reqHome_delivered,
+      _RequestFilter.cancelled => l10n.reqHome_filterCancelled,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final List<ShipmentModel> all = ref.watch(requesterRequestsProvider);
     final String query = _search.text.trim().toLowerCase();
     final List<ShipmentModel> filtered = all
@@ -98,19 +109,19 @@ class _MyRequestsScreenState extends ConsumerState<MyRequestsScreen> {
           onRefresh: () async {
             await ref.read(freightProvider.notifier).refresh();
             if (!context.mounted) return;
-            showAppSnackBar(context, 'Requests refreshed from API.');
+            showAppSnackBar(context, l10n.reqHome_requestsRefreshed);
           },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: AppSpacing.screen,
             children: <Widget>[
               PageIntro(
-                eyebrow: 'Requester workspace',
-                title: 'My Requests',
+                eyebrow: l10n.reqHome_requesterWorkspace,
+                title: l10n.reqHome_myRequests,
                 subtitle:
-                    '${all.length} freight requests • $active active • $delivered delivered',
+                    l10n.reqHome_requestsSummary(all.length, active, delivered),
                 trailing: IconButton(
-                  tooltip: 'Post a freight request',
+                  tooltip: l10n.reqHome_postFreightRequestTooltip,
                   onPressed: () => context.push('/requester/post'),
                   style: IconButton.styleFrom(
                     backgroundColor: AppColors.primary,
@@ -123,7 +134,7 @@ class _MyRequestsScreenState extends ConsumerState<MyRequestsScreen> {
               const SizedBox(height: 16),
               AppSearchField(
                 controller: _search,
-                hint: 'Search cargo, request ID or location',
+                hint: l10n.reqHome_searchCargoHint,
                 onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: 10),
@@ -140,8 +151,8 @@ class _MyRequestsScreenState extends ConsumerState<MyRequestsScreen> {
                     return ChoiceChip(
                       label: Text(
                         filter == _RequestFilter.all
-                            ? '${filter.label} ($count)'
-                            : filter.label,
+                            ? '${_filterLabel(filter)} ($count)'
+                            : _filterLabel(filter),
                       ),
                       selected: selected,
                       onSelected: (_) => setState(() => _filter = filter),
@@ -168,11 +179,11 @@ class _MyRequestsScreenState extends ConsumerState<MyRequestsScreen> {
               if (filtered.isEmpty)
                 EmptyState(
                   icon: Icons.search_off_rounded,
-                  title: 'No requests found',
+                  title: l10n.reqHome_noRequestsFound,
                   message: query.isNotEmpty
-                      ? 'No request matches "${_search.text.trim()}". Try another cargo name or location.'
-                      : 'There are no requests in this filter yet.',
-                  actionLabel: 'Clear filters',
+                      ? l10n.reqHome_noRequestMatches(_search.text.trim())
+                      : l10n.reqHome_noRequestsInFilter,
+                  actionLabel: l10n.reqHome_clearFilters,
                   onAction: () {
                     _search.clear();
                     setState(() => _filter = _RequestFilter.all);
@@ -190,11 +201,11 @@ class _MyRequestsScreenState extends ConsumerState<MyRequestsScreen> {
                   ),
                 ),
               const SizedBox(height: 8),
-              const InfoBanner(
-                message: 'Requests are loaded from the backend API. Connect to the backend to see your shipments.',
+              InfoBanner(
+                message: l10n.reqHome_requestsLoadedFromApi,
                 tone: BannerTone.neutral,
                 icon: Icons.cloud_outlined,
-                title: 'Live data',
+                title: l10n.reqHome_liveData,
               ),
               const SizedBox(height: 12),
             ],
@@ -214,6 +225,7 @@ class _ShipmentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     final bool isActive = shipment.statusEnum == ShipmentStatus.in_transit ||
         shipment.statusEnum == ShipmentStatus.booked;
     return AppCard(
@@ -311,7 +323,7 @@ class _ShipmentCard extends StatelessWidget {
             runSpacing: 5,
             children: <Widget>[
               SoftChip(
-                label: '${shipment.quantityKg.round()} kg',
+                label: l10n.reqHome_weightKg(shipment.quantityKg.round().toString()),
                 icon: Icons.scale_outlined,
                 dense: true,
                 foreground: AppColors.textSecondary,
@@ -326,8 +338,8 @@ class _ShipmentCard extends StatelessWidget {
                   background: AppColors.softGrey,
                 ),
               if (shipment.isPerishable == true)
-                const SoftChip(
-                  label: 'Perishable',
+                SoftChip(
+                  label: l10n.perishable,
                   icon: Icons.eco_outlined,
                   dense: true,
                   foreground: AppColors.success,
@@ -349,7 +361,7 @@ class _ShipmentCard extends StatelessWidget {
                     textStyle: Theme.of(context).textTheme.labelLarge
                         ?.copyWith(fontSize: 11.5),
                   ),
-                  child: const Text('Price details'),
+                  child: Text(l10n.reqHome_priceDetails),
                 ),
               ),
               const SizedBox(width: 7),
@@ -362,7 +374,7 @@ class _ShipmentCard extends StatelessWidget {
                     textStyle: Theme.of(context).textTheme.labelLarge
                         ?.copyWith(color: Colors.white, fontSize: 11.5),
                   ),
-                  child: const Text('View details'),
+                  child: Text(l10n.viewDetails),
                 ),
               ),
             ],

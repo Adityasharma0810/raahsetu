@@ -8,6 +8,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/locations.dart';
 import '../../core/utils/mock_geo.dart';
+import '../../l10n/l10n.dart';
 import '../../models/app_location.dart';
 import '../../features/assistant/assistant_repository.dart';
 import '../../features/assistant/assistant_sheet.dart';
@@ -102,6 +103,27 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _consumePendingPatch();
     });
+  }
+
+  String _categoryLabel(AppLocalizations l10n, CargoCategory category) {
+    return switch (category) {
+      CargoCategory.agricultural => l10n.postReqCategoryAgricultural,
+      CargoCategory.rawMaterial => l10n.postReqCategoryRawMaterial,
+      CargoCategory.industrial => l10n.postReqCategoryIndustrial,
+      CargoCategory.fertiliser => l10n.postReqCategoryFertiliser,
+      CargoCategory.construction => l10n.postReqCategoryConstruction,
+      CargoCategory.packaged => l10n.postReqCategoryPackaged,
+      CargoCategory.consumer => l10n.postReqCategoryConsumer,
+      CargoCategory.other => l10n.postReqCategoryOther,
+    };
+  }
+
+  String _urgencyLabel(AppLocalizations l10n, Urgency urgency) {
+    return switch (urgency) {
+      Urgency.standard => l10n.postReqUrgencyStandard,
+      Urgency.priority => l10n.postReqUrgencyPriority,
+      Urgency.critical => l10n.postReqUrgencyCritical,
+    };
   }
 
   @override
@@ -316,21 +338,22 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
   }
 
   String? _validateRoute() {
-    if (_pickup == null) return 'Choose a pickup location to continue.';
-    if (_delivery == null) return 'Choose a delivery location to continue.';
+    final AppLocalizations l10n = context.l10n;
+    if (_pickup == null) return l10n.postReqPickupRequired;
+    if (_delivery == null) return l10n.postReqDeliveryRequired;
     if (_pickup!.id == _delivery!.id) {
-      return 'Pickup and delivery must be different locations.';
+      return l10n.postReqSameLocation;
     }
     if (_distanceKm <= 0) {
-      return 'A valid route distance could not be estimated.';
+      return l10n.postReqDistanceInvalid;
     }
     final DateTime today = DateTime.now();
     final DateTime todayStart = DateTime(today.year, today.month, today.day);
     if (_pickupDate.isBefore(todayStart)) {
-      return 'Pickup date cannot be in the past.';
+      return l10n.postReqPickupPast;
     }
     if (!_deadline.isAfter(_pickupDate)) {
-      return 'Delivery deadline must be after the pickup date.';
+      return l10n.postReqDeadlineAfterPickup;
     }
     return null;
   }
@@ -353,12 +376,13 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
       context.pop();
       return;
     }
+    final AppLocalizations l10n = context.l10n;
     final bool discard = await showConfirmDialog(
       context,
-      title: 'Discard this request?',
-      message: 'Your draft is kept only on this screen. Leaving now will clear the details you entered.',
-      confirmLabel: 'Discard draft',
-      cancelLabel: 'Keep editing',
+      title: l10n.postReqDiscardTitle,
+      message: l10n.postReqDiscardMessage,
+      confirmLabel: l10n.postReqDiscardConfirm,
+      cancelLabel: l10n.postReqKeepEditing,
       destructive: true,
     );
     if (discard && mounted) context.pop();
@@ -366,10 +390,11 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
 
   Future<void> _publish() async {
     if (_publishing) return;
+    final AppLocalizations l10n = context.l10n;
     if (!_terms) {
       showAppSnackBar(
         context,
-        'Please accept the illustrative-pricing notice before publishing.',
+        l10n.postReqTermsRequired,
         icon: Icons.info_outline_rounded,
       );
       return;
@@ -386,7 +411,7 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
       setState(() => _step = 0);
       showAppSnackBar(
         context,
-        'Weight must be above 0 kg.',
+        l10n.postReqWeightInvalid,
         icon: Icons.info_outline_rounded,
       );
       return;
@@ -431,7 +456,7 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
       final String id = await ref.read(freightProvider.notifier).postRequest(draft);
       if (!mounted) return;
       setState(() => _publishing = false);
-      showAppSnackBar(context, 'Shipment published.');
+      showAppSnackBar(context, l10n.postReqShipmentPublished);
       context.pushReplacement('/requester/request/$id');
     } catch (error) {
       if (mounted) {
@@ -448,11 +473,12 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
     final List<String> titles = <String>[
-      'Cargo details',
-      'Route & schedule',
-      'Preferences',
-      'Review & publish',
+      l10n.postReqStepCargo,
+      l10n.postReqStepRoute,
+      l10n.postReqStepPreferences,
+      l10n.postReqStepReview,
     ];
     final TextTheme text = Theme.of(context).textTheme;
     ref.listen<FormPatch?>(assistantFormPatchProvider, (FormPatch? _, FormPatch? next) {
@@ -465,9 +491,9 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        title: const Text('Post freight request'),
+        title: Text(l10n.postReqTitle),
         leading: IconButton(
-          tooltip: 'Close',
+          tooltip: l10n.close,
           onPressed: _close,
           icon: const Icon(Icons.close_rounded),
         ),
@@ -482,7 +508,7 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
             padding: const EdgeInsets.only(right: 16),
             child: Center(
               child: Text(
-                'Step ${_step + 1} of 4',
+                l10n.stepOf(_step + 1, 4),
                 style: text.labelSmall?.copyWith(
                   color: AppColors.textSecondary,
                   fontWeight: FontWeight.w700,
@@ -551,10 +577,10 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
                           child: CircularProgressIndicator(strokeWidth: 2.6),
                         ),
                         const SizedBox(height: 14),
-                        Text('Publishing request…', style: text.titleSmall),
+                        Text(l10n.postReqPublishing, style: text.titleSmall),
                         const SizedBox(height: 3),
                         Text(
-                          'Adding your load to the shared porter feed.',
+                          l10n.postReqPublishingSubtitle,
                           style: text.bodySmall,
                         ),
                       ],
@@ -582,6 +608,7 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
   }
 
   Widget _buildCargoStep() {
+    final AppLocalizations l10n = context.l10n;
     final TextTheme text = Theme.of(context).textTheme;
     return Form(
       key: _cargoFormKey,
@@ -589,25 +616,25 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
         children: <Widget>[
           FormCard(
-            title: 'What are you moving?',
-            subtitle: 'Basic cargo details help match the right vehicle.',
+            title: l10n.postReqCargoCardTitle,
+            subtitle: l10n.postReqCargoCardSubtitle,
             icon: Icons.inventory_2_outlined,
             children: <Widget>[
               TextFormField(
                 controller: _cargoName,
                 textInputAction: TextInputAction.next,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  labelText: 'Cargo name',
-                  hintText: 'e.g. Tomato crates, machine parts',
-                  prefixIcon: Icon(Icons.category_outlined, size: 20),
+                decoration: InputDecoration(
+                  labelText: l10n.postReqCargoNameLabel,
+                  hintText: l10n.postReqCargoNameHint,
+                  prefixIcon: const Icon(Icons.category_outlined, size: 20),
                 ),
                 validator: (String? value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Enter a cargo name.';
+                    return l10n.postReqCargoNameRequired;
                   }
                   if (value.trim().length < 3) {
-                    return 'Use at least 3 characters.';
+                    return l10n.postReqCargoNameMin;
                   }
                   return null;
                 },
@@ -616,17 +643,17 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
               DropdownButtonFormField<CargoCategory>(
                 initialValue: _category,
                 isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: 'Cargo category',
+                decoration: InputDecoration(
+                  labelText: l10n.postReqCargoCategoryLabel,
                   floatingLabelBehavior: FloatingLabelBehavior.always,
-                  prefixIcon: Icon(Icons.sell_outlined, size: 20),
+                  prefixIcon: const Icon(Icons.sell_outlined, size: 20),
                 ),
                 items: CargoCategory.values
                     .map(
                       (CargoCategory category) =>
                           DropdownMenuItem<CargoCategory>(
                             value: category,
-                            child: Text(category.label),
+                            child: Text(_categoryLabel(l10n, category)),
                           ),
                     )
                     .toList(),
@@ -650,16 +677,16 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
                           RegExp(r'^\d*\.?\d{0,2}'),
                         ),
                       ],
-                      decoration: const InputDecoration(
-                        labelText: 'Quantity',
-                        prefixIcon: Icon(Icons.numbers_rounded, size: 20),
+                      decoration: InputDecoration(
+                        labelText: l10n.postReqQuantityLabel,
+                        prefixIcon: const Icon(Icons.numbers_rounded, size: 20),
                       ),
                       validator: (String? value) {
                         final double? parsed = double.tryParse(
                           value?.trim() ?? '',
                         );
                         if (parsed == null || parsed <= 0) {
-                          return 'Enter a quantity above 0.';
+                          return l10n.postReqQuantityInvalid;
                         }
                         return null;
                       },
@@ -671,8 +698,8 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
                     child: DropdownButtonFormField<WeightUnit>(
                       initialValue: _unit,
                       isExpanded: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Unit',
+                      decoration: InputDecoration(
+                        labelText: l10n.postReqUnitLabel,
                         floatingLabelBehavior: FloatingLabelBehavior.always,
                       ),
                       items: WeightUnit.values
@@ -680,7 +707,7 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
                             (WeightUnit unit) => DropdownMenuItem<WeightUnit>(
                               value: unit,
                               child: Text(
-                                unit.shortLabel,
+                                unit.localizedShortLabel(l10n),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
@@ -708,10 +735,10 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
                           RegExp(r'^\d*\.?\d{0,2}'),
                         ),
                       ],
-                      decoration: const InputDecoration(
-                        labelText: 'Total weight',
-                        suffixText: 'kg',
-                        prefixIcon: Icon(Icons.scale_outlined, size: 20),
+                      decoration: InputDecoration(
+                        labelText: l10n.postReqTotalWeightLabel,
+                        suffixText: l10n.unitKgShort,
+                        prefixIcon: const Icon(Icons.scale_outlined, size: 20),
                       ),
                       onChanged: (_) => setState(() {}),
                       validator: (String? value) {
@@ -719,10 +746,10 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
                           value?.trim() ?? '',
                         );
                         if (parsed == null || parsed <= 0) {
-                          return 'Weight must be above 0 kg.';
+                          return l10n.postReqWeightInvalid;
                         }
                         if (parsed > 15000) {
-                          return 'Demo limit is 15,000 kg.';
+                          return l10n.postReqWeightLimit;
                         }
                         return null;
                       },
@@ -740,17 +767,20 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
                           RegExp(r'^\d*\.?\d{0,2}'),
                         ),
                       ],
-                      decoration: const InputDecoration(
-                        labelText: 'Volume',
-                        suffixText: 'm³',
-                        prefixIcon: Icon(Icons.view_in_ar_outlined, size: 20),
+                      decoration: InputDecoration(
+                        labelText: l10n.postReqVolumeLabel,
+                        suffixText: l10n.unitCubicShort,
+                        prefixIcon: const Icon(
+                          Icons.view_in_ar_outlined,
+                          size: 20,
+                        ),
                       ),
                       validator: (String? value) {
                         final double? parsed = double.tryParse(
                           value?.trim() ?? '',
                         );
                         if (parsed == null || parsed <= 0) {
-                          return 'Volume must be above 0.';
+                          return l10n.postReqVolumeInvalid;
                         }
                         return null;
                       },
@@ -762,23 +792,23 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
               TextFormField(
                 controller: _handling,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: 'Special handling (optional)',
-                  hintText: 'e.g. Keep dry, stackable, fragile',
-                  prefixIcon: Icon(Icons.spa_outlined, size: 20),
+                decoration: InputDecoration(
+                  labelText: l10n.postReqSpecialHandlingLabel,
+                  hintText: l10n.postReqSpecialHandlingHint,
+                  prefixIcon: const Icon(Icons.spa_outlined, size: 20),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
           FormCard(
-            title: 'Perishability & urgency',
-            subtitle: 'Helps the demo prioritise time-sensitive loads.',
+            title: l10n.postReqPerishableCardTitle,
+            subtitle: l10n.postReqPerishableCardSubtitle,
             icon: Icons.timer_outlined,
             children: <Widget>[
               _SwitchRow(
-                title: 'Perishable cargo',
-                subtitle: 'Adds harvest and shelf-life details.',
+                title: l10n.postReqPerishableCargo,
+                subtitle: l10n.postReqPerishableCargoSubtitle,
                 value: _perishable,
                 onChanged: (bool value) => setState(() => _perishable = value),
               ),
@@ -786,10 +816,13 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
                 const SizedBox(height: 10),
                 TextFormField(
                   controller: _harvestTime,
-                  decoration: const InputDecoration(
-                    labelText: 'Harvest / packing time',
-                    hintText: 'e.g. Packed today at 6 AM',
-                    prefixIcon: Icon(Icons.agriculture_outlined, size: 20),
+                  decoration: InputDecoration(
+                    labelText: l10n.postReqHarvestLabel,
+                    hintText: l10n.postReqHarvestHint,
+                    prefixIcon: const Icon(
+                      Icons.agriculture_outlined,
+                      size: 20,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 9),
@@ -800,15 +833,15 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
                       child: TextFormField(
                         controller: _shelfLife,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Shelf life',
-                          suffixText: 'hrs',
+                        decoration: InputDecoration(
+                          labelText: l10n.postReqShelfLifeLabel,
+                          suffixText: l10n.postReqHoursShort,
                         ),
                         validator: (String? value) {
                           if (!_perishable) return null;
                           final int? parsed = int.tryParse(value?.trim() ?? '');
                           if (parsed == null || parsed <= 0) {
-                            return 'Enter shelf life.';
+                            return l10n.postReqShelfLifeInvalid;
                           }
                           return null;
                         },
@@ -819,15 +852,15 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
                       child: TextFormField(
                         controller: _maxTransit,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Max transit',
-                          suffixText: 'hrs',
+                        decoration: InputDecoration(
+                          labelText: l10n.postReqMaxTransitLabel,
+                          suffixText: l10n.postReqHoursShort,
                         ),
                         validator: (String? value) {
                           if (!_perishable) return null;
                           final int? parsed = int.tryParse(value?.trim() ?? '');
                           if (parsed == null || parsed <= 0) {
-                            return 'Enter max transit.';
+                            return l10n.postReqMaxTransitInvalid;
                           }
                           return null;
                         },
@@ -838,7 +871,7 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
               ],
               const SizedBox(height: 12),
               Text(
-                'How urgent is this load?',
+                l10n.urgencyQuestion,
                 style: text.labelMedium?.copyWith(
                   color: AppColors.textSecondary,
                 ),
@@ -850,7 +883,7 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
                 children: Urgency.values
                     .map(
                       (Urgency urgency) => ChoiceChip(
-                        label: Text(urgency.label),
+                        label: Text(_urgencyLabel(l10n, urgency)),
                         selected: _urgency == urgency,
                         onSelected: (_) => setState(() => _urgency = urgency),
                         selectedColor: AppColors.softGreen,
@@ -872,8 +905,8 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          const InfoBanner(
-            message: 'Weight, volume and handling values are illustrative and are used only for local capacity matching in this demo.',
+          InfoBanner(
+            message: l10n.postReqCargoInfoBanner,
             tone: BannerTone.neutral,
             icon: Icons.science_outlined,
           ),

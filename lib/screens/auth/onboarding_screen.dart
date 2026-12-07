@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../l10n/l10n.dart';
 import '../../models/user_model.dart';
 import '../../providers/app_providers.dart';
 import '../../providers/auth_provider.dart';
@@ -37,7 +38,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Future<void> _submit() async {
     if (_nameCtrl.text.trim().isEmpty) {
-      setState(() => _error = 'Full name is required.');
+      setState(() => _error = context.l10n.fullNameRequired);
       return;
     }
     setState(() {
@@ -63,6 +64,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -75,25 +77,25 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 children: [
                   const RaahSetuLockup(size: 40),
                   const SizedBox(height: 24),
-                  Text('Complete your profile', style: text.headlineSmall),
+                  Text(l10n.completeProfile, style: text.headlineSmall),
                   const SizedBox(height: 8),
-                  Text('Choose your role and tell us a bit about you.', style: text.bodyMedium?.copyWith(color: AppColors.textSecondary)),
+                  Text(l10n.completeProfileSubtitle, style: text.bodyMedium?.copyWith(color: AppColors.textSecondary)),
                   const SizedBox(height: 24),
-                  Text('I am a', style: text.titleSmall),
+                  Text(l10n.iAmA, style: text.titleSmall),
                   const SizedBox(height: 8),
                   RadioGroup<UserRole>(
                     groupValue: _role,
                     onChanged: (value) {
                       if (value != null) setState(() => _role = value);
                     },
-                    child: const Column(
+                    child: Column(
                       children: <Widget>[
                         RadioListTile<UserRole>(
-                          title: Text('Shipper (requester)'),
+                          title: Text(l10n.shipperRequester),
                           value: UserRole.requester,
                         ),
                         RadioListTile<UserRole>(
-                          title: Text('Transporter (porter)'),
+                          title: Text(l10n.transporterDriver),
                           value: UserRole.porter,
                         ),
                       ],
@@ -102,13 +104,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   const SizedBox(height: 16),
                   TextField(
                     controller: _nameCtrl,
-                    decoration: const InputDecoration(labelText: 'Full name *', border: OutlineInputBorder()),
+                    decoration: InputDecoration(labelText: l10n.fullName, border: const OutlineInputBorder()),
                   ),
                   const SizedBox(height: 16),
                   TextField(
                     controller: _phoneCtrl,
                     keyboardType: TextInputType.phone,
-                    decoration: const InputDecoration(labelText: 'Phone (optional)', border: OutlineInputBorder()),
+                    decoration: InputDecoration(labelText: l10n.phoneOptional, border: const OutlineInputBorder()),
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: 12),
@@ -117,7 +119,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   const SizedBox(height: 24),
                   FilledButton(
                     onPressed: _loading ? null : _submit,
-                    child: _loading ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Continue'),
+                    child: _loading ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(l10n.next),
                   ),
                 ],
               ),

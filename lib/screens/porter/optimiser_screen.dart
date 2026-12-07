@@ -10,6 +10,7 @@ import '../../providers/freight_provider.dart';
 import '../../models/app_location.dart';
 import '../../widgets/route_map.dart';
 import '../../widgets/pickers.dart';
+import '../../l10n/l10n.dart';
 
 /// Route planning screen: triggers the server-side QISA optimization and
 /// displays the resulting trip proposals with route sequences, cost
@@ -117,6 +118,7 @@ class _OptimiserScreenState extends ConsumerState<OptimiserScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final AsyncValue<FreightState> freight = ref.watch(freightProvider);
     final TextTheme text = Theme.of(context).textTheme;
     final FreightState? state = freight.valueOrNull;
@@ -125,7 +127,7 @@ class _OptimiserScreenState extends ConsumerState<OptimiserScreen> {
         .toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Route planning')),
+      appBar: AppBar(title: Text(l10n.opt_title)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),

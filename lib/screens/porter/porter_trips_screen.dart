@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
+import '../../l10n/l10n.dart';
 import '../../models/freight_state.dart';
 import '../../providers/freight_provider.dart';
 import '../../providers/porter_provider.dart';
@@ -11,14 +12,17 @@ import '../../widgets/common.dart';
 import '../../widgets/pickers.dart';
 
 enum _TripFilter {
-  all('All'),
-  active('Active'),
-  completed('Completed'),
-  cancelled('Cancelled');
+  all,
+  active,
+  completed,
+  cancelled;
 
-  const _TripFilter(this.label);
-
-  final String label;
+  String localizedLabel(AppLocalizations l10n) => switch (this) {
+        _TripFilter.all => l10n.trips_filterAll,
+        _TripFilter.active => l10n.trips_filterActive,
+        _TripFilter.completed => l10n.trips_filterCompleted,
+        _TripFilter.cancelled => l10n.trips_filterCancelled,
+      };
 
   bool matches(TripModel trip) {
     switch (this) {
@@ -49,13 +53,14 @@ class _PorterTripsScreenState extends ConsumerState<PorterTripsScreen> {
   void _selfHeal(TripModel trip) {
     showAppSnackBar(
       context,
-      'Route optimization is not connected to a live routing service.',
+      context.l10n.opt_notConnected,
       icon: Icons.info_outline_rounded,
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final List<TripModel> all = ref.watch(porterTripsProvider);
     final List<TripModel> visible =
         all.where(_filter.matches).toList(growable: false);
@@ -76,19 +81,18 @@ class _PorterTripsScreenState extends ConsumerState<PorterTripsScreen> {
           onRefresh: () async {
             await ref.read(freightProvider.notifier).refresh();
             if (!context.mounted) return;
-            showAppSnackBar(context, 'Trips refreshed.');
+            showAppSnackBar(context, l10n.trips_refreshed);
           },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: AppSpacing.screen,
             children: <Widget>[
               PageIntro(
-                eyebrow: 'Porter workspace',
-                title: 'My trips',
-                subtitle:
-                    '$active active • $completed completed • ${all.length} total',
+                eyebrow: l10n.trips_eyebrow,
+                title: l10n.trips_title,
+                subtitle: l10n.trips_summary(active, completed, all.length),
                 trailing: IconButton(
-                  tooltip: 'Plan a journey',
+                  tooltip: l10n.porterHome_planAJourney,
                   onPressed: () => context.push('/porter/journey-setup'),
                   style: IconButton.styleFrom(
                     backgroundColor: AppColors.primary,
@@ -109,8 +113,8 @@ class _PorterTripsScreenState extends ConsumerState<PorterTripsScreen> {
                       ChoiceChip(
                         label: Text(
                           filter == _TripFilter.all
-                              ? '${filter.label} (${all.length})'
-                              : filter.label,
+                              ? '${filter.localizedLabel(l10n)} (${all.length})'
+                              : filter.localizedLabel(l10n),
                         ),
                         selected: _filter == filter,
                         onSelected: (_) => setState(() => _filter = filter),
@@ -125,11 +129,15 @@ class _PorterTripsScreenState extends ConsumerState<PorterTripsScreen> {
               if (visible.isEmpty)
                 EmptyState(
                   icon: Icons.route_outlined,
-                  title: all.isEmpty ? 'No trips yet' : 'Nothing in this filter',
+                  title: all.isEmpty
+                      ? l10n.trips_noTripsYet
+                      : l10n.trips_nothingInFilter,
                   message: all.isEmpty
-                      ? 'Accept a load to create your first trip.'
-                      : 'Choose another filter to see trips.',
-                  actionLabel: all.isEmpty ? 'Find loads' : 'Show all',
+                      ? l10n.trips_acceptFirstLoad
+                      : l10n.trips_chooseAnotherFilter,
+                  actionLabel: all.isEmpty
+                      ? l10n.findLoads_title
+                      : l10n.trips_showAll,
                   onAction: all.isEmpty
                       ? () => context.go('/porter/find')
                       : () => setState(() => _filter = _TripFilter.all),
@@ -159,9 +167,7 @@ class _PorterTripsScreenState extends ConsumerState<PorterTripsScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Build a full corridor in one run: the optimiser can '
-                        'combine up to three loads within your time and detour '
-                        'budget.',
+                        l10n.trips_combineLoadsNote,
                         style: text.bodySmall?.copyWith(
                           color: AppColors.textSecondary,
                           height: 1.45,
@@ -171,7 +177,7 @@ class _PorterTripsScreenState extends ConsumerState<PorterTripsScreen> {
                     const SizedBox(width: 8),
                     TextButton(
                       onPressed: () => context.push('/porter/optimiser'),
-                      child: const Text('Optimise'),
+                      child: Text(l10n.trips_planRoute),
                     ),
                   ],
                 ),
@@ -196,18 +202,18 @@ class _TripModelCard extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onSelfHeal;
 
-  static String _statusLabel(String status) {
+  static String _statusLabel(AppLocalizations l10n, String status) {
     switch (status) {
       case 'proposed':
-        return 'Proposed';
+        return l10n.trips_statusProposed;
       case 'accepted':
-        return 'Accepted';
+        return l10n.trips_statusAccepted;
       case 'in_transit':
-        return 'In progress';
+        return l10n.trips_statusInProgress;
       case 'completed':
-        return 'Completed';
+        return l10n.trips_statusCompleted;
       case 'cancelled':
-        return 'Cancelled';
+        return l10n.trips_statusCancelled;
       default:
         return status;
     }
@@ -247,6 +253,7 @@ class _TripModelCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final TextTheme text = Theme.of(context).textTheme;
     return AppCard(
       onTap: onTap,
@@ -267,7 +274,7 @@ class _TripModelCard extends StatelessWidget {
                 ),
               ),
               SoftChip(
-                label: _statusLabel(trip.status),
+                label: _statusLabel(l10n, trip.status),
                 dense: true,
                 foreground: _statusColor(trip.status),
                 background: _statusBackground(trip.status),

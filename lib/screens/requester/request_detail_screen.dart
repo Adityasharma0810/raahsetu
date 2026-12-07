@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
+import '../../l10n/l10n.dart';
 import '../../models/app_location.dart';
 import '../../models/freight_request_model.dart';
 import '../../models/freight_state.dart';
@@ -21,18 +22,19 @@ class RequestDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final ShipmentModel? shipment = ref
         .watch(freightProvider)
         .valueOrNull
         ?.shipmentById(requestId);
     if (shipment == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Request details')),
+        appBar: AppBar(title: Text(l10n.reqDetail_requestDetails)),
         body: Padding(
           padding: const EdgeInsets.all(20),
           child: ErrorState(
-            title: 'Request not found',
-            message: 'This request may have been removed or is not yet loaded. Return to My Requests to choose another one.',
+            title: l10n.reqDetail_requestNotFoundTitle,
+            message: l10n.reqDetail_requestNotFoundMessage,
             onRetry: () => context.go('/requester/requests'),
           ),
         ),
@@ -71,15 +73,18 @@ class RequestDetailScreen extends ConsumerWidget {
         title: Text(shipment.id),
         actions: <Widget>[
           IconButton(
-            tooltip: 'Copy request ID',
+            tooltip: l10n.reqDetail_copyRequestId,
             onPressed: () {
               Clipboard.setData(ClipboardData(text: shipment.id));
-              showAppSnackBar(context, '${shipment.id} copied to clipboard.');
+              showAppSnackBar(
+                context,
+                l10n.reqDetail_copiedToClipboard(shipment.id),
+              );
             },
             icon: const Icon(Icons.copy_rounded, size: 19),
           ),
           PopupMenuButton<String>(
-            tooltip: 'Request actions',
+            tooltip: l10n.reqDetail_requestActions,
             icon: const Icon(Icons.more_vert_rounded),
             onSelected: (String value) {
               switch (value) {
@@ -95,24 +100,24 @@ class RequestDetailScreen extends ConsumerWidget {
             },
             itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
               if (canEdit)
-                const PopupMenuItem<String>(
+                PopupMenuItem<String>(
                   value: 'edit',
-                  child: Text('Edit request'),
+                  child: Text(l10n.reqDetail_editRequest),
                 ),
-              const PopupMenuItem<String>(
+              PopupMenuItem<String>(
                 value: 'price',
-                child: Text('Price breakdown'),
+                child: Text(l10n.reqDetail_priceBreakdown),
               ),
               if (shipment.statusEnum.isOpenForPorter)
-                const PopupMenuItem<String>(
+                PopupMenuItem<String>(
                   value: 'matches',
-                  child: Text('Find transporters'),
+                  child: Text(l10n.reqDetail_findTransporters),
                 ),
               if (canCancel)
-                const PopupMenuItem<String>(
+                PopupMenuItem<String>(
                   value: 'cancel',
                   child: Text(
-                    'Cancel request',
+                    l10n.reqDetail_cancelRequest,
                     style: TextStyle(color: AppColors.error),
                   ),
                 ),
@@ -136,7 +141,15 @@ class RequestDetailScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${shipment.shipperId} • posted ${shipment.createdAt != null ? relativeTime(DateTime.tryParse(shipment.createdAt!) ?? DateTime.now()) : 'recently'}',
+                      l10n.reqDetail_postedBy(
+                        shipment.shipperId,
+                        shipment.createdAt != null
+                            ? relativeTime(
+                                DateTime.tryParse(shipment.createdAt!) ??
+                                    DateTime.now(),
+                              )
+                            : l10n.reqDetail_recently,
+                      ),
                       style: text.bodySmall?.copyWith(
                         color: AppColors.textSecondary,
                       ),
@@ -167,15 +180,17 @@ class RequestDetailScreen extends ConsumerWidget {
                   background: AppColors.softGrey,
                 ),
               if (shipment.isPerishable == true)
-                const SoftChip(
-                  label: 'Perishable',
+                SoftChip(
+                  label: l10n.reqDetail_perishable,
                   icon: Icons.eco_outlined,
                   dense: true,
                   foreground: AppColors.success,
                   background: AppColors.successLight,
                 ),
               SoftChip(
-                label: '${shipment.quantityKg.round()} kg',
+                label: l10n.reqDetail_weightKg(
+                  '${shipment.quantityKg.round()}',
+                ),
                 icon: Icons.scale_outlined,
                 dense: true,
                 foreground: AppColors.textSecondary,
@@ -185,21 +200,21 @@ class RequestDetailScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 14),
           if (isCancelled)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 12),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
               child: InfoBanner(
-                title: 'This request was cancelled',
-                message: 'No charges apply. You can post a new request with the same route at any time.',
+                title: l10n.reqDetail_cancelledBannerTitle,
+                message: l10n.reqDetail_cancelledBannerMessage,
                 tone: BannerTone.error,
                 icon: Icons.block_rounded,
               ),
             ),
           if (isDelivered)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 12),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
               child: InfoBanner(
-                title: 'Delivered',
-                message: 'The cargo has been delivered to its destination.',
+                title: l10n.reqDetail_delivered,
+                message: l10n.reqDetail_deliveredBannerMessage,
                 tone: BannerTone.success,
                 icon: Icons.check_circle_outline_rounded,
               ),
@@ -237,42 +252,44 @@ class RequestDetailScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 10),
           _DetailSection(
-            title: 'Shipment timeline',
+            title: l10n.reqDetail_shipmentTimeline,
             icon: Icons.timeline_rounded,
             child: _StatusTimeline(shipment: shipment),
           ),
           const SizedBox(height: 10),
           _DetailSection(
-            title: 'Cargo details',
+            title: l10n.reqDetail_cargoDetails,
             icon: Icons.inventory_2_outlined,
             child: Column(
               children: <Widget>[
                 DetailRow(
-                  label: 'Goods type',
+                  label: l10n.reqDetail_goodsType,
                   value: shipment.goodsType,
                   icon: Icons.category_outlined,
                 ),
                 DetailRow(
-                  label: 'Weight',
-                  value: '${shipment.quantityKg.round()} kg',
+                  label: l10n.reqDetail_weight,
+                  value: l10n.reqDetail_weightKg(
+                    '${shipment.quantityKg.round()}',
+                  ),
                   icon: Icons.scale_outlined,
                 ),
                 if (shipment.urgency != null)
                   DetailRow(
-                    label: 'Urgency',
+                    label: l10n.reqDetail_urgency,
                     value: shipment.urgency!,
                     icon: Icons.priority_high_rounded,
                   ),
                 if (shipment.vehiclePreference != null)
                   DetailRow(
-                    label: 'Vehicle preference',
+                    label: l10n.reqDetail_vehiclePreference,
                     value: shipment.vehiclePreference!,
                     icon: Icons.local_shipping_outlined,
                   ),
                 if (shipment.additionalNotes != null &&
                     shipment.additionalNotes!.isNotEmpty)
                   DetailRow(
-                    label: 'Notes',
+                    label: l10n.reqDetail_notes,
                     value: shipment.additionalNotes!,
                     icon: Icons.notes_rounded,
                   ),
@@ -281,27 +298,27 @@ class RequestDetailScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 10),
           _DetailSection(
-            title: 'Pickup & delivery',
+            title: l10n.reqDetail_pickupAndDelivery,
             icon: Icons.route_outlined,
             child: Column(
               children: <Widget>[
                 DetailRow(
-                  label: 'Pickup',
+                  label: l10n.reqDetail_pickup,
                   value: shipment.pickupLocation,
                   icon: Icons.trip_origin_rounded,
                 ),
                 DetailRow(
-                  label: 'Destination',
+                  label: l10n.reqDetail_destination,
                   value: shipment.destination,
                   icon: Icons.location_on_outlined,
                 ),
                 DetailRow(
-                  label: 'Pickup time',
+                  label: l10n.reqDetail_pickupTime,
                   value: shipment.pickupTime,
                   icon: Icons.event_outlined,
                 ),
                 DetailRow(
-                  label: 'Delivery deadline',
+                  label: l10n.reqDetail_deliveryDeadline,
                   value: shipment.deliveryDeadline,
                   icon: Icons.timer_outlined,
                 ),
@@ -322,7 +339,10 @@ class RequestDetailScreen extends ConsumerWidget {
                     ),
                     const SizedBox(width: 6),
                     Expanded(
-                      child: Text('Price estimate', style: text.titleSmall),
+                      child: Text(
+                        l10n.reqDetail_priceEstimate,
+                        style: text.titleSmall,
+                      ),
                     ),
                     Text(
                       formatRupees(priceBreakdown.total),
@@ -335,7 +355,7 @@ class RequestDetailScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Illustrative estimate based on weight',
+                  l10n.reqDetail_illustrativeEstimate,
                   style: text.bodySmall?.copyWith(
                     color: AppColors.textSecondary,
                     fontSize: 10.5,
@@ -358,7 +378,7 @@ class RequestDetailScreen extends ConsumerWidget {
                       const SizedBox(width: 7),
                       Expanded(
                         child: Text(
-                          'Understand how weight shapes this estimate.',
+                          l10n.reqDetail_understandWeightEstimate,
                           style: text.labelSmall?.copyWith(
                             color: AppColors.primary,
                             fontSize: 10.5,
@@ -373,9 +393,9 @@ class RequestDetailScreen extends ConsumerWidget {
                           minimumSize: const Size(0, 28),
                           padding: const EdgeInsets.symmetric(horizontal: 4),
                         ),
-                        child: const Text(
-                          'Details',
-                          style: TextStyle(fontSize: 11.5),
+                        child: Text(
+                          l10n.reqDetail_details,
+                          style: const TextStyle(fontSize: 11.5),
                         ),
                       ),
                     ],
@@ -398,11 +418,11 @@ class RequestDetailScreen extends ConsumerWidget {
                 context.push('/requester/tracking/${shipment.id}'),
           ),
           const SizedBox(height: 12),
-          const InfoBanner(
-            message: 'Request statuses are loaded from the backend API. Connect to the backend to see live status updates.',
+          InfoBanner(
+            message: l10n.reqDetail_liveDataMessage,
             tone: BannerTone.neutral,
             icon: Icons.cloud_outlined,
-            title: 'Live data',
+            title: l10n.reqDetail_liveDataTitle,
           ),
         ],
       ),
@@ -414,21 +434,28 @@ class RequestDetailScreen extends ConsumerWidget {
     WidgetRef ref,
     ShipmentModel shipment,
   ) async {
+    final l10n = context.l10n;
     final bool confirmed = await showConfirmDialog(
       context,
-      title: 'Cancel ${shipment.id}?',
-      message: 'The request will be removed from the porter feed.',
-      confirmLabel: 'Cancel request',
-      cancelLabel: 'Keep request',
+      title: l10n.reqDetail_cancelDialogTitle(shipment.id),
+      message: l10n.reqDetail_cancelDialogMessage,
+      confirmLabel: l10n.reqDetail_cancelRequest,
+      cancelLabel: l10n.reqDetail_keepRequest,
       destructive: true,
     );
     if (!confirmed || !context.mounted) return;
     try {
       await ref.read(freightProvider.notifier).cancelRequest(shipment.id);
       if (!context.mounted) return;
-      showAppSnackBar(context, 'Shipment cancelled.', icon: Icons.check_circle_outline_rounded);
+      showAppSnackBar(
+        context,
+        l10n.reqDetail_shipmentCancelled,
+        icon: Icons.check_circle_outline_rounded,
+      );
     } catch (error) {
-      if (context.mounted) showAppSnackBar(context, 'Could not cancel shipment: $error');
+      if (context.mounted) {
+        showAppSnackBar(context, l10n.reqDetail_cancelFailed('$error'));
+      }
     }
   }
 }
@@ -440,6 +467,7 @@ class _StatusTimeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final ShipmentStatus status = shipment.statusEnum;
     final bool cancelled = status == ShipmentStatus.cancelled;
     final bool delivered = status == ShipmentStatus.delivered;
@@ -448,52 +476,60 @@ class _StatusTimeline extends StatelessWidget {
 
     final List<TimelineEntry> entries = <TimelineEntry>[
       TimelineEntry(
-        title: 'Request published',
-        subtitle: 'Shipper posted this load',
+        title: l10n.reqDetail_timelineRequestPublished,
+        subtitle: l10n.reqDetail_timelineShipperPosted,
         meta: shipment.createdAt != null
             ? formatDateShort(
                 DateTime.tryParse(shipment.createdAt!) ?? DateTime.now(),
               )
-            : 'Done',
+            : l10n.done,
         tone: TimelineTone.success,
         completed: true,
       ),
       TimelineEntry(
-        title: booked ? 'Transporter matched' : 'Waiting for a transporter',
+        title: booked
+            ? l10n.reqDetail_timelineTransporterMatched
+            : l10n.reqDetail_timelineWaitingForTransporter,
         subtitle: booked
-            ? 'Transporter assigned to this shipment'
-            : 'Your request is visible to porters on this corridor.',
-        meta: booked ? 'Done' : 'Open',
+            ? l10n.reqDetail_timelineTransporterAssigned
+            : l10n.reqDetail_timelineVisibleToPorters,
+        meta: booked ? l10n.done : l10n.reqDetail_open,
         tone: booked ? TimelineTone.primary : TimelineTone.warning,
         completed: booked,
       ),
       TimelineEntry(
-        title: inTransit || delivered ? 'Cargo in transit' : 'Pickup scheduled',
+        title: inTransit || delivered
+            ? l10n.reqDetail_timelineCargoInTransit
+            : l10n.reqDetail_timelinePickupScheduled,
         subtitle: inTransit
-            ? 'Cargo is currently being transported.'
+            ? l10n.reqDetail_timelineBeingTransported
             : delivered
-            ? 'Cargo was transported successfully.'
-            : 'Waiting for pickup at ${shipment.pickupLocation}.',
-        meta: inTransit ? 'Live' : delivered ? 'Done' : 'Next',
+            ? l10n.reqDetail_timelineTransportedSuccessfully
+            : l10n.reqDetail_waitingForPickup(shipment.pickupLocation),
+        meta: inTransit
+            ? l10n.reqDetail_live
+            : delivered
+            ? l10n.done
+            : l10n.reqDetail_next,
         tone: inTransit || delivered
             ? TimelineTone.secondary
             : TimelineTone.muted,
         completed: inTransit || delivered,
       ),
       TimelineEntry(
-        title: delivered ? 'Delivered' : 'Delivery deadline',
+        title: delivered ? l10n.reqDetail_delivered : l10n.reqDetail_deliveryDeadline,
         subtitle: delivered
-            ? 'Delivered to ${shipment.destination}.'
-            : 'Due ${shipment.deliveryDeadline}.',
-        meta: delivered ? 'Done' : 'Pending',
+            ? l10n.reqDetail_deliveredTo(shipment.destination)
+            : l10n.reqDetail_due(shipment.deliveryDeadline),
+        meta: delivered ? l10n.done : l10n.reqDetail_pending,
         tone: delivered ? TimelineTone.success : TimelineTone.muted,
         completed: delivered,
       ),
       if (cancelled)
-        const TimelineEntry(
-          title: 'Request cancelled',
-          subtitle: 'Cancelled by the requester.',
-          meta: 'Closed',
+        TimelineEntry(
+          title: l10n.reqDetail_requestCancelled,
+          subtitle: l10n.reqDetail_cancelledByRequester,
+          meta: l10n.reqDetail_closed,
           tone: TimelineTone.error,
           completed: true,
         ),
@@ -555,13 +591,14 @@ class _Actions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final List<Widget> actions = <Widget>[];
     if (canEdit) {
       actions.add(
         OutlinedButton.icon(
           onPressed: onEdit,
           icon: const Icon(Icons.edit_outlined, size: 17),
-          label: const Text('Edit request'),
+          label: Text(l10n.reqDetail_editRequest),
         ),
       );
     }
@@ -570,7 +607,7 @@ class _Actions extends StatelessWidget {
         FilledButton.icon(
           onPressed: onMatches,
           icon: const Icon(Icons.handshake_outlined, size: 17),
-          label: const Text('Find transporters'),
+          label: Text(l10n.reqDetail_findTransporters),
         ),
       );
     }
@@ -579,7 +616,7 @@ class _Actions extends StatelessWidget {
         FilledButton.icon(
           onPressed: onTrack,
           icon: const Icon(Icons.near_me_outlined, size: 17),
-          label: const Text('Track shipment'),
+          label: Text(l10n.reqDetail_trackShipment),
         ),
       );
     }
@@ -588,13 +625,13 @@ class _Actions extends StatelessWidget {
         FilledButton.icon(
           onPressed: () => showInfoDialog(
             context,
-            title: 'Proof of delivery',
-            message: '${shipment.id} has been marked as delivered.',
+            title: l10n.reqDetail_proofOfDeliveryTitle,
+            message: l10n.reqDetail_proofOfDeliveryMessage(shipment.id),
             icon: Icons.receipt_long_outlined,
-            buttonLabel: 'Close',
+            buttonLabel: l10n.close,
           ),
           icon: const Icon(Icons.receipt_long_outlined, size: 17),
-          label: const Text('View receipt'),
+          label: Text(l10n.reqDetail_viewReceipt),
         ),
       );
     }
@@ -607,13 +644,13 @@ class _Actions extends StatelessWidget {
             side: const BorderSide(color: AppColors.error),
           ),
           icon: const Icon(Icons.close_rounded, size: 17),
-          label: const Text('Cancel request'),
+          label: Text(l10n.reqDetail_cancelRequest),
         ),
       );
     }
     if (actions.isEmpty) {
-      return const InfoBanner(
-        message: 'This request is closed. Its details remain available for your records.',
+      return InfoBanner(
+        message: l10n.reqDetail_closedRequestMessage,
         tone: BannerTone.neutral,
         icon: Icons.lock_outline_rounded,
       );

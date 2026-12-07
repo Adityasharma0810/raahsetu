@@ -7,7 +7,7 @@ import '../core/constants/app_spacing.dart';
 abstract final class AppTheme {
   static ThemeData get light {
     final ThemeData base = ThemeData.light(useMaterial3: true);
-    final TextTheme textTheme = base.textTheme
+    final TextTheme rawTextTheme = base.textTheme
         .apply(
           fontFamily: 'Manrope',
           bodyColor: AppColors.textPrimary,
@@ -17,7 +17,7 @@ abstract final class AppTheme {
           displayLarge: const TextStyle(
             fontFamily: 'Manrope',
             fontSize: 34,
-            height: 1.12,
+            height: 1.3,
             fontWeight: FontWeight.w800,
             color: AppColors.textPrimary,
             letterSpacing: -0.6,
@@ -25,7 +25,7 @@ abstract final class AppTheme {
           displayMedium: const TextStyle(
             fontFamily: 'Manrope',
             fontSize: 30,
-            height: 1.15,
+            height: 1.32,
             fontWeight: FontWeight.w800,
             color: AppColors.textPrimary,
             letterSpacing: -0.5,
@@ -33,7 +33,7 @@ abstract final class AppTheme {
           displaySmall: const TextStyle(
             fontFamily: 'Manrope',
             fontSize: 26,
-            height: 1.18,
+            height: 1.34,
             fontWeight: FontWeight.w800,
             color: AppColors.textPrimary,
             letterSpacing: -0.3,
@@ -41,7 +41,7 @@ abstract final class AppTheme {
           headlineLarge: const TextStyle(
             fontFamily: 'Manrope',
             fontSize: 26,
-            height: 1.2,
+            height: 1.4,
             fontWeight: FontWeight.w800,
             color: AppColors.textPrimary,
             letterSpacing: -0.4,
@@ -49,7 +49,7 @@ abstract final class AppTheme {
           headlineMedium: const TextStyle(
             fontFamily: 'Manrope',
             fontSize: 23,
-            height: 1.22,
+            height: 1.4,
             fontWeight: FontWeight.w800,
             color: AppColors.textPrimary,
             letterSpacing: -0.3,
@@ -57,7 +57,7 @@ abstract final class AppTheme {
           headlineSmall: const TextStyle(
             fontFamily: 'Manrope',
             fontSize: 20,
-            height: 1.25,
+            height: 1.42,
             fontWeight: FontWeight.w700,
             color: AppColors.textPrimary,
             letterSpacing: -0.2,
@@ -65,7 +65,7 @@ abstract final class AppTheme {
           titleLarge: const TextStyle(
             fontFamily: 'Manrope',
             fontSize: 19,
-            height: 1.3,
+            height: 1.45,
             fontWeight: FontWeight.w700,
             color: AppColors.textPrimary,
             letterSpacing: -0.2,
@@ -73,61 +73,63 @@ abstract final class AppTheme {
           titleMedium: const TextStyle(
             fontFamily: 'Manrope',
             fontSize: 16,
-            height: 1.35,
+            height: 1.5,
             fontWeight: FontWeight.w700,
             color: AppColors.textPrimary,
           ),
           titleSmall: const TextStyle(
             fontFamily: 'Manrope',
             fontSize: 14,
-            height: 1.35,
+            height: 1.5,
             fontWeight: FontWeight.w700,
             color: AppColors.textPrimary,
           ),
           bodyLarge: const TextStyle(
             fontFamily: 'Manrope',
             fontSize: 15,
-            height: 1.5,
+            height: 1.62,
             fontWeight: FontWeight.w500,
             color: AppColors.textPrimary,
           ),
           bodyMedium: const TextStyle(
             fontFamily: 'Manrope',
             fontSize: 13.5,
-            height: 1.45,
+            height: 1.6,
             fontWeight: FontWeight.w500,
             color: AppColors.textPrimary,
           ),
           bodySmall: const TextStyle(
             fontFamily: 'Manrope',
             fontSize: 12,
-            height: 1.4,
+            height: 1.55,
             fontWeight: FontWeight.w500,
             color: AppColors.textSecondary,
           ),
           labelLarge: const TextStyle(
             fontFamily: 'Manrope',
             fontSize: 14,
-            height: 1.2,
+            height: 1.4,
             fontWeight: FontWeight.w700,
             color: AppColors.textPrimary,
           ),
           labelMedium: const TextStyle(
             fontFamily: 'Manrope',
             fontSize: 12.5,
-            height: 1.2,
+            height: 1.4,
             fontWeight: FontWeight.w600,
             color: AppColors.textSecondary,
           ),
           labelSmall: const TextStyle(
             fontFamily: 'Manrope',
             fontSize: 11,
-            height: 1.2,
+            height: 1.4,
             fontWeight: FontWeight.w600,
             color: AppColors.textSecondary,
             letterSpacing: 0.1,
           ),
         );
+
+    final TextTheme textTheme = _withFontFallback(rawTextTheme);
 
     const ColorScheme colorScheme = ColorScheme(
       brightness: Brightness.light,
@@ -461,6 +463,35 @@ abstract final class AppTheme {
       ),
     );
   }
+}
+
+/// Bundled fonts for Kannada and Devanagari. Kept as a fallback after Manrope
+/// so Indic glyphs render even on phones with an incomplete system font set.
+const List<String> kScriptFontFallback = <String>[
+  'NotoSansKannada',
+  'NotoSansDevanagari',
+];
+
+TextTheme _withFontFallback(TextTheme theme) {
+  TextStyle? withFallback(TextStyle? style) =>
+      style?.copyWith(fontFamilyFallback: kScriptFontFallback);
+  return theme.copyWith(
+    displayLarge: withFallback(theme.displayLarge),
+    displayMedium: withFallback(theme.displayMedium),
+    displaySmall: withFallback(theme.displaySmall),
+    headlineLarge: withFallback(theme.headlineLarge),
+    headlineMedium: withFallback(theme.headlineMedium),
+    headlineSmall: withFallback(theme.headlineSmall),
+    titleLarge: withFallback(theme.titleLarge),
+    titleMedium: withFallback(theme.titleMedium),
+    titleSmall: withFallback(theme.titleSmall),
+    bodyLarge: withFallback(theme.bodyLarge),
+    bodyMedium: withFallback(theme.bodyMedium),
+    bodySmall: withFallback(theme.bodySmall),
+    labelLarge: withFallback(theme.labelLarge),
+    labelMedium: withFallback(theme.labelMedium),
+    labelSmall: withFallback(theme.labelSmall),
+  );
 }
 
 class RaahSetuPageTransitionsBuilder extends PageTransitionsBuilder {

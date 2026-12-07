@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_colors.dart';
 import '../core/utils/formatters.dart';
+import '../l10n/l10n.dart';
 import '../models/freight_request_model.dart';
 import '../models/porter_model.dart';
 import '../models/trip_model.dart';
@@ -26,6 +27,7 @@ class FreightRequestCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return AppCard(
       onTap: onTap,
       padding: EdgeInsets.all(compact ? 13 : 15),
@@ -126,7 +128,7 @@ class FreightRequestCard extends StatelessWidget {
                 background: AppColors.softGrey,
               ),
               SoftChip(
-                label: '${request.distanceKm.round()} km',
+                label: l10n.sharedUi_distanceKm('${request.distanceKm.round()}'),
                 icon: Icons.straighten_rounded,
                 dense: true,
                 foreground: AppColors.textSecondary,
@@ -135,16 +137,16 @@ class FreightRequestCard extends StatelessWidget {
               if (request.urgency != Urgency.standard)
                 UrgencyChip(urgency: request.urgency),
               if (request.isShared)
-                const SoftChip(
-                  label: 'Shared',
+                SoftChip(
+                  label: l10n.sharedUi_shared,
                   icon: Icons.groups_outlined,
                   dense: true,
                   foreground: AppColors.secondary,
                   background: AppColors.softBlue,
                 ),
               if (request.isPerishable)
-                const SoftChip(
-                  label: 'Perishable',
+                SoftChip(
+                  label: l10n.sharedUi_perishable,
                   icon: Icons.eco_outlined,
                   dense: true,
                   foreground: AppColors.success,
@@ -171,8 +173,8 @@ class FreightRequestCard extends StatelessWidget {
                     ),
                     Text(
                       request.isShared
-                          ? 'Shared estimate • save ${formatRupees(request.savedAmount)}'
-                          : 'Illustrative estimate',
+                          ? l10n.sharedUi_sharedEstimateSave(formatRupees(request.savedAmount))
+                          : l10n.sharedUi_illustrativeEstimate,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: text.labelSmall?.copyWith(
@@ -211,6 +213,7 @@ class TripCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     final Color statusColor = switch (trip.status) {
       TripStatus.upcoming => AppColors.secondary,
       TripStatus.inProgress => AppColors.primary,
@@ -242,7 +245,7 @@ class TripCard extends StatelessWidget {
                 ),
               ),
               SoftChip(
-                label: trip.status.label,
+                label: trip.status.localizedLabel(l10n),
                 dense: true,
                 foreground: statusColor,
                 background: statusBackground,
@@ -288,14 +291,14 @@ class TripCard extends StatelessWidget {
             runSpacing: 5,
             children: <Widget>[
               SoftChip(
-                label: '${trip.cargoCount} cargo',
+                label: l10n.sharedUi_cargoCount(trip.cargoCount),
                 icon: Icons.inventory_2_outlined,
                 dense: true,
                 foreground: AppColors.textSecondary,
                 background: AppColors.softGrey,
               ),
               SoftChip(
-                label: '${trip.distanceKm.round()} km',
+                label: l10n.sharedUi_distanceKm('${trip.distanceKm.round()}'),
                 icon: Icons.straighten_rounded,
                 dense: true,
                 foreground: AppColors.textSecondary,
@@ -334,8 +337,8 @@ class TripCard extends StatelessWidget {
                     ),
                     Text(
                       trip.status == TripStatus.completed
-                          ? 'Completed earnings • illustrative'
-                          : 'Expected earnings • illustrative',
+                          ? l10n.sharedUi_completedEarningsIllustrative
+                          : l10n.sharedUi_expectedEarningsIllustrative,
                       style: text.labelSmall?.copyWith(
                         fontSize: 9.5,
                         color: AppColors.textSecondary,
@@ -356,10 +359,10 @@ class TripCard extends StatelessWidget {
           ),
           if (trip.needsReoptimisation) ...<Widget>[
             const SizedBox(height: 10),
-            const InfoBanner(
-              message: 'Cargo changed. A self-healing route is ready for the remaining stops.',
+            InfoBanner(
+              message: l10n.sharedUi_cargoChangedMessage,
               tone: BannerTone.warning,
-              title: 'Re-optimisation available',
+              title: l10n.sharedUi_reoptimisationAvailable,
               icon: Icons.healing_rounded,
             ),
           ],
@@ -388,6 +391,7 @@ class PorterCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return AppCard(
       onTap: onTap,
       elevated: false,
@@ -461,7 +465,7 @@ class PorterCard extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          ' • ${porter.completedTrips} trips • ${porter.experienceYears} yrs',
+                          l10n.sharedUi_ratingTripsExperience(porter.completedTrips, porter.experienceYears),
                           style: text.labelSmall?.copyWith(
                             fontSize: 9.5,
                             color: AppColors.textSecondary,
@@ -480,14 +484,14 @@ class PorterCard extends StatelessWidget {
             runSpacing: 5,
             children: <Widget>[
               SoftChip(
-                label: '${porter.availableSpaceKg.round()} kg free',
+                label: l10n.sharedUi_kgFree('${porter.availableSpaceKg.round()}'),
                 icon: Icons.inventory_2_outlined,
                 dense: true,
                 foreground: AppColors.primary,
                 background: AppColors.softGreen,
               ),
               SoftChip(
-                label: '${porter.etaMinutes} min away',
+                label: l10n.sharedUi_minAway(porter.etaMinutes),
                 icon: Icons.near_me_outlined,
                 dense: true,
                 foreground: AppColors.secondary,

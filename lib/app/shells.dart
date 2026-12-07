@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/constants/app_colors.dart';
+import '../l10n/l10n.dart';
 import '../providers/porter_provider.dart';
 import '../providers/requester_provider.dart';
 
@@ -14,25 +15,26 @@ class RequesterShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final int unread = ref.watch(requesterUnreadProvider);
+    final l10n = context.l10n;
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: _NavShell(
         navigationShell: navigationShell,
         destinations: <NavigationDestination>[
-          const NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: 'Home',
+          NavigationDestination(
+            icon: const Icon(Icons.home_outlined),
+            selectedIcon: const Icon(Icons.home_rounded),
+            label: l10n.navHome,
           ),
-          const NavigationDestination(
-            icon: Icon(Icons.receipt_long_outlined),
-            selectedIcon: Icon(Icons.receipt_long_rounded),
-            label: 'Requests',
+          NavigationDestination(
+            icon: const Icon(Icons.receipt_long_outlined),
+            selectedIcon: const Icon(Icons.receipt_long_rounded),
+            label: l10n.navRequests,
           ),
-          const NavigationDestination(
-            icon: Icon(Icons.explore_outlined),
-            selectedIcon: Icon(Icons.explore_rounded),
-            label: 'Explore',
+          NavigationDestination(
+            icon: const Icon(Icons.explore_outlined),
+            selectedIcon: const Icon(Icons.explore_rounded),
+            label: l10n.navExplore,
           ),
           NavigationDestination(
             icon: Badge(
@@ -45,12 +47,12 @@ class RequesterShell extends ConsumerWidget {
               label: Text('$unread'),
               child: const Icon(Icons.notifications_rounded),
             ),
-            label: 'Alerts',
+            label: l10n.navAlerts,
           ),
-          const NavigationDestination(
-            icon: Icon(Icons.person_outline_rounded),
-            selectedIcon: Icon(Icons.person_rounded),
-            label: 'Profile',
+          NavigationDestination(
+            icon: const Icon(Icons.person_outline_rounded),
+            selectedIcon: const Icon(Icons.person_rounded),
+            label: l10n.navProfile,
           ),
         ],
       ),
@@ -66,30 +68,31 @@ class PorterShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final int unread = ref.watch(porterUnreadProvider);
+    final l10n = context.l10n;
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: _NavShell(
         navigationShell: navigationShell,
         destinations: <NavigationDestination>[
-          const NavigationDestination(
-            icon: Icon(Icons.grid_view_outlined),
-            selectedIcon: Icon(Icons.grid_view_rounded),
-            label: 'Dashboard',
+          NavigationDestination(
+            icon: const Icon(Icons.grid_view_outlined),
+            selectedIcon: const Icon(Icons.grid_view_rounded),
+            label: l10n.navDashboard,
           ),
-          const NavigationDestination(
-            icon: Icon(Icons.manage_search_outlined),
-            selectedIcon: Icon(Icons.manage_search_rounded),
-            label: 'Find Loads',
+          NavigationDestination(
+            icon: const Icon(Icons.manage_search_outlined),
+            selectedIcon: const Icon(Icons.manage_search_rounded),
+            label: l10n.navFindLoads,
           ),
-          const NavigationDestination(
-            icon: Icon(Icons.route_outlined),
-            selectedIcon: Icon(Icons.route_rounded),
-            label: 'My Trips',
+          NavigationDestination(
+            icon: const Icon(Icons.route_outlined),
+            selectedIcon: const Icon(Icons.route_rounded),
+            label: l10n.navMyTrips,
           ),
-          const NavigationDestination(
-            icon: Icon(Icons.currency_rupee_rounded),
-            selectedIcon: Icon(Icons.currency_rupee_rounded),
-            label: 'Earnings',
+          NavigationDestination(
+            icon: const Icon(Icons.currency_rupee_rounded),
+            selectedIcon: const Icon(Icons.currency_rupee_rounded),
+            label: l10n.navEarnings,
           ),
           NavigationDestination(
             icon: Badge(
@@ -102,7 +105,7 @@ class PorterShell extends ConsumerWidget {
               label: Text('$unread'),
               child: const Icon(Icons.person_rounded),
             ),
-            label: 'Profile',
+            label: l10n.navProfile,
           ),
         ],
       ),

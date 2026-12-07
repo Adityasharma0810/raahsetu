@@ -4,11 +4,14 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
+import '../../l10n/l10n.dart';
 import '../../models/freight_state.dart';
 import '../../models/user_model.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/locale_provider.dart';
 import '../../providers/porter_provider.dart';
 import '../../widgets/common.dart';
+import '../../widgets/language_setting.dart';
 import '../../widgets/pickers.dart';
 
 class PorterProfileScreen extends ConsumerWidget {
@@ -16,6 +19,7 @@ class PorterProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = context.l10n;
     final UserModel user = ref.watch(currentPorterProvider);
     final List<TripModel> trips = ref.watch(porterTripsProvider);
     final int completedCount =
@@ -31,11 +35,11 @@ class PorterProfileScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Profile'),
+        title: Text(l10n.navProfile),
         actions: <Widget>[
           IconButton(
             icon: const Icon(Icons.logout),
-            tooltip: 'Sign out',
+            tooltip: l10n.signOut,
             onPressed: () async {
               await ref.read(authControllerProvider.notifier).signOut();
               if (!context.mounted) return;
@@ -67,7 +71,7 @@ class PorterProfileScreen extends ConsumerWidget {
                   Text(
                     user.businessName.isNotEmpty
                         ? user.businessName
-                        : 'Porter',
+                        : l10n.welcomePorterTitle,
                     style: Theme.of(context).textTheme.bodyMedium,
                     textAlign: TextAlign.center,
                   ),
@@ -76,69 +80,79 @@ class PorterProfileScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 24),
             _ProfileSection(
-              title: 'Personal Information',
+              title: l10n.personalInformation,
               children: <Widget>[
                 _ProfileRow(
                   icon: Icons.person_outlined,
-                  label: 'Full Name',
+                  label: l10n.fullName,
                   value: user.name,
                 ),
                 _ProfileRow(
                   icon: Icons.phone_outlined,
-                  label: 'Phone',
-                  value: user.phone.isNotEmpty ? user.phone : 'Not provided',
+                  label: l10n.phoneOptional,
+                  value: user.phone.isNotEmpty ? user.phone : l10n.notProvided,
                 ),
                 _ProfileRow(
                   icon: Icons.location_on_outlined,
-                  label: 'Location',
-                  value: user.location?.town ?? 'Not set',
+                  label: l10n.selectLocationTitle,
+                  value: user.location?.localizedName(l10n) ?? l10n.notSet,
                 ),
               ],
             ),
             const SizedBox(height: 24),
             _ProfileSection(
-              title: 'Trips',
+              title: l10n.trips,
               children: <Widget>[
                 _ProfileRow(
                   icon: Icons.local_shipping_outlined,
-                  label: 'Total trips',
+                  label: l10n.totalTrips,
                   value: trips.length.toString(),
                 ),
                 _ProfileRow(
                   icon: Icons.check_circle_outlined,
-                  label: 'Completed',
+                  label: l10n.statusDelivered,
                   value: completedCount.toString(),
                 ),
                 _ProfileRow(
                   icon: Icons.schedule_outlined,
-                  label: 'Active',
+                  label: l10n.active,
                   value: activeCount.toString(),
                 ),
               ],
             ),
             const SizedBox(height: 24),
             _ProfileSection(
-              title: 'Account',
+              title: l10n.account,
               children: <Widget>[
                 _ProfileRow(
+                  icon: Icons.language_rounded,
+                  label: l10n.profileLanguage,
+                  value: LanguageSettingTile.languageName(
+                    ref.watch(localeProvider)?.languageCode ?? 'kn',
+                    l10n,
+                  ),
+                  trailing: const Icon(Icons.arrow_forward_rounded),
+                  onTap: () => showLanguageSheet(context, ref),
+                ),
+                _ProfileRow(
                   icon: Icons.security_outlined,
-                  label: 'Security',
+                  label: l10n.security,
                   value: '',
                   trailing: const Icon(Icons.arrow_forward_rounded),
                   onTap: () =>
-                      showAppSnackBar(context, 'Security settings coming soon.'),
+                      showAppSnackBar(context, l10n.securityComingSoon),
                 ),
                 _ProfileRow(
                   icon: Icons.info_outlined,
-                  label: 'Terms & Conditions',
+                  label: l10n.termsConditions,
                   value: '',
                   trailing: const Icon(Icons.arrow_forward_rounded),
                   onTap: () =>
-                      showAppSnackBar(context, 'Terms & Conditions coming soon.'),
+                      showAppSnackBar(context, l10n.termsComingSoon),
                 ),
                 _ProfileRow(
                   icon: Icons.logout_outlined,
-                  label: 'Sign Out',
+                  label: l10n.signOut,
                   value: '',
                   trailing: const Icon(Icons.logout),
                   onTap: () async {

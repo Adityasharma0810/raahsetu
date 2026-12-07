@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/utils/formatters.dart';
+import '../../l10n/l10n.dart';
 import '../../models/notification_model.dart';
 import '../../models/user_model.dart';
 import '../../providers/app_providers.dart';
@@ -12,14 +13,7 @@ import '../../providers/freight_provider.dart';
 import '../../widgets/common.dart';
 import '../../widgets/pickers.dart';
 
-enum _NotificationFilter {
-  all('All'),
-  unread('Unread');
-
-  const _NotificationFilter(this.label);
-
-  final String label;
-}
+enum _NotificationFilter { all, unread }
 
 class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({super.key, this.role, this.showBack = true});
@@ -62,6 +56,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final UserRole role = widget.role ?? ref.watch(roleProvider);
     final List<AppNotification> all =
         ref.watch(freightProvider).valueOrNull?.notificationsFor(role) ??
@@ -77,8 +72,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           ? AppBar(
               title: Text(
                 role == UserRole.porter
-                    ? 'Porter notifications'
-                    : 'Requester notifications',
+                    ? l10n.sharedUi_porterNotifications
+                    : l10n.sharedUi_requesterNotifications,
               ),
               actions: <Widget>[
                 TextButton(
@@ -90,11 +85,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                               .markAllNotificationsRead(role);
                           showAppSnackBar(
                             context,
-                            'All ${role == UserRole.porter ? 'porter' : 'requester'} alerts marked as read.',
+                            role == UserRole.porter
+                                ? l10n.sharedUi_porterAlertsMarkedAsRead
+                                : l10n.sharedUi_requesterAlertsMarkedAsRead,
                             icon: Icons.done_all_rounded,
                           );
                         },
-                  child: const Text('Mark all read'),
+                  child: Text(l10n.sharedUi_markAllRead),
                 ),
               ],
             )
@@ -106,7 +103,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             await simulateDelay(duration: const Duration(milliseconds: 550));
             if (!context.mounted) return;
             setState(() => _filter = _NotificationFilter.all);
-            showAppSnackBar(context, 'Notifications refreshed.');
+            showAppSnackBar(context, context.l10n.sharedUi_notificationsRefreshed);
           },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -117,12 +114,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               if (!widget.showBack)
                 PageIntro(
                   eyebrow: role == UserRole.porter
-                      ? 'Porter workspace'
-                      : 'Requester workspace',
-                  title: 'Notifications',
+                      ? l10n.sharedUi_porterWorkspace
+                      : l10n.sharedUi_requesterWorkspace,
+                  title: l10n.sharedUi_notifications,
                   subtitle: unread == 0
-                      ? 'You are all caught up.'
-                      : '$unread unread update${unread == 1 ? '' : 's'} across your demo activity.',
+                      ? l10n.sharedUi_allCaughtUp
+                      : l10n.sharedUi_unreadUpdates(unread),
                   trailing: TextButton(
                     onPressed: unread == 0
                         ? null
@@ -132,11 +129,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                                 .markAllNotificationsRead(role);
                             showAppSnackBar(
                               context,
-                              'All alerts marked as read.',
+                              l10n.sharedUi_allAlertsMarkedAsRead,
                               icon: Icons.done_all_rounded,
                             );
                           },
-                    child: const Text('Mark all'),
+                    child: Text(l10n.sharedUi_markAll),
                   ),
                 ),
               if (!widget.showBack) const SizedBox(height: 14),
@@ -152,8 +149,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                           ChoiceChip(
                             label: Text(
                               filter == _NotificationFilter.all
-                                  ? 'All (${all.length})'
-                                  : 'Unread ($unread)',
+                                  ? l10n.sharedUi_allCount(all.length)
+                                  : l10n.sharedUi_unreadCount(unread),
                             ),
                             selected: _filter == filter,
                             onSelected: (_) => setState(() => _filter = filter),
@@ -163,7 +160,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                   ),
                   const SizedBox(width: 8),
                   SoftChip(
-                    label: role == UserRole.porter ? 'Porter' : 'Requester',
+                    label: role == UserRole.porter ? l10n.sharedUi_porter : l10n.sharedUi_requester,
                     icon: role == UserRole.porter
                         ? Icons.local_shipping_outlined
                         : Icons.storefront_outlined,
@@ -180,13 +177,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                       ? Icons.notifications_off_outlined
                       : Icons.mark_email_read_outlined,
                   title: unread == 0
-                      ? 'No new notifications'
-                      : 'Nothing in this filter',
+                      ? l10n.sharedUi_noNewNotifications
+                      : l10n.sharedUi_nothingInThisFilter,
                   message: unread == 0
-                      ? 'Matching, pooling, route and payment updates will appear here as you use the demo.'
-                      : 'Switch back to All to see notifications you have already read.',
+                      ? l10n.sharedUi_noNotificationsMessage
+                      : l10n.sharedUi_filterReadMessage,
                   actionLabel: _filter == _NotificationFilter.unread
-                      ? 'Show all'
+                      ? l10n.sharedUi_showAll
                       : null,
                   onAction: _filter == _NotificationFilter.unread
                       ? () => setState(() => _filter = _NotificationFilter.all)
@@ -206,8 +203,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               const SizedBox(height: 8),
               if (all.isNotEmpty)
                 Text(
-                  'Notifications are generated locally by the demo repository. '
-                  'No push service is connected.',
+                  l10n.sharedUi_demoNotificationsNote,
                   textAlign: TextAlign.center,
                   style: text.labelSmall?.copyWith(
                     color: AppColors.textMuted,
@@ -293,7 +289,7 @@ class _NotificationTile extends StatelessWidget {
                     ),
                     const Spacer(),
                     Text(
-                      unread ? 'Tap to open' : 'Read',
+                      unread ? context.l10n.sharedUi_tapToOpen : context.l10n.sharedUi_read,
                       style: text.labelSmall?.copyWith(
                         fontSize: 10,
                         fontWeight: FontWeight.w700,

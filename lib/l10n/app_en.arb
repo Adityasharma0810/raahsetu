@@ -1,0 +1,2615 @@
+{
+  "@@locale": "en",
+  "appName": "RaahSetu",
+  "loading": "Loading…",
+  "retry": "Try again",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "close": "Close",
+  "back": "Back",
+  "next": "Continue",
+  "edit": "Edit",
+  "save": "Save",
+  "done": "Done",
+  "yes": "Yes",
+  "no": "No",
+  "search": "Search",
+  "clearSearch": "Clear search",
+  "viewDetails": "See details",
+  "somethingWentWrong": "Something went wrong",
+  "errorNoInternet": "No internet. Check your connection and try again.",
+  "errorServerBusy": "The server is busy. Please try again in a moment.",
+  "errorSessionExpired": "Your session has expired. Please sign in again.",
+  "errorNotAllowed": "You are not allowed to do this. Please sign in with the right account.",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "languageTitle": "Choose your language",
+  "languageSubtitle": "You can change this later in Profile.",
+  "languageKannada": "ಕನ್ನಡ",
+  "languageHindi": "हिन्दी",
+  "languageEnglish": "English",
+  "languageKannadaLabel": "Kannada",
+  "languageHindiLabel": "Hindi",
+  "languageEnglishLabel": "English",
+  "profileLanguage": "Language",
+  "changeLanguage": "Change language",
+  "navHome": "Home",
+  "navRequests": "Requests",
+  "navExplore": "Loads",
+  "navAlerts": "Alerts",
+  "navProfile": "Profile",
+  "navDashboard": "Home",
+  "navFindLoads": "Find loads",
+  "navMyTrips": "Trips",
+  "navEarnings": "Earnings",
+  "statusWaiting": "Waiting for driver",
+  "statusPooling": "Sharing truck",
+  "statusMatched": "Driver assigned",
+  "statusInTransit": "On the way",
+  "statusDelivered": "Delivered",
+  "statusCancelled": "Cancelled",
+  "urgencyStandard": "Normal",
+  "urgencyPriority": "Urgent",
+  "urgencyCritical": "Very urgent",
+  "urgencyQuestion": "How urgent is this load?",
+  "categoryVegetables": "Vegetables",
+  "categoryFruits": "Fruits",
+  "categoryGrain": "Grain",
+  "categoryDairy": "Milk & dairy",
+  "categoryFarm": "Farm supplies",
+  "categoryBuilding": "Building materials",
+  "categoryPackaged": "Packaged goods",
+  "categoryOther": "Other",
+  "unitKilograms": "Kilograms",
+  "unitQuintals": "Quintals",
+  "unitTonnes": "Tonnes",
+  "unitPackages": "Packages",
+  "unitCubicMetres": "Cubic metres",
+  "unitKgShort": "kg",
+  "unitQuintalShort": "q",
+  "unitTonneShort": "t",
+  "unitPackageShort": "pkg",
+  "unitCubicShort": "m³",
+  "vehicleAny": "Any vehicle",
+  "vehicleMiniTruck": "Mini truck",
+  "vehiclePickup": "Pickup",
+  "vehicleTempo": "Tempo",
+  "vehicleFiveTonne": "5-tonne truck",
+  "vehicleContainer": "Closed container",
+  "vehicleTractor": "Tractor + trailer",
+  "welcomeTitle": "Move anything.\nAnywhere. Smarter.",
+  "welcomeSubtitle": "An intelligent freight platform connecting businesses, farmers and independent transporters — filling the empty space on every return trip.",
+  "welcomeAccountRequired": "ACCOUNT REQUIRED",
+  "welcomeRolePrompt": "How will you use RaahSetu?",
+  "welcomeRoleHelp": "Choose a role to enter its dashboard. You can switch anytime from Profile.",
+  "welcomeRequesterTitle": "I need to move goods",
+  "welcomeRequesterSubtitle": "Businesses, farmers, traders and warehouses post loads and compare transparent prices.",
+  "welcomeRequesterTag1": "Post loads",
+  "welcomeRequesterTag2": "Track trips",
+  "welcomeRequesterTag3": "Save with pooling",
+  "welcomePorterTitle": "I drive a goods vehicle",
+  "welcomePorterSubtitle": "Porters and fleet owners fill their journey, carry pooled cargo and earn more per kilometre.",
+  "welcomePorterTag1": "Find loads",
+  "welcomePorterTag2": "Optimise routes",
+  "welcomePorterTag3": "Return cargo",
+  "welcomeContinueRequester": "Continue as Requester",
+  "welcomeContinuePorter": "Continue as Porter",
+  "welcomeSignIn": "Sign in to continue",
+  "welcomePrivacy": "No sign-up needed • all data is illustrative",
+  "welcomeEmptyKm": "38 km saved",
+  "welcomeSharedRoute": "Illustrative pooled route",
+  "signIn": "Sign in",
+  "signInSubtitle": "Use your email and password.",
+  "email": "Email",
+  "password": "Password",
+  "signInButton": "Sign in",
+  "createAccount": "Create account",
+  "createAccountSubtitle": "Sign up with email and password.",
+  "passwordMin": "Password (min 6 chars)",
+  "signUp": "Sign up",
+  "alreadyHaveAccount": "Already have an account? Sign in",
+  "accountCreated": "Account created. If email confirmation is enabled, confirm your email then sign in. Otherwise, continue.",
+  "completeProfile": "Complete your profile",
+  "completeProfileSubtitle": "Choose your role and tell us a bit about you.",
+  "iAmA": "I am a",
+  "shipperRequester": "Shipper (requester)",
+  "transporterDriver": "Transporter (porter)",
+  "fullNameRequired": "Please enter your name.",
+  "fullName": "Full name *",
+  "phoneOptional": "Phone (optional)",
+  "configNotReady": "RaahSetu is not ready",
+  "configHelp": "Ask your technical team to check the app settings, then install the app again.",
+  "selectLocationTitle": "Select a location",
+  "illustrativeLocations": "Illustrative locations across the Bengaluru rural belt.",
+  "searchMandiTown": "Search mandi, town or warehouse",
+  "noLocationMatches": "No location matches “{query}”.",
+  "@noLocationMatches": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseLocationHint": "Choose a location",
+  "selectDate": "Select a date",
+  "stepOf": "Step {current} of {total}",
+  "@stepOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pickupLocation": "From where?",
+  "deliveryLocation": "To where?",
+  "selectPickupLocation": "Choose pickup place",
+  "selectDeliveryLocation": "Choose delivery place",
+  "standard": "Standard",
+  "shared": "Shared",
+  "perishable": "Spoils quickly",
+  "loadingMessage": "Loading…",
+  "noInternetTitle": "No internet",
+  "serverBusyTitle": "Server busy",
+  "sessionExpiredTitle": "Session expired",
+  "notAllowedTitle": "Not allowed",
+  "genericErrorTitle": "Something went wrong",
+  "locationTumakuru": "Tumakuru",
+  "locationHoskote": "Hoskote",
+  "locationBengaluru": "Bengaluru",
+  "locationDevanahalli": "Devanahalli",
+  "locationDoddaballapur": "Doddaballapur",
+  "locationNelamangala": "Nelamangala",
+  "locationChikkaballapur": "Chikkaballapur",
+  "locationRamanagara": "Ramanagara",
+  "locationJigani": "Jigani",
+  "locationWhitefield": "Whitefield",
+  "locationPeenya": "Peenya",
+  "locationBidadi": "Bidadi",
+  "locationMagadi": "Magadi",
+  "introSendLoad": "Send a load",
+  "introDriverAccepts": "Driver accepts",
+  "introTrack": "Track the truck",
+  "introSkip": "Skip",
+  "introNext": "Next",
+  "introStart": "Start",
+  "splashTagline": "Connecting Every Load.\nCompleting Every Journey.",
+  "welcomeEmptyKmAvoided": "38 empty km avoided",
+  "authErrorGeneric": "Could not sign in. Check your details and try again.",
+  "authErrorSignUp": "Could not create the account. Check your details and try again.",
+  "routeNotFoundTitle": "This road leads nowhere",
+  "routeNotFoundMessage": "The app could not find “{path}”.",
+  "@routeNotFoundMessage": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "goHome": "Go to app home",
+  "signOut": "Sign out",
+  "notProvided": "Not provided",
+  "notSet": "Not set",
+  "personalInformation": "Personal Information",
+  "trips": "Trips",
+  "totalTrips": "Total trips",
+  "active": "Active",
+  "account": "Account",
+  "security": "Security",
+  "termsConditions": "Terms & Conditions",
+  "securityComingSoon": "Security settings coming soon.",
+  "termsComingSoon": "Terms & Conditions coming soon.",
+  "appTagline": "Freight that finds its way",
+  "configNotConfigured": "RaahSetu is not configured",
+  "configSteps": "Copy env.example.json to env.json, set SUPABASE_URL and SUPABASE_ANON_KEY, then rebuild with --dart-define-from-file=env.json. Use only the anon or publishable key; never a service_role key.",
+  "porterHome_dashboardRefreshed": "Dashboard refreshed.",
+  "porterHome_refreshFailed": "Refresh failed: {error}",
+  "porterHome_liveDataUnavailable": "Live data unavailable",
+  "porterHome_helloPorter": "Hello, Porter",
+  "porterHome_rolePorter": "Porter",
+  "porterHome_readyForTrips": "Ready for trips",
+  "porterHome_notifications": "Notifications",
+  "porterHome_earningsToday": "Earnings today",
+  "porterHome_completedTrips": "Completed trips",
+  "porterHome_utilisation": "Utilisation",
+  "porterHome_upcomingTrips": "Upcoming trips",
+  "porterHome_upcomingTripsSubtitle": "Trips assigned and in progress.",
+  "porterHome_viewAll": "View all",
+  "porterHome_noUpcomingTrips": "No upcoming trips",
+  "porterHome_noUpcomingTripsMessage": "Trips will appear here once you accept assignments.",
+  "porterHome_availableLoads": "Available loads",
+  "porterHome_availableLoadsSubtitle": "Shipments posted by requesters looking for porters.",
+  "porterHome_noAvailableLoads": "No available loads",
+  "porterHome_noAvailableLoadsMessage": "Loads matching your route will appear here.",
+  "porterHome_liveDataTitle": "Live data",
+  "porterHome_liveDataMessage": "Load and trip data is loaded from the backend API. Values are live.",
+  "porterHome_acceptShipment": "Accept shipment",
+  "porterHome_acceptShipmentMessage": "Accept this shipment: {goodsType} from {pickup} to {destination}?",
+  "porterHome_accept": "Accept",
+  "porterHome_shipmentAccepted": "Shipment accepted.",
+  "porterHome_acceptShipmentFailed": "Could not accept shipment: {error}",
+  "porterHome_completedCount": "{count} completed",
+  "porterHome_yourJourneyToday": "Your journey today",
+  "porterHome_earnByMovingLoads": "Earn by moving loads along your route.",
+  "porterHome_startNewTrip": "Start New Trip",
+  "porterHome_viewAllTrips": "View all trips",
+  "porterHome_tripStatus": "Status: {status}",
+  "porterHome_loadSummary": "Load: {goodsType} ({quantity} kg)",
+  "porterHome_details": "Details",
+  "porterHome_returnLoads": "Return loads",
+  "porterHome_earnings": "Earnings",
+  "porterHome_returnMatchingNotConnected": "Return-load matching is not connected to live shipment data.",
+  "porterHome_scanningReverseCorridor": "Scanning the reverse corridor…",
+  "porterHome_findReturnCargo": "Find Return Cargo",
+  "porterHome_returnMatchingUnavailable": "Return-load matching is unavailable: {error}",
+  "porterHome_returnLoadAttached": "{cargoName} attached • +{earnings} illustrative.",
+  "porterHome_capacityCheck": "Capacity check",
+  "porterHome_capacityCheckMessage": "{cargoName} needs {weight} and {volume}. {compatibility}. Attach a smaller return load or change the vehicle in Journey Setup.",
+  "porterHome_understood": "Understood",
+  "porterHome_fillTheHomeLeg": "Fill the home leg",
+  "porterHome_reverseCorridorScan": "{from} → {to} • reverse corridor scan",
+  "porterHome_autopilot": "Autopilot",
+  "porterHome_noActiveTrip": "No active trip",
+  "porterHome_noActiveTripMessage": "You can reserve return cargo now. Projected earnings use the return loads alone until a trip is created.",
+  "porterHome_planAJourney": "Plan a journey",
+  "porterHome_markerDrop": "Drop",
+  "porterHome_markerHome": "Home",
+  "porterHome_projectedTourEarnings": "Projected tour earnings",
+  "porterHome_attachedCount": "{count} attached",
+  "porterHome_earningsBreakdown": "{tripEarnings} trip + {returnEarnings} return cargo • illustrative",
+  "porterHome_attachedReturnCargo": "Attached return cargo",
+  "porterHome_cargoRoute": "{cargoName} • {route}",
+  "porterHome_returnOpportunities": "Return opportunities",
+  "porterHome_returnOpportunitiesSubtitle": "{openCount} open • capacity checked against your vehicle",
+  "porterHome_homeLegFull": "Home leg is full",
+  "porterHome_homeLegFullMessage": "Every return opportunity in this demo is attached. Check earnings or open route control to review the corridor.",
+  "porterHome_reviewRouteControl": "Review route control",
+  "porterHome_viewEarnings": "View earnings",
+  "porterHome_returnMatchesMock": "Return-load matches are mock suggestions. Attaching cargo updates the shared trip earnings projection but does not create a real booking.",
+  "porterHome_extraDistanceTime": "+{extraKm} km • +{extraMin} min",
+  "porterHome_attachedToThisTour": "Attached to this tour",
+  "porterHome_attachReturnLoad": "Attach return load",
+  "porterHome_whyItDoesNotFit": "Why it does not fit",
+  "porterHome_deviationAlert": "Deviation alert",
+  "porterHome_tripNotFound": "Trip not found",
+  "porterHome_tripNotFoundMessage": "Deviation alerts need an active trip. Return to My Trips to choose one.",
+  "porterHome_driverDeviationAlert": "Driver deviation alert",
+  "porterHome_tripDetails": "Trip details",
+  "porterHome_driverOffRoute": "Driver is 4.2 km off the planned route",
+  "porterHome_deviationDetectedMessage": "Detected near Nelamangala at {time}. Estimated delay: 18 min. Trip {tripId}.",
+  "porterHome_assignedDriver": "Assigned driver",
+  "porterHome_tripStatusLine": "Trip {tripId} • {status}",
+  "porterHome_reportedReason": "Reported reason",
+  "porterHome_reportedReasonSubtitle": "Used in the trip route review",
+  "porterHome_reasonTraffic": "Traffic",
+  "porterHome_reasonRoadClosure": "Road closure",
+  "porterHome_reasonDriverError": "Driver error",
+  "porterHome_reasonUnknown": "Unknown",
+  "porterHome_deviationBannerMessage": "The driver remains on the current road until you either return them to the plan or accept the detour. Confirming the detour updates the trip distance and duration.",
+  "porterHome_instructDriverToReturn": "Instruct driver to return",
+  "porterHome_recordingDetour": "Recording detour...",
+  "porterHome_acceptDetour": "Accept detour and re-route",
+  "porterHome_alertSentToDriver": "Alert sent to the driver.",
+  "porterHome_sendAlertToDriver": "Send an alert to the driver",
+  "porterHome_deviationHandled": "Deviation handled",
+  "porterHome_deviationHandledMessage": "The alert has been acknowledged and the trip reflects the latest instruction. Open route control to review the alternative corridor.",
+  "porterHome_openRouteControl": "Open route control",
+  "porterHome_backToTrip": "Back to trip",
+  "porterHome_noLiveTracking": "No live driver tracking, SMS or phone service is connected.",
+  "porterHome_updateRouteFailed": "Could not update route: {error}",
+  "porterHome_detourAccepted": "Detour accepted • +4.2 km, +18 min recorded on {tripId}.",
+  "porterHome_navigationNotConnected": "Live driver navigation is not connected.",
+  "porterHome_shipmentHidden": "Shipment hidden for this session.",
+  "porterHome_undo": "Undo",
+  "porterHome_loadBoardRefreshed": "Load board refreshed.",
+  "porterHome_loadBoard": "Load board",
+  "porterHome_findLoads": "Find loads",
+  "porterHome_availableLoadsCount": "{count} of {total} available loads",
+  "porterHome_youArePaused": "You are paused",
+  "porterHome_youArePausedMessage": "Existing trips continue, but new requests will not be suggested. Turn availability back on from your profile or dashboard.",
+  "porterHome_searchCargoOrLocation": "Search cargo or location",
+  "porterHome_feedEmpty": "Your feed is empty",
+  "porterHome_noLoadsMatchFilters": "No loads match these filters",
+  "porterHome_feedEmptyMessage": "No available loads at this time. Check back later.",
+  "porterHome_clearSearchToWiden": "Clear the search to widen the results.",
+  "porterHome_refreshLoadBoard": "Refresh load board",
+  "porterHome_clearFilters": "Clear filters",
+  "porterHome_quantityKg": "{quantity} kg",
+  "porterHome_notForMe": "Not for me",
+  "porterHome_routeOptimizationNotConnected": "Route optimization is not connected to a live routing service.",
+  "porterHome_tripsRefreshed": "Trips refreshed.",
+  "porterHome_porterWorkspace": "Porter workspace",
+  "porterHome_myTrips": "My trips",
+  "porterHome_tripsSummary": "{active} active • {completed} completed • {total} total",
+  "porterHome_filterAll": "All",
+  "porterHome_filterActive": "Active",
+  "porterHome_filterCompleted": "Completed",
+  "porterHome_filterCancelled": "Cancelled",
+  "porterHome_noTripsYet": "No trips yet",
+  "porterHome_nothingInFilter": "Nothing in this filter",
+  "porterHome_acceptLoadToCreateTrip": "Accept a load to create your first trip.",
+  "porterHome_chooseAnotherFilter": "Choose another filter to see trips.",
+  "porterHome_showAll": "Show all",
+  "porterHome_corridorTip": "Build a full corridor in one run: the optimiser can combine up to three loads within your time and detour budget.",
+  "porterHome_optimise": "Optimise",
+  "porterHome_statusProposed": "Proposed",
+  "porterHome_statusAccepted": "Accepted",
+  "porterHome_statusInProgress": "In progress",
+  "porterHome_statusCompleted": "Completed",
+  "porterHome_statusCancelled": "Cancelled",
+  "porterHome_distanceKm": "{distance} km",
+  "porterHome_weightKg": "{weight} kg",
+  "porterHome_routePlanning": "Route planning",
+  "porterHome_routeOptimizationNotConnectedYet": "Automated route optimization is not connected to a live routing service yet.",
+  "porterHome_browseLiveShipments": "Browse live shipments",
+  "@porterHome_refreshFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterHome_acceptShipmentMessage": {
+    "placeholders": {
+      "goodsType": {
+        "type": "String"
+      },
+      "pickup": {
+        "type": "String"
+      },
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterHome_completedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@porterHome_tripStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterHome_loadSummary": {
+    "placeholders": {
+      "goodsType": {
+        "type": "String"
+      },
+      "quantity": {
+        "type": "int"
+      }
+    }
+  },
+  "@porterHome_returnLoadAttached": {
+    "placeholders": {
+      "cargoName": {
+        "type": "String"
+      },
+      "earnings": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterHome_capacityCheckMessage": {
+    "placeholders": {
+      "cargoName": {
+        "type": "String"
+      },
+      "weight": {
+        "type": "String"
+      },
+      "volume": {
+        "type": "String"
+      },
+      "compatibility": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterHome_reverseCorridorScan": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterHome_attachedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@porterHome_earningsBreakdown": {
+    "placeholders": {
+      "tripEarnings": {
+        "type": "String"
+      },
+      "returnEarnings": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterHome_cargoRoute": {
+    "placeholders": {
+      "cargoName": {
+        "type": "String"
+      },
+      "route": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterHome_returnOpportunitiesSubtitle": {
+    "placeholders": {
+      "openCount": {
+        "type": "int"
+      }
+    }
+  },
+  "@porterHome_extraDistanceTime": {
+    "placeholders": {
+      "extraKm": {
+        "type": "int"
+      },
+      "extraMin": {
+        "type": "int"
+      }
+    }
+  },
+  "@porterHome_deviationDetectedMessage": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "tripId": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterHome_tripStatusLine": {
+    "placeholders": {
+      "tripId": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterHome_updateRouteFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterHome_detourAccepted": {
+    "placeholders": {
+      "tripId": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterHome_availableLoadsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@porterHome_quantityKg": {
+    "placeholders": {
+      "quantity": {
+        "type": "int"
+      }
+    }
+  },
+  "@porterHome_tripsSummary": {
+    "placeholders": {
+      "active": {
+        "type": "int"
+      },
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@porterHome_distanceKm": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterHome_weightKg": {
+    "placeholders": {
+      "weight": {
+        "type": "int"
+      }
+    }
+  },
+  "porterTrips_periodThisWeek": "This week",
+  "porterTrips_periodThisMonth": "This month",
+  "porterTrips_demoStatementMessage": "Demo statement prepared. No file is written in this offline build.",
+  "porterTrips_payoutSettings": "Payout settings",
+  "porterTrips_payoutSettingsDemoNote": "Demo payouts are illustrative. No money moves and no bank or UPI details are stored.",
+  "porterTrips_bankAccountDemo": "Bank account •••• 4821",
+  "porterTrips_weeklySettlementIllustrative": "Weekly settlement • illustrative",
+  "porterTrips_upiDemo": "UPI • mohan@raahsetu",
+  "porterTrips_instantPayoutFuture": "Instant payout in a future release",
+  "porterTrips_payoutSettingsReadOnly": "Payout settings are read-only in this demo.",
+  "porterTrips_porterWorkspace": "Porter workspace",
+  "porterTrips_earningsTitle": "Earnings",
+  "porterTrips_earningsSubtitle": "Illustrative payouts, route savings and return-load income.",
+  "porterTrips_thisWeekEarnings": "This week’s earnings",
+  "porterTrips_thisMonthEarnings": "This month’s earnings",
+  "porterTrips_tripsCount": "{count} trips",
+  "porterTrips_grossPayoutSummary": "Illustrative gross payout • {average} average per trip",
+  "porterTrips_vsPreviousPeriod": "+12.4% vs previous {period}",
+  "porterTrips_demoCurrency": "Demo currency ₹",
+  "porterTrips_today": "Today",
+  "porterTrips_illustrativePayout": "Illustrative payout",
+  "porterTrips_totalTrips": "Total trips",
+  "porterTrips_avgPerTrip": "Avg / trip",
+  "porterTrips_returnLoads": "Return loads",
+  "porterTrips_bonus": "Bonus",
+  "porterTrips_dailyPayouts": "Daily payouts",
+  "porterTrips_weeklyPayouts": "Weekly payouts",
+  "porterTrips_tapBarHint": "Tap a bar label to compare the period",
+  "porterTrips_earningsTrend": "Earnings trend",
+  "porterTrips_whereItComesFrom": "Where it comes from",
+  "porterTrips_demoSplitSubtitle": "Transparent demo split, not a real settlement",
+  "porterTrips_totalLabel": "total",
+  "porterTrips_efficiencyTitle": "Efficiency & return-load impact",
+  "porterTrips_efficiencySubtitle": "Utilisation and empty-kilometre savings, all illustrative",
+  "porterTrips_vehicleCapacityUtilisation": "Vehicle capacity utilisation",
+  "porterTrips_bookedOfCapacity": "{booked} booked of {capacity} capacity",
+  "porterTrips_loadedDistance": "Loaded distance",
+  "porterTrips_loadedDistanceHelper": "1,020 of 1,500 demo corridor km carried cargo",
+  "porterTrips_emptyDistance": "Empty distance",
+  "porterTrips_emptyDistanceHelper": "480 km ran without cargo before optimisation",
+  "porterTrips_withVsWithoutTitle": "With vs without return-load optimisation",
+  "porterTrips_outboundOnly": "Outbound only",
+  "porterTrips_withReturnCargo": "With return cargo",
+  "porterTrips_projectedGain": "Projected gain {gain} per {period} • {km} empty km avoided",
+  "porterTrips_downloadStatementDemo": "Download statement (demo)",
+  "porterTrips_preparing": "Preparing…",
+  "porterTrips_recentCompletedTrips": "Recent completed trips",
+  "porterTrips_recentCompletedSubtitle": "From your real completed trip history",
+  "porterTrips_viewAll": "View all",
+  "porterTrips_noCompletedTrips": "No completed trips yet",
+  "porterTrips_noCompletedTripsMessage": "Finish a trip to see settlement history, route earnings and return-load gains here.",
+  "porterTrips_completedOn": "Completed {date}",
+  "porterTrips_demoDisclaimer": "All earnings, distances and utilisation figures are illustrative demo values. No real payment, GPS or settlement is connected.",
+  "porterTrips_tripPayouts": "Trip payouts",
+  "porterTrips_returnLoadsSegment": "Return loads",
+  "porterTrips_bonuses": "Bonuses",
+  "porterTrips_earningsRefreshed": "Earnings refreshed.",
+  "porterTrips_week": "week",
+  "porterTrips_month": "month",
+  "porterTrips_tripDetailsTitle": "Trip details",
+  "porterTrips_selfHealingUnavailable": "Self-healing is unavailable: {error}",
+  "porterTrips_cannotReoptimise": "This trip cannot be re-optimised.",
+  "porterTrips_stopsResequenced": "Remaining stops re-sequenced • {duration} total.",
+  "porterTrips_cancelTripTitle": "Cancel {tripId}?",
+  "porterTrips_cancelTripMessage": "The trip will stop and its shipments return to the open freight feed.",
+  "porterTrips_cancelTripConfirm": "Cancel trip",
+  "porterTrips_keepTrip": "Keep trip",
+  "porterTrips_tripCancelled": "Trip cancelled.",
+  "porterTrips_couldNotCancelTrip": "Could not cancel trip: {error}",
+  "porterTrips_tripNotFound": "Trip not found",
+  "porterTrips_tripNotFoundMessage": "This trip is not in the shared demo state. Return to My Trips to choose another journey.",
+  "porterTrips_copyTripId": "Copy trip ID",
+  "porterTrips_tripIdCopied": "{tripId} copied.",
+  "porterTrips_tripActions": "Trip actions",
+  "porterTrips_routeControl": "Route control",
+  "porterTrips_simulateDeviation": "Simulate deviation",
+  "porterTrips_vehicleCargoSummary": "{vehicle} • {vehicleNumber} • {count} cargo",
+  "porterTrips_routeNeedsSelfHealing": "Route needs self-healing",
+  "porterTrips_routeNeedsSelfHealingMessage": "Cargo changed after a cancellation. Re-sequence the remaining stops while keeping completed stops fixed.",
+  "porterTrips_reoptimiseNow": "Re-optimise now",
+  "porterTrips_earningsLabel": "Earnings",
+  "porterTrips_illustrative": "Illustrative",
+  "porterTrips_distanceLabel": "Distance",
+  "porterTrips_cargoLabel": "Cargo",
+  "porterTrips_vehicleFill": "Vehicle fill",
+  "porterTrips_weightUtilisation": "Weight utilisation",
+  "porterTrips_weightUtilisationHelper": "{percent}% of legal demo capacity",
+  "porterTrips_volumeUtilisation": "Volume utilisation",
+  "porterTrips_volumeUtilisationHelper": "{percent}% of cargo body volume",
+  "porterTrips_departureSummary": "Departure {departure} • {duration}",
+  "porterTrips_stopSequence": "Stop sequence",
+  "porterTrips_stopSequenceSubtitle": "Pickups before deliveries within the demo time budget",
+  "porterTrips_illustrativeStop": "Illustrative stop",
+  "porterTrips_stopCode": "S{sequence}",
+  "porterTrips_cargoOnThisTrip": "Cargo on this trip",
+  "porterTrips_cargoListComingSoon": "Cargo list from API coming soon",
+  "porterTrips_noCargoAttached": "No cargo attached",
+  "porterTrips_noCargoAttachedMessage": "Cargo detail from the API backend is not yet available. Connect the backend to see shipments linked to this trip.",
+  "porterTrips_openDynamicRouteControl": "Open dynamic route control",
+  "porterTrips_deviation": "Deviation",
+  "porterTrips_selfHealRemainingStops": "Self-heal remaining stops",
+  "porterTrips_cancelThisTrip": "Cancel this trip",
+  "porterTrips_viewReturnLoads": "View return loads",
+  "porterTrips_journeySetupTitle": "Journey setup",
+  "porterTrips_enterField": "Enter {label}",
+  "porterTrips_enterValidField": "Enter a valid {label}",
+  "porterTrips_chooseStartAndDestination": "Choose both a start and destination.",
+  "porterTrips_startDestinationDifferent": "Start and destination must be different towns.",
+  "porterTrips_journeySaved": "Journey saved • {distance} km direct.",
+  "porterTrips_couldNotSaveVehicleDetails": "Could not save vehicle details: {error}",
+  "porterTrips_journeyReset": "Journey form reset to the demo corridor.",
+  "porterTrips_planDrivesOptimiser": "This plan drives the optimiser",
+  "porterTrips_planDrivesOptimiserMessage": "Your corridor, departure window, vehicle capacity and detour limit are used to screen candidate loads. All values stay in the local demo.",
+  "porterTrips_corridor": "Corridor",
+  "porterTrips_corridorSubtitle": "Where the journey starts and ends",
+  "porterTrips_startLocation": "Start location",
+  "porterTrips_selectJourneyStart": "Select journey start",
+  "porterTrips_destination": "Destination",
+  "porterTrips_selectJourneyDestination": "Select journey destination",
+  "porterTrips_directDistanceKm": "{distance} km direct",
+  "porterTrips_departure": "Departure",
+  "porterTrips_departureSubtitle": "Pickup windows are checked against this time",
+  "porterTrips_departureDate": "Departure date",
+  "porterTrips_departureTime": "Departure time",
+  "porterTrips_vehicleAndLimits": "Vehicle & limits",
+  "porterTrips_vehicleAndLimitsSubtitle": "Used for capacity and detour screening",
+  "porterTrips_vehicleType": "Vehicle type",
+  "porterTrips_vehicleTypeOption": "{label} • {capacity} kg",
+  "porterTrips_registrationNumber": "Registration number",
+  "porterTrips_enterRegistrationNumber": "Enter a registration number",
+  "porterTrips_capacityKg": "Capacity (kg)",
+  "porterTrips_capacityM3": "Capacity (m³)",
+  "porterTrips_capacityInKg": "capacity in kg",
+  "porterTrips_capacityInM3": "capacity in m³",
+  "porterTrips_fuelType": "Fuel type",
+  "porterTrips_fuelDiesel": "Diesel",
+  "porterTrips_fuelPetrol": "Petrol",
+  "porterTrips_fuelCng": "CNG",
+  "porterTrips_fuelElectric": "Electric",
+  "porterTrips_maximumDetour": "Maximum detour",
+  "porterTrips_detourKm": "{km} km",
+  "porterTrips_detourHelper": "Candidates that push the journey beyond this detour are rejected by the demo optimiser.",
+  "porterTrips_routePreference": "Route preference",
+  "porterTrips_fastestRoute": "Fastest route",
+  "porterTrips_highwayPreferred": "Highway preferred",
+  "porterTrips_avoidCityCentre": "Avoid city centre",
+  "porterTrips_preferredRouteDemo": "{preference} • demo corridor",
+  "porterTrips_journeyTimeBudget": "Journey-time budget",
+  "porterTrips_directRoadDistance": "Direct road distance",
+  "porterTrips_directEta": "Direct ETA",
+  "porterTrips_maxRouteDuration": "Max route duration",
+  "porterTrips_journeyTimeBudgetHelper": "Maximum journey-time budget = 1.5 × direct ETA. The optimiser rejects any route plan that exceeds it.",
+  "porterTrips_resetToDemoCorridor": "Reset to demo corridor",
+  "porterTrips_saveAndRunOptimiser": "Save & run optimiser",
+  "porterTrips_saving": "Saving…",
+  "porterTrips_roadBlockage": "Road blockage",
+  "porterTrips_driverFailure": "Driver failure",
+  "porterTrips_bridgeCollapse": "Bridge collapse",
+  "porterTrips_roadBlockageMessage": "A tree fall and utility works have closed the Doddaballapur cross-road. The demo route is rerouted via Nelamangala.",
+  "porterTrips_driverFailureMessage": "The assigned driver reports a vehicle issue near Nelamangala. A handover and a revised corridor is required.",
+  "porterTrips_bridgeCollapseMessage": "A major culvert on the corridor has collapsed. The only detour adds far more time than the journey budget allows.",
+  "porterTrips_alternativeRouteConfirmedSnack": "Alternative route confirmed • +{km} km, +{min} min.",
+  "porterTrips_couldNotUpdateRoute": "Could not update route: {error}",
+  "porterTrips_liveRouteMonitoringNotConnected": "Live route monitoring is not connected.",
+  "porterTrips_routeControlTitle": "Dynamic route control",
+  "porterTrips_routeControlTripNotFoundMessage": "Route control needs an active trip from the shared demo state.",
+  "porterTrips_tripSummary": "{tripId} • {vehicleNumber} • {duration}",
+  "porterTrips_rerouted": "Rerouted",
+  "porterTrips_incident": "Incident",
+  "porterTrips_monitoring": "Monitoring",
+  "porterTrips_corridorMonitoringOn": "Corridor monitoring is on",
+  "porterTrips_corridorMonitoringMessage": "This demo can inject a blockage, a driver failure or a bridge collapse into the active trip. You will see the impact before confirming a new route.",
+  "porterTrips_simulateAnIncident": "Simulate an incident",
+  "porterTrips_simulateIncidentSubtitle": "Both scenarios update the shared trip state",
+  "porterTrips_incidentAlternative": "+{km} km • +{min} min alternative",
+  "porterTrips_openDriverDeviationAlert": "Open driver deviation alert",
+  "porterTrips_incidentDetected": "{label} detected",
+  "porterTrips_impactIfRerouted": "Impact if rerouted",
+  "porterTrips_impactDistance": "Distance",
+  "porterTrips_impactDuration": "Duration",
+  "porterTrips_impactTimeBudget": "Time budget",
+  "porterTrips_impactDistanceHelper": "+{km} km",
+  "porterTrips_impactDurationHelper": "+{min} min",
+  "porterTrips_timeBudgetHelper": "1.5 x direct ETA",
+  "porterTrips_alternativeRouteSummary": "Alternative: {start} → Nelamangala → Doddaballapur → {end}. Delivery windows are rechecked before confirmation.",
+  "porterTrips_noFeasibleRouteFound": "No feasible route found",
+  "porterTrips_noFeasibleRouteMessage": "The alternative takes {newDuration}, which exceeds the {budget} journey-time budget (1.5 x direct ETA). Delivery deadlines can no longer all be met, so RaahSetu refuses the plan instead of silently accepting it. Keep the current route and reschedule the affected stops.",
+  "porterTrips_keepCurrentRoute": "Keep current route",
+  "porterTrips_keepCurrent": "Keep current",
+  "porterTrips_acceptAlternative": "Accept alternative",
+  "porterTrips_applying": "Applying…",
+  "porterTrips_detourIllustrativeNote": "The dashed line is the proposed detour. It is illustrative and not a live road closure.",
+  "porterTrips_alternativeRouteConfirmedTitle": "Alternative route confirmed",
+  "porterTrips_alternativeRouteConfirmedMessage": "{tripId} now uses the revised corridor. Updated distance: {distance} km • {duration}. The requester dashboard reflects the change.",
+  "porterTrips_resetScenario": "Reset scenario",
+  "porterTrips_deviationAlert": "Deviation alert",
+  "porterTrips_backToTripDetails": "Back to trip details",
+  "porterTrips_routeControlDemoNote": "Route control is a deterministic demo. No GPS, traffic feed or external routing service is contacted.",
+  "porterTrips_cargoCountChip": "{count} cargo",
+  "porterTrips_returnBonusChip": "+{amount} return",
+  "@porterTrips_tripsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@porterTrips_grossPayoutSummary": {
+    "placeholders": {
+      "average": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterTrips_vsPreviousPeriod": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterTrips_bookedOfCapacity": {
+    "placeholders": {
+      "booked": {
+        "type": "String"
+      },
+      "capacity": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterTrips_projectedGain": {
+    "placeholders": {
+      "gain": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      },
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "@porterTrips_completedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterTrips_selfHealingUnavailable": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterTrips_stopsResequenced": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterTrips_cancelTripTitle": {
+    "placeholders": {
+      "tripId": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterTrips_couldNotCancelTrip": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterTrips_tripIdCopied": {
+    "placeholders": {
+      "tripId": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterTrips_vehicleCargoSummary": {
+    "placeholders": {
+      "vehicle": {
+        "type": "String"
+      },
+      "vehicleNumber": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@porterTrips_weightUtilisationHelper": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "@porterTrips_volumeUtilisationHelper": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "@porterTrips_departureSummary": {
+    "placeholders": {
+      "departure": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterTrips_stopCode": {
+    "placeholders": {
+      "sequence": {
+        "type": "int"
+      }
+    }
+  },
+  "@porterTrips_enterField": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterTrips_enterValidField": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterTrips_journeySaved": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterTrips_couldNotSaveVehicleDetails": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterTrips_directDistanceKm": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterTrips_vehicleTypeOption": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "capacity": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterTrips_detourKm": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "@porterTrips_preferredRouteDemo": {
+    "placeholders": {
+      "preference": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterTrips_alternativeRouteConfirmedSnack": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      },
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "@porterTrips_couldNotUpdateRoute": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterTrips_tripSummary": {
+    "placeholders": {
+      "tripId": {
+        "type": "String"
+      },
+      "vehicleNumber": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterTrips_incidentAlternative": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      },
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "@porterTrips_incidentDetected": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterTrips_impactDistanceHelper": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterTrips_impactDurationHelper": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "@porterTrips_alternativeRouteSummary": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterTrips_noFeasibleRouteMessage": {
+    "placeholders": {
+      "newDuration": {
+        "type": "String"
+      },
+      "budget": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterTrips_alternativeRouteConfirmedMessage": {
+    "placeholders": {
+      "tripId": {
+        "type": "String"
+      },
+      "distance": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "@porterTrips_cargoCountChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@porterTrips_returnBonusChip": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "postReqTitle": "Post freight request",
+  "postReqStepCargo": "Cargo details",
+  "postReqStepRoute": "Route & schedule",
+  "postReqStepPreferences": "Preferences",
+  "postReqStepReview": "Review & publish",
+  "postReqPublishing": "Publishing request…",
+  "postReqPublishingSubtitle": "Adding your load to the shared porter feed.",
+  "postReqShipmentPublished": "Shipment published.",
+  "postReqTermsRequired": "Please accept the illustrative-pricing notice before publishing.",
+  "postReqDiscardTitle": "Discard this request?",
+  "postReqDiscardMessage": "Your draft is kept only on this screen. Leaving now will clear the details you entered.",
+  "postReqDiscardConfirm": "Discard draft",
+  "postReqKeepEditing": "Keep editing",
+  "postReqPickupRequired": "Choose a pickup location to continue.",
+  "postReqDeliveryRequired": "Choose a delivery location to continue.",
+  "postReqSameLocation": "Pickup and delivery must be different locations.",
+  "postReqDistanceInvalid": "A valid route distance could not be estimated.",
+  "postReqPickupPast": "Pickup date cannot be in the past.",
+  "postReqDeadlineAfterPickup": "Delivery deadline must be after the pickup date.",
+  "postReqCargoCardTitle": "What are you moving?",
+  "postReqCargoCardSubtitle": "Basic cargo details help match the right vehicle.",
+  "postReqCargoNameLabel": "Cargo name",
+  "postReqCargoNameHint": "e.g. Tomato crates, machine parts",
+  "postReqCargoNameRequired": "Enter a cargo name.",
+  "postReqCargoNameMin": "Use at least 3 characters.",
+  "postReqCargoCategoryLabel": "Cargo category",
+  "postReqCategoryAgricultural": "Agricultural produce",
+  "postReqCategoryRawMaterial": "Raw materials",
+  "postReqCategoryIndustrial": "Industrial goods",
+  "postReqCategoryFertiliser": "Fertilisers & seeds",
+  "postReqCategoryConstruction": "Construction materials",
+  "postReqCategoryPackaged": "Packaged goods",
+  "postReqCategoryConsumer": "Consumer products",
+  "postReqCategoryOther": "Other",
+  "postReqQuantityLabel": "Quantity",
+  "postReqQuantityInvalid": "Enter a quantity above 0.",
+  "postReqUnitLabel": "Unit",
+  "postReqTotalWeightLabel": "Total weight",
+  "postReqWeightInvalid": "Weight must be above 0 kg.",
+  "postReqWeightLimit": "Demo limit is 15,000 kg.",
+  "postReqVolumeLabel": "Volume",
+  "postReqVolumeInvalid": "Volume must be above 0.",
+  "postReqSpecialHandlingLabel": "Special handling (optional)",
+  "postReqSpecialHandlingHint": "e.g. Keep dry, stackable, fragile",
+  "postReqPerishableCardTitle": "Perishability & urgency",
+  "postReqPerishableCardSubtitle": "Helps the demo prioritise time-sensitive loads.",
+  "postReqPerishableCargo": "Perishable cargo",
+  "postReqPerishableCargoSubtitle": "Adds harvest and shelf-life details.",
+  "postReqHarvestLabel": "Harvest / packing time",
+  "postReqHarvestHint": "e.g. Packed today at 6 AM",
+  "postReqShelfLifeLabel": "Shelf life",
+  "postReqShelfLifeInvalid": "Enter shelf life.",
+  "postReqMaxTransitLabel": "Max transit",
+  "postReqMaxTransitInvalid": "Enter max transit.",
+  "postReqHoursShort": "hrs",
+  "postReqUrgencyStandard": "Standard",
+  "postReqUrgencyPriority": "Priority",
+  "postReqUrgencyCritical": "Critical",
+  "postReqCargoInfoBanner": "Weight, volume and handling values are illustrative and are used only for local capacity matching in this demo.",
+  "postReqRouteCheckTitle": "Check the route details",
+  "postReqPickupDeliveryTitle": "Pickup & delivery",
+  "postReqPickupDeliverySubtitle": "Select two different demo locations.",
+  "postReqPickupLocationLabel": "Pickup location",
+  "postReqPickupLocationPicker": "Select pickup location",
+  "postReqDeliveryLocationLabel": "Delivery location",
+  "postReqDeliveryLocationPicker": "Select delivery location",
+  "postReqDistanceChip": "{distance} km illustrative road distance",
+  "postReqMapEmpty": "Choose both locations to preview the demo route.",
+  "postReqScheduleTitle": "When should it move?",
+  "postReqScheduleSubtitle": "All schedules are illustrative and editable later.",
+  "postReqPickupDateLabel": "Pickup date",
+  "postReqPreferredWindow": "Preferred pickup window",
+  "postReqWindowEarly": "7:00 AM – 10:00 AM",
+  "postReqWindowMorning": "9:00 AM – 12:00 PM",
+  "postReqWindowAfternoon": "12:00 PM – 3:00 PM",
+  "postReqWindowEvening": "3:00 PM – 6:00 PM",
+  "postReqDeliveryDeadlineLabel": "Delivery deadline",
+  "postReqDeadlineNote": "Deadline is set to 6:00 PM on the chosen day.",
+  "postReqFlexiblePickup": "Flexible pickup",
+  "postReqFlexiblePickupSubtitle": "Allow the porter to arrive within the window.",
+  "postReqMaxWaiting": "Maximum waiting time",
+  "postReqWaitHours": "{hours} hrs",
+  "postReqRouteInfoBanner": "Road distances are estimated from a small demo matrix. No live GPS, traffic service or geocoding is used.",
+  "postReqVehicleCardTitle": "Vehicle & instructions",
+  "postReqVehicleCardSubtitle": "Optional preferences for the transporter.",
+  "postReqVehiclePreferenceLabel": "Vehicle preference",
+  "postReqVehicleAny": "Any available vehicle",
+  "postReqVehicleMiniTruck": "Mini truck",
+  "postReqVehiclePickup": "Pickup",
+  "postReqVehicleTempo": "Tempo",
+  "postReqVehicleFiveTonne": "5-tonne truck",
+  "postReqVehicleContainer": "Closed container",
+  "postReqVehicleTractor": "Tractor + trailer",
+  "postReqInstructionsLabel": "Instructions for the porter (optional)",
+  "postReqInstructionsHint": "Gate timings, loading help, stacking notes, contact details…",
+  "postReqBudgetLabel": "Target budget (optional)",
+  "postReqBudgetHelper": "The demo estimate is not limited by this value.",
+  "postReqBudgetInvalid": "Enter a budget of at least ₹500.",
+  "postReqPoolingCardTitle": "Pooling & shared routes",
+  "postReqPoolingCardSubtitle": "Share space and pass the savings back to you.",
+  "postReqAllowPooled": "Allow pooled loads",
+  "postReqAllowPooledSubtitle": "Nearby part-loads can join your corridor and reduce your price.",
+  "postReqExpectedDiscount": "Expected shared discount",
+  "postReqAllowStops": "Allow additional stops",
+  "postReqAllowStopsSubtitle": "Enables pickups or deliveries that share your route.",
+  "postReqSavingsSummary": "Dedicated trip {dedicated} → pooled {pooled}. You save {saved} in this illustration.",
+  "postReqNoPoolInfoBanner": "This request will be priced as a dedicated trip. You can enable pooling later by editing the request before pickup.",
+  "postReqPoolInfoBanner": "Pooling, discounts and additional-stop logic are simulated with local rules. They do not represent a live matching engine.",
+  "postReqCargoSummary": "Cargo summary",
+  "postReqCargoDetailLabel": "Cargo",
+  "postReqCategoryDetailLabel": "Category",
+  "postReqQuantityDetailLabel": "Quantity",
+  "postReqQuantityValue": "{quantity} {unit} • {weight}",
+  "postReqVolumeDetailLabel": "Volume",
+  "postReqVolumeValue": "{volume} m³",
+  "postReqHandlingDetailLabel": "Handling",
+  "postReqStandardHandling": "Standard handling",
+  "postReqUrgencyDetailLabel": "Urgency",
+  "postReqPerishableDetailLabel": "Perishable",
+  "postReqPerishableValue": "{shelfLife} h shelf life • max {maxTransit} h transit",
+  "postReqPickupDetailLabel": "Pickup",
+  "postReqDeliveryDetailLabel": "Delivery",
+  "postReqNotSelected": "Not selected",
+  "postReqDistanceDetailLabel": "Distance",
+  "postReqDistanceValue": "{distance} km (illustrative)",
+  "postReqPickupScheduleValue": "{date} • {window}",
+  "postReqDeadlineDetailLabel": "Deadline",
+  "postReqFlexibilityDetailLabel": "Flexibility",
+  "postReqFlexibleValue": "Flexible • up to {hours} h wait",
+  "postReqFixedPickup": "Fixed pickup window",
+  "postReqVehicleDetailLabel": "Vehicle",
+  "postReqPoolingDetailLabel": "Pooling",
+  "postReqPoolingEnabledValue": "Enabled • {discount}% target discount",
+  "postReqDedicatedTrip": "Dedicated trip",
+  "postReqAdditionalStopsDetailLabel": "Additional stops",
+  "postReqAllowed": "Allowed",
+  "postReqNotAllowed": "Not allowed",
+  "postReqBudgetDetailLabel": "Budget",
+  "postReqNoTargetBudget": "No target budget",
+  "postReqInstructionsDetailLabel": "Instructions",
+  "postReqPriceEstimateTitle": "Illustrative price estimate",
+  "postReqPriceEstimateShared": "Shared-route estimate before final porter match.",
+  "postReqPriceEstimateDedicated": "Dedicated-trip estimate before final porter match.",
+  "postReqBaseHandling": "Base handling",
+  "postReqDistanceShare": "Distance share",
+  "postReqWeightShare": "Weight share",
+  "postReqAdditionalStopsPrice": "Additional stops",
+  "postReqDetourContribution": "Detour contribution",
+  "postReqSharedLoadDiscount": "Shared-load discount",
+  "postReqEstimatedTotal": "Estimated total",
+  "postReqSavingsLine": "Save {amount} compared with a dedicated trip in this illustration.",
+  "postReqTerms": "I understand that RaahSetu is a demonstration app. Prices, routes, transporter availability and tracking are illustrative and no real booking is created.",
+  "postReqPublishRequest": "Publish request",
+  "@postReqDistanceChip": {
+    "placeholders": {
+      "distance": {
+        "type": "int"
+      }
+    }
+  },
+  "@postReqWaitHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "@postReqSavingsSummary": {
+    "placeholders": {
+      "dedicated": {
+        "type": "String"
+      },
+      "pooled": {
+        "type": "String"
+      },
+      "saved": {
+        "type": "String"
+      }
+    }
+  },
+  "@postReqQuantityValue": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "@postReqVolumeValue": {
+    "placeholders": {
+      "volume": {
+        "type": "String"
+      }
+    }
+  },
+  "@postReqPerishableValue": {
+    "placeholders": {
+      "shelfLife": {
+        "type": "String"
+      },
+      "maxTransit": {
+        "type": "String"
+      }
+    }
+  },
+  "@postReqDistanceValue": {
+    "placeholders": {
+      "distance": {
+        "type": "int"
+      }
+    }
+  },
+  "@postReqPickupScheduleValue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "window": {
+        "type": "String"
+      }
+    }
+  },
+  "@postReqFlexibleValue": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "@postReqPoolingEnabledValue": {
+    "placeholders": {
+      "discount": {
+        "type": "int"
+      }
+    }
+  },
+  "@postReqSavingsLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reqHome_account": "Account",
+  "reqHome_active": "Active",
+  "reqHome_activeShipmentCount": "{count, plural, =1{1 active shipment} other{{count} active shipments}}",
+  "reqHome_activeShipments": "Active shipments",
+  "reqHome_additionalNotes": "Additional notes",
+  "reqHome_allHaveTransporters": "All your shipments already have transporters.",
+  "reqHome_availableShipments": "Available Shipments",
+  "reqHome_availableShipmentsSubtitle": "Shipments posted by you or available in your corridor.",
+  "reqHome_backToRequest": "Back to request",
+  "reqHome_base": "Base",
+  "reqHome_baseHandling": "Base handling",
+  "reqHome_baseHandlingFormula": "Fixed base for loading, documentation and coordination.",
+  "reqHome_cancelShipment": "Cancel shipment",
+  "reqHome_cancelShipmentMessage": "Are you sure you want to cancel this shipment? This action cannot be undone.",
+  "reqHome_cargoDetails": "Cargo details",
+  "reqHome_cargoDetailsSubtitle": "Changes recalculate the illustrative price.",
+  "reqHome_clearFilters": "Clear filters",
+  "reqHome_commonQuestions": "Common questions",
+  "reqHome_compareAndAssign": "Compare and assign",
+  "reqHome_comparePrices": "Compare prices",
+  "reqHome_copyEstimate": "Copy estimate",
+  "reqHome_couldNotUpdateShipment": "Could not update shipment: {error}",
+  "reqHome_dashboardRefreshed": "Dashboard refreshed.",
+  "reqHome_dedicated": "Dedicated",
+  "reqHome_delivered": "Delivered",
+  "reqHome_details": "Details",
+  "reqHome_editRequest": "Edit request",
+  "reqHome_editShipmentId": "Edit {id}",
+  "reqHome_editingClosed": "Editing is closed",
+  "reqHome_editingClosedMessage": "Only requests that are pending or proposed can be edited. The fields below are read-only for this record.",
+  "reqHome_estimateClipboard": "{id} • {goodsType} • {pickup} → {destination} • {total} (illustrative)",
+  "reqHome_estimateNotFound": "Estimate not found",
+  "reqHome_estimateSummaryCopied": "Estimate summary copied.",
+  "reqHome_everyLineCalculated": "Every line is calculated locally from your load.",
+  "reqHome_exploreShipments": "Explore shipments",
+  "reqHome_faqRealQuoteAnswer": "No. The price is generated by a simple formula and does not come from a transporter, market rate or payment system.",
+  "reqHome_faqRealQuoteQuestion": "Is this a real quote?",
+  "reqHome_faqTollsAnswer": "No. Tolls, taxes, loading labour, waiting charges and return-trip costs are outside this illustrative formula.",
+  "reqHome_faqTollsQuestion": "Are tolls and waiting charges included?",
+  "reqHome_filterAll": "All",
+  "reqHome_filterCancelled": "Cancelled",
+  "reqHome_filterInTransit": "In transit",
+  "reqHome_filterMatched": "Matched",
+  "reqHome_filterWaiting": "Waiting",
+  "reqHome_findTransporters": "Find transporters",
+  "reqHome_fourSimpleSteps": "4 simple steps",
+  "reqHome_fullEditSupportMessage": "Full edit support requires the backend PATCH endpoint. This form sends the update request; changes take effect once the backend processes them.",
+  "reqHome_fullName": "Full Name",
+  "reqHome_goodsType": "Goods type",
+  "reqHome_goodsTypeMinLength": "Enter at least 3 characters.",
+  "reqHome_heroSubtitle": "Post a load, compare transparent prices and follow a live map for every trip.",
+  "reqHome_heroTitle": "What do you need to move today?",
+  "reqHome_illustrative": "illustrative",
+  "reqHome_illustrativeFormulaMessage": "This is an illustrative formula, not a real freight quote. No tolls, taxes, waiting charges or live market rates are included.",
+  "reqHome_knowEveryRupee": "Know every rupee",
+  "reqHome_liveData": "Live data",
+  "reqHome_liveDataUnavailable": "Live data unavailable",
+  "reqHome_location": "Location",
+  "reqHome_myRequests": "My Requests",
+  "reqHome_nextShipmentAppears": "Your next shipment will appear here once you post a load.",
+  "reqHome_noActiveShipment": "No active shipment",
+  "reqHome_noRequestMatches": "No request matches \"{query}\". Try another cargo name or location.",
+  "reqHome_noRequestsFound": "No requests found",
+  "reqHome_noRequestsInFilter": "There are no requests in this filter yet.",
+  "reqHome_noShipmentsYet": "No shipments yet",
+  "reqHome_notProvided": "Not provided",
+  "reqHome_notSet": "Not set",
+  "reqHome_notesHint": "Anything the porter should know",
+  "reqHome_notifications": "Notifications",
+  "reqHome_perishable": "Perishable",
+  "reqHome_personalInformation": "Personal Information",
+  "reqHome_phone": "Phone",
+  "reqHome_postFreightRequest": "Post a Freight Request",
+  "reqHome_postFreightRequestTooltip": "Post a freight request",
+  "reqHome_postLoadToStart": "Post a load to start a shipment.",
+  "reqHome_postRequest": "Post request",
+  "reqHome_postShipmentForBreakdown": "Post a shipment to see its price breakdown.",
+  "reqHome_postSimilarLoad": "Post similar load",
+  "reqHome_priceBreakdown": "Price breakdown",
+  "reqHome_priceDetails": "Price details",
+  "reqHome_profile": "Profile",
+  "reqHome_quickActions": "Quick actions",
+  "reqHome_quickActionsSubtitle": "Everything you need for the next consignment.",
+  "reqHome_recalculatedFrom": "Recalculated from {weight} payload.",
+  "reqHome_refreshFailed": "Refresh failed: {error}",
+  "reqHome_requestNoLongerAvailable": "This request is no longer available.",
+  "reqHome_requestNotAvailableEdit": "This request is no longer available to edit.",
+  "reqHome_requestNotFound": "Request not found",
+  "reqHome_requester": "Requester",
+  "reqHome_requesterWorkspace": "Requester workspace",
+  "reqHome_requestsLoadedFromApi": "Requests are loaded from the backend API. Connect to the backend to see your shipments.",
+  "reqHome_requestsRefreshed": "Requests refreshed from API.",
+  "reqHome_requestsSummary": "{total} freight requests • {active} active • {delivered} delivered",
+  "reqHome_saveChanges": "Save changes",
+  "reqHome_saved": "Saved",
+  "reqHome_savingChanges": "Saving changes…",
+  "reqHome_searchCargoHint": "Search cargo, request ID or location",
+  "reqHome_security": "Security",
+  "reqHome_securityComingSoon": "Security settings coming soon.",
+  "reqHome_shipmentCancellationRequested": "Shipment cancellation requested.",
+  "reqHome_shipmentDataLive": "Shipment data is loaded from the backend API. Values are live.",
+  "reqHome_shipmentUpdated": "Shipment updated.",
+  "reqHome_shipments": "Shipments",
+  "reqHome_shipmentsAppearHere": "Your shipments will appear here once you post them.",
+  "reqHome_signOut": "Sign Out",
+  "reqHome_signOutTooltip": "Sign out",
+  "reqHome_termsComingSoon": "Terms & Conditions coming soon.",
+  "reqHome_termsConditions": "Terms & Conditions",
+  "reqHome_total": "TOTAL",
+  "reqHome_totalShipments": "Total Shipments",
+  "reqHome_track": "Track",
+  "reqHome_updatedPriceEstimate": "Updated price estimate",
+  "reqHome_viewActiveShipments": "View your active shipments.",
+  "reqHome_viewDetails": "View details",
+  "reqHome_weight": "Weight",
+  "reqHome_weightAboveZero": "Weight must be above 0.",
+  "reqHome_weightKg": "{weight} kg",
+  "reqHome_weightLimit": "Limit is 15,000 kg.",
+  "reqHome_weightShare": "Weight share",
+  "reqHome_weightShareFormula": "{weight} kg × ₹2.2 per kg handling factor.",
+  "reqHome_whyPayThisAmount": "Why am I paying this amount?",
+  "reqHome_yourEstimate": "Your estimate",
+  "reqHome_yourShipments": "Your shipments",
+  "@reqHome_activeShipmentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@reqHome_couldNotUpdateShipment": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@reqHome_editShipmentId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "@reqHome_estimateClipboard": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      },
+      "goodsType": {
+        "type": "String"
+      },
+      "pickup": {
+        "type": "String"
+      },
+      "destination": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "@reqHome_noRequestMatches": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "@reqHome_recalculatedFrom": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "@reqHome_refreshFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@reqHome_requestsSummary": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "active": {
+        "type": "int"
+      },
+      "delivered": {
+        "type": "int"
+      }
+    }
+  },
+  "@reqHome_weightKg": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "@reqHome_weightShareFormula": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedUi_businessProfile": "Business profile",
+  "sharedUi_porterProfile": "Porter profile",
+  "sharedUi_save": "Save",
+  "sharedUi_chooseBaseLocationBeforeSaving": "Choose a base location before saving.",
+  "sharedUi_profileSaved": "Profile saved.",
+  "sharedUi_couldNotSaveProfile": "Could not save profile: {error}",
+  "sharedUi_requesterProfileChangesNote": "Changes update your name on every open request and on the porter load board.",
+  "sharedUi_porterProfileChangesNote": "Changes update your vehicle details on active trips and the requester transporter list.",
+  "sharedUi_contactDetails": "Contact details",
+  "sharedUi_personalDetails": "Personal details",
+  "sharedUi_savedToYourRaahSetuAccount": "Saved to your RaahSetu account",
+  "sharedUi_fullName": "Full name",
+  "sharedUi_enterYourName": "Enter your name",
+  "sharedUi_businessOrFarmName": "Business or farm name",
+  "sharedUi_enterBusinessName": "Enter a business name",
+  "sharedUi_phoneNumber": "Phone number",
+  "sharedUi_phoneHint": "+91 98450 00000",
+  "sharedUi_enterPhoneNumber": "Enter a phone number",
+  "sharedUi_enterValidPhoneNumber": "Enter a 10-digit phone number",
+  "sharedUi_businessCategory": "Business category",
+  "sharedUi_baseLocation": "Base location",
+  "sharedUi_selectYourBaseLocation": "Select your base location",
+  "sharedUi_vehicle": "Vehicle",
+  "sharedUi_capacityChecksNote": "Capacity checks use these figures",
+  "sharedUi_vehicleType": "Vehicle type",
+  "sharedUi_vehicleTypeOption": "{label} • {capacityKg} kg",
+  "sharedUi_registrationNumber": "Registration number",
+  "sharedUi_registrationHint": "KA 05 MN 4821",
+  "sharedUi_enterRegistrationNumber": "Enter a registration number",
+  "sharedUi_capacityKg": "Capacity (kg)",
+  "sharedUi_enterCapacityKg": "Enter capacity in kg",
+  "sharedUi_enterValidCapacityKg": "Enter a valid capacity in kg",
+  "sharedUi_capacityM3": "Capacity (m³)",
+  "sharedUi_enterCapacityM3": "Enter capacity in m³",
+  "sharedUi_enterValidCapacityM3": "Enter a valid capacity in m³",
+  "sharedUi_fuelType": "Fuel type",
+  "sharedUi_fuelDiesel": "Diesel",
+  "sharedUi_fuelPetrol": "Petrol",
+  "sharedUi_fuelCng": "CNG",
+  "sharedUi_fuelElectric": "Electric",
+  "sharedUi_cargoBodyDimensions": "Cargo body dimensions",
+  "sharedUi_dimensionsHint": "9 ft × 5.5 ft × 5 ft",
+  "sharedUi_enterBodyDimensions": "Enter body dimensions",
+  "sharedUi_requesterProfileFooterNote": "Your initials and business name are recalculated automatically. Existing requests keep their original cargo details.",
+  "sharedUi_porterProfileFooterNote": "Vehicle capacity changes are reflected in future optimiser runs. Existing trips keep their recorded capacity.",
+  "sharedUi_saving": "Saving…",
+  "sharedUi_saveChanges": "Save changes",
+  "sharedUi_cancel": "Cancel",
+  "sharedUi_notificationsAll": "All",
+  "sharedUi_notificationsUnread": "Unread",
+  "sharedUi_porterNotifications": "Porter notifications",
+  "sharedUi_requesterNotifications": "Requester notifications",
+  "sharedUi_markAllRead": "Mark all read",
+  "sharedUi_allAlertsMarkedAsRead": "All alerts marked as read.",
+  "sharedUi_porterAlertsMarkedAsRead": "All porter alerts marked as read.",
+  "sharedUi_requesterAlertsMarkedAsRead": "All requester alerts marked as read.",
+  "sharedUi_notificationsRefreshed": "Notifications refreshed.",
+  "sharedUi_porterWorkspace": "Porter workspace",
+  "sharedUi_requesterWorkspace": "Requester workspace",
+  "sharedUi_notifications": "Notifications",
+  "sharedUi_allCaughtUp": "You are all caught up.",
+  "sharedUi_unreadUpdates": "{count, plural, =1{{count} unread update across your demo activity.} other{{count} unread updates across your demo activity.}}",
+  "sharedUi_markAll": "Mark all",
+  "sharedUi_allCount": "All ({count})",
+  "sharedUi_unreadCount": "Unread ({count})",
+  "sharedUi_porter": "Porter",
+  "sharedUi_requester": "Requester",
+  "sharedUi_noNewNotifications": "No new notifications",
+  "sharedUi_nothingInThisFilter": "Nothing in this filter",
+  "sharedUi_noNotificationsMessage": "Matching, pooling, route and payment updates will appear here as you use the demo.",
+  "sharedUi_filterReadMessage": "Switch back to All to see notifications you have already read.",
+  "sharedUi_showAll": "Show all",
+  "sharedUi_demoNotificationsNote": "Notifications are generated locally by the demo repository. No push service is connected.",
+  "sharedUi_tapToOpen": "Tap to open",
+  "sharedUi_read": "Read",
+  "sharedUi_shared": "Shared",
+  "sharedUi_perishable": "Perishable",
+  "sharedUi_sharedEstimateSave": "Shared estimate • save {amount}",
+  "sharedUi_illustrativeEstimate": "Illustrative estimate",
+  "sharedUi_cargoCount": "{count} cargo",
+  "sharedUi_distanceKm": "{distance} km",
+  "sharedUi_completedEarningsIllustrative": "Completed earnings • illustrative",
+  "sharedUi_expectedEarningsIllustrative": "Expected earnings • illustrative",
+  "sharedUi_reoptimisationAvailable": "Re-optimisation available",
+  "sharedUi_cargoChangedMessage": "Cargo changed. A self-healing route is ready for the remaining stops.",
+  "sharedUi_kgFree": "{kg} kg free",
+  "sharedUi_minAway": "{minutes} min away",
+  "sharedUi_tripsCount": "{count} trips",
+  "sharedUi_yearsCount": "{count} yrs",
+  "sharedUi_ratingTripsExperience": " • {trips} trips • {years} yrs",
+  "sharedUi_durationMinutes": "{minutes} min",
+  "sharedUi_durationHours": "{hours}h",
+  "sharedUi_durationHoursMinutes": "{hours}h {minutes}m",
+  "sharedUi_illustrativeMap": "Illustrative map",
+  "sharedUi_start": "Start",
+  "sharedUi_pickup": "Pickup",
+  "sharedUi_delivery": "Delivery",
+  "sharedUi_end": "End",
+  "sharedUi_blocked": "Blocked",
+  "@sharedUi_couldNotSaveProfile": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@sharedUi_vehicleTypeOption": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "capacityKg": {
+        "type": "String"
+      }
+    }
+  },
+  "@sharedUi_unreadUpdates": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@sharedUi_allCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@sharedUi_unreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@sharedUi_sharedEstimateSave": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@sharedUi_cargoCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@sharedUi_distanceKm": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "@sharedUi_kgFree": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "@sharedUi_minAway": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@sharedUi_tripsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@sharedUi_yearsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@sharedUi_ratingTripsExperience": {
+    "placeholders": {
+      "trips": {
+        "type": "int"
+      },
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "@sharedUi_durationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@sharedUi_durationHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "@sharedUi_durationHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "reqDetail_aboutSimulationMessage": "This screen shows live trip progress and estimated arrival along the route.",
+  "reqDetail_aboutSimulationTitle": "About live tracking",
+  "reqDetail_allTransporters": "All drivers",
+  "reqDetail_arrivedAtDestination": "Arrived at destination",
+  "reqDetail_arrivedDetails": "Arrived at {destination} at {time}",
+  "@reqDetail_arrivedDetails": {
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reqDetail_arrivingIn": "Arriving in {duration}",
+  "@reqDetail_arrivingIn": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "reqDetail_assign": "Assign",
+  "reqDetail_assignFailed": "Could not assign {driver}: {error}",
+  "@reqDetail_assignFailed": {
+    "placeholders": {
+      "driver": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "reqDetail_assignPorterConfirmMessage": "Assign {vehicleType} ({regNumber}) to request {requestId}?",
+  "@reqDetail_assignPorterConfirmMessage": {
+    "placeholders": {
+      "vehicleType": {
+        "type": "String"
+      },
+      "regNumber": {
+        "type": "String"
+      },
+      "requestId": {
+        "type": "String"
+      }
+    }
+  },
+  "reqDetail_assignPorterQuestion": "Assign {driver}?",
+  "@reqDetail_assignPorterQuestion": {
+    "placeholders": {
+      "driver": {
+        "type": "String"
+      }
+    }
+  },
+  "reqDetail_assignPorterTitle": "{driver}",
+  "@reqDetail_assignPorterTitle": {
+    "placeholders": {
+      "driver": {
+        "type": "String"
+      }
+    }
+  },
+  "reqDetail_assignToLoad": "Assign to load",
+  "reqDetail_assignTransporter": "Assign driver",
+  "reqDetail_available": "Available",
+  "reqDetail_availableToJoin": "Available to share",
+  "reqDetail_bodyType": "Vehicle body",
+  "reqDetail_callDriver": "Call driver",
+  "reqDetail_callSimulatedMessage": "Phone number is not available for this driver yet.",
+  "reqDetail_callTransporterTitle": "Call driver",
+  "reqDetail_cancelDialogMessage": "Are you sure you want to cancel this request? This cannot be undone.",
+  "reqDetail_cancelDialogTitle": "Cancel request {requestId}?",
+  "@reqDetail_cancelDialogTitle": {
+    "placeholders": {
+      "requestId": {
+        "type": "String"
+      }
+    }
+  },
+  "reqDetail_cancelFailed": "Could not cancel request: {error}",
+  "@reqDetail_cancelFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "reqDetail_cancelRequest": "Cancel request",
+  "reqDetail_cancelledBannerMessage": "This request was cancelled and is no longer active.",
+  "reqDetail_cancelledBannerTitle": "Request cancelled",
+  "reqDetail_cancelledByRequester": "Cancelled by sender",
+  "reqDetail_capacitySummary": "{weightKg} kg free • {volumeM3} m³",
+  "@reqDetail_capacitySummary": {
+    "placeholders": {
+      "weightKg": {
+        "type": "String"
+      },
+      "volumeM3": {
+        "type": "String"
+      }
+    }
+  },
+  "reqDetail_cargoAccepted": "Cargo accepted",
+  "reqDetail_cargoDetails": "Cargo details",
+  "reqDetail_checkpoints": "Checkpoints",
+  "reqDetail_chooseOpenRequest": "Choose an open request",
+  "reqDetail_closed": "Closed",
+  "reqDetail_closedRequestMessage": "This request is already closed or completed.",
+  "reqDetail_copiedToClipboard": "Copied {requestId} to clipboard",
+  "@reqDetail_copiedToClipboard": {
+    "placeholders": {
+      "requestId": {
+        "type": "String"
+      }
+    }
+  },
+  "reqDetail_copyRequestId": "Copy request ID",
+  "reqDetail_currentLocation": "Current location",
+  "reqDetail_delivered": "Delivered",
+  "reqDetail_deliveredBannerMessage": "Your cargo has been delivered safely.",
+  "reqDetail_deliveredTo": "Delivered to {destination}",
+  "@reqDetail_deliveredTo": {
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "reqDetail_deliveryDeadline": "Delivery date",
+  "reqDetail_demoTripReached": "Reached {town}",
+  "@reqDetail_demoTripReached": {
+    "placeholders": {
+      "town": {
+        "type": "String"
+      }
+    }
+  },
+  "reqDetail_destination": "Drop-off",
+  "reqDetail_details": "Details",
+  "reqDetail_due": "Due {deadline}",
+  "@reqDetail_due": {
+    "placeholders": {
+      "deadline": {
+        "type": "String"
+      }
+    }
+  },
+  "reqDetail_editRequest": "Edit request",
+  "reqDetail_etaDetails": "ETA {time} ({km} km left)",
+  "@reqDetail_etaDetails": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "reqDetail_experience": "Experience",
+  "reqDetail_exploreLoads": "Shared loads & drivers",
+  "reqDetail_exploreSubtitle": "Share a truck to save money or pick a driver.",
+  "reqDetail_findTransporters": "Find drivers",
+  "reqDetail_fitsTonPlus": "Fits 1+ tonne",
+  "reqDetail_freeCapacity": "Free space",
+  "reqDetail_goods": "Goods",
+  "reqDetail_goodsType": "Goods type",
+  "reqDetail_illustrativeEstimate": "Estimated price",
+  "reqDetail_issueCannotReachDriver": "Cannot reach driver",
+  "reqDetail_issueCargoDamaged": "Cargo damaged",
+  "reqDetail_issueDriverDelayed": "Driver is delayed",
+  "reqDetail_issueNoted": "Issue noted ({issue}) for {requestId}",
+  "@reqDetail_issueNoted": {
+    "placeholders": {
+      "issue": {
+        "type": "String"
+      },
+      "requestId": {
+        "type": "String"
+      }
+    }
+  },
+  "reqDetail_issueOffRoute": "Driver left the planned route",
+  "reqDetail_issueOther": "Other issue",
+  "reqDetail_joinPool": "Share truck",
+  "reqDetail_joinPoolMessage": "Request to share the truck on {pickup} to {destination}?",
+  "@reqDetail_joinPoolMessage": {
+    "placeholders": {
+      "pickup": {
+        "type": "String"
+      },
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "reqDetail_joinPoolQuestion": "Share this truck?",
+  "reqDetail_keepRequest": "Keep request",
+  "reqDetail_live": "Live",
+  "reqDetail_liveDataMessage": "Showing live loads and drivers from the server.",
+  "reqDetail_liveDataTitle": "Live data",
+  "reqDetail_liveTracking": "Live tracking",
+  "reqDetail_marketplace": "Available drivers",
+  "reqDetail_movingAlongCorridor": "Moving along planned route",
+  "reqDetail_next": "Next",
+  "reqDetail_noPooledMatch": "No shared trucks match \"{query}\"",
+  "@reqDetail_noPooledMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "reqDetail_noSharedLoadsMessage": "Check back later for trucks going your way.",
+  "reqDetail_noSharedLoadsTitle": "No shared trucks yet",
+  "reqDetail_noTransportersMatchMessage": "Try clearing filters or search terms.",
+  "reqDetail_noTransportersMatchTitle": "No drivers match",
+  "reqDetail_notes": "Notes",
+  "reqDetail_onTrip": "On trip",
+  "reqDetail_open": "Open",
+  "reqDetail_partLoadOnly": "Part load",
+  "reqDetail_pending": "Pending",
+  "reqDetail_pendingDeadline": "Expected by {deadline}",
+  "@reqDetail_pendingDeadline": {
+    "placeholders": {
+      "deadline": {
+        "type": "String"
+      }
+    }
+  },
+  "reqDetail_perishable": "Spoils quickly",
+  "reqDetail_pickup": "Pick-up",
+  "reqDetail_pickupAndDelivery": "Pick-up & drop-off",
+  "reqDetail_pickupSimulated": "Picked up from {pickup}",
+  "@reqDetail_pickupSimulated": {
+    "placeholders": {
+      "pickup": {
+        "type": "String"
+      }
+    }
+  },
+  "reqDetail_pickupTime": "Pick-up time",
+  "reqDetail_pooledLoadsCount": "{count} shared",
+  "@reqDetail_pooledLoadsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "reqDetail_poolingUnsupported": "Sharing is not available for this load yet.",
+  "reqDetail_porterAssigned": "{driver} assigned to {requestId}",
+  "@reqDetail_porterAssigned": {
+    "placeholders": {
+      "driver": {
+        "type": "String"
+      },
+      "requestId": {
+        "type": "String"
+      }
+    }
+  },
+  "reqDetail_porterProfilesApi": "Driver profiles are loaded from the server.",
+  "reqDetail_porterProfilesApiShort": "Live driver list",
+  "reqDetail_postRequestFirst": "Post a load request first to assign a driver.",
+  "reqDetail_postedBy": "Posted by {shipper} • {time}",
+  "@reqDetail_postedBy": {
+    "placeholders": {
+      "shipper": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reqDetail_priceBreakdown": "Price details",
+  "reqDetail_priceEstimate": "Price estimate",
+  "reqDetail_progressPercent": "{percent}% complete",
+  "@reqDetail_progressPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "reqDetail_proofOfDeliveryMessage": "Delivery confirmed for request {requestId}.",
+  "@reqDetail_proofOfDeliveryMessage": {
+    "placeholders": {
+      "requestId": {
+        "type": "String"
+      }
+    }
+  },
+  "reqDetail_proofOfDeliveryTitle": "Delivery receipt",
+  "reqDetail_rating": "Rating",
+  "reqDetail_recently": "Recently",
+  "reqDetail_replaySimulation": "Refresh tracking",
+  "reqDetail_reportAnIssue": "Report an issue",
+  "reqDetail_reportIssue": "Report issue",
+  "reqDetail_reportIssueDemoMessage": "Select the issue below to let us know.",
+  "reqDetail_requestActions": "Actions",
+  "reqDetail_requestCancelled": "Request cancelled",
+  "reqDetail_requestDetails": "Request details",
+  "reqDetail_requestNotFoundMessage": "This request could not be found.",
+  "reqDetail_requestNotFoundTitle": "Request not found",
+  "reqDetail_route": "Route",
+  "reqDetail_routeWeightSummary": "{pickup} → {destination} • {weightKg} kg",
+  "@reqDetail_routeWeightSummary": {
+    "placeholders": {
+      "pickup": {
+        "type": "String"
+      },
+      "destination": {
+        "type": "String"
+      },
+      "weightKg": {
+        "type": "String"
+      }
+    }
+  },
+  "reqDetail_searchHint": "Search town or driver",
+  "reqDetail_shareLink": "Share tracking",
+  "reqDetail_shareTruckMessage": "Share truck space with other loads on the same route to save money.",
+  "reqDetail_shareTruckTitle": "Share the truck",
+  "reqDetail_shipmentCancelled": "Request cancelled",
+  "reqDetail_shipmentNotFoundTitle": "Request not found",
+  "reqDetail_shipmentNotTrackable": "Tracking starts once a driver is assigned.",
+  "reqDetail_shipmentTimeline": "Trip progress",
+  "reqDetail_simulated": "Live",
+  "reqDetail_simulatedArrival": "Estimated arrival",
+  "reqDetail_simulatedLiveTrip": "Trip in progress",
+  "reqDetail_simulatedProofGenerated": "Delivered to {town}",
+  "@reqDetail_simulatedProofGenerated": {
+    "placeholders": {
+      "town": {
+        "type": "String"
+      }
+    }
+  },
+  "reqDetail_simulationRunning": "Tracking active",
+  "reqDetail_thousandKgFree": "1000+ kg free",
+  "reqDetail_timelineBeingTransported": "Your cargo is on the way.",
+  "reqDetail_timelineCargoInTransit": "On the way",
+  "reqDetail_timelineCargoPickedUp": "Cargo picked up",
+  "reqDetail_timelineInTransit": "On the way",
+  "reqDetail_timelinePickupScheduled": "Pick-up scheduled",
+  "reqDetail_timelineRequestPublished": "Request posted",
+  "reqDetail_timelineShipperPosted": "Your load request is live.",
+  "reqDetail_timelineTransportedSuccessfully": "Delivered safely.",
+  "reqDetail_timelineTransporterAssigned": "Driver assigned",
+  "reqDetail_timelineTransporterMatched": "A driver accepted your load.",
+  "reqDetail_timelineVisibleToPorters": "Nearby drivers can see your load.",
+  "reqDetail_timelineWaitingForTransporter": "Waiting for driver",
+  "reqDetail_trackShipment": "Track load",
+  "reqDetail_trackingLinkCopied": "Tracking details copied",
+  "reqDetail_trackingLinkFor": "Tracking link for {requestId}",
+  "@reqDetail_trackingLinkFor": {
+    "placeholders": {
+      "requestId": {
+        "type": "String"
+      }
+    }
+  },
+  "reqDetail_transportersCount": "{count} drivers",
+  "@reqDetail_transportersCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "reqDetail_tripDetails": "Trip details",
+  "reqDetail_tripsDone": "Trips done",
+  "reqDetail_understandWeightEstimate": "See how price is calculated",
+  "reqDetail_urgency": "Urgency",
+  "reqDetail_usualCorridors": "Usual routes",
+  "reqDetail_vehiclePreference": "Vehicle",
+  "reqDetail_viewProfile": "View profile",
+  "reqDetail_viewReceipt": "View receipt",
+  "reqDetail_waitingForPickup": "Waiting for pick-up at {pickup}",
+  "@reqDetail_waitingForPickup": {
+    "placeholders": {
+      "pickup": {
+        "type": "String"
+      }
+    }
+  },
+  "reqDetail_weight": "Weight",
+  "reqDetail_weightKg": "{weightKg} kg",
+  "@reqDetail_weightKg": {
+    "placeholders": {
+      "weightKg": {
+        "type": "String"
+      }
+    }
+  },
+  "reqDetail_within30Min": "Within 30 min",
+  "reqDetail_years": "{years} yrs",
+  "@reqDetail_years": {
+    "placeholders": {
+      "years": {
+        "type": "String"
+      }
+    }
+  },
+  "opt_title": "Route planning",
+  "opt_notConnected": "Automated route planning is not connected to a live routing service yet.",
+  "opt_browseLoads": "Browse live loads",
+  "dev_title": "Route alert",
+  "dev_headerTitle": "Driver route alert",
+  "dev_tripNotFound": "Trip not found",
+  "dev_tripNotFoundMsg": "Route alerts need an active trip. Return to Trips to choose one.",
+  "dev_tripDetails": "Trip details",
+  "dev_offRouteHeading": "Driver is 4.2 km off the planned route",
+  "dev_detectedDetails": "Detected near Nelamangala at {time}. Estimated delay: 18 min. Trip {tripId}.",
+  "@dev_detectedDetails": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "tripId": {
+        "type": "String"
+      }
+    }
+  },
+  "dev_assignedDriver": "Assigned driver",
+  "dev_tripStatusLine": "Trip {tripId} • {status}",
+  "@dev_tripStatusLine": {
+    "placeholders": {
+      "tripId": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "dev_reportedReason": "Reported reason",
+  "dev_reasonSubtitle": "Used in the trip route review",
+  "dev_reasonTraffic": "Traffic",
+  "dev_reasonRoadClosure": "Road closure",
+  "dev_reasonDriverError": "Driver error",
+  "dev_reasonUnknown": "Unknown",
+  "dev_infoMessage": "The driver stays on the current road until you ask them to return or accept the new route. Confirming updates the trip distance and time.",
+  "dev_instructReturn": "Ask driver to return",
+  "dev_recordingDetour": "Saving new route...",
+  "dev_acceptDetour": "Accept new route",
+  "dev_alertSent": "Alert sent to the driver.",
+  "dev_sendAlert": "Send an alert to the driver",
+  "dev_handledTitle": "Route alert handled",
+  "dev_handledMessage": "The alert has been noted and the trip is updated. Open route control to review the alternate route.",
+  "dev_openRouteControl": "Open route control",
+  "dev_backToTrip": "Back to trip",
+  "dev_detourAccepted": "New route saved • +4.2 km, +18 min recorded on {tripId}.",
+  "@dev_detourAccepted": {
+    "placeholders": {
+      "tripId": {
+        "type": "String"
+      }
+    }
+  },
+  "dev_updateRouteFailed": "Could not update route: {error}",
+  "@dev_updateRouteFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "dev_liveNavNotConnected": "Live driver navigation is not connected.",
+  "dev_noLiveTrackingNote": "Live driver tracking, SMS or phone service is not connected yet.",
+  "findLoads_eyebrow": "Load board",
+  "findLoads_title": "Find loads",
+  "findLoads_availableCount": "{filtered} of {total} available loads",
+  "@findLoads_availableCount": {
+    "placeholders": {
+      "filtered": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "findLoads_pausedTitle": "You are paused",
+  "findLoads_pausedMessage": "Current trips continue, but new loads will not be suggested. Turn availability back on in Profile or Home.",
+  "findLoads_searchHint": "Search cargo or place",
+  "findLoads_feedEmpty": "No loads right now",
+  "findLoads_noMatch": "No loads match these filters",
+  "findLoads_feedEmptyMsg": "Check back later for new loads.",
+  "findLoads_noMatchMsg": "Clear the search to see more loads.",
+  "findLoads_refreshBoard": "Refresh load board",
+  "findLoads_clearFilters": "Clear filters",
+  "findLoads_boardRefreshed": "Load board refreshed.",
+  "findLoads_hiddenSession": "Load hidden for now.",
+  "findLoads_undo": "Undo",
+  "findLoads_notForMe": "Not for me",
+  "trips_eyebrow": "Driver workspace",
+  "trips_title": "My trips",
+  "trips_summary": "{active} active • {completed} completed • {total} total",
+  "@trips_summary": {
+    "placeholders": {
+      "active": {
+        "type": "int"
+      },
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "trips_filterAll": "All",
+  "trips_filterActive": "Active",
+  "trips_filterCompleted": "Completed",
+  "trips_filterCancelled": "Cancelled",
+  "trips_refreshed": "Trips refreshed.",
+  "trips_noTripsYet": "No trips yet",
+  "trips_nothingInFilter": "Nothing in this filter",
+  "trips_acceptFirstLoad": "Accept a load to start your first trip.",
+  "trips_chooseAnotherFilter": "Choose another filter to see trips.",
+  "trips_showAll": "Show all",
+  "trips_combineLoadsNote": "Carry up to three loads on the same route to earn more on one trip.",
+  "trips_planRoute": "Plan route",
+  "trips_statusProposed": "Proposed",
+  "trips_statusAccepted": "Accepted",
+  "trips_statusInProgress": "On the way",
+  "trips_statusCompleted": "Completed",
+  "trips_statusCancelled": "Cancelled",
+  "tripDetail_selfHealUnavailable": "Route update is unavailable: {error}",
+  "@tripDetail_selfHealUnavailable": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "tripDetail_cannotReoptimise": "This trip cannot be re-ordered.",
+  "tripDetail_stopsResequenced": "Remaining stops updated • {duration} total.",
+  "@tripDetail_stopsResequenced": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "tripDetail_cancelConfirmTitle": "Cancel {tripId}?",
+  "@tripDetail_cancelConfirmTitle": {
+    "placeholders": {
+      "tripId": {
+        "type": "String"
+      }
+    }
+  },
+  "tripDetail_cancelConfirmMessage": "The trip will stop and its loads will return to the open load board.",
+  "tripDetail_cancelTrip": "Cancel trip",
+  "tripDetail_keepTrip": "Keep trip",
+  "tripDetail_tripCancelled": "Trip cancelled.",
+  "tripDetail_cancelFailed": "Could not cancel trip: {error}",
+  "@tripDetail_cancelFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "tripDetail_tripNotFoundMsg": "This trip could not be found. Return to Trips to choose another.",
+  "tripDetail_copyTripId": "Copy trip ID",
+  "tripDetail_copied": "{tripId} copied.",
+  "@tripDetail_copied": {
+    "placeholders": {
+      "tripId": {
+        "type": "String"
+      }
+    }
+  },
+  "tripDetail_tripActions": "Trip actions",
+  "tripDetail_routeControl": "Route control",
+  "tripDetail_reportRouteIssue": "Report route change",
+  "tripDetail_vehicleCargoSummary": "{vehicle} • {number} • {count} cargo",
+  "@tripDetail_vehicleCargoSummary": {
+    "placeholders": {
+      "vehicle": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tripDetail_needsUpdateTitle": "Route needs update",
+  "tripDetail_needsUpdateMessage": "Cargo changed after a cancellation. Update the remaining stops while keeping completed stops fixed.",
+  "tripDetail_updateNow": "Update stops now",
+  "tripDetail_estimated": "Estimated",
+  "tripDetail_distance": "Distance",
+  "tripDetail_cargo": "Cargo",
+  "tripDetail_vehicleFill": "Vehicle fill",
+  "tripDetail_weightUsed": "Weight used",
+  "tripDetail_weightCapacityHelper": "{percent}% of vehicle capacity",
+  "@tripDetail_weightCapacityHelper": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "tripDetail_volumeUsed": "Space used",
+  "tripDetail_volumeCapacityHelper": "{percent}% of vehicle space",
+  "@tripDetail_volumeCapacityHelper": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "tripDetail_departureLine": "Departure {date} • {duration}",
+  "@tripDetail_departureLine": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "tripDetail_stopSequence": "Stop order",
+  "tripDetail_stopSequenceSubtitle": "Pick-ups before drop-offs",
+  "tripDetail_scheduledStop": "Planned stop",
+  "tripDetail_cargoOnTrip": "Cargo on this trip",
+  "tripDetail_cargoListSubtitle": "Loads linked to this trip",
+  "tripDetail_noCargoAttached": "No cargo attached",
+  "tripDetail_noCargoAttachedMsg": "Accepted loads linked to this trip will appear here.",
+  "tripDetail_openRouteControl": "Open route control",
+  "tripDetail_routeChange": "Route change",
+  "tripDetail_updateRemainingStops": "Update remaining stops",
+  "tripDetail_cancelThisTrip": "Cancel this trip",
+  "tripDetail_viewReturnLoads": "View return loads",
+  "match_title": "Matching drivers",
+  "match_notAvailable": "This request is no longer available for matching.",
+  "match_driversFit": "{count} drivers fit this load",
+  "@match_driversFit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "match_driversFitMsg": "Space and arrival time are live from the server. Assigning a driver updates both screens.",
+  "match_nearbyDrivers": "Nearby drivers",
+  "match_shownCount": "{count} shown",
+  "@match_shownCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "match_bestOverall": "Best overall",
+  "match_fitsCapacity": "Enough space",
+  "match_nearestFirst": "Nearest first",
+  "match_noDriverFits": "No driver fits yet",
+  "match_noDriverFitsMsg": "No nearby vehicle can take {weightKg} kg right now. Try Best overall.",
+  "@match_noDriverFitsMsg": {
+    "placeholders": {
+      "weightKg": {
+        "type": "int"
+      }
+    }
+  },
+  "match_showAllDrivers": "Show all drivers",
+  "match_fitsLoad": "Fits this load",
+  "match_capacityShort": "Not enough space",
+  "match_estimatedValue": "Estimated price",
+  "match_tooSmall": "Too small",
+  "match_liveMatchingTitle": "Live matching",
+  "match_liveMatchingMsg": "Ratings and arrival times help you choose the right driver for your load.",
+  "match_assigningDriver": "Assigning driver…",
+  "match_syncingDashboards": "Updating both screens.",
+  "match_confirmAssignment": "Confirm driver",
+  "js_title": "Journey setup",
+  "js_enterField": "Enter {label}",
+  "@js_enterField": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "js_enterValidField": "Enter a valid {label}",
+  "@js_enterValidField": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "js_chooseStartDest": "Choose both a start and drop-off place.",
+  "js_differentTowns": "Start and drop-off must be different towns.",
+  "js_couldNotSaveVehicle": "Could not save vehicle details: {error}",
+  "@js_couldNotSaveVehicle": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "js_journeySaved": "Journey saved • {km} km direct.",
+  "@js_journeySaved": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "js_formReset": "Journey form reset.",
+  "js_bannerTitle": "This plan helps match loads",
+  "js_bannerMsg": "Your route, start time, truck size and extra distance limit are used to find loads along your way.",
+  "js_routeSection": "Route",
+  "js_routeSubtitle": "Where the journey starts and ends",
+  "js_startLocation": "Start place",
+  "js_selectStart": "Select start place",
+  "js_destination": "End place",
+  "js_selectDest": "Select end place",
+  "js_kmDirect": "{km} km direct",
+  "@js_kmDirect": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "js_departureSection": "Departure",
+  "js_departureSubtitle": "Pick-up times are checked against this time",
+  "js_departureDate": "Departure date",
+  "js_departureTime": "Departure time",
+  "js_vehicleSection": "Vehicle & limits",
+  "js_vehicleSubtitle": "Used to check truck space and extra distance",
+  "js_vehicleType": "Vehicle type",
+  "js_vehicleOption": "{label} • {kg} kg",
+  "@js_vehicleOption": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "kg": {
+        "type": "int"
+      }
+    }
+  },
+  "js_regNumber": "Registration number",
+  "js_enterRegNumber": "Enter a registration number",
+  "js_capacityKg": "Capacity (kg)",
+  "js_capacityKgField": "capacity in kg",
+  "js_capacityM3": "Space (m³)",
+  "js_capacityM3Field": "space in m³",
+  "js_fuelType": "Fuel type",
+  "js_fuelDiesel": "Diesel",
+  "js_fuelPetrol": "Petrol",
+  "js_fuelCng": "CNG",
+  "js_fuelElectric": "Electric",
+  "js_maxDetour": "Extra distance limit",
+  "js_kmLabel": "{km} km",
+  "@js_kmLabel": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "js_detourHelper": "Loads that add more than this distance are skipped.",
+  "js_routePref": "Route preference",
+  "js_prefFastest": "Fastest route",
+  "js_prefHighway": "Highway preferred",
+  "js_prefAvoidCity": "Avoid city centre",
+  "js_timeBudgetTitle": "Trip time limit",
+  "js_directDistance": "Direct road distance",
+  "js_directEta": "Direct travel time",
+  "js_maxDuration": "Max trip time",
+  "js_timeBudgetNote": "Maximum trip time is 1.5x the direct travel time.",
+  "js_saveNote": "Saving updates your trip plan for future load suggestions.",
+  "js_saving": "Saving…",
+  "js_findRoute": "Find Loads on Route",
+  "js_saveOnly": "Save journey only",
+  "js_resetForm": "Reset to default",
+  "rc_title": "Route control",
+  "rc_dynamicTitle": "Route control",
+  "rc_tripNotFoundMsg": "Route control needs an active trip.",
+  "rc_incidentRoadBlock": "Road blockage",
+  "rc_incidentRoadBlockDesc": "A tree fall and road work closed the Doddaballapur cross-road. The route goes via Nelamangala.",
+  "rc_incidentDriver": "Vehicle issue",
+  "rc_incidentDriverDesc": "The driver reported a vehicle issue near Nelamangala. A handover and updated route are needed.",
+  "rc_incidentBridge": "Bridge closed",
+  "rc_incidentBridgeDesc": "A culvert on the route is closed. The only detour adds more time than the trip limit allows.",
+  "rc_rerouted": "Rerouted",
+  "rc_incident": "Issue",
+  "rc_monitoring": "Active",
+  "rc_monitoringOn": "Route monitoring is on",
+  "rc_monitoringDesc": "Check how a road blockage, vehicle issue, or closed bridge affects your trip before confirming a new route.",
+  "rc_checkIssue": "Check route issue",
+  "rc_checkIssueSub": "See how each issue affects your trip",
+  "rc_altSummary": "+{km} km • +{min} min alternate route",
+  "@rc_altSummary": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      },
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "rc_openAlert": "Open driver route alert",
+  "rc_detected": "{label} reported",
+  "@rc_detected": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "rc_impactTitle": "Impact if rerouted",
+  "rc_duration": "Duration",
+  "rc_timeBudget": "Time limit",
+  "rc_budgetFormula": "1.5x direct time",
+  "rc_altRouteLine": "Alternate: {start} → Nelamangala → Doddaballapur → {end}.",
+  "@rc_altRouteLine": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "rc_noFeasibleRoute": "No workable route found",
+  "rc_noFeasibleDesc": "The alternate route takes {newDur}, which is over the {budgetDur} limit. Keep the current route and reschedule affected stops.",
+  "@rc_noFeasibleDesc": {
+    "placeholders": {
+      "newDur": {
+        "type": "String"
+      },
+      "budgetDur": {
+        "type": "String"
+      }
+    }
+  },
+  "rc_keepCurrentRoute": "Keep current route",
+  "rc_keepCurrent": "Keep current",
+  "rc_applying": "Applying…",
+  "rc_acceptAlt": "Accept new route",
+  "rc_dashedLineNote": "The dashed line shows the proposed detour.",
+  "rc_confirmedTitle": "New route confirmed",
+  "rc_confirmedMsg": "{tripId} now uses the new route ({km} km • {duration}).",
+  "@rc_confirmedMsg": {
+    "placeholders": {
+      "tripId": {
+        "type": "String"
+      },
+      "km": {
+        "type": "int"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "rc_confirmedSnack": "New route confirmed • +{km} km, +{min} min.",
+  "@rc_confirmedSnack": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      },
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "rc_resetScenario": "Reset",
+  "rc_deviationAlert": "Route alert",
+  "rc_backToDetails": "Back to trip details",
+  "rc_liveNotConnected": "Live road traffic monitoring is not connected yet."
+}

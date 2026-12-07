@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
+import '../../l10n/l10n.dart';
 import '../../models/freight_state.dart';
 import '../../providers/freight_provider.dart';
 import '../../providers/porter_provider.dart';
@@ -30,28 +31,30 @@ class _PorterFindLoadsScreenState extends ConsumerState<PorterFindLoadsScreen> {
   }
 
   Future<void> _accept(ShipmentModel load) async {
+    final l10n = context.l10n;
     setState(() => _acceptingId = load.id);
     try {
       final String tripId = await ref.read(freightProvider.notifier).acceptOpportunity(load.id);
       if (!mounted) return;
       setState(() => _acceptingId = null);
-      showAppSnackBar(context, 'Shipment accepted.');
+      showAppSnackBar(context, l10n.porterHome_shipmentAccepted);
       context.push('/porter/trips/$tripId');
     } catch (error) {
       if (!mounted) return;
       setState(() => _acceptingId = null);
-      showAppSnackBar(context, 'Could not accept shipment: $error',
+      showAppSnackBar(context, l10n.porterHome_acceptShipmentFailed('$error'),
           icon: Icons.error_outline_rounded, iconColor: AppColors.error);
     }
   }
 
   void _skip(ShipmentModel load) {
+    final l10n = context.l10n;
     setState(() => _hiddenForSession.add(load.id));
     showAppSnackBar(
       context,
-      'Shipment hidden for this session.',
+      l10n.findLoads_hiddenSession,
       icon: Icons.visibility_off_outlined,
-      actionLabel: 'Undo',
+      actionLabel: l10n.findLoads_undo,
       onAction: () {
         if (mounted) setState(() => _hiddenForSession.remove(load.id));
       },
@@ -60,6 +63,7 @@ class _PorterFindLoadsScreenState extends ConsumerState<PorterFindLoadsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final List<ShipmentModel> all = ref.watch(porterAvailableLoadsProvider);
     final freight = ref.watch(freightProvider);
     final Object? loadError = freight.hasError ? freight.error : null;
@@ -84,9 +88,13 @@ class _PorterFindLoadsScreenState extends ConsumerState<PorterFindLoadsScreen> {
           onRefresh: () async {
             try {
               await ref.read(freightProvider.notifier).refresh();
-              if (context.mounted) showAppSnackBar(context, 'Load board refreshed.');
+              if (context.mounted) {
+                showAppSnackBar(context, l10n.findLoads_boardRefreshed);
+              }
             } catch (error) {
-              if (context.mounted) showAppSnackBar(context, 'Refresh failed: $error');
+              if (context.mounted) {
+                showAppSnackBar(context, l10n.porterHome_refreshFailed('$error'));
+              }
             }
           },
           child: ListView(
@@ -95,7 +103,7 @@ class _PorterFindLoadsScreenState extends ConsumerState<PorterFindLoadsScreen> {
             children: <Widget>[
               if (loadError != null) ...<Widget>[
                 InfoBanner(
-                  title: 'Live data unavailable',
+                  title: l10n.porterHome_liveDataUnavailable,
                   message: '$loadError',
                   tone: BannerTone.error,
                   icon: Icons.cloud_off_outlined,
@@ -103,12 +111,14 @@ class _PorterFindLoadsScreenState extends ConsumerState<PorterFindLoadsScreen> {
                 const SizedBox(height: 12),
               ],
               PageIntro(
-                eyebrow: 'Load board',
-                title: 'Find loads',
-                subtitle:
-                    '${filtered.length} of ${all.length} available loads',
+                eyebrow: l10n.findLoads_eyebrow,
+                title: l10n.findLoads_title,
+                subtitle: l10n.findLoads_availableCount(
+                  filtered.length,
+                  all.length,
+                ),
                 trailing: IconButton(
-                  tooltip: 'Return loads',
+                  tooltip: l10n.porterHome_returnLoads,
                   onPressed: () => context.push('/porter/return-loads'),
                   style: IconButton.styleFrom(
                     backgroundColor: AppColors.softBlue,
@@ -120,21 +130,18 @@ class _PorterFindLoadsScreenState extends ConsumerState<PorterFindLoadsScreen> {
               ),
               const SizedBox(height: 14),
               if (!available)
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 10),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
                   child: InfoBanner(
-                    title: 'You are paused',
-                    message:
-                        'Existing trips continue, but new requests will not '
-                        'be suggested. Turn availability back on from your '
-                        'profile or dashboard.',
+                    title: l10n.findLoads_pausedTitle,
+                    message: l10n.findLoads_pausedMessage,
                     tone: BannerTone.warning,
                     icon: Icons.pause_circle_outline_rounded,
                   ),
                 ),
               AppSearchField(
                 controller: _search,
-                hint: 'Search cargo or location',
+                hint: l10n.findLoads_searchHint,
                 onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: 14),
@@ -142,14 +149,14 @@ class _PorterFindLoadsScreenState extends ConsumerState<PorterFindLoadsScreen> {
                 EmptyState(
                   icon: Icons.search_off_rounded,
                   title: all.isEmpty
-                      ? 'Your feed is empty'
-                      : 'No loads match these filters',
+                      ? l10n.findLoads_feedEmpty
+                      : l10n.findLoads_noMatch,
                   message: all.isEmpty
-                      ? 'No available loads at this time. '
-                          'Check back later.'
-                      : 'Clear the search to widen the results.',
-                  actionLabel:
-                      all.isEmpty ? 'Refresh load board' : 'Clear filters',
+                      ? l10n.findLoads_feedEmptyMsg
+                      : l10n.findLoads_noMatchMsg,
+                  actionLabel: all.isEmpty
+                      ? l10n.findLoads_refreshBoard
+                      : l10n.findLoads_clearFilters,
                   onAction: all.isEmpty
                       ? () async {
                           try {
@@ -158,7 +165,7 @@ class _PorterFindLoadsScreenState extends ConsumerState<PorterFindLoadsScreen> {
                             if (context.mounted) {
                               showAppSnackBar(
                                 context,
-                                'Refresh failed: $error',
+                                l10n.porterHome_refreshFailed('$error'),
                               );
                             }
                           }
@@ -204,6 +211,7 @@ class _LoadCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final TextTheme text = Theme.of(context).textTheme;
     return AppCard(
       padding: const EdgeInsets.all(14),
@@ -272,7 +280,7 @@ class _LoadCard extends StatelessWidget {
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(0, 40),
                   ),
-                  child: const Text('Not for me'),
+                  child: Text(l10n.findLoads_notForMe),
                 ),
               ),
               const SizedBox(width: 8),
@@ -289,7 +297,7 @@ class _LoadCard extends StatelessWidget {
                           ),
                         )
                       : const Icon(Icons.check_rounded, size: 16),
-                  label: const Text('Accept'),
+                  label: Text(l10n.porterHome_accept),
                   style: FilledButton.styleFrom(
                     minimumSize: const Size(0, 40),
                   ),

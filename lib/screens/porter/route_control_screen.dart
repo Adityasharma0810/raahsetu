@@ -6,6 +6,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/mock_geo.dart';
 import '../../core/utils/locations.dart';
+import '../../l10n/l10n.dart';
 import '../../models/app_location.dart';
 import '../../models/trip_model.dart';
 import '../../providers/freight_provider.dart';
@@ -15,41 +16,27 @@ import '../../widgets/pickers.dart';
 import '../../widgets/route_map.dart';
 
 enum _Incident {
-  blockage(
-    'Road blockage',
-    Icons.block_rounded,
-    8.4,
-    22,
-    'A tree fall and utility works have closed the Doddaballapur cross-road. The demo route is rerouted via Nelamangala.',
-  ),
-  failure(
-    'Driver failure',
-    Icons.car_repair_rounded,
-    14.0,
-    35,
-    'The assigned driver reports a vehicle issue near Nelamangala. A handover and a revised corridor are required.',
-  ),
-  collapse(
-    'Bridge collapse',
-    Icons.dangerous_rounded,
-    58.0,
-    130,
-    'A major culvert on the corridor has collapsed. The only detour adds far more time than the journey budget allows.',
-  );
+  blockage(Icons.block_rounded, 8.4, 22),
+  failure(Icons.car_repair_rounded, 14.0, 35),
+  collapse(Icons.dangerous_rounded, 58.0, 130);
 
-  const _Incident(
-    this.label,
-    this.icon,
-    this.extraKm,
-    this.extraMin,
-    this.message,
-  );
+  const _Incident(this.icon, this.extraKm, this.extraMin);
 
-  final String label;
   final IconData icon;
   final double extraKm;
   final int extraMin;
-  final String message;
+
+  String localizedLabel(AppLocalizations l10n) => switch (this) {
+        _Incident.blockage => l10n.rc_incidentRoadBlock,
+        _Incident.failure => l10n.rc_incidentDriver,
+        _Incident.collapse => l10n.rc_incidentBridge,
+      };
+
+  String localizedMessage(AppLocalizations l10n) => switch (this) {
+        _Incident.blockage => l10n.rc_incidentRoadBlockDesc,
+        _Incident.failure => l10n.rc_incidentDriverDesc,
+        _Incident.collapse => l10n.rc_incidentBridgeDesc,
+      };
 }
 
 class RouteControlScreen extends ConsumerStatefulWidget {
@@ -68,6 +55,7 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
   bool _applying = false;
 
   Future<void> _confirm(Trip trip) async {
+    final l10n = context.l10n;
     setState(() => _applying = true);
     await simulateDelay(duration: const Duration(milliseconds: 700));
     if (!mounted) return;
@@ -80,7 +68,7 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
     } catch (error) {
       if (mounted) {
         setState(() => _applying = false);
-        showAppSnackBar(context, 'Could not update route: $error');
+        showAppSnackBar(context, l10n.dev_updateRouteFailed('$error'));
       }
       return;
     }
@@ -91,7 +79,10 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
     });
     showAppSnackBar(
       context,
-      'Alternative route confirmed • +${_incident.extraKm.toStringAsFixed(0)} km, +${_incident.extraMin} min.',
+      l10n.rc_confirmedSnack(
+        _incident.extraKm.toStringAsFixed(0),
+        _incident.extraMin,
+      ),
       icon: Icons.alt_route_rounded,
     );
   }
@@ -103,22 +94,23 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
     });
     showAppSnackBar(
       context,
-      'Live route monitoring is not connected.',
+      context.l10n.rc_liveNotConnected,
       icon: Icons.info_outline_rounded,
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final Trip? trip = ref.watch(porterTripByIdProvider(widget.tripId));
     if (trip == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Route control')),
+        appBar: AppBar(title: Text(l10n.rc_title)),
         body: Padding(
           padding: const EdgeInsets.all(20),
           child: ErrorState(
-            title: 'Trip not found',
-            message: 'Route control needs an active trip from the shared demo state.',
+            title: l10n.dev_tripNotFound,
+            message: l10n.rc_tripNotFoundMsg,
             onRetry: () => context.go('/porter/trips'),
           ),
         ),
@@ -144,10 +136,10 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Dynamic route control'),
+        title: Text(l10n.rc_dynamicTitle),
         actions: <Widget>[
           IconButton(
-            tooltip: 'Trip details',
+            tooltip: l10n.dev_tripDetails,
             onPressed: () => context.push('/porter/trips/${trip.id}'),
             icon: const Icon(Icons.receipt_long_outlined, size: 20),
           ),
@@ -180,10 +172,10 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
                 ),
                 SoftChip(
                   label: _confirmed
-                      ? 'Rerouted'
+                      ? l10n.rc_rerouted
                       : _active
-                      ? 'Incident'
-                      : 'Monitoring',
+                      ? l10n.rc_incident
+                      : l10n.rc_monitoring,
                   dense: true,
                   icon: _confirmed
                       ? Icons.check_circle_outline_rounded
@@ -239,15 +231,15 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
             const SizedBox(height: 12),
             if (!_active && !_confirmed) ...<Widget>[
               InfoBanner(
-                title: 'Corridor monitoring is on',
-                message: 'This demo can inject a blockage, a driver failure or a bridge collapse into the active trip. You will see the impact before confirming a new route.',
+                title: l10n.rc_monitoringOn,
+                message: l10n.rc_monitoringDesc,
                 tone: BannerTone.info,
                 icon: Icons.radar_rounded,
               ),
               const SizedBox(height: 14),
-              const SectionHeader(
-                title: 'Simulate an incident',
-                subtitle: 'Both scenarios update the shared trip state',
+              SectionHeader(
+                title: l10n.rc_checkIssue,
+                subtitle: l10n.rc_checkIssueSub,
               ),
               const SizedBox(height: 9),
               for (final _Incident incident in _Incident.values) ...<Widget>[
@@ -278,12 +270,15 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             Text(
-                              incident.label,
+                              incident.localizedLabel(l10n),
                               style: text.titleSmall?.copyWith(fontSize: 13.5),
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '+${incident.extraKm.toStringAsFixed(0)} km • +${incident.extraMin} min alternative',
+                              l10n.rc_altSummary(
+                                incident.extraKm.toStringAsFixed(0),
+                                incident.extraMin,
+                              ),
                               style: text.labelSmall?.copyWith(
                                 color: AppColors.textSecondary,
                                 fontSize: 10.5,
@@ -305,12 +300,12 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
               OutlinedButton.icon(
                 onPressed: () => context.push('/porter/deviation/${trip.id}'),
                 icon: const Icon(Icons.warning_amber_rounded, size: 18),
-                label: const Text('Open driver deviation alert'),
+                label: Text(l10n.rc_openAlert),
               ),
             ] else if (_active && !_confirmed) ...<Widget>[
               InfoBanner(
-                title: '${_incident.label} detected',
-                message: _incident.message,
+                title: l10n.rc_detected(_incident.localizedLabel(l10n)),
+                message: _incident.localizedMessage(l10n),
                 tone: BannerTone.error,
                 icon: _incident.icon,
               ),
@@ -322,7 +317,7 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'Impact if rerouted',
+                      l10n.rc_impactTitle,
                       style: text.titleSmall?.copyWith(fontSize: 13.5),
                     ),
                     const SizedBox(height: 10),
@@ -330,24 +325,24 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
                       children: <Widget>[
                         Expanded(
                           child: _Impact(
-                            label: 'Distance',
-                            value: '${newDistance.round()} km',
+                            label: l10n.tripDetail_distance,
+                            value: l10n.js_kmLabel(newDistance.round()),
                             helper:
                                 '+${_incident.extraKm.toStringAsFixed(0)} km',
                           ),
                         ),
                         Expanded(
                           child: _Impact(
-                            label: 'Duration',
+                            label: l10n.rc_duration,
                             value: formatDuration(newDuration),
                             helper: '+${_incident.extraMin} min',
                           ),
                         ),
                         Expanded(
                           child: _Impact(
-                            label: 'Time budget',
+                            label: l10n.rc_timeBudget,
                             value: formatDuration(budgetMin),
-                            helper: '1.5 x direct ETA',
+                            helper: l10n.rc_budgetFormula,
                           ),
                         ),
                       ],
@@ -356,7 +351,7 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
                     const Divider(height: 1),
                     const SizedBox(height: 9),
                     Text(
-                      'Alternative: ${trip.start.town} → Nelamangala → Doddaballapur → ${trip.end.town}. Delivery windows are rechecked before confirmation.',
+                      l10n.rc_altRouteLine(trip.start.town, trip.end.town),
                       style: text.bodySmall?.copyWith(
                         color: AppColors.textSecondary,
                         height: 1.45,
@@ -369,9 +364,11 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
               const SizedBox(height: 12),
               if (infeasible) ...<Widget>[
                 InfoBanner(
-                  title: 'No feasible route found',
-                  message:
-                      'The alternative takes ${formatDuration(newDuration)}, which exceeds the ${formatDuration(budgetMin)} journey-time budget (1.5 x direct ETA). Delivery deadlines can no longer all be met, so RaahSetu refuses the plan instead of silently accepting it. Keep the current route and reschedule the affected stops.',
+                  title: l10n.rc_noFeasibleRoute,
+                  message: l10n.rc_noFeasibleDesc(
+                    formatDuration(newDuration),
+                    formatDuration(budgetMin),
+                  ),
                   tone: BannerTone.error,
                   icon: Icons.block_rounded,
                 ),
@@ -381,7 +378,7 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
                   child: OutlinedButton.icon(
                     onPressed: _applying ? null : _keepCurrent,
                     icon: const Icon(Icons.visibility_outlined, size: 18),
-                    label: const Text('Keep current route'),
+                    label: Text(l10n.rc_keepCurrentRoute),
                   ),
                 ),
               ] else ...<Widget>[
@@ -390,7 +387,7 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
                     Expanded(
                       child: OutlinedButton(
                         onPressed: _applying ? null : _keepCurrent,
-                        child: const Text('Keep current'),
+                        child: Text(l10n.rc_keepCurrent),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -409,7 +406,7 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
                               )
                             : const Icon(Icons.alt_route_rounded, size: 18),
                         label: Text(
-                          _applying ? 'Applying…' : 'Accept alternative',
+                          _applying ? l10n.rc_applying : l10n.rc_acceptAlt,
                         ),
                       ),
                     ),
@@ -418,7 +415,7 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
               ],
               const SizedBox(height: 8),
               Text(
-                'The dashed line is the proposed detour. It is illustrative and not a live road closure.',
+                l10n.rc_dashedLineNote,
                 textAlign: TextAlign.center,
                 style: text.labelSmall?.copyWith(
                   color: AppColors.textMuted,
@@ -427,9 +424,12 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
               ),
             ] else ...<Widget>[
               InfoBanner(
-                title: 'Alternative route confirmed',
-                message:
-                    '${trip.id} now uses the revised corridor. Updated distance: ${trip.distanceKm.round()} km • ${formatDuration(trip.durationMin)}. The requester dashboard reflects the change.',
+                title: l10n.rc_confirmedTitle,
+                message: l10n.rc_confirmedMsg(
+                  trip.id,
+                  trip.distanceKm.round(),
+                  formatDuration(trip.durationMin),
+                ),
                 tone: BannerTone.success,
                 icon: Icons.check_circle_outline_rounded,
               ),
@@ -454,7 +454,7 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
                         _confirmed = false;
                       }),
                       icon: const Icon(Icons.refresh_rounded, size: 18),
-                      label: const Text('Reset scenario'),
+                      label: Text(l10n.rc_resetScenario),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -463,7 +463,7 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
                       onPressed: () =>
                           context.push('/porter/deviation/${trip.id}'),
                       icon: const Icon(Icons.warning_amber_rounded, size: 18),
-                      label: const Text('Deviation alert'),
+                      label: Text(l10n.rc_deviationAlert),
                     ),
                   ),
                 ],
@@ -471,12 +471,12 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
               const SizedBox(height: 8),
               OutlinedButton(
                 onPressed: () => context.push('/porter/trips/${trip.id}'),
-                child: const Text('Back to trip details'),
+                child: Text(l10n.rc_backToDetails),
               ),
             ],
             const SizedBox(height: 14),
             Text(
-              'Route control is a deterministic demo. No GPS, traffic feed or external routing service is contacted.',
+              l10n.rc_liveNotConnected,
               textAlign: TextAlign.center,
               style: text.labelSmall?.copyWith(
                 color: AppColors.textMuted,

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
+import '../../l10n/l10n.dart';
 import '../../models/freight_state.dart';
 import '../../models/user_model.dart';
 import '../../providers/auth_provider.dart';
@@ -16,6 +17,7 @@ class RequesterProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final UserModel user = ref.watch(currentRequesterProvider);
     final List<ShipmentModel> shipments = ref.watch(requesterRequestsProvider);
     final int activeCount = shipments
@@ -31,11 +33,11 @@ class RequesterProfileScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Profile'),
+        title: Text(l10n.reqHome_profile),
         actions: <Widget>[
           IconButton(
             icon: const Icon(Icons.logout),
-            tooltip: 'Sign out',
+            tooltip: l10n.reqHome_signOutTooltip,
             onPressed: () async {
               await ref.read(authControllerProvider.notifier).signOut();
               if (!context.mounted) return;
@@ -67,7 +69,7 @@ class RequesterProfileScreen extends ConsumerWidget {
                   Text(
                     user.businessName.isNotEmpty
                         ? user.businessName
-                        : 'Requester',
+                        : l10n.reqHome_requester,
                     style: Theme.of(context).textTheme.bodyMedium,
                     textAlign: TextAlign.center,
                   ),
@@ -76,69 +78,69 @@ class RequesterProfileScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 24),
             _ProfileSection(
-              title: 'Personal Information',
+              title: l10n.personalInformation,
               children: <Widget>[
                 _ProfileRow(
                   icon: Icons.person_outlined,
-                  label: 'Full Name',
+                  label: l10n.fullName,
                   value: user.name,
                 ),
                 _ProfileRow(
                   icon: Icons.phone_outlined,
-                  label: 'Phone',
-                  value: user.phone.isNotEmpty ? user.phone : 'Not provided',
+                  label: l10n.reqHome_phone,
+                  value: user.phone.isNotEmpty ? user.phone : l10n.notProvided,
                 ),
                 _ProfileRow(
                   icon: Icons.location_on_outlined,
-                  label: 'Location',
-                  value: user.location?.town ?? 'Not set',
+                  label: l10n.reqHome_location,
+                  value: user.location?.town ?? l10n.notSet,
                 ),
               ],
             ),
             const SizedBox(height: 24),
             _ProfileSection(
-              title: 'Shipments',
+              title: l10n.reqHome_shipments,
               children: <Widget>[
                 _ProfileRow(
                   icon: Icons.inventory_2_outlined,
-                  label: 'Total Shipments',
+                  label: l10n.reqHome_totalShipments,
                   value: shipments.length.toString(),
                 ),
                 _ProfileRow(
                   icon: Icons.local_shipping_outlined,
-                  label: 'Active',
+                  label: l10n.active,
                   value: activeCount.toString(),
                 ),
                 _ProfileRow(
                   icon: Icons.check_circle_outlined,
-                  label: 'Delivered',
+                  label: l10n.reqHome_delivered,
                   value: deliveredCount.toString(),
                 ),
               ],
             ),
             const SizedBox(height: 24),
             _ProfileSection(
-              title: 'Account',
+              title: l10n.account,
               children: <Widget>[
                 _ProfileRow(
                   icon: Icons.security_outlined,
-                  label: 'Security',
+                  label: l10n.security,
                   value: '',
                   trailing: const Icon(Icons.arrow_forward_rounded),
                   onTap: () =>
-                      showAppSnackBar(context, 'Security settings coming soon.'),
+                      showAppSnackBar(context, l10n.securityComingSoon),
                 ),
                 _ProfileRow(
                   icon: Icons.info_outlined,
-                  label: 'Terms & Conditions',
+                  label: l10n.termsConditions,
                   value: '',
                   trailing: const Icon(Icons.arrow_forward_rounded),
                   onTap: () =>
-                      showAppSnackBar(context, 'Terms & Conditions coming soon.'),
+                      showAppSnackBar(context, l10n.termsComingSoon),
                 ),
                 _ProfileRow(
                   icon: Icons.logout_outlined,
-                  label: 'Sign Out',
+                  label: l10n.signOut,
                   value: '',
                   trailing: const Icon(Icons.logout),
                   onTap: () async {

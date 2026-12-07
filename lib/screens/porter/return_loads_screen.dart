@@ -6,6 +6,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/mock_geo.dart';
 import '../../core/utils/locations.dart';
+import '../../l10n/l10n.dart';
 import '../../models/app_location.dart';
 import '../../models/freight_state.dart';
 import '../../models/return_load_model.dart';
@@ -52,7 +53,7 @@ class _FindReturnCargoButtonState extends ConsumerState<_FindReturnCargoButton> 
       showAppSnackBar(
         context,
         found.isEmpty
-            ? 'No compatible return loads found right now.'
+            ? context.l10n.porterHome_noReturnLoadsFound
             : '${found.length} return-load proposal(s) found — proposals only, nothing assigned.',
         icon: Icons.radar_rounded,
       );
@@ -71,6 +72,7 @@ class _FindReturnCargoButtonState extends ConsumerState<_FindReturnCargoButton> 
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return SizedBox(
       width: double.infinity,
       child: FilledButton.icon(
@@ -86,7 +88,11 @@ class _FindReturnCargoButtonState extends ConsumerState<_FindReturnCargoButton> 
                 ),
               )
             : const Icon(Icons.radar_rounded, size: 19),
-        label: Text(_searching ? 'Scanning the reverse corridor…' : 'Find Return Cargo'),
+        label: Text(
+          _searching
+              ? l10n.porterHome_scanningReverseCorridor
+              : l10n.porterHome_findReturnCargo,
+        ),
       ),
     );
   }

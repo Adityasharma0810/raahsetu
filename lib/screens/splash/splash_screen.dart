@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../l10n/l10n.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/app_logo.dart';
 
@@ -108,7 +109,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 16),
                             child: Text(
-                              'Connecting Every Load.\nCompleting Every Journey.',
+                              context.l10n.splashTagline,
                               textAlign: TextAlign.center,
                               style: Theme.of(context).textTheme.titleSmall?.copyWith(
                                     fontSize: 13.5,

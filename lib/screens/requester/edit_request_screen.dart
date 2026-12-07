@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
+import '../../l10n/l10n.dart';
 import '../../models/freight_request_model.dart';
 import '../../models/freight_state.dart';
 import '../../providers/freight_provider.dart';
@@ -59,29 +60,33 @@ class _EditRequestScreenState extends ConsumerState<EditRequestScreen> {
         instructions: _notes.text.trim(),
       );
       if (!mounted) return;
-      showAppSnackBar(context, 'Shipment updated.');
+      showAppSnackBar(context, context.l10n.reqHome_shipmentUpdated);
       context.pop();
     } catch (error) {
       if (mounted) {
         setState(() => _saving = false);
-        showAppSnackBar(context, 'Could not update shipment: $error');
+        showAppSnackBar(
+          context,
+          context.l10n.reqHome_couldNotUpdateShipment('$error'),
+        );
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final ShipmentModel? shipment = ref.watch(
       requesterRequestByIdProvider(widget.requestId),
     );
     if (shipment == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Edit request')),
+        appBar: AppBar(title: Text(l10n.reqHome_editRequest)),
         body: Padding(
           padding: const EdgeInsets.all(20),
           child: ErrorState(
-            title: 'Request not found',
-            message: 'This request is no longer available to edit.',
+            title: l10n.reqHome_requestNotFound,
+            message: l10n.reqHome_requestNotAvailableEdit,
             onRetry: () => context.go('/requester/requests'),
           ),
         ),
@@ -99,7 +104,7 @@ class _EditRequestScreenState extends ConsumerState<EditRequestScreen> {
         shipment.statusEnum == ShipmentStatus.proposed;
 
     return Scaffold(
-      appBar: AppBar(title: Text('Edit ${shipment.id}')),
+      appBar: AppBar(title: Text(l10n.reqHome_editShipmentId(shipment.id))),
       body: Stack(
         children: <Widget>[
           ListView(
@@ -118,11 +123,11 @@ class _EditRequestScreenState extends ConsumerState<EditRequestScreen> {
               ),
               const SizedBox(height: 14),
               if (!editable)
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 12),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
                   child: InfoBanner(
-                    title: 'Editing is closed',
-                    message: 'Only requests that are pending or proposed can be edited. The fields below are read-only for this record.',
+                    title: l10n.reqHome_editingClosed,
+                    message: l10n.reqHome_editingClosedMessage,
                     tone: BannerTone.warning,
                     icon: Icons.lock_outline_rounded,
                   ),
@@ -130,21 +135,24 @@ class _EditRequestScreenState extends ConsumerState<EditRequestScreen> {
               Form(
                 key: _formKey,
                 child: FormCard(
-                  title: 'Cargo details',
-                  subtitle: 'Changes recalculate the illustrative price.',
+                  title: l10n.reqHome_cargoDetails,
+                  subtitle: l10n.reqHome_cargoDetailsSubtitle,
                   icon: Icons.inventory_2_outlined,
                   children: <Widget>[
                     TextFormField(
                       controller: _goodsType,
                       enabled: editable,
                       textCapitalization: TextCapitalization.sentences,
-                      decoration: const InputDecoration(
-                        labelText: 'Goods type',
-                        prefixIcon: Icon(Icons.category_outlined, size: 20),
+                      decoration: InputDecoration(
+                        labelText: l10n.reqHome_goodsType,
+                        prefixIcon: const Icon(
+                          Icons.category_outlined,
+                          size: 20,
+                        ),
                       ),
                       validator: (String? value) {
                         if (value == null || value.trim().length < 3) {
-                          return 'Enter at least 3 characters.';
+                          return l10n.reqHome_goodsTypeMinLength;
                         }
                         return null;
                       },
@@ -161,10 +169,10 @@ class _EditRequestScreenState extends ConsumerState<EditRequestScreen> {
                           RegExp(r'^\d*\.?\d{0,2}'),
                         ),
                       ],
-                      decoration: const InputDecoration(
-                        labelText: 'Weight',
-                        suffixText: 'kg',
-                        prefixIcon: Icon(Icons.scale_outlined, size: 20),
+                      decoration: InputDecoration(
+                        labelText: l10n.reqHome_weight,
+                        suffixText: l10n.unitKgShort,
+                        prefixIcon: const Icon(Icons.scale_outlined, size: 20),
                       ),
                       onChanged: (_) => setState(() {}),
                       validator: (String? value) {
@@ -172,10 +180,10 @@ class _EditRequestScreenState extends ConsumerState<EditRequestScreen> {
                           value?.trim() ?? '',
                         );
                         if (parsed == null || parsed <= 0) {
-                          return 'Weight must be above 0.';
+                          return l10n.reqHome_weightAboveZero;
                         }
                         if (parsed > 15000) {
-                          return 'Limit is 15,000 kg.';
+                          return l10n.reqHome_weightLimit;
                         }
                         return null;
                       },
@@ -187,10 +195,10 @@ class _EditRequestScreenState extends ConsumerState<EditRequestScreen> {
                       minLines: 3,
                       maxLines: 4,
                       textCapitalization: TextCapitalization.sentences,
-                      decoration: const InputDecoration(
-                        labelText: 'Additional notes',
+                      decoration: InputDecoration(
+                        labelText: l10n.reqHome_additionalNotes,
                         alignLabelWithHint: true,
-                        hintText: 'Anything the porter should know',
+                        hintText: l10n.reqHome_notesHint,
                       ),
                     ),
                   ],
@@ -211,7 +219,7 @@ class _EditRequestScreenState extends ConsumerState<EditRequestScreen> {
                         const SizedBox(width: 9),
                         Expanded(
                           child: Text(
-                            'Updated price estimate',
+                            l10n.reqHome_updatedPriceEstimate,
                             style: text.titleSmall,
                           ),
                         ),
@@ -226,7 +234,7 @@ class _EditRequestScreenState extends ConsumerState<EditRequestScreen> {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      'Recalculated from ${formatWeight(weight)} payload.',
+                      l10n.reqHome_recalculatedFrom(formatWeight(weight)),
                       style: text.bodySmall?.copyWith(
                         color: AppColors.textSecondary,
                         height: 1.45,
@@ -236,8 +244,8 @@ class _EditRequestScreenState extends ConsumerState<EditRequestScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              const InfoBanner(
-                message: 'Full edit support requires the backend PATCH endpoint. This form sends the update request; changes take effect once the backend processes them.',
+              InfoBanner(
+                message: l10n.reqHome_fullEditSupportMessage,
                 tone: BannerTone.neutral,
                 icon: Icons.sync_rounded,
               ),
@@ -247,19 +255,19 @@ class _EditRequestScreenState extends ConsumerState<EditRequestScreen> {
             Positioned.fill(
               child: ColoredBox(
                 color: AppColors.textPrimary.withValues(alpha: 0.18),
-                child: const Center(
+                child: Center(
                   child: AppCard(
-                    padding: EdgeInsets.all(22),
+                    padding: const EdgeInsets.all(22),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        SizedBox(
+                        const SizedBox(
                           width: 28,
                           height: 28,
                           child: CircularProgressIndicator(strokeWidth: 2.5),
                         ),
-                        SizedBox(height: 12),
-                        Text('Saving changes…'),
+                        const SizedBox(height: 12),
+                        Text(l10n.reqHome_savingChanges),
                       ],
                     ),
                   ),
@@ -285,7 +293,7 @@ class _EditRequestScreenState extends ConsumerState<EditRequestScreen> {
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(0, 46),
                     ),
-                    child: const Text('Cancel'),
+                    child: Text(l10n.cancel),
                   ),
                 ),
                 const SizedBox(width: 9),
@@ -298,7 +306,7 @@ class _EditRequestScreenState extends ConsumerState<EditRequestScreen> {
                     style: FilledButton.styleFrom(
                       minimumSize: const Size(0, 46),
                     ),
-                    child: const Text('Save changes'),
+                    child: Text(l10n.reqHome_saveChanges),
                   ),
                 ),
               ],

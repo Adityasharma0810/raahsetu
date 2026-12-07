@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
+import '../../l10n/l10n.dart';
 import '../../models/app_location.dart';
 import '../../models/freight_state.dart';
 import '../../providers/requester_provider.dart';
@@ -55,17 +56,18 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final ShipmentModel? shipment = ref.watch(
       requesterRequestByIdProvider(widget.requestId),
     );
     if (shipment == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Live tracking')),
+        appBar: AppBar(title: Text(l10n.reqDetail_liveTracking)),
         body: Padding(
           padding: const EdgeInsets.all(20),
           child: ErrorState(
-            title: 'Shipment not found',
-            message: 'This shipment is no longer available to track.',
+            title: l10n.reqDetail_shipmentNotFoundTitle,
+            message: l10n.reqDetail_shipmentNotTrackable,
             onRetry: () => context.go('/requester/requests'),
           ),
         ),
@@ -89,13 +91,13 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Live tracking'),
+        title: Text(l10n.reqDetail_liveTracking),
         actions: <Widget>[
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: Center(
               child: SoftChip(
-                label: 'SIMULATED',
+                label: l10n.reqDetail_simulated,
                 dense: true,
                 icon: Icons.science_outlined,
                 foreground: AppColors.secondary,
@@ -104,7 +106,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
             ),
           ),
           IconButton(
-            tooltip: 'Request details',
+            tooltip: l10n.reqDetail_requestDetails,
             onPressed: () =>
                 context.push('/requester/request/${shipment.id}'),
             icon: const Icon(Icons.open_in_new_rounded, size: 19),
@@ -209,8 +211,8 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                               const SizedBox(width: 5),
                               Text(
                                 _arrived
-                                    ? 'Simulated arrival'
-                                    : 'Simulated live trip',
+                                    ? l10n.reqDetail_simulatedArrival
+                                    : l10n.reqDetail_simulatedLiveTrip,
                                 style: text.labelSmall?.copyWith(
                                   fontSize: 9.5,
                                   fontWeight: FontWeight.w700,
@@ -236,8 +238,10 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                                 children: <Widget>[
                                   Text(
                                     _arrived
-                                        ? 'Arrived at destination'
-                                        : 'Arriving in ${formatDuration(remainingMin)}',
+                                        ? l10n.reqDetail_arrivedAtDestination
+                                        : l10n.reqDetail_arrivingIn(
+                                            formatDuration(remainingMin),
+                                          ),
                                     style: text.titleSmall?.copyWith(
                                       fontSize: 14,
                                     ),
@@ -245,8 +249,14 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                                   const SizedBox(height: 2),
                                   Text(
                                     _arrived
-                                        ? '${delivery.name} • demo time ${formatTime(eta)}'
-                                        : 'ETA ${formatTime(eta)} • ${remainingKm.toStringAsFixed(1)} km remaining',
+                                        ? l10n.reqDetail_arrivedDetails(
+                                            delivery.name,
+                                            formatTime(eta),
+                                          )
+                                        : l10n.reqDetail_etaDetails(
+                                            formatTime(eta),
+                                            remainingKm.toStringAsFixed(1),
+                                          ),
                                     style: text.bodySmall?.copyWith(
                                       fontSize: 10.5,
                                     ),
@@ -255,7 +265,9 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                               ),
                             ),
                             SoftChip(
-                              label: '${(progress * 100).round()}%',
+                              label: l10n.reqDetail_progressPercent(
+                                '${(progress * 100).round()}',
+                              ),
                               dense: true,
                               foreground: AppColors.primary,
                               background: AppColors.softGreen,
@@ -299,7 +311,9 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                   onPressed: _arrived ? _restart : null,
                   icon: const Icon(Icons.replay_rounded, size: 17),
                   label: Text(
-                    _arrived ? 'Replay simulation' : 'Simulation running',
+                    _arrived
+                        ? l10n.reqDetail_replaySimulation
+                        : l10n.reqDetail_simulationRunning,
                   ),
                 ),
               ),
@@ -308,14 +322,13 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                 child: FilledButton.icon(
                   onPressed: () => showInfoDialog(
                     context,
-                    title: 'Call transporter',
-                    message:
-                        'This is a simulated call action. No real call will be placed.',
+                    title: l10n.reqDetail_callTransporterTitle,
+                    message: l10n.reqDetail_callSimulatedMessage,
                     icon: Icons.call_outlined,
-                    buttonLabel: 'Close',
+                    buttonLabel: l10n.close,
                   ),
                   icon: const Icon(Icons.call_outlined, size: 16),
-                  label: const Text('Call driver'),
+                  label: Text(l10n.reqDetail_callDriver),
                 ),
               ),
             ],
@@ -333,27 +346,27 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                       color: AppColors.primary,
                     ),
                     const SizedBox(width: 6),
-                    Text('Trip details', style: text.titleSmall),
+                    Text(l10n.reqDetail_tripDetails, style: text.titleSmall),
                   ],
                 ),
                 const SizedBox(height: 8),
                 DetailRow(
-                  label: 'Goods',
+                  label: l10n.reqDetail_goods,
                   value: shipment.goodsType,
                   icon: Icons.inventory_2_outlined,
                 ),
                 DetailRow(
-                  label: 'Route',
+                  label: l10n.reqDetail_route,
                   value: '${pickup.town} → ${delivery.town}',
                   icon: Icons.route_outlined,
                 ),
                 DetailRow(
-                  label: 'Pickup time',
+                  label: l10n.reqDetail_pickupTime,
                   value: shipment.pickupTime,
                   icon: Icons.event_outlined,
                 ),
                 DetailRow(
-                  label: 'Delivery deadline',
+                  label: l10n.reqDetail_deliveryDeadline,
                   value: shipment.deliveryDeadline,
                   icon: Icons.timer_outlined,
                 ),
@@ -373,7 +386,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                       color: AppColors.primary,
                     ),
                     const SizedBox(width: 6),
-                    Text('Checkpoints', style: text.titleSmall),
+                    Text(l10n.reqDetail_checkpoints, style: text.titleSmall),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -389,34 +402,42 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                     return TimelineList(
                       entries: <TimelineEntry>[
                         TimelineEntry(
-                          title: 'Request published',
-                          subtitle: 'Shipper posted this load',
-                          meta: 'Done',
+                          title: l10n.reqDetail_timelineRequestPublished,
+                          subtitle: l10n.reqDetail_timelineShipperPosted,
+                          meta: l10n.done,
                           tone: TimelineTone.success,
                           completed: true,
                         ),
                         TimelineEntry(
-                          title: 'Cargo picked up',
-                          subtitle: '${pickup.name} • simulated load completed',
-                          meta: 'Done',
+                          title: l10n.reqDetail_timelineCargoPickedUp,
+                          subtitle: l10n.reqDetail_pickupSimulated(pickup.name),
+                          meta: l10n.done,
                           tone: TimelineTone.success,
                           completed: progress >= 0.1,
                         ),
                         TimelineEntry(
-                          title: 'In transit',
+                          title: l10n.reqDetail_timelineInTransit,
                           subtitle: progress >= 1
-                              ? 'Demo trip reached ${delivery.town}.'
-                              : 'Moving along the illustrative corridor.',
-                          meta: progress >= 1 ? 'Done' : 'Live',
+                              ? l10n.reqDetail_demoTripReached(delivery.town)
+                              : l10n.reqDetail_movingAlongCorridor,
+                          meta: progress >= 1
+                              ? l10n.done
+                              : l10n.reqDetail_live,
                           tone: TimelineTone.secondary,
                           completed: progress >= 1,
                         ),
                         TimelineEntry(
-                          title: 'Delivered',
+                          title: l10n.reqDetail_delivered,
                           subtitle: progress >= 1
-                              ? 'Simulated proof of delivery generated for ${delivery.town}.'
-                              : 'Pending • deadline ${shipment.deliveryDeadline}',
-                          meta: progress >= 1 ? 'Done' : 'Next',
+                              ? l10n.reqDetail_simulatedProofGenerated(
+                                  delivery.town,
+                                )
+                              : l10n.reqDetail_pendingDeadline(
+                                  shipment.deliveryDeadline,
+                                ),
+                          meta: progress >= 1
+                              ? l10n.done
+                              : l10n.reqDetail_next,
                           tone: progress >= 1
                               ? TimelineTone.success
                               : TimelineTone.muted,
@@ -437,18 +458,17 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                   onPressed: () {
                     Clipboard.setData(
                       ClipboardData(
-                        text:
-                            'RaahSetu tracking link for ${shipment.id}: raahsetu://track/${shipment.id}',
+                        text: l10n.reqDetail_trackingLinkFor(shipment.id),
                       ),
                     );
                     showAppSnackBar(
                       context,
-                      'Demo tracking link copied.',
+                      l10n.reqDetail_trackingLinkCopied,
                       icon: Icons.link_rounded,
                     );
                   },
                   icon: const Icon(Icons.share_outlined, size: 17),
-                  label: const Text('Share link'),
+                  label: Text(l10n.reqDetail_shareLink),
                 ),
               ),
               const SizedBox(width: 8),
@@ -460,15 +480,15 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                     side: const BorderSide(color: AppColors.error),
                   ),
                   icon: const Icon(Icons.report_outlined, size: 17),
-                  label: const Text('Report issue'),
+                  label: Text(l10n.reqDetail_reportIssue),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          const InfoBanner(
-            title: 'About this simulation',
-            message: 'The truck marker is animated with a local timer. No GPS, maps, network or real transporter data is used.',
+          InfoBanner(
+            title: l10n.reqDetail_aboutSimulationTitle,
+            message: l10n.reqDetail_aboutSimulationMessage,
             tone: BannerTone.neutral,
             icon: Icons.science_outlined,
           ),
@@ -478,31 +498,32 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
   }
 
   Future<void> _reportIssue(ShipmentModel shipment) async {
+    final l10n = context.l10n;
     final String? issue = await showModalBottomSheet<String>(
       context: context,
       useSafeArea: true,
       builder: (BuildContext sheetContext) {
         final List<MapEntry<IconData, String>> issues =
             <MapEntry<IconData, String>>[
-              const MapEntry<IconData, String>(
+              MapEntry<IconData, String>(
                 Icons.schedule_rounded,
-                'Driver is delayed',
+                l10n.reqDetail_issueDriverDelayed,
               ),
-              const MapEntry<IconData, String>(
+              MapEntry<IconData, String>(
                 Icons.location_off_outlined,
-                'Truck appears off route',
+                l10n.reqDetail_issueOffRoute,
               ),
-              const MapEntry<IconData, String>(
+              MapEntry<IconData, String>(
                 Icons.inventory_2_outlined,
-                'Cargo looks damaged',
+                l10n.reqDetail_issueCargoDamaged,
               ),
-              const MapEntry<IconData, String>(
+              MapEntry<IconData, String>(
                 Icons.call_outlined,
-                'Cannot reach driver',
+                l10n.reqDetail_issueCannotReachDriver,
               ),
-              const MapEntry<IconData, String>(
+              MapEntry<IconData, String>(
                 Icons.more_horiz_rounded,
-                'Other issue',
+                l10n.reqDetail_issueOther,
               ),
             ];
         return Padding(
@@ -512,12 +533,12 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                'Report an issue',
+                l10n.reqDetail_reportAnIssue,
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
               const SizedBox(height: 4),
               Text(
-                'Demo only — nothing is sent to a real support team.',
+                l10n.reqDetail_reportIssueDemoMessage,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 10),
@@ -541,7 +562,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
     if (issue == null || !mounted) return;
     showAppSnackBar(
       context,
-      '"$issue" noted for ${shipment.id}.',
+      l10n.reqDetail_issueNoted(issue, shipment.id),
       icon: Icons.check_circle_outline_rounded,
     );
   }

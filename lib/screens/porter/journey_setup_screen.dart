@@ -7,6 +7,7 @@ import '../../core/constants/app_spacing.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/locations.dart';
 import '../../core/utils/mock_geo.dart';
+import '../../l10n/l10n.dart';
 import '../../models/app_location.dart';
 import '../../models/journey_plan.dart';
 import '../../models/vehicle_model.dart';
@@ -126,10 +127,26 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
     super.dispose();
   }
 
+  String _fuelLabel(AppLocalizations l10n, String fuel) => switch (fuel) {
+        'Diesel' => l10n.js_fuelDiesel,
+        'Petrol' => l10n.js_fuelPetrol,
+        'CNG' => l10n.js_fuelCng,
+        'Electric' => l10n.js_fuelElectric,
+        _ => fuel,
+      };
+
+  String _prefLabel(AppLocalizations l10n, String pref) => switch (pref) {
+        'Fastest route' => l10n.js_prefFastest,
+        'Highway preferred' => l10n.js_prefHighway,
+        'Avoid city centre' => l10n.js_prefAvoidCity,
+        _ => pref,
+      };
+
   String? _positive(String? value, String label) {
-    if (value == null || value.trim().isEmpty) return 'Enter $label';
+    final l10n = context.l10n;
+    if (value == null || value.trim().isEmpty) return l10n.js_enterField(label);
     final double? parsed = double.tryParse(value.trim());
-    if (parsed == null || parsed <= 0) return 'Enter a valid $label';
+    if (parsed == null || parsed <= 0) return l10n.js_enterValidField(label);
     return null;
   }
 
@@ -151,11 +168,12 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
   }
 
   Future<void> _save({required bool runOptimiser}) async {
+    final l10n = context.l10n;
     if (!_formKey.currentState!.validate()) return;
     if (_from == null || _to == null) {
       showAppSnackBar(
         context,
-        'Choose both a start and destination.',
+        l10n.js_chooseStartDest,
         icon: Icons.location_off_outlined,
         iconColor: AppColors.warning,
       );
@@ -164,7 +182,7 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
     if (_from!.id == _to!.id) {
       showAppSnackBar(
         context,
-        'Start and destination must be different towns.',
+        l10n.js_differentTowns,
         icon: Icons.error_outline_rounded,
         iconColor: AppColors.error,
       );
@@ -194,7 +212,7 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
     } catch (error) {
       if (mounted) {
         setState(() => _saving = false);
-        showAppSnackBar(context, 'Could not save vehicle details: $error');
+        showAppSnackBar(context, l10n.js_couldNotSaveVehicle('$error'));
       }
       return;
     }
@@ -202,7 +220,7 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
     setState(() => _saving = false);
     showAppSnackBar(
       context,
-      'Journey saved • ${distance.round()} km direct.',
+      l10n.js_journeySaved(distance.round()),
       icon: Icons.route_rounded,
     );
     if (runOptimiser) {
@@ -226,11 +244,12 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
       _routePreference = 'Fastest route';
       _maxDetour = 25;
     });
-    showAppSnackBar(context, 'Journey form reset to the demo corridor.');
+    showAppSnackBar(context, context.l10n.js_formReset);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final double? distance = _from != null && _to != null
         ? MockGeo.distanceKm(_from!, _to!)
         : null;
@@ -241,11 +260,11 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Journey setup'),
+        title: Text(l10n.js_title),
         actions: <Widget>[
           TextButton(
             onPressed: _saving ? null : () => _save(runOptimiser: false),
-            child: const Text('Save'),
+            child: Text(l10n.save),
           ),
         ],
       ),
@@ -257,30 +276,30 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
             children: <Widget>[
               InfoBanner(
-                title: 'This plan drives the optimiser',
-                message: 'Your corridor, departure window, vehicle capacity and detour limit are used to screen candidate loads. All values stay in the local demo.',
+                title: l10n.js_bannerTitle,
+                message: l10n.js_bannerMsg,
                 tone: BannerTone.info,
                 icon: Icons.route_rounded,
               ),
               const SizedBox(height: 14),
               FormCard(
-                title: 'Corridor',
-                subtitle: 'Where the journey starts and ends',
+                title: l10n.js_routeSection,
+                subtitle: l10n.js_routeSubtitle,
                 icon: Icons.alt_route_rounded,
                 children: <Widget>[
                   LocationPickerField(
-                    label: 'Start location',
+                    label: l10n.js_startLocation,
                     value: _from,
-                    pickerTitle: 'Select journey start',
+                    pickerTitle: l10n.js_selectStart,
                     icon: Icons.trip_origin_rounded,
                     onChanged: (AppLocation location) =>
                         setState(() => _from = location),
                   ),
                   const SizedBox(height: 12),
                   LocationPickerField(
-                    label: 'Destination',
+                    label: l10n.js_destination,
                     value: _to,
-                    pickerTitle: 'Select journey destination',
+                    pickerTitle: l10n.js_selectDest,
                     icon: Icons.location_on_rounded,
                     onChanged: (AppLocation location) =>
                         setState(() => _to = location),
@@ -290,7 +309,7 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
                     Row(
                       children: <Widget>[
                         SoftChip(
-                          label: '${distance.round()} km direct',
+                          label: l10n.js_kmDirect(distance.round()),
                           icon: Icons.straighten_rounded,
                           dense: true,
                         ),
@@ -309,12 +328,12 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
               ),
               const SizedBox(height: 14),
               FormCard(
-                title: 'Departure',
-                subtitle: 'Pickup windows are checked against this time',
+                title: l10n.js_departureSection,
+                subtitle: l10n.js_departureSubtitle,
                 icon: Icons.schedule_rounded,
                 children: <Widget>[
                   AppDateField(
-                    label: 'Departure date',
+                    label: l10n.js_departureDate,
                     value: _departure,
                     firstDate: DateTime.now(),
                     lastDate: DateTime.now().add(const Duration(days: 60)),
@@ -335,11 +354,11 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
                     onTap: _pickTime,
                     borderRadius: BorderRadius.circular(14),
                     child: InputDecorator(
-                      decoration: const InputDecoration(
-                        labelText: 'Departure time',
+                      decoration: InputDecoration(
+                        labelText: l10n.js_departureTime,
                         floatingLabelBehavior: FloatingLabelBehavior.always,
-                        prefixIcon: Icon(Icons.access_time_rounded, size: 20),
-                        suffixIcon: Icon(Icons.expand_more_rounded, size: 20),
+                        prefixIcon: const Icon(Icons.access_time_rounded, size: 20),
+                        suffixIcon: const Icon(Icons.expand_more_rounded, size: 20),
                       ),
                       isEmpty: false,
                       child: Text(
@@ -356,24 +375,27 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
               ),
               const SizedBox(height: 14),
               FormCard(
-                title: 'Vehicle & limits',
-                subtitle: 'Used for capacity and detour screening',
+                title: l10n.js_vehicleSection,
+                subtitle: l10n.js_vehicleSubtitle,
                 icon: Icons.local_shipping_outlined,
                 children: <Widget>[
                   DropdownButtonFormField<VehicleType>(
                     initialValue: _vehicleType,
                     isExpanded: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Vehicle type',
+                    decoration: InputDecoration(
+                      labelText: l10n.js_vehicleType,
                       floatingLabelBehavior: FloatingLabelBehavior.always,
-                      prefixIcon: Icon(Icons.local_shipping_outlined, size: 20),
+                      prefixIcon: const Icon(Icons.local_shipping_outlined, size: 20),
                     ),
                     items: VehicleType.values
                         .map(
                           (VehicleType type) => DropdownMenuItem<VehicleType>(
                             value: type,
                             child: Text(
-                              '${type.label} • ${type.defaultCapacityKg.round()} kg',
+                              l10n.js_vehicleOption(
+                                type.label,
+                                type.defaultCapacityKg.round(),
+                              ),
                             ),
                           ),
                         )
@@ -395,13 +417,13 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
                     controller: _registration,
                     textCapitalization: TextCapitalization.characters,
                     textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(
-                      labelText: 'Registration number',
-                      prefixIcon: Icon(Icons.badge_outlined, size: 20),
+                    decoration: InputDecoration(
+                      labelText: l10n.js_regNumber,
+                      prefixIcon: const Icon(Icons.badge_outlined, size: 20),
                     ),
                     validator: (String? value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Enter a registration number';
+                        return l10n.js_enterRegNumber;
                       }
                       return null;
                     },
@@ -415,12 +437,12 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
                           controller: _capacityKg,
                           keyboardType: TextInputType.number,
                           textInputAction: TextInputAction.next,
-                          decoration: const InputDecoration(
-                            labelText: 'Capacity (kg)',
-                            prefixIcon: Icon(Icons.scale_outlined, size: 20),
+                          decoration: InputDecoration(
+                            labelText: l10n.js_capacityKg,
+                            prefixIcon: const Icon(Icons.scale_outlined, size: 20),
                           ),
                           validator: (String? value) =>
-                              _positive(value, 'capacity in kg'),
+                              _positive(value, l10n.js_capacityKgField),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -431,15 +453,15 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
                             decimal: true,
                           ),
                           textInputAction: TextInputAction.next,
-                          decoration: const InputDecoration(
-                            labelText: 'Capacity (m³)',
-                            prefixIcon: Icon(
+                          decoration: InputDecoration(
+                            labelText: l10n.js_capacityM3,
+                            prefixIcon: const Icon(
                               Icons.view_in_ar_outlined,
                               size: 20,
                             ),
                           ),
                           validator: (String? value) =>
-                              _positive(value, 'capacity in m³'),
+                              _positive(value, l10n.js_capacityM3Field),
                         ),
                       ),
                     ],
@@ -448,10 +470,10 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
                   DropdownButtonFormField<String>(
                     initialValue: _fuelType,
                     isExpanded: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Fuel type',
+                    decoration: InputDecoration(
+                      labelText: l10n.js_fuelType,
                       floatingLabelBehavior: FloatingLabelBehavior.always,
-                      prefixIcon: Icon(
+                      prefixIcon: const Icon(
                         Icons.local_gas_station_outlined,
                         size: 20,
                       ),
@@ -460,7 +482,7 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
                         .map(
                           (String fuel) => DropdownMenuItem<String>(
                             value: fuel,
-                            child: Text(fuel),
+                            child: Text(_fuelLabel(l10n, fuel)),
                           ),
                         )
                         .toList(),
@@ -473,14 +495,14 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
                     children: <Widget>[
                       Expanded(
                         child: Text(
-                          'Maximum detour',
+                          l10n.js_maxDetour,
                           style: text.labelMedium?.copyWith(
                             color: AppColors.textSecondary,
                           ),
                         ),
                       ),
                       Text(
-                        '${_maxDetour.round()} km',
+                        l10n.js_kmLabel(_maxDetour.round()),
                         style: text.labelMedium?.copyWith(
                           color: AppColors.primary,
                           fontWeight: FontWeight.w800,
@@ -493,12 +515,12 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
                     min: 5,
                     max: 45,
                     divisions: 8,
-                    label: '${_maxDetour.round()} km',
+                    label: l10n.js_kmLabel(_maxDetour.round()),
                     onChanged: (double value) =>
                         setState(() => _maxDetour = value),
                   ),
                   Text(
-                    'Candidates that push the journey beyond this detour are rejected by the demo optimiser.',
+                    l10n.js_detourHelper,
                     style: text.labelSmall?.copyWith(
                       color: AppColors.textMuted,
                       height: 1.45,
@@ -506,7 +528,7 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
                   ),
                   const SizedBox(height: 14),
                   Text(
-                    'Route preference',
+                    l10n.js_routePref,
                     style: text.labelMedium?.copyWith(
                       color: AppColors.textSecondary,
                     ),
@@ -518,7 +540,7 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
                     children: <Widget>[
                       for (final String preference in _routePreferences)
                         ChoiceChip(
-                          label: Text(preference),
+                          label: Text(_prefLabel(l10n, preference)),
                           selected: _routePreference == preference,
                           onSelected: (_) =>
                               setState(() => _routePreference = preference),
@@ -574,7 +596,7 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
                           ),
                           const SizedBox(width: 7),
                           Text(
-                            'Journey-time budget',
+                            l10n.js_timeBudgetTitle,
                             style: text.titleSmall?.copyWith(fontSize: 13.5),
                           ),
                         ],
@@ -584,21 +606,21 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
                         children: <Widget>[
                           Expanded(
                             child: _BudgetFact(
-                              label: 'Direct road distance',
-                              value: '${distance.round()} km',
+                              label: l10n.js_directDistance,
+                              value: l10n.js_kmLabel(distance.round()),
                             ),
                           ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: _BudgetFact(
-                              label: 'Direct ETA',
+                              label: l10n.js_directEta,
                               value: formatDuration(duration ?? 0),
                             ),
                           ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: _BudgetFact(
-                              label: 'Max route duration',
+                              label: l10n.js_maxDuration,
                               value: formatDuration(
                                 ((duration ?? 0) * 1.5).round(),
                               ),
@@ -609,7 +631,7 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        'Maximum journey-time budget = 1.5 × direct ETA. The optimiser rejects any route plan that exceeds it.',
+                        l10n.js_timeBudgetNote,
                         style: text.bodySmall?.copyWith(
                           fontSize: 10.5,
                           color: AppColors.textSecondary,
@@ -622,7 +644,7 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
               ],
               const SizedBox(height: 14),
               InfoBanner(
-                message: 'Saving replaces the shared journey plan. Existing trips are not moved, but new optimiser runs and return-load scans use these values.',
+                message: l10n.js_saveNote,
                 tone: BannerTone.neutral,
                 icon: Icons.info_outline_rounded,
               ),
@@ -640,19 +662,19 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
                       )
                     : const Icon(Icons.auto_awesome_rounded, size: 19),
                 label: Text(
-                  _saving ? 'Saving…' : 'Find Optimised Freight Route',
+                  _saving ? l10n.js_saving : l10n.js_findRoute,
                 ),
               ),
               const SizedBox(height: 8),
               OutlinedButton(
                 onPressed: _saving ? null : () => _save(runOptimiser: false),
-                child: const Text('Save journey only'),
+                child: Text(l10n.js_saveOnly),
               ),
               const SizedBox(height: 4),
               TextButton.icon(
                 onPressed: _saving ? null : _reset,
                 icon: const Icon(Icons.restart_alt_rounded, size: 18),
-                label: const Text('Reset to demo corridor'),
+                label: Text(l10n.js_resetForm),
               ),
             ],
           ),

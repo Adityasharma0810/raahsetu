@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../l10n/l10n.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/app_logo.dart';
 
@@ -39,7 +40,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
             _passCtrl.text,
           );
       if (!mounted) return;
-      setState(() => _message = 'Account created. If email confirmation is enabled, confirm your email then sign in. Otherwise, continue.');
+      setState(() => _message = context.l10n.accountCreated);
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = e.toString());
@@ -51,6 +52,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -63,20 +65,20 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                 children: [
                   const RaahSetuLockup(size: 40),
                   const SizedBox(height: 32),
-                  Text('Create account', style: text.headlineSmall),
+                  Text(l10n.createAccount, style: text.headlineSmall),
                   const SizedBox(height: 8),
-                  Text('Sign up with email and password.', style: text.bodyMedium?.copyWith(color: AppColors.textSecondary)),
+                  Text(l10n.createAccountSubtitle, style: text.bodyMedium?.copyWith(color: AppColors.textSecondary)),
                   const SizedBox(height: 24),
                   TextField(
                     controller: _emailCtrl,
                     keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(labelText: 'Email', border: OutlineInputBorder()),
+                    decoration: InputDecoration(labelText: l10n.email, border: const OutlineInputBorder()),
                   ),
                   const SizedBox(height: 16),
                   TextField(
                     controller: _passCtrl,
                     obscureText: true,
-                    decoration: const InputDecoration(labelText: 'Password (min 6 chars)', border: OutlineInputBorder()),
+                    decoration: InputDecoration(labelText: l10n.passwordMin, border: const OutlineInputBorder()),
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: 12),
@@ -89,12 +91,12 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                   const SizedBox(height: 24),
                   FilledButton(
                     onPressed: _loading ? null : _submit,
-                    child: _loading ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Sign up'),
+                    child: _loading ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(l10n.signUp),
                   ),
                   const SizedBox(height: 16),
                   TextButton(
                     onPressed: () => context.go('/login'),
-                    child: const Text('Already have an account? Sign in'),
+                    child: Text(l10n.alreadyHaveAccount),
                   ),
                 ],
               ),

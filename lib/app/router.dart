@@ -19,6 +19,8 @@ import '../screens/porter/porter_trip_detail_screen.dart';
 import '../screens/porter/porter_trips_screen.dart';
 import '../screens/porter/return_loads_screen.dart';
 import '../screens/porter/route_control_screen.dart';
+import '../screens/language/language_picker_screen.dart';
+import '../screens/onboarding/intro_screen.dart';
 import '../screens/requester/edit_request_screen.dart';
 import '../screens/requester/explore_loads_screen.dart';
 import '../screens/requester/matching_porters_screen.dart';
@@ -39,6 +41,8 @@ import '../widgets/common.dart';
 abstract final class AppRoutes {
   static const String splash = '/splash';
   static const String welcome = '/welcome';
+  static const String language = '/language';
+  static const String intro = '/intro';
 
   // Auth routes
   static const String login = '/login';
@@ -70,6 +74,7 @@ abstract final class AppRoutes {
 /// response. Implementations should clear the user's session.
 GoRouter appRouter({
   required VoidCallback on401,
+  bool Function()? isLanguageChosen,
 }) {
   return GoRouter(
     navigatorKey: rootNavigatorKey,
@@ -79,9 +84,17 @@ GoRouter appRouter({
       final String loc = state.matchedLocation;
       final bool isPublicRoute = loc == AppRoutes.splash ||
           loc == AppRoutes.welcome ||
+          loc == AppRoutes.language ||
+          loc == AppRoutes.intro ||
           loc == AppRoutes.login ||
           loc == AppRoutes.signup ||
           loc == AppRoutes.onboarding;
+
+      if (isLanguageChosen != null &&
+          !isLanguageChosen() &&
+          loc != AppRoutes.language) {
+        return AppRoutes.language;
+      }
 
       if (!isPublicRoute && !_isUserAuthenticated()) {
         return AppRoutes.welcome;
@@ -92,6 +105,16 @@ GoRouter appRouter({
         _RouteErrorScreen(uri: state.uri, error: state.error),
     routes: <RouteBase>[
       // ---- Public / auth routes ----
+      GoRoute(
+        path: AppRoutes.language,
+        builder: (BuildContext context, GoRouterState state) =>
+            const LanguagePickerScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.intro,
+        builder: (BuildContext context, GoRouterState state) =>
+            const IntroScreen(),
+      ),
       GoRoute(
         path: AppRoutes.splash,
         builder: (BuildContext context, GoRouterState state) =>

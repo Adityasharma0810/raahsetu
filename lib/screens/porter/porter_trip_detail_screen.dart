@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
+import '../../l10n/l10n.dart';
 import '../../models/app_location.dart';
 import '../../models/trip_model.dart';
 import '../../providers/freight_provider.dart';
@@ -32,6 +33,7 @@ class PorterTripDetailScreen extends ConsumerWidget {
   }
 
   Future<void> _heal(BuildContext context, WidgetRef ref, Trip trip) async {
+    final l10n = context.l10n;
     final Trip? healed;
     try {
       healed = await ref.read(freightProvider.notifier).selfHealTrip(trip.id);
@@ -39,7 +41,7 @@ class PorterTripDetailScreen extends ConsumerWidget {
       if (context.mounted) {
         showAppSnackBar(
           context,
-          'Self-healing is unavailable: $error',
+          l10n.tripDetail_selfHealUnavailable('$error'),
           icon: Icons.error_outline_rounded,
           iconColor: AppColors.error,
         );
@@ -50,7 +52,7 @@ class PorterTripDetailScreen extends ConsumerWidget {
     if (healed == null) {
       showAppSnackBar(
         context,
-        'This trip cannot be re-optimised.',
+        l10n.tripDetail_cannotReoptimise,
         icon: Icons.error_outline_rounded,
         iconColor: AppColors.error,
       );
@@ -58,42 +60,50 @@ class PorterTripDetailScreen extends ConsumerWidget {
     }
     showAppSnackBar(
       context,
-      'Remaining stops re-sequenced • ${formatDuration(healed.durationMin)} total.',
+      l10n.tripDetail_stopsResequenced(formatDuration(healed.durationMin)),
       icon: Icons.healing_rounded,
     );
   }
 
   Future<void> _cancel(BuildContext context, WidgetRef ref, Trip trip) async {
+    final l10n = context.l10n;
     final bool confirmed = await showConfirmDialog(
       context,
-      title: 'Cancel ${trip.id}?',
-      message: 'The trip will stop and its shipments return to the open freight feed.',
-      confirmLabel: 'Cancel trip',
-      cancelLabel: 'Keep trip',
+      title: l10n.tripDetail_cancelConfirmTitle(trip.id),
+      message: l10n.tripDetail_cancelConfirmMessage,
+      confirmLabel: l10n.tripDetail_cancelTrip,
+      cancelLabel: l10n.tripDetail_keepTrip,
       destructive: true,
     );
     if (!confirmed || !context.mounted) return;
     try {
       await ref.read(freightProvider.notifier).cancelTrip(trip.id);
       if (!context.mounted) return;
-      showAppSnackBar(context, 'Trip cancelled.', icon: Icons.cancel_outlined);
+      showAppSnackBar(
+        context,
+        l10n.tripDetail_tripCancelled,
+        icon: Icons.cancel_outlined,
+      );
       context.pop();
     } catch (error) {
-      if (context.mounted) showAppSnackBar(context, 'Could not cancel trip: $error');
+      if (context.mounted) {
+        showAppSnackBar(context, l10n.tripDetail_cancelFailed('$error'));
+      }
     }
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final Trip? trip = ref.watch(porterTripByIdProvider(tripId));
     if (trip == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Trip details')),
+        appBar: AppBar(title: Text(l10n.dev_tripDetails)),
         body: Padding(
           padding: const EdgeInsets.all(20),
           child: ErrorState(
-            title: 'Trip not found',
-            message: 'This trip is not in the shared demo state. Return to My Trips to choose another journey.',
+            title: l10n.dev_tripNotFound,
+            message: l10n.tripDetail_tripNotFoundMsg,
             onRetry: () => context.go('/porter/trips'),
           ),
         ),
@@ -122,15 +132,15 @@ class PorterTripDetailScreen extends ConsumerWidget {
         title: Text(trip.id),
         actions: <Widget>[
           IconButton(
-            tooltip: 'Copy trip ID',
+            tooltip: l10n.tripDetail_copyTripId,
             onPressed: () {
               Clipboard.setData(ClipboardData(text: trip.id));
-              showAppSnackBar(context, '${trip.id} copied.');
+              showAppSnackBar(context, l10n.tripDetail_copied(trip.id));
             },
             icon: const Icon(Icons.copy_rounded, size: 19),
           ),
           PopupMenuButton<String>(
-            tooltip: 'Trip actions',
+            tooltip: l10n.tripDetail_tripActions,
             icon: const Icon(Icons.more_vert_rounded),
             onSelected: (String value) {
               switch (value) {
@@ -146,25 +156,25 @@ class PorterTripDetailScreen extends ConsumerWidget {
             },
             itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
               if (active)
-                const PopupMenuItem<String>(
+                PopupMenuItem<String>(
                   value: 'route',
-                  child: Text('Route control'),
+                  child: Text(l10n.tripDetail_routeControl),
                 ),
               if (active)
-                const PopupMenuItem<String>(
+                PopupMenuItem<String>(
                   value: 'deviation',
-                  child: Text('Simulate deviation'),
+                  child: Text(l10n.tripDetail_reportRouteIssue),
                 ),
-              const PopupMenuItem<String>(
+              PopupMenuItem<String>(
                 value: 'returns',
-                child: Text('Return loads'),
+                child: Text(l10n.porterHome_returnLoads),
               ),
               if (active)
-                const PopupMenuItem<String>(
+                PopupMenuItem<String>(
                   value: 'cancel',
                   child: Text(
-                    'Cancel trip',
-                    style: TextStyle(color: AppColors.error),
+                    l10n.tripDetail_cancelTrip,
+                    style: const TextStyle(color: AppColors.error),
                   ),
                 ),
             ],
@@ -187,7 +197,11 @@ class PorterTripDetailScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '${trip.vehicleLabel} • ${trip.vehicleNumber} • ${trip.cargoCount} cargo',
+                      l10n.tripDetail_vehicleCargoSummary(
+                        trip.vehicleLabel,
+                        trip.vehicleNumber,
+                        trip.cargoCount,
+                      ),
                       style: text.bodySmall?.copyWith(
                         color: AppColors.textSecondary,
                       ),
@@ -235,11 +249,11 @@ class PorterTripDetailScreen extends ConsumerWidget {
           if (trip.needsReoptimisation) ...<Widget>[
             const SizedBox(height: 10),
             InfoBanner(
-              title: 'Route needs self-healing',
-              message: 'Cargo changed after a cancellation. Re-sequence the remaining stops while keeping completed stops fixed.',
+              title: l10n.tripDetail_needsUpdateTitle,
+              message: l10n.tripDetail_needsUpdateMessage,
               tone: BannerTone.warning,
               icon: Icons.healing_rounded,
-              actionLabel: 'Re-optimise now',
+              actionLabel: l10n.tripDetail_updateNow,
               onAction: () => _heal(context, ref, trip),
             ),
           ],
@@ -248,16 +262,16 @@ class PorterTripDetailScreen extends ConsumerWidget {
             children: <Widget>[
               Expanded(
                 child: StatTile(
-                  label: 'Earnings',
+                  label: l10n.porterHome_earnings,
                   value: formatCompactRupees(trip.displayEarnings),
                   icon: Icons.currency_rupee_rounded,
-                  helper: 'Illustrative',
+                  helper: l10n.tripDetail_estimated,
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: StatTile(
-                  label: 'Distance',
+                  label: l10n.tripDetail_distance,
                   value: '${trip.distanceKm.round()} km',
                   icon: Icons.straighten_rounded,
                   accent: AppColors.secondary,
@@ -267,7 +281,7 @@ class PorterTripDetailScreen extends ConsumerWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: StatTile(
-                  label: 'Cargo',
+                  label: l10n.tripDetail_cargo,
                   value: '${trip.cargoCount}',
                   icon: Icons.inventory_2_outlined,
                   accent: AppColors.success,
@@ -293,7 +307,7 @@ class PorterTripDetailScreen extends ConsumerWidget {
                     const SizedBox(width: 7),
                     Expanded(
                       child: Text(
-                        'Vehicle fill',
+                        l10n.tripDetail_vehicleFill,
                         style: text.titleSmall?.copyWith(fontSize: 13.5),
                       ),
                     ),
@@ -307,26 +321,31 @@ class PorterTripDetailScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 12),
                 MetricBar(
-                  label: 'Weight utilisation',
+                  label: l10n.tripDetail_weightUsed,
                   valueLabel:
                       '${formatWeight(trip.totalWeightKg)} / ${formatWeight(trip.capacityKg)}',
                   fraction: trip.weightUtilisation,
-                  helper:
-                      '${(trip.weightUtilisation * 100).round()}% of legal demo capacity',
+                  helper: l10n.tripDetail_weightCapacityHelper(
+                    (trip.weightUtilisation * 100).round(),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 MetricBar(
-                  label: 'Volume utilisation',
+                  label: l10n.tripDetail_volumeUsed,
                   valueLabel:
                       '${formatVolume(trip.totalVolumeM3)} / ${formatVolume(trip.capacityM3)}',
                   fraction: trip.volumeUtilisation,
                   color: AppColors.secondary,
-                  helper:
-                      '${(trip.volumeUtilisation * 100).round()}% of cargo body volume',
+                  helper: l10n.tripDetail_volumeCapacityHelper(
+                    (trip.volumeUtilisation * 100).round(),
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Departure ${formatDateTime(trip.departure)} • ${formatDuration(trip.durationMin)}',
+                  l10n.tripDetail_departureLine(
+                    formatDateTime(trip.departure),
+                    formatDuration(trip.durationMin),
+                  ),
                   style: text.labelSmall?.copyWith(
                     color: AppColors.textMuted,
                     height: 1.4,
@@ -336,9 +355,9 @@ class PorterTripDetailScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 18),
-          const SectionHeader(
-            title: 'Stop sequence',
-            subtitle: 'Pickups before deliveries within the demo time budget',
+          SectionHeader(
+            title: l10n.tripDetail_stopSequence,
+            subtitle: l10n.tripDetail_stopSequenceSubtitle,
           ),
           const SizedBox(height: 9),
           AppCard(
@@ -352,7 +371,7 @@ class PorterTripDetailScreen extends ConsumerWidget {
                     title: stop.label,
                     subtitle: stop.cargoName,
                     meta: stop.scheduledAt == null
-                        ? 'Illustrative stop'
+                        ? l10n.tripDetail_scheduledStop
                         : formatDateTime(stop.scheduledAt!),
                     tone: stop.type == StopType.pickup
                         ? TimelineTone.primary
@@ -371,15 +390,15 @@ class PorterTripDetailScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 18),
-          const SectionHeader(
-            title: 'Cargo on this trip',
-            subtitle: 'Cargo list from API coming soon',
+          SectionHeader(
+            title: l10n.tripDetail_cargoOnTrip,
+            subtitle: l10n.tripDetail_cargoListSubtitle,
           ),
           const SizedBox(height: 9),
-          const EmptyState(
+          EmptyState(
             icon: Icons.inventory_2_outlined,
-            title: 'No cargo attached',
-            message: 'Cargo detail from the API backend is not yet available. Connect the backend to see shipments linked to this trip.',
+            title: l10n.tripDetail_noCargoAttached,
+            message: l10n.tripDetail_noCargoAttachedMsg,
             compact: true,
           ),
           if (trip.notes.isNotEmpty) ...<Widget>[
@@ -416,7 +435,7 @@ class PorterTripDetailScreen extends ConsumerWidget {
             FilledButton.icon(
               onPressed: () => context.push('/porter/route-control/${trip.id}'),
               icon: const Icon(Icons.alt_route_rounded, size: 19),
-              label: const Text('Open dynamic route control'),
+              label: Text(l10n.tripDetail_openRouteControl),
             ),
             const SizedBox(height: 8),
             Row(
@@ -425,7 +444,7 @@ class PorterTripDetailScreen extends ConsumerWidget {
                   child: OutlinedButton.icon(
                     onPressed: () => context.push('/porter/return-loads'),
                     icon: const Icon(Icons.replay_rounded, size: 17),
-                    label: const Text('Return loads'),
+                    label: Text(l10n.porterHome_returnLoads),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -434,7 +453,7 @@ class PorterTripDetailScreen extends ConsumerWidget {
                     onPressed: () =>
                         context.push('/porter/deviation/${trip.id}'),
                     icon: const Icon(Icons.warning_amber_rounded, size: 17),
-                    label: const Text('Deviation'),
+                    label: Text(l10n.tripDetail_routeChange),
                   ),
                 ),
               ],
@@ -444,20 +463,20 @@ class PorterTripDetailScreen extends ConsumerWidget {
               FilledButton.tonalIcon(
                 onPressed: () => _heal(context, ref, trip),
                 icon: const Icon(Icons.healing_rounded, size: 18),
-                label: const Text('Self-heal remaining stops'),
+                label: Text(l10n.tripDetail_updateRemainingStops),
               ),
             ],
             const SizedBox(height: 10),
             TextButton(
               onPressed: () => _cancel(context, ref, trip),
               style: TextButton.styleFrom(foregroundColor: AppColors.error),
-              child: const Text('Cancel this trip'),
+              child: Text(l10n.tripDetail_cancelThisTrip),
             ),
           ] else ...<Widget>[
             OutlinedButton.icon(
               onPressed: () => context.push('/porter/return-loads'),
               icon: const Icon(Icons.replay_rounded, size: 18),
-              label: const Text('View return loads'),
+              label: Text(l10n.tripDetail_viewReturnLoads),
             ),
           ],
           const SizedBox(height: 8),

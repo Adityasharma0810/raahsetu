@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/utils/formatters.dart';
+import '../../l10n/l10n.dart';
 import '../../models/freight_state.dart';
 import '../../models/user_model.dart';
 import '../../providers/freight_provider.dart';
@@ -23,6 +24,7 @@ class RequesterHomeScreen extends ConsumerWidget {
     final ({int active, int completed, int saved}) metrics =
         _calculateMetrics(shipments);
     final TextTheme text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     return Scaffold(
       body: SafeArea(
@@ -31,9 +33,14 @@ class RequesterHomeScreen extends ConsumerWidget {
           onRefresh: () async {
             try {
               await ref.read(freightProvider.notifier).refresh();
-              if (context.mounted) showAppSnackBar(context, 'Dashboard refreshed.');
+              if (context.mounted) showAppSnackBar(context, l10n.reqHome_dashboardRefreshed);
             } catch (error) {
-              if (context.mounted) showAppSnackBar(context, 'Refresh failed: $error');
+              if (context.mounted) {
+                showAppSnackBar(
+                  context,
+                  l10n.reqHome_refreshFailed('$error'),
+                );
+              }
             }
           },
           child: ListView(
@@ -42,7 +49,7 @@ class RequesterHomeScreen extends ConsumerWidget {
             children: <Widget>[
               if (freight.hasError) ...<Widget>[
                 InfoBanner(
-                  title: 'Live data unavailable',
+                  title: l10n.reqHome_liveDataUnavailable,
                   message: '${freight.error}',
                   tone: BannerTone.error,
                   icon: Icons.cloud_off_outlined,
@@ -55,7 +62,10 @@ class RequesterHomeScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Row(
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: <Widget>[
                             Text(
                               '${greetingFor(DateTime.now())},',
@@ -63,9 +73,8 @@ class RequesterHomeScreen extends ConsumerWidget {
                                 color: AppColors.textSecondary,
                               ),
                             ),
-                            const SizedBox(width: 6),
-                            const SoftChip(
-                              label: 'Requester',
+                            SoftChip(
+                              label: l10n.reqHome_requester,
                               dense: true,
                               icon: Icons.storefront_outlined,
                             ),
@@ -83,7 +92,7 @@ class RequesterHomeScreen extends ConsumerWidget {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Notifications',
+                    tooltip: l10n.reqHome_notifications,
                     onPressed: () => context.push('/notifications'),
                     style: IconButton.styleFrom(
                       backgroundColor: Colors.white,
@@ -121,7 +130,7 @@ class RequesterHomeScreen extends ConsumerWidget {
                 children: <Widget>[
                   Expanded(
                     child: StatTile(
-                      label: 'Active shipments',
+                      label: l10n.reqHome_activeShipments,
                       value: '${metrics.active}',
                       icon: Icons.local_shipping_outlined,
                       accent: AppColors.primary,
@@ -131,7 +140,7 @@ class RequesterHomeScreen extends ConsumerWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: StatTile(
-                      label: 'Delivered',
+                      label: l10n.reqHome_delivered,
                       value: '${metrics.completed}',
                       icon: Icons.check_circle_outline_rounded,
                       accent: AppColors.success,
@@ -141,7 +150,7 @@ class RequesterHomeScreen extends ConsumerWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: StatTile(
-                      label: 'Saved',
+                      label: l10n.reqHome_saved,
                       value: formatCompactRupees(metrics.saved),
                       icon: Icons.savings_outlined,
                       accent: AppColors.secondary,
@@ -153,12 +162,12 @@ class RequesterHomeScreen extends ConsumerWidget {
               const SizedBox(height: 22),
               SectionHeader(
                 title: metrics.active == 0
-                    ? 'Your shipments'
-                    : 'Active shipments',
+                    ? l10n.reqHome_yourShipments
+                    : l10n.reqHome_activeShipments,
                 subtitle: metrics.active == 0
-                    ? 'Post a load to start a shipment.'
-                    : 'View your active shipments.',
-                actionLabel: metrics.active > 0 ? 'Track' : null,
+                    ? l10n.reqHome_postLoadToStart
+                    : l10n.reqHome_viewActiveShipments,
+                actionLabel: metrics.active > 0 ? l10n.reqHome_track : null,
               ),
               const SizedBox(height: 10),
               metrics.active > 0
@@ -170,18 +179,16 @@ class RequesterHomeScreen extends ConsumerWidget {
                               )
                           : () {},
                     )
-                  : const EmptyState(
+                  : EmptyState(
                       icon: Icons.inventory_2_outlined,
-                      title: 'No active shipment',
-                      message:
-                          'Your next shipment will appear here once you post a load.',
+                      title: l10n.reqHome_noActiveShipment,
+                      message: l10n.reqHome_nextShipmentAppears,
                       compact: true,
                     ),
               const SizedBox(height: 22),
-              const SectionHeader(
-                title: 'Quick actions',
-                subtitle:
-                    'Everything you need for the next consignment.',
+              SectionHeader(
+                title: l10n.reqHome_quickActions,
+                subtitle: l10n.reqHome_quickActionsSubtitle,
               ),
               const SizedBox(height: 10),
               GridView.count(
@@ -194,27 +201,27 @@ class RequesterHomeScreen extends ConsumerWidget {
                 children: <Widget>[
                   _QuickAction(
                     icon: Icons.add_box_outlined,
-                    title: 'Post request',
-                    subtitle: '4 simple steps',
+                    title: l10n.reqHome_postRequest,
+                    subtitle: l10n.reqHome_fourSimpleSteps,
                     onTap: () => context.push('/requester/post'),
                   ),
                   _QuickAction(
                     icon: Icons.explore_outlined,
-                    title: 'Explore shipments',
-                    subtitle: 'Compare prices',
+                    title: l10n.reqHome_exploreShipments,
+                    subtitle: l10n.reqHome_comparePrices,
                     onTap: () => context.go('/requester/explore'),
                     accent: AppColors.secondary,
                     background: AppColors.softBlue,
                   ),
                   _QuickAction(
                     icon: Icons.receipt_long_outlined,
-                    title: 'Price breakdown',
-                    subtitle: 'Know every rupee',
+                    title: l10n.reqHome_priceBreakdown,
+                    subtitle: l10n.reqHome_knowEveryRupee,
                     onTap: () {
                       if (shipments.isEmpty) {
                         showAppSnackBar(
                           context,
-                          'Post a shipment to see its price breakdown.',
+                          l10n.reqHome_postShipmentForBreakdown,
                           icon: Icons.info_outline_rounded,
                         );
                         return;
@@ -224,8 +231,8 @@ class RequesterHomeScreen extends ConsumerWidget {
                   ),
                   _QuickAction(
                     icon: Icons.handshake_outlined,
-                    title: 'Find transporters',
-                    subtitle: 'Compare and assign',
+                    title: l10n.reqHome_findTransporters,
+                    subtitle: l10n.reqHome_compareAndAssign,
                     onTap: () {
                       final ShipmentModel? openShipment = shipments
                           .cast<ShipmentModel?>()
@@ -237,7 +244,7 @@ class RequesterHomeScreen extends ConsumerWidget {
                       if (openShipment == null) {
                         showAppSnackBar(
                           context,
-                          'All your shipments already have transporters.',
+                          l10n.reqHome_allHaveTransporters,
                           icon: Icons.info_outline_rounded,
                         );
                         return;
@@ -250,18 +257,16 @@ class RequesterHomeScreen extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 22),
-              const SectionHeader(
-                title: 'Available Shipments',
-                subtitle:
-                    'Shipments posted by you or available in your corridor.',
+              SectionHeader(
+                title: l10n.reqHome_availableShipments,
+                subtitle: l10n.reqHome_availableShipmentsSubtitle,
               ),
               const SizedBox(height: 10),
               shipments.isEmpty
-                  ? const EmptyState(
+                  ? EmptyState(
                       icon: Icons.inventory_2_outlined,
-                      title: 'No shipments yet',
-                      message:
-                          'Your shipments will appear here once you post them.',
+                      title: l10n.reqHome_noShipmentsYet,
+                      message: l10n.reqHome_shipmentsAppearHere,
                       compact: true,
                     )
                   : Column(
@@ -282,12 +287,10 @@ class RequesterHomeScreen extends ConsumerWidget {
                           .toList(),
                     ),
               const SizedBox(height: 16),
-              const InfoBanner(
-                message:
-                    'Shipment data is loaded from the backend API. '
-                    'Values are live.',
+              InfoBanner(
+                message: l10n.reqHome_shipmentDataLive,
                 tone: BannerTone.neutral,
-                title: 'Live data',
+                title: l10n.reqHome_liveData,
                 icon: Icons.cloud_sync_outlined,
               ),
               const SizedBox(height: 12),
@@ -326,19 +329,18 @@ class RequesterHomeScreen extends ConsumerWidget {
     WidgetRef ref,
     ShipmentModel shipment,
   ) async {
+    final l10n = context.l10n;
     final bool confirmed = await showConfirmDialog(
       context,
-      title: 'Cancel shipment',
-      message:
-          'Are you sure you want to cancel this shipment? '
-          'This action cannot be undone.',
-      confirmLabel: 'Cancel shipment',
+      title: l10n.reqHome_cancelShipment,
+      message: l10n.reqHome_cancelShipmentMessage,
+      confirmLabel: l10n.reqHome_cancelShipment,
       icon: Icons.delete_outlined,
     );
     if (!confirmed || !context.mounted) return;
     // TODO: Implement backend cancel endpoint
     if (!context.mounted) return;
-    showAppSnackBar(context, 'Shipment cancellation requested.');
+    showAppSnackBar(context, l10n.reqHome_shipmentCancellationRequested);
     await ref.read(freightProvider.notifier).refresh();
   }
 }
@@ -361,6 +363,7 @@ class _RequesterHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -419,8 +422,7 @@ class _RequesterHero extends StatelessWidget {
                         ),
                         const SizedBox(width: 5),
                         Text(
-                          '$activeLoads active '
-                          '${activeLoads == 1 ? 'shipment' : 'shipments'}',
+                          l10n.reqHome_activeShipmentCount(activeLoads),
                           style: text.labelSmall?.copyWith(
                             color: Colors.white,
                             fontSize: 9.5,
@@ -434,7 +436,7 @@ class _RequesterHero extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                'What do you need to move today?',
+                l10n.reqHome_heroTitle,
                 style: text.headlineMedium?.copyWith(
                   color: Colors.white,
                   fontSize: 24,
@@ -444,8 +446,7 @@ class _RequesterHero extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                'Post a load, compare transparent prices and follow a '
-                'live map for every trip.',
+                l10n.reqHome_heroSubtitle,
                 style: text.bodySmall?.copyWith(
                   color: Colors.white.withValues(alpha: 0.82),
                   height: 1.45,
@@ -469,7 +470,7 @@ class _RequesterHero extends StatelessWidget {
                     ),
                   ),
                   icon: const Icon(Icons.add_rounded, size: 18),
-                  label: const Text('Post a Freight Request'),
+                  label: Text(l10n.reqHome_postFreightRequest),
                 ),
               ),
               const SizedBox(height: 6),
@@ -486,12 +487,12 @@ class _RequesterHero extends StatelessWidget {
                       fontSize: 11.5,
                     ),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Text('Explore shipments'),
-                      SizedBox(width: 4),
-                      Icon(Icons.arrow_forward_rounded, size: 14),
+                      Text(l10n.reqHome_exploreShipments),
+                      const SizedBox(width: 4),
+                      const Icon(Icons.arrow_forward_rounded, size: 14),
                     ],
                   ),
                 ),
@@ -516,6 +517,7 @@ class _ActiveShipmentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     if (shipment == null) {
       return const SizedBox.shrink();
@@ -566,7 +568,7 @@ class _ActiveShipmentCard extends StatelessWidget {
                     minimumSize: const Size(0, 42),
                     textStyle: text.labelLarge?.copyWith(fontSize: 12),
                   ),
-                  child: const Text('Details'),
+                  child: Text(l10n.reqHome_details),
                 ),
               ),
             ],

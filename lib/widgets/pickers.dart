@@ -4,11 +4,12 @@ import '../core/constants/app_colors.dart';
 import '../core/constants/app_spacing.dart';
 import '../core/utils/formatters.dart';
 import '../core/utils/locations.dart';
+import '../l10n/l10n.dart';
 import '../models/app_location.dart';
 
 Future<AppLocation?> showLocationPicker(
   BuildContext context, {
-  String title = 'Select a location',
+  String? title,
   String? selectedId,
 }) {
   final TextEditingController controller = TextEditingController();
@@ -36,10 +37,13 @@ Future<AppLocation?> showLocationPicker(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(title, style: Theme.of(context).textTheme.headlineSmall),
+                  Text(
+                    title ?? context.l10n.selectLocationTitle,
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
                   const SizedBox(height: 4),
                   Text(
-                    'Illustrative locations across the Bengaluru rural belt.',
+                    context.l10n.illustrativeLocations,
                     style: Theme.of(context).textTheme.bodySmall
                         ?.copyWith(color: AppColors.textSecondary),
                   ),
@@ -48,9 +52,9 @@ Future<AppLocation?> showLocationPicker(
                     controller: controller,
                     autofocus: false,
                     onChanged: (_) => setState(() {}),
-                    decoration: const InputDecoration(
-                      hintText: 'Search mandi, town or warehouse',
-                      prefixIcon: Icon(Icons.search_rounded, size: 20),
+                    decoration: InputDecoration(
+                      hintText: context.l10n.searchMandiTown,
+                      prefixIcon: const Icon(Icons.search_rounded, size: 20),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -58,7 +62,7 @@ Future<AppLocation?> showLocationPicker(
                     child: results.isEmpty
                         ? Center(
                             child: Text(
-                              'No location matches “${controller.text}”.',
+                              context.l10n.noLocationMatches(controller.text),
                               textAlign: TextAlign.center,
                               style: Theme.of(context).textTheme.bodyMedium,
                             ),
@@ -94,7 +98,7 @@ Future<AppLocation?> showLocationPicker(
                                         : AppColors.primary,
                                   ),
                                 ),
-                                title: Text(location.name),
+                                title: Text(location.localizedName(context.l10n)),
                                 subtitle: Text(
                                   location.address,
                                   maxLines: 2,
@@ -128,14 +132,14 @@ class LocationPickerField extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.icon = Icons.location_on_outlined,
-    this.pickerTitle = 'Select a location',
+    this.pickerTitle,
   });
 
   final String label;
   final AppLocation? value;
   final ValueChanged<AppLocation> onChanged;
   final IconData icon;
-  final String pickerTitle;
+  final String? pickerTitle;
 
   @override
   Widget build(BuildContext context) {
@@ -143,7 +147,7 @@ class LocationPickerField extends StatelessWidget {
       onTap: () async {
         final AppLocation? selected = await showLocationPicker(
           context,
-          title: pickerTitle,
+          title: pickerTitle ?? context.l10n.selectLocationTitle,
           selectedId: value?.id,
         );
         if (selected != null) onChanged(selected);
@@ -152,7 +156,7 @@ class LocationPickerField extends StatelessWidget {
       child: InputDecorator(
         decoration: InputDecoration(
           labelText: label,
-          hintText: 'Choose a location',
+          hintText: context.l10n.chooseLocationHint,
           maintainHintSize: false,
           floatingLabelBehavior: FloatingLabelBehavior.always,
           prefixIcon: Icon(icon, size: 20),
@@ -162,7 +166,7 @@ class LocationPickerField extends StatelessWidget {
         child: value == null
             ? const SizedBox.shrink()
             : Text(
-                value!.shortLabel,
+                value!.localizedShortLabel(context.l10n),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -219,7 +223,7 @@ class AppDateField extends StatelessWidget {
       child: InputDecorator(
         decoration: InputDecoration(
           labelText: label,
-          hintText: 'Select a date',
+          hintText: context.l10n.selectDate,
           maintainHintSize: false,
           floatingLabelBehavior: FloatingLabelBehavior.always,
           prefixIcon: Icon(icon, size: 20),
@@ -273,8 +277,8 @@ Future<bool> showConfirmDialog(
   BuildContext context, {
   required String title,
   required String message,
-  String confirmLabel = 'Confirm',
-  String cancelLabel = 'Cancel',
+  String? confirmLabel,
+  String? cancelLabel,
   bool destructive = false,
   IconData? icon,
 }) async {
@@ -301,7 +305,7 @@ Future<bool> showConfirmDialog(
         actions: <Widget>[
           OutlinedButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(cancelLabel),
+            child: Text(cancelLabel ?? context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -311,7 +315,7 @@ Future<bool> showConfirmDialog(
                     foregroundColor: Colors.white,
                   )
                 : null,
-            child: Text(confirmLabel),
+            child: Text(confirmLabel ?? context.l10n.confirm),
           ),
         ],
       );
@@ -324,7 +328,7 @@ Future<void> showInfoDialog(
   BuildContext context, {
   required String title,
   required String message,
-  String buttonLabel = 'Got it',
+  String? buttonLabel,
   IconData icon = Icons.info_outline_rounded,
 }) {
   return showDialog<void>(
@@ -343,7 +347,7 @@ Future<void> showInfoDialog(
         actions: <Widget>[
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(buttonLabel),
+            child: Text(buttonLabel ?? context.l10n.done),
           ),
         ],
       );

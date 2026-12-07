@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
+import '../../l10n/l10n.dart';
 import '../../models/trip_model.dart';
 import '../../providers/freight_provider.dart';
 import '../../providers/porter_provider.dart';
@@ -32,7 +33,17 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
     'Unknown',
   ];
 
+  String _reasonLabel(AppLocalizations l10n, String reason) {
+    return switch (reason) {
+      'Traffic' => l10n.dev_reasonTraffic,
+      'Road closure' => l10n.dev_reasonRoadClosure,
+      'Driver error' => l10n.dev_reasonDriverError,
+      _ => l10n.dev_reasonUnknown,
+    };
+  }
+
   Future<void> _acceptDetour(Trip trip) async {
+    final l10n = context.l10n;
     setState(() => _resolving = true);
     try {
       await ref.read(freightProvider.notifier).confirmReroute(
@@ -43,7 +54,7 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
     } catch (error) {
       if (mounted) {
         setState(() => _resolving = false);
-        showAppSnackBar(context, 'Could not update route: $error');
+        showAppSnackBar(context, l10n.dev_updateRouteFailed('$error'));
       }
       return;
     }
@@ -55,7 +66,7 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
     if (!mounted) return;
     showAppSnackBar(
       context,
-      'Detour accepted • +4.2 km, +18 min recorded on ${trip.id}.',
+      l10n.dev_detourAccepted(trip.id),
       icon: Icons.alt_route_rounded,
     );
     context.pop();
@@ -65,24 +76,23 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
     setState(() => _acknowledged = true);
     showAppSnackBar(
       context,
-      'Live driver navigation is not connected.',
+      context.l10n.dev_liveNavNotConnected,
       icon: Icons.info_outline_rounded,
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final Trip? trip = ref.watch(porterTripByIdProvider(widget.tripId));
     if (trip == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Deviation alert')),
+        appBar: AppBar(title: Text(l10n.dev_title)),
         body: Padding(
           padding: const EdgeInsets.all(20),
           child: ErrorState(
-            title: 'Trip not found',
-            message:
-                'Deviation alerts need an active trip. Return to My Trips '
-                'to choose one.',
+            title: l10n.dev_tripNotFound,
+            message: l10n.dev_tripNotFoundMsg,
             onRetry: () => context.go('/porter/trips'),
           ),
         ),
@@ -92,10 +102,10 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Driver deviation alert'),
+        title: Text(l10n.dev_headerTitle),
         actions: <Widget>[
           IconButton(
-            tooltip: 'Trip details',
+            tooltip: l10n.dev_tripDetails,
             onPressed: () => context.push('/porter/trips/${trip.id}'),
             icon: const Icon(Icons.receipt_long_outlined, size: 20),
           ),
@@ -125,7 +135,7 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          'Driver is 4.2 km off the planned route',
+                          l10n.dev_offRouteHeading,
                           style: text.titleMedium?.copyWith(
                             color: AppColors.error,
                             fontSize: 15,
@@ -133,9 +143,10 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          'Detected near Nelamangala at '
-                          '${formatTime(DateTime.now())}. Estimated delay: '
-                          '18 min. Trip ${trip.id}.',
+                          l10n.dev_detectedDetails(
+                            formatTime(DateTime.now()),
+                            trip.id,
+                          ),
                           style: text.bodySmall?.copyWith(
                             color: AppColors.textSecondary,
                             height: 1.45,
@@ -164,11 +175,11 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          'Assigned driver',
+                          l10n.dev_assignedDriver,
                           style: text.titleSmall?.copyWith(fontSize: 13.5),
                         ),
                         Text(
-                          'Trip ${trip.id} • ${trip.status}',
+                          l10n.dev_tripStatusLine(trip.id, trip.status.label),
                           style: text.labelSmall?.copyWith(
                             color: AppColors.textSecondary,
                             fontSize: 10.5,
@@ -181,9 +192,9 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            const SectionHeader(
-              title: 'Reported reason',
-              subtitle: 'Used in the trip route review',
+            SectionHeader(
+              title: l10n.dev_reportedReason,
+              subtitle: l10n.dev_reasonSubtitle,
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -192,18 +203,15 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
               children: <Widget>[
                 for (final String reason in _reasons)
                   ChoiceChip(
-                    label: Text(reason),
+                    label: Text(_reasonLabel(l10n, reason)),
                     selected: _reason == reason,
                     onSelected: (_) => setState(() => _reason = reason),
                   ),
               ],
             ),
             const SizedBox(height: 14),
-            const InfoBanner(
-              message:
-                  'The driver remains on the current road until you either '
-                  'return them to the plan or accept the detour. Confirming '
-                  'the detour updates the trip distance and duration.',
+            InfoBanner(
+              message: l10n.dev_infoMessage,
               tone: BannerTone.warning,
               icon: Icons.info_outline_rounded,
             ),
@@ -212,7 +220,7 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
               FilledButton.icon(
                 onPressed: () => _returnToRoute(),
                 icon: const Icon(Icons.navigation_rounded, size: 19),
-                label: const Text('Instruct driver to return'),
+                label: Text(l10n.dev_instructReturn),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
@@ -225,26 +233,23 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
                       )
                     : const Icon(Icons.alt_route_rounded, size: 18),
                 label: Text(
-                  _resolving ? 'Recording detour...' : 'Accept detour and re-route',
+                  _resolving ? l10n.dev_recordingDetour : l10n.dev_acceptDetour,
                 ),
               ),
               const SizedBox(height: 8),
               TextButton.icon(
                 onPressed: () => showAppSnackBar(
                   context,
-                  'Alert sent to the driver.',
+                  l10n.dev_alertSent,
                   icon: Icons.sms_outlined,
                 ),
                 icon: const Icon(Icons.sms_outlined, size: 18),
-                label: const Text('Send an alert to the driver'),
+                label: Text(l10n.dev_sendAlert),
               ),
             ] else ...<Widget>[
-              const InfoBanner(
-                title: 'Deviation handled',
-                message:
-                    'The alert has been acknowledged and the trip reflects '
-                    'the latest instruction. Open route control to review the '
-                    'alternative corridor.',
+              InfoBanner(
+                title: l10n.dev_handledTitle,
+                message: l10n.dev_handledMessage,
                 tone: BannerTone.success,
                 icon: Icons.check_circle_outline_rounded,
               ),
@@ -253,17 +258,17 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
                 onPressed: () =>
                     context.push('/porter/route-control/${trip.id}'),
                 icon: const Icon(Icons.alt_route_rounded, size: 18),
-                label: const Text('Open route control'),
+                label: Text(l10n.dev_openRouteControl),
               ),
               const SizedBox(height: 8),
               OutlinedButton(
                 onPressed: () => context.push('/porter/trips/${trip.id}'),
-                child: const Text('Back to trip'),
+                child: Text(l10n.dev_backToTrip),
               ),
             ],
             const SizedBox(height: 12),
             Text(
-              'No live driver tracking, SMS or phone service is connected.',
+              l10n.dev_noLiveTrackingNote,
               textAlign: TextAlign.center,
               style: text.labelSmall?.copyWith(
                 color: AppColors.textMuted,

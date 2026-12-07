@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/utils/formatters.dart';
+import '../../l10n/l10n.dart';
 import '../../models/freight_state.dart';
 import '../../providers/freight_provider.dart';
 import '../../providers/porter_provider.dart';
@@ -28,6 +29,7 @@ class PorterDashboardScreen extends ConsumerWidget {
     }) metrics = ref.watch(porterMetricsProvider);
     final int unread = ref.watch(porterUnreadProvider);
     final TextTheme text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     return Scaffold(
       body: SafeArea(
@@ -35,9 +37,16 @@ class PorterDashboardScreen extends ConsumerWidget {
           onRefresh: () async {
             try {
               await ref.read(freightProvider.notifier).refresh();
-              if (context.mounted) showAppSnackBar(context, 'Dashboard refreshed.');
+              if (context.mounted) {
+                showAppSnackBar(context, l10n.porterHome_dashboardRefreshed);
+              }
             } catch (error) {
-              if (context.mounted) showAppSnackBar(context, 'Refresh failed: $error');
+              if (context.mounted) {
+                showAppSnackBar(
+                  context,
+                  l10n.porterHome_refreshFailed('$error'),
+                );
+              }
             }
           },
           child: ListView(
@@ -46,7 +55,7 @@ class PorterDashboardScreen extends ConsumerWidget {
             children: <Widget>[
               if (freight.hasError) ...<Widget>[
                 InfoBanner(
-                  title: 'Live data unavailable',
+                  title: l10n.porterHome_liveDataUnavailable,
                   message: '${freight.error}',
                   tone: BannerTone.error,
                   icon: Icons.cloud_off_outlined,
@@ -59,17 +68,19 @@ class PorterDashboardScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Row(
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: <Widget>[
                             Text(
-                              'Hello, Porter',
+                              l10n.porterHome_helloPorter,
                               style: text.bodySmall?.copyWith(
                                 color: AppColors.textSecondary,
                               ),
                             ),
-                            const SizedBox(width: 6),
-                            const SoftChip(
-                              label: 'Porter',
+                            SoftChip(
+                              label: l10n.porterHome_rolePorter,
                               dense: true,
                               icon: Icons.directions_car_outlined,
                             ),
@@ -77,7 +88,7 @@ class PorterDashboardScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Ready for trips',
+                          l10n.porterHome_readyForTrips,
                           style: text.headlineSmall?.copyWith(
                             fontSize: 22,
                             fontWeight: FontWeight.w800,
@@ -87,7 +98,7 @@ class PorterDashboardScreen extends ConsumerWidget {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Notifications',
+                    tooltip: l10n.porterHome_notifications,
                     onPressed: () => context.push('/notifications'),
                     style: IconButton.styleFrom(
                       backgroundColor: Colors.white,
@@ -127,7 +138,7 @@ class PorterDashboardScreen extends ConsumerWidget {
                 children: <Widget>[
                   Expanded(
                     child: StatTile(
-                      label: 'Earnings today',
+                      label: l10n.porterHome_earningsToday,
                       value: formatRupees(metrics.todayEarnings),
                       icon: Icons.monetization_on_outlined,
                       accent: AppColors.success,
@@ -137,7 +148,7 @@ class PorterDashboardScreen extends ConsumerWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: StatTile(
-                      label: 'Completed trips',
+                      label: l10n.porterHome_completedTrips,
                       value: '${metrics.completedTrips}',
                       icon: Icons.check_circle_outline_rounded,
                       accent: AppColors.success,
@@ -147,7 +158,7 @@ class PorterDashboardScreen extends ConsumerWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: StatTile(
-                      label: 'Utilisation',
+                      label: l10n.porterHome_utilisation,
                       value: '${metrics.utilisation}%',
                       icon: Icons.widgets_outlined,
                       accent: AppColors.secondary,
@@ -158,17 +169,18 @@ class PorterDashboardScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 22),
               SectionHeader(
-                title: 'Upcoming trips',
-                subtitle: 'Trips assigned and in progress.',
-                actionLabel: upcomingTrips.isNotEmpty ? 'View all' : null,
+                title: l10n.porterHome_upcomingTrips,
+                subtitle: l10n.porterHome_upcomingTripsSubtitle,
+                actionLabel: upcomingTrips.isNotEmpty
+                    ? l10n.porterHome_viewAll
+                    : null,
               ),
               const SizedBox(height: 10),
               upcomingTrips.isEmpty
-                  ? const EmptyState(
+                  ? EmptyState(
                       icon: Icons.schedule_outlined,
-                      title: 'No upcoming trips',
-                      message:
-                          'Trips will appear here once you accept assignments.',
+                      title: l10n.porterHome_noUpcomingTrips,
+                      message: l10n.porterHome_noUpcomingTripsMessage,
                       compact: true,
                     )
                   : Column(
@@ -186,17 +198,16 @@ class PorterDashboardScreen extends ConsumerWidget {
                           .toList(),
                     ),
               const SizedBox(height: 22),
-              const SectionHeader(
-                title: 'Available loads',
-                subtitle:
-                    'Shipments posted by requesters looking for porters.',
+              SectionHeader(
+                title: l10n.porterHome_availableLoads,
+                subtitle: l10n.porterHome_availableLoadsSubtitle,
               ),
               const SizedBox(height: 10),
               availableLoads.isEmpty
-                  ? const EmptyState(
+                  ? EmptyState(
                       icon: Icons.inbox_outlined,
-                      title: 'No available loads',
-                      message: 'Loads matching your route will appear here.',
+                      title: l10n.porterHome_noAvailableLoads,
+                      message: l10n.porterHome_noAvailableLoadsMessage,
                       compact: true,
                     )
                   : Column(
@@ -214,12 +225,10 @@ class PorterDashboardScreen extends ConsumerWidget {
                           .toList(),
                     ),
               const SizedBox(height: 16),
-              const InfoBanner(
-                message:
-                    'Load and trip data is loaded from the backend API. '
-                    'Values are live.',
+              InfoBanner(
+                message: l10n.porterHome_liveDataMessage,
                 tone: BannerTone.neutral,
-                title: 'Live data',
+                title: l10n.porterHome_liveDataTitle,
                 icon: Icons.cloud_sync_outlined,
               ),
               const SizedBox(height: 12),
@@ -235,13 +244,16 @@ class PorterDashboardScreen extends ConsumerWidget {
     WidgetRef ref,
     ShipmentModel load,
   ) async {
+    final l10n = context.l10n;
     final bool confirmed = await showConfirmDialog(
       context,
-      title: 'Accept shipment',
-      message:
-          'Accept this shipment: ${load.goodsType} from '
-          '${load.pickupLocation} to ${load.destination}?',
-      confirmLabel: 'Accept',
+      title: l10n.porterHome_acceptShipment,
+      message: l10n.porterHome_acceptShipmentMessage(
+        load.goodsType,
+        load.pickupLocation,
+        load.destination,
+      ),
+      confirmLabel: l10n.porterHome_accept,
       icon: Icons.check_circle,
     );
     if (!confirmed || !context.mounted) return;
@@ -249,10 +261,15 @@ class PorterDashboardScreen extends ConsumerWidget {
     try {
       final tripId = await ref.read(freightProvider.notifier).acceptOpportunity(load.id);
       if (!context.mounted) return;
-      showAppSnackBar(context, 'Shipment accepted.');
+      showAppSnackBar(context, l10n.porterHome_shipmentAccepted);
       context.push('/porter/trips/$tripId');
     } catch (error) {
-      if (context.mounted) showAppSnackBar(context, 'Could not accept shipment: $error');
+      if (context.mounted) {
+        showAppSnackBar(
+          context,
+          l10n.porterHome_acceptShipmentFailed('$error'),
+        );
+      }
     }
   }
 }
@@ -275,6 +292,7 @@ class _PorterHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -333,7 +351,7 @@ class _PorterHero extends StatelessWidget {
                         ),
                         const SizedBox(width: 5),
                         Text(
-                          '$completedTrips completed',
+                          l10n.porterHome_completedCount(completedTrips),
                           style: text.labelSmall?.copyWith(
                             color: Colors.white,
                             fontSize: 9.5,
@@ -347,7 +365,7 @@ class _PorterHero extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                'Your journey today',
+                l10n.porterHome_yourJourneyToday,
                 style: text.headlineMedium?.copyWith(
                   color: AppColors.primary,
                   fontSize: 24,
@@ -357,7 +375,7 @@ class _PorterHero extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                'Earn by moving loads along your route.',
+                l10n.porterHome_earnByMovingLoads,
                 style: text.bodySmall?.copyWith(
                   color: AppColors.primary.withValues(alpha: 0.82),
                   height: 1.45,
@@ -381,7 +399,7 @@ class _PorterHero extends StatelessWidget {
                     ),
                   ),
                   icon: const Icon(Icons.add_rounded, size: 18),
-                  label: const Text('Start New Trip'),
+                  label: Text(l10n.porterHome_startNewTrip),
                 ),
               ),
               const SizedBox(height: 6),
@@ -398,12 +416,12 @@ class _PorterHero extends StatelessWidget {
                       fontSize: 11.5,
                     ),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Text('View all trips'),
-                      SizedBox(width: 4),
-                      Icon(Icons.arrow_forward_rounded, size: 14),
+                      Text(l10n.porterHome_viewAllTrips),
+                      const SizedBox(width: 4),
+                      const Icon(Icons.arrow_forward_rounded, size: 14),
                     ],
                   ),
                 ),
@@ -425,6 +443,7 @@ class _TripSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return AppCard(
       onTap: onTap,
       elevated: false,
@@ -441,7 +460,7 @@ class _TripSummaryCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Status: ${trip.status}',
+                  l10n.porterHome_tripStatus(trip.status),
                   style: text.bodySmall
                       ?.copyWith(color: AppColors.textSecondary),
                 ),
@@ -467,6 +486,7 @@ class _AvailableLoadCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return AppCard(
       padding: const EdgeInsets.all(15),
       elevated: false,
@@ -480,7 +500,10 @@ class _AvailableLoadCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'Load: ${load.goodsType} (${load.quantityKg.round()} kg)',
+                      l10n.porterHome_loadSummary(
+                        load.goodsType,
+                        load.quantityKg.round(),
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: text.titleSmall,
@@ -512,7 +535,7 @@ class _AvailableLoadCard extends StatelessWidget {
                     minimumSize: const Size(0, 42),
                     textStyle: text.labelLarge?.copyWith(fontSize: 12),
                   ),
-                  child: const Text('Accept'),
+                  child: Text(l10n.porterHome_accept),
                 ),
               ),
               const SizedBox(width: 8),
@@ -522,7 +545,7 @@ class _AvailableLoadCard extends StatelessWidget {
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(0, 42),
                   ),
-                  child: const Text('Details'),
+                  child: Text(l10n.porterHome_details),
                 ),
               ),
             ],

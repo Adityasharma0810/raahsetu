@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/utils/locations.dart';
+import '../../l10n/l10n.dart';
 import '../../models/app_location.dart';
 import '../../models/user_model.dart';
 import '../../providers/app_providers.dart';
@@ -30,6 +31,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   @override
   Widget build(BuildContext context) {
     final TextTheme text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -57,7 +59,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                           ),
                         ),
                         child: Text(
-                          'ACCOUNT REQUIRED',
+                          l10n.welcomeAccountRequired,
                           style: text.labelSmall?.copyWith(
                             color: AppColors.primary,
                             fontWeight: FontWeight.w800,
@@ -69,7 +71,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                   ),
                   const SizedBox(height: 28),
                   Text(
-                    'Move anything.\nAnywhere. Smarter.',
+                    l10n.welcomeTitle,
                     style: text.displaySmall?.copyWith(
                       fontSize: 34,
                       height: 1.08,
@@ -78,9 +80,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    'An intelligent freight platform connecting businesses, '
-                    'farmers and independent transporters — filling the empty '
-                    'space on every return trip.',
+                    l10n.welcomeSubtitle,
                     style: text.bodyMedium?.copyWith(
                       color: AppColors.textSecondary,
                       height: 1.55,
@@ -125,7 +125,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                               ),
                               const SizedBox(width: 5),
                               Text(
-                                'Tumakuru → Hoskote',
+                                '${Locations.tumakuru.localizedName(l10n)} → ${Locations.hoskote.localizedName(l10n)}',
                                 style: text.labelSmall?.copyWith(
                                   color: AppColors.textPrimary,
                                   fontWeight: FontWeight.w700,
@@ -168,14 +168,14 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: <Widget>[
                                   Text(
-                                    '38 empty km avoided',
+                                    l10n.welcomeEmptyKmAvoided,
                                     style: text.labelSmall?.copyWith(
                                       fontSize: 10,
                                       color: AppColors.textSecondary,
                                     ),
                                   ),
                                   Text(
-                                    'Illustrative pooled route',
+                                    l10n.welcomeSharedRoute,
                                     style: text.labelSmall?.copyWith(
                                       fontSize: 9,
                                       color: AppColors.textMuted,
@@ -190,10 +190,10 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                     ],
                   ),
                   const SizedBox(height: 26),
-                  Text('How will you use RaahSetu?', style: text.titleMedium),
+                  Text(l10n.welcomeRolePrompt, style: text.titleMedium),
                   const SizedBox(height: 4),
                   Text(
-                    'Choose a role to enter its dashboard. You can switch anytime from Profile.',
+                    l10n.welcomeRoleHelp,
                     style: text.bodySmall?.copyWith(
                       color: AppColors.textSecondary,
                       height: 1.45,
@@ -201,27 +201,27 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                   ),
                   const SizedBox(height: 12),
                   _RoleCard(
-                    title: 'I need to move goods',
-                    subtitle: 'Businesses, farmers, traders and warehouses post loads and compare transparent prices.',
+                    title: l10n.welcomeRequesterTitle,
+                    subtitle: l10n.welcomeRequesterSubtitle,
                     icon: Icons.inventory_2_outlined,
                     selected: _selected == UserRole.requester,
-                    tags: const <String>[
-                      'Post loads',
-                      'Track trips',
-                      'Save with pooling',
+                    tags: <String>[
+                      l10n.welcomeRequesterTag1,
+                      l10n.welcomeRequesterTag2,
+                      l10n.welcomeRequesterTag3,
                     ],
                     onTap: () => setState(() => _selected = UserRole.requester),
                   ),
                   const SizedBox(height: 10),
                   _RoleCard(
-                    title: 'I drive a goods vehicle',
-                    subtitle: 'Porters and fleet owners fill their journey, carry pooled cargo and earn more per kilometre.',
+                    title: l10n.welcomePorterTitle,
+                    subtitle: l10n.welcomePorterSubtitle,
                     icon: Icons.local_shipping_outlined,
                     selected: _selected == UserRole.porter,
-                    tags: const <String>[
-                      'Find loads',
-                      'Optimise routes',
-                      'Return cargo',
+                    tags: <String>[
+                      l10n.welcomePorterTag1,
+                      l10n.welcomePorterTag2,
+                      l10n.welcomePorterTag3,
                     ],
                     onTap: () => setState(() => _selected = UserRole.porter),
                   ),
@@ -243,8 +243,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                           Flexible(
                             child: Text(
                               _selected == UserRole.requester
-                                  ? 'Continue as Requester'
-                                  : 'Continue as Porter',
+                                  ? l10n.welcomeContinueRequester
+                                  : l10n.welcomeContinuePorter,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -260,7 +260,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                     child: TextButton.icon(
                       onPressed: () => context.go('/login'),
                       icon: const Icon(Icons.play_circle_outline_rounded, size: 16),
-                      label: const Text('Sign in to continue'),
+                      label: Text(l10n.welcomeSignIn),
                       style: TextButton.styleFrom(
                         foregroundColor: AppColors.textSecondary,
                         textStyle: text.labelMedium,
@@ -279,7 +279,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                       const SizedBox(width: 5),
                       Flexible(
                         child: Text(
-                          'No sign-up needed • all data is illustrative',
+                          l10n.welcomePrivacy,
                           style: text.labelSmall?.copyWith(
                             color: AppColors.textMuted,
                             fontSize: 10,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../l10n/l10n.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/app_logo.dart';
 
@@ -49,6 +50,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -61,20 +63,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 children: [
                   const RaahSetuLockup(size: 40),
                   const SizedBox(height: 32),
-                  Text('Sign in', style: text.headlineSmall),
+                  Text(l10n.signIn, style: text.headlineSmall),
                   const SizedBox(height: 8),
-                  Text('Use your email and password.', style: text.bodyMedium?.copyWith(color: AppColors.textSecondary)),
+                  Text(l10n.signInSubtitle, style: text.bodyMedium?.copyWith(color: AppColors.textSecondary)),
                   const SizedBox(height: 24),
                   TextField(
                     controller: _emailCtrl,
                     keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(labelText: 'Email', border: OutlineInputBorder()),
+                    decoration: InputDecoration(labelText: l10n.email, border: const OutlineInputBorder()),
                   ),
                   const SizedBox(height: 16),
                   TextField(
                     controller: _passCtrl,
                     obscureText: true,
-                    decoration: const InputDecoration(labelText: 'Password', border: OutlineInputBorder()),
+                    decoration: InputDecoration(labelText: l10n.password, border: const OutlineInputBorder()),
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: 12),
@@ -83,12 +85,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   const SizedBox(height: 24),
                   FilledButton(
                     onPressed: _loading ? null : _submit,
-                    child: _loading ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Sign in'),
+                    child: _loading ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(l10n.signInButton),
                   ),
                   const SizedBox(height: 16),
                   TextButton(
                     onPressed: () => context.go('/signup'),
-                    child: const Text('Create an account'),
+                    child: Text(l10n.createAccount),
                   ),
                 ],
               ),

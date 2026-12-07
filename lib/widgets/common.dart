@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/constants/app_colors.dart';
 import '../core/constants/app_spacing.dart';
 import '../core/utils/formatters.dart';
+import '../l10n/l10n.dart';
 import '../models/freight_request_model.dart';
 import '../models/freight_state.dart';
 import '../models/notification_model.dart';
@@ -365,8 +366,9 @@ class StatusChip extends StatelessWidget {
         background = AppColors.errorLight;
         icon = Icons.block_rounded;
     }
+    final l10n = context.l10n;
     return SoftChip(
-      label: status.label,
+      label: status.localizedLabel(l10n),
       icon: icon,
       foreground: foreground,
       background: background,
@@ -382,9 +384,10 @@ class UrgencyChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     if (urgency == Urgency.standard) {
-      return const SoftChip(
-        label: 'Standard',
+      return SoftChip(
+        label: l10n.standard,
         icon: Icons.bolt_outlined,
         foreground: AppColors.textSecondary,
         background: AppColors.softGrey,
@@ -393,7 +396,7 @@ class UrgencyChip extends StatelessWidget {
     }
     final bool critical = urgency == Urgency.critical;
     return SoftChip(
-      label: urgency.label,
+      label: urgency.localizedLabel(l10n),
       icon: critical ? Icons.priority_high_rounded : Icons.bolt_rounded,
       foreground: critical ? AppColors.error : const Color(0xFFA66B10),
       background: critical ? AppColors.errorLight : AppColors.warningLight,
@@ -829,9 +832,9 @@ class EmptyState extends StatelessWidget {
 }
 
 class LoadingState extends StatelessWidget {
-  const LoadingState({super.key, this.message = 'Loading…'});
+  const LoadingState({super.key, this.message});
 
-  final String message;
+  final String? message;
 
   @override
   Widget build(BuildContext context) {
@@ -846,7 +849,7 @@ class LoadingState extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            message,
+            message ?? context.l10n.loadingMessage,
             style: Theme.of(context).textTheme.bodySmall
                 ?.copyWith(color: AppColors.textSecondary),
           ),
@@ -861,12 +864,12 @@ class ErrorState extends StatelessWidget {
     super.key,
     required this.message,
     this.onRetry,
-    this.title = 'Something went wrong',
+    this.title,
   });
 
   final String message;
   final VoidCallback? onRetry;
-  final String title;
+  final String? title;
 
   @override
   Widget build(BuildContext context) {
@@ -880,7 +883,10 @@ class ErrorState extends StatelessWidget {
             size: 48,
           ),
           const SizedBox(height: 12),
-          Text(title, style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            title ?? context.l10n.somethingWentWrong,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: 4),
           Text(
             message,
@@ -890,7 +896,10 @@ class ErrorState extends StatelessWidget {
           ),
           if (onRetry != null) ...<Widget>[
             const SizedBox(height: 12),
-            OutlinedButton(onPressed: onRetry, child: const Text('Try again')),
+            OutlinedButton(
+              onPressed: onRetry,
+              child: Text(context.l10n.retry),
+            ),
           ],
         ],
       ),
@@ -902,13 +911,13 @@ class AppSearchField extends StatefulWidget {
   const AppSearchField({
     super.key,
     required this.controller,
-    this.hint = 'Search',
+    this.hint,
     this.onChanged,
     this.onSubmitted,
   });
 
   final TextEditingController controller;
-  final String hint;
+  final String? hint;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
 
@@ -948,12 +957,12 @@ class _AppSearchFieldState extends State<AppSearchField> {
       onSubmitted: widget.onSubmitted,
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
-        hintText: widget.hint,
+        hintText: widget.hint ?? context.l10n.search,
         prefixIcon: const Icon(Icons.search_rounded, size: 20),
         suffixIcon: widget.controller.text.isEmpty
             ? null
             : IconButton(
-                tooltip: 'Clear search',
+                tooltip: context.l10n.clearSearch,
                 onPressed: () {
                   widget.controller.clear();
                   widget.onChanged?.call('');

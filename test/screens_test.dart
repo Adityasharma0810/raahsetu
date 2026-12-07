@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:raahsetu/app/theme.dart';
+import 'package:raahsetu/l10n/l10n.dart';
 import 'package:raahsetu/screens/porter/deviation_alert_screen.dart';
 import 'package:raahsetu/screens/porter/journey_setup_screen.dart';
 import 'package:raahsetu/screens/porter/optimiser_screen.dart';
@@ -43,9 +44,15 @@ class _ScreenCase {
 }
 
 Future<void> _loadFonts() async {
-  final FontLoader manrope = FontLoader('Manrope')
-    ..addFont(rootBundle.load('assets/fonts/Manrope.ttf'));
-  await manrope.load();
+  for (final String family in <String>[
+    'Manrope',
+    'NotoSansKannada',
+    'NotoSansDevanagari',
+  ]) {
+    final FontLoader loader = FontLoader(family)
+      ..addFont(rootBundle.load('assets/fonts/$family.ttf'));
+    await loader.load();
+  }
 }
 
 void main() {
@@ -105,6 +112,52 @@ void main() {
 
         expect(tester.takeException(), isNull);
       });
+    }
+  }
+
+  // Every translated screen must survive the narrowest phone at a large
+  // system font scale in Kannada and Hindi, where words are longer.
+  for (final String code in <String>['kn', 'hi']) {
+    for (final _ScreenCase screen in <_ScreenCase>[
+      _ScreenCase('requester home', _requesterHome),
+      _ScreenCase('post request', _postRequest),
+      _ScreenCase('request detail', _requestDetail),
+      _ScreenCase('porter dashboard', _porterDashboard),
+      _ScreenCase('earnings', _earnings),
+      _ScreenCase('requester profile', _requesterProfile),
+      _ScreenCase('porter profile', _porterProfile),
+    ]) {
+      testWidgets(
+        '${screen.name} renders in $code at 360px with 1.5x text',
+        (WidgetTester tester) async {
+          tester.view.physicalSize = const Size(360, 780) * 3;
+          tester.view.devicePixelRatio = 3.0;
+          addTearDown(tester.view.resetPhysicalSize);
+          addTearDown(tester.view.resetDevicePixelRatio);
+
+          await tester.pumpWidget(
+            ProviderScope(
+              child: MaterialApp(
+                theme: AppTheme.light,
+                locale: Locale(code),
+                supportedLocales: AppLocalizations.supportedLocales,
+                localizationsDelegates: appLocalizationsDelegates,
+                debugShowCheckedModeBanner: false,
+                builder: (BuildContext context, Widget? child) => MediaQuery(
+                  data: MediaQuery.of(context)
+                      .copyWith(textScaler: TextScaler.linear(1.5)),
+                  child: child!,
+                ),
+                home: screen.builder(),
+              ),
+            ),
+          );
+          await tester.pump(const Duration(milliseconds: 400));
+          await tester.pump(const Duration(milliseconds: 400));
+
+          expect(tester.takeException(), isNull);
+        },
+      );
     }
   }
 

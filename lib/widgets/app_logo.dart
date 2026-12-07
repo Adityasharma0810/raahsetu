@@ -3,6 +3,7 @@ import 'dart:ui' show PathMetric, PathMetrics;
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_colors.dart';
+import '../l10n/l10n.dart';
 
 /// The RaahSetu mark: a winding rural road drawn inside a rounded tile.
 class RaahSetuMark extends StatelessWidget {
@@ -141,7 +142,7 @@ class RaahSetuWordmark extends StatelessWidget {
         if (showTagline) ...<Widget>[
           const SizedBox(height: 4),
           Text(
-            'Freight that finds its way',
+            context.l10n.appTagline,
             style: TextStyle(
               fontFamily: 'Manrope',
               fontSize: fontSize * 0.42,

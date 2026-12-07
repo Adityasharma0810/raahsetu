@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../l10n/l10n.dart';
 import '../../models/app_location.dart';
 import '../../models/user_model.dart';
 import '../../models/vehicle_model.dart';
@@ -68,24 +69,25 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     super.dispose();
   }
 
-  String? _required(String? value, String label) {
-    if (value == null || value.trim().isEmpty) return 'Enter $label';
+  String? _required(String? value, String message) {
+    if (value == null || value.trim().isEmpty) return message;
     return null;
   }
 
-  String? _positiveNumber(String? value, String label) {
-    if (value == null || value.trim().isEmpty) return 'Enter $label';
+  String? _positiveNumber(String? value, {required String emptyMessage, required String invalidMessage}) {
+    if (value == null || value.trim().isEmpty) return emptyMessage;
     final double? parsed = double.tryParse(value.trim());
-    if (parsed == null || parsed <= 0) return 'Enter a valid $label';
+    if (parsed == null || parsed <= 0) return invalidMessage;
     return null;
   }
 
   Future<void> _save(UserRole role) async {
+    final l10n = context.l10n;
     if (!_formKey.currentState!.validate()) return;
     if (role == UserRole.requester && _location == null) {
       showAppSnackBar(
         context,
-        'Choose a base location before saving.',
+        l10n.sharedUi_chooseBaseLocationBeforeSaving,
         icon: Icons.location_off_outlined,
         iconColor: AppColors.warning,
       );
@@ -114,12 +116,12 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           );
       }
       if (!mounted) return;
-      showAppSnackBar(context, 'Profile saved.');
+      showAppSnackBar(context, l10n.sharedUi_profileSaved);
       context.pop();
     } catch (error) {
       if (mounted) {
         setState(() => _saving = false);
-        showAppSnackBar(context, 'Could not save profile: $error');
+        showAppSnackBar(context, l10n.sharedUi_couldNotSaveProfile('$error'));
       }
     }
   }
@@ -129,14 +131,15 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     final UserRole role = ref.watch(roleProvider);
     final bool requester = role == UserRole.requester;
     final TextTheme text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(requester ? 'Business profile' : 'Porter profile'),
+        title: Text(requester ? l10n.sharedUi_businessProfile : l10n.sharedUi_porterProfile),
         actions: <Widget>[
           TextButton(
             onPressed: _saving ? null : () => _save(role),
-            child: const Text('Save'),
+            child: Text(l10n.sharedUi_save),
           ),
         ],
       ),
@@ -164,8 +167,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     Expanded(
                       child: Text(
                         requester
-                            ? 'Changes update your name on every open request and on the porter load board.'
-                            : 'Changes update your vehicle details on active trips and the requester transporter list.',
+                            ? l10n.sharedUi_requesterProfileChangesNote
+                            : l10n.sharedUi_porterProfileChangesNote,
                         style: text.bodySmall?.copyWith(
                           color: AppColors.textSecondary,
                           height: 1.45,
@@ -177,19 +180,19 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               ),
               const SizedBox(height: 14),
               FormCard(
-                title: requester ? 'Contact details' : 'Personal details',
-                subtitle: 'Saved to your RaahSetu account',
+                title: requester ? l10n.sharedUi_contactDetails : l10n.sharedUi_personalDetails,
+                subtitle: l10n.sharedUi_savedToYourRaahSetuAccount,
                 icon: Icons.person_outline_rounded,
                 children: <Widget>[
                   TextFormField(
                     controller: _name,
                     textCapitalization: TextCapitalization.words,
                     textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(
-                      labelText: 'Full name',
-                      prefixIcon: Icon(Icons.person_outline_rounded, size: 20),
+                    decoration: InputDecoration(
+                      labelText: l10n.sharedUi_fullName,
+                      prefixIcon: const Icon(Icons.person_outline_rounded, size: 20),
                     ),
-                    validator: (String? value) => _required(value, 'your name'),
+                    validator: (String? value) => _required(value, l10n.sharedUi_enterYourName),
                   ),
                   const SizedBox(height: 12),
                   if (requester) ...<Widget>[
@@ -197,12 +200,12 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                       controller: _business,
                       textCapitalization: TextCapitalization.words,
                       textInputAction: TextInputAction.next,
-                      decoration: const InputDecoration(
-                        labelText: 'Business or farm name',
-                        prefixIcon: Icon(Icons.storefront_outlined, size: 20),
+                      decoration: InputDecoration(
+                        labelText: l10n.sharedUi_businessOrFarmName,
+                        prefixIcon: const Icon(Icons.storefront_outlined, size: 20),
                       ),
                       validator: (String? value) =>
-                          _required(value, 'a business name'),
+                          _required(value, l10n.sharedUi_enterBusinessName),
                     ),
                     const SizedBox(height: 12),
                   ],
@@ -210,15 +213,15 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     controller: _phone,
                     keyboardType: TextInputType.phone,
                     textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(
-                      labelText: 'Phone number',
-                      hintText: '+91 98450 00000',
-                      prefixIcon: Icon(Icons.phone_outlined, size: 20),
+                    decoration: InputDecoration(
+                      labelText: l10n.sharedUi_phoneNumber,
+                      hintText: l10n.sharedUi_phoneHint,
+                      prefixIcon: const Icon(Icons.phone_outlined, size: 20),
                     ),
                     validator: (String? value) {
                       final String? required = _required(
                         value,
-                        'a phone number',
+                        l10n.sharedUi_enterPhoneNumber,
                       );
                       if (required != null) return required;
                       final String digits = value!.replaceAll(
@@ -226,7 +229,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         '',
                       );
                       if (digits.length < 10) {
-                        return 'Enter a 10-digit phone number';
+                        return l10n.sharedUi_enterValidPhoneNumber;
                       }
                       return null;
                     },
@@ -236,10 +239,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     DropdownButtonFormField<UserCategory>(
                       initialValue: _category,
                       isExpanded: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Business category',
+                      decoration: InputDecoration(
+                        labelText: l10n.sharedUi_businessCategory,
                         floatingLabelBehavior: FloatingLabelBehavior.always,
-                        prefixIcon: Icon(Icons.category_outlined, size: 20),
+                        prefixIcon: const Icon(Icons.category_outlined, size: 20),
                       ),
                       items: UserCategory.values
                           .map(
@@ -256,9 +259,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     ),
                     const SizedBox(height: 12),
                     LocationPickerField(
-                      label: 'Base location',
+                      label: l10n.sharedUi_baseLocation,
                       value: _location,
-                      pickerTitle: 'Select your base location',
+                      pickerTitle: l10n.sharedUi_selectYourBaseLocation,
                       onChanged: (AppLocation location) =>
                           setState(() => _location = location),
                     ),
@@ -268,17 +271,17 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               if (!requester) ...<Widget>[
                 const SizedBox(height: 14),
                 FormCard(
-                  title: 'Vehicle',
-                  subtitle: 'Capacity checks use these figures',
+                  title: l10n.sharedUi_vehicle,
+                  subtitle: l10n.sharedUi_capacityChecksNote,
                   icon: Icons.local_shipping_outlined,
                   children: <Widget>[
                     DropdownButtonFormField<VehicleType>(
                       initialValue: _vehicleType,
                       isExpanded: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Vehicle type',
+                      decoration: InputDecoration(
+                        labelText: l10n.sharedUi_vehicleType,
                         floatingLabelBehavior: FloatingLabelBehavior.always,
-                        prefixIcon: Icon(
+                        prefixIcon: const Icon(
                           Icons.local_shipping_outlined,
                           size: 20,
                         ),
@@ -288,7 +291,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                             (VehicleType type) => DropdownMenuItem<VehicleType>(
                               value: type,
                               child: Text(
-                                '${type.label} • ${type.defaultCapacityKg.round()} kg',
+                                l10n.sharedUi_vehicleTypeOption(type.label, type.defaultCapacityKg.round().toString()),
                               ),
                             ),
                           )
@@ -310,13 +313,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                       controller: _registration,
                       textCapitalization: TextCapitalization.characters,
                       textInputAction: TextInputAction.next,
-                      decoration: const InputDecoration(
-                        labelText: 'Registration number',
-                        hintText: 'KA 05 MN 4821',
-                        prefixIcon: Icon(Icons.badge_outlined, size: 20),
+                      decoration: InputDecoration(
+                        labelText: l10n.sharedUi_registrationNumber,
+                        hintText: l10n.sharedUi_registrationHint,
+                        prefixIcon: const Icon(Icons.badge_outlined, size: 20),
                       ),
                       validator: (String? value) =>
-                          _required(value, 'a registration number'),
+                          _required(value, l10n.sharedUi_enterRegistrationNumber),
                     ),
                     const SizedBox(height: 12),
                     Row(
@@ -327,12 +330,15 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                             controller: _capacityKg,
                             keyboardType: TextInputType.number,
                             textInputAction: TextInputAction.next,
-                            decoration: const InputDecoration(
-                              labelText: 'Capacity (kg)',
-                              prefixIcon: Icon(Icons.scale_outlined, size: 20),
+                            decoration: InputDecoration(
+                              labelText: l10n.sharedUi_capacityKg,
+                              prefixIcon: const Icon(Icons.scale_outlined, size: 20),
                             ),
-                            validator: (String? value) =>
-                                _positiveNumber(value, 'capacity in kg'),
+                            validator: (String? value) => _positiveNumber(
+                              value,
+                              emptyMessage: l10n.sharedUi_enterCapacityKg,
+                              invalidMessage: l10n.sharedUi_enterValidCapacityKg,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -343,15 +349,18 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                               decimal: true,
                             ),
                             textInputAction: TextInputAction.next,
-                            decoration: const InputDecoration(
-                              labelText: 'Capacity (m³)',
-                              prefixIcon: Icon(
+                            decoration: InputDecoration(
+                              labelText: l10n.sharedUi_capacityM3,
+                              prefixIcon: const Icon(
                                 Icons.view_in_ar_outlined,
                                 size: 20,
                               ),
                             ),
-                            validator: (String? value) =>
-                                _positiveNumber(value, 'capacity in m³'),
+                            validator: (String? value) => _positiveNumber(
+                              value,
+                              emptyMessage: l10n.sharedUi_enterCapacityM3,
+                              invalidMessage: l10n.sharedUi_enterValidCapacityM3,
+                            ),
                           ),
                         ),
                       ],
@@ -360,15 +369,20 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     DropdownButtonFormField<String>(
                       initialValue: _fuelType,
                       isExpanded: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Fuel type',
+                      decoration: InputDecoration(
+                        labelText: l10n.sharedUi_fuelType,
                         floatingLabelBehavior: FloatingLabelBehavior.always,
-                        prefixIcon: Icon(
+                        prefixIcon: const Icon(
                           Icons.local_gas_station_outlined,
                           size: 20,
                         ),
                       ),
-                      items: <String>['Diesel', 'Petrol', 'CNG', 'Electric']
+                      items: <String>[
+                        l10n.sharedUi_fuelDiesel,
+                        l10n.sharedUi_fuelPetrol,
+                        l10n.sharedUi_fuelCng,
+                        l10n.sharedUi_fuelElectric,
+                      ]
                           .map(
                             (String fuel) => DropdownMenuItem<String>(
                               value: fuel,
@@ -385,13 +399,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                       controller: _dimensions,
                       textInputAction: TextInputAction.done,
                       onFieldSubmitted: (_) => _save(role),
-                      decoration: const InputDecoration(
-                        labelText: 'Cargo body dimensions',
-                        hintText: '9 ft × 5.5 ft × 5 ft',
-                        prefixIcon: Icon(Icons.straighten_rounded, size: 20),
+                      decoration: InputDecoration(
+                        labelText: l10n.sharedUi_cargoBodyDimensions,
+                        hintText: l10n.sharedUi_dimensionsHint,
+                        prefixIcon: const Icon(Icons.straighten_rounded, size: 20),
                       ),
                       validator: (String? value) =>
-                          _required(value, 'body dimensions'),
+                          _required(value, l10n.sharedUi_enterBodyDimensions),
                     ),
                   ],
                 ),
@@ -399,8 +413,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               const SizedBox(height: 16),
               InfoBanner(
                 message: requester
-                    ? 'Your initials and business name are recalculated automatically. Existing requests keep their original cargo details.'
-                    : 'Vehicle capacity changes are reflected in future optimiser runs. Existing trips keep their recorded capacity.',
+                    ? l10n.sharedUi_requesterProfileFooterNote
+                    : l10n.sharedUi_porterProfileFooterNote,
                 tone: BannerTone.neutral,
                 icon: Icons.info_outline_rounded,
               ),
@@ -417,12 +431,12 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         ),
                       )
                     : const Icon(Icons.check_rounded, size: 19),
-                label: Text(_saving ? 'Saving…' : 'Save changes'),
+                label: Text(_saving ? l10n.sharedUi_saving : l10n.sharedUi_saveChanges),
               ),
               const SizedBox(height: 8),
               OutlinedButton(
                 onPressed: _saving ? null : () => context.pop(),
-                child: const Text('Cancel'),
+                child: Text(l10n.sharedUi_cancel),
               ),
             ],
           ),

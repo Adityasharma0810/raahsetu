@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
+import '../../l10n/l10n.dart';
 import '../../models/app_location.dart';
 import '../../models/freight_state.dart';
 import '../../models/porter_model.dart';
@@ -32,17 +33,18 @@ class _MatchingPortersScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final ShipmentModel? shipment = ref.watch(
       requesterRequestByIdProvider(widget.requestId),
     );
     if (shipment == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Matching transporters')),
+        appBar: AppBar(title: Text(l10n.match_title)),
         body: Padding(
           padding: const EdgeInsets.all(20),
           child: ErrorState(
-            title: 'Request not found',
-            message: 'This request is no longer available for matching.',
+            title: l10n.reqDetail_requestNotFoundTitle,
+            message: l10n.match_notAvailable,
             onRetry: () => context.go('/requester/requests'),
           ),
         ),
@@ -83,10 +85,10 @@ class _MatchingPortersScreenState
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Matching transporters'),
+        title: Text(l10n.match_title),
         actions: <Widget>[
           IconButton(
-            tooltip: 'Request details',
+            tooltip: l10n.reqDetail_requestDetails,
             onPressed: () =>
                 context.push('/requester/request/${shipment.id}'),
             icon: const Icon(Icons.open_in_new_rounded, size: 19),
@@ -152,8 +154,8 @@ class _MatchingPortersScreenState
               ),
               const SizedBox(height: 12),
               InfoBanner(
-                title: '$fitting transporters fit this load',
-                message: 'Capacity and ETA are calculated from API data. Assigning a transporter updates both dashboards instantly.',
+                title: l10n.match_driversFit(fitting),
+                message: l10n.match_driversFitMsg,
                 tone: fitting > 0 ? BannerTone.info : BannerTone.warning,
                 icon: Icons.verified_user_outlined,
               ),
@@ -162,12 +164,12 @@ class _MatchingPortersScreenState
                 children: <Widget>[
                   Expanded(
                     child: Text(
-                      'Nearby transporters',
+                      l10n.match_nearbyDrivers,
                       style: text.titleMedium,
                     ),
                   ),
                   SoftChip(
-                    label: '${porters.length} shown',
+                    label: l10n.match_shownCount(porters.length),
                     dense: true,
                     foreground: AppColors.textSecondary,
                     background: AppColors.softGrey,
@@ -181,17 +183,17 @@ class _MatchingPortersScreenState
                   scrollDirection: Axis.horizontal,
                   children: <Widget>[
                     _FilterPill(
-                      label: 'Best overall',
+                      label: l10n.match_bestOverall,
                       selected: _filter == 0,
                       onTap: () => setState(() => _filter = 0),
                     ),
                     _FilterPill(
-                      label: 'Fits capacity',
+                      label: l10n.match_fitsCapacity,
                       selected: _filter == 1,
                       onTap: () => setState(() => _filter = 1),
                     ),
                     _FilterPill(
-                      label: 'Nearest first',
+                      label: l10n.match_nearestFirst,
                       selected: _filter == 2,
                       onTap: () => setState(() => _filter = 2),
                     ),
@@ -202,10 +204,9 @@ class _MatchingPortersScreenState
               if (porters.isEmpty)
                 EmptyState(
                   icon: Icons.local_shipping_outlined,
-                  title: 'No transporter fits yet',
-                  message:
-                      'No nearby vehicle can take ${shipment.quantityKg.round()} kg right now. Try the best-overall filter.',
-                  actionLabel: 'Show all transporters',
+                  title: l10n.match_noDriverFits,
+                  message: l10n.match_noDriverFitsMsg(shipment.quantityKg.round()),
+                  actionLabel: l10n.match_showAllDrivers,
                   onAction: () => setState(() => _filter = 0),
                 )
               else
@@ -216,7 +217,7 @@ class _MatchingPortersScreenState
                     padding: const EdgeInsets.only(bottom: 10),
                     child: PorterCard(
                       porter: porter,
-                      fitNote: fits ? 'Fits this load' : 'Capacity short',
+                      fitNote: fits ? l10n.match_fitsLoad : l10n.match_capacityShort,
                       action: Row(
                         children: <Widget>[
                           Expanded(
@@ -231,7 +232,7 @@ class _MatchingPortersScreenState
                                   ),
                                 ),
                                 Text(
-                                  'Illustrative load value',
+                                  l10n.match_estimatedValue,
                                   style: text.labelSmall?.copyWith(
                                     fontSize: 9.5,
                                     color: AppColors.textSecondary,
@@ -254,7 +255,7 @@ class _MatchingPortersScreenState
                                 fontSize: 12,
                               ),
                             ),
-                            child: Text(fits ? 'Assign' : 'Too small'),
+                            child: Text(fits ? l10n.reqDetail_assign : l10n.match_tooSmall),
                           ),
                         ],
                       ),
@@ -262,11 +263,11 @@ class _MatchingPortersScreenState
                   );
                 }),
               const SizedBox(height: 4),
-              const InfoBanner(
-                message: 'Ratings, ETAs and "verified" badges are illustrative. No real transporter is contacted and no payment is collected.',
+              InfoBanner(
+                message: l10n.match_liveMatchingMsg,
                 tone: BannerTone.neutral,
                 icon: Icons.science_outlined,
-                title: 'Demo matching',
+                title: l10n.match_liveMatchingTitle,
               ),
             ],
           ),
@@ -286,10 +287,10 @@ class _MatchingPortersScreenState
                           child: CircularProgressIndicator(strokeWidth: 2.5),
                         ),
                         const SizedBox(height: 12),
-                        Text('Assigning transporter…', style: text.titleSmall),
+                        Text(l10n.match_assigningDriver, style: text.titleSmall),
                         const SizedBox(height: 3),
                         Text(
-                          'Syncing the requester and porter dashboards.',
+                          l10n.match_syncingDashboards,
                           style: text.bodySmall,
                         ),
                       ],
@@ -304,12 +305,16 @@ class _MatchingPortersScreenState
   }
 
   Future<void> _assign(ShipmentModel shipment, PorterModel porter) async {
+    final l10n = context.l10n;
     final bool confirmed = await showConfirmDialog(
       context,
-      title: 'Assign ${porter.name}?',
-      message:
-          '${porter.vehicle.type.label} • ${porter.vehicle.registrationNumber} will handle ${shipment.id} from ${shipment.pickupLocation} to ${shipment.destination}.',
-      confirmLabel: 'Confirm assignment',
+      title: l10n.reqDetail_assignPorterQuestion(porter.name),
+      message: l10n.reqDetail_assignPorterConfirmMessage(
+        porter.vehicle.type.label,
+        porter.vehicle.registrationNumber,
+        shipment.id,
+      ),
+      confirmLabel: l10n.match_confirmAssignment,
       icon: Icons.handshake_outlined,
     );
     if (!confirmed || !mounted) return;
@@ -325,7 +330,7 @@ class _MatchingPortersScreenState
       setState(() => _assigning = false);
       showAppSnackBar(
         context,
-        'Could not assign ${porter.name}: $error',
+        l10n.reqDetail_assignFailed(porter.name, '$error'),
         icon: Icons.error_outline_rounded,
       );
       return;
@@ -334,7 +339,7 @@ class _MatchingPortersScreenState
     setState(() => _assigning = false);
     showAppSnackBar(
       context,
-      '${porter.name} assigned to ${shipment.id}.',
+      l10n.reqDetail_porterAssigned(porter.name, shipment.id),
     );
     context.pushReplacement('/requester/request/${shipment.id}');
   }
