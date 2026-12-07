@@ -126,7 +126,7 @@ class _MyRequestsScreenState extends ConsumerState<MyRequestsScreen> {
                   style: IconButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
-                    minimumSize: const Size(42, 42),
+                    minimumSize: const Size(48, 48),
                   ),
                   icon: const Icon(Icons.add_rounded, size: 22),
                 ),

@@ -630,7 +630,7 @@ class _ReturnLoadCard extends StatelessWidget {
                       icon: const Icon(Icons.add_rounded, size: 17),
                       label: const Text('Attach return load'),
                       style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, 40),
+                        minimumSize: const Size(48, 48),
                       ),
                     )
                   : OutlinedButton.icon(
@@ -638,7 +638,7 @@ class _ReturnLoadCard extends StatelessWidget {
                       icon: const Icon(Icons.help_outline_rounded, size: 17),
                       label: const Text('Why it does not fit'),
                       style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(0, 40),
+                        minimumSize: const Size(48, 48),
                       ),
                     ),
             ),

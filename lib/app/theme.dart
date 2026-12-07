@@ -86,21 +86,21 @@ abstract final class AppTheme {
           ),
           bodyLarge: const TextStyle(
             fontFamily: 'Manrope',
-            fontSize: 15,
+            fontSize: 16,
             height: 1.62,
             fontWeight: FontWeight.w500,
             color: AppColors.textPrimary,
           ),
           bodyMedium: const TextStyle(
             fontFamily: 'Manrope',
-            fontSize: 13.5,
+            fontSize: 16,
             height: 1.6,
             fontWeight: FontWeight.w500,
             color: AppColors.textPrimary,
           ),
           bodySmall: const TextStyle(
             fontFamily: 'Manrope',
-            fontSize: 12,
+            fontSize: 14,
             height: 1.55,
             fontWeight: FontWeight.w500,
             color: AppColors.textSecondary,
@@ -114,14 +114,14 @@ abstract final class AppTheme {
           ),
           labelMedium: const TextStyle(
             fontFamily: 'Manrope',
-            fontSize: 12.5,
+            fontSize: 14,
             height: 1.4,
             fontWeight: FontWeight.w600,
             color: AppColors.textSecondary,
           ),
           labelSmall: const TextStyle(
             fontFamily: 'Manrope',
-            fontSize: 11,
+            fontSize: 14,
             height: 1.4,
             fontWeight: FontWeight.w600,
             color: AppColors.textSecondary,
@@ -197,13 +197,13 @@ abstract final class AppTheme {
           foregroundColor: Colors.white,
           disabledBackgroundColor: AppColors.border,
           disabledForegroundColor: AppColors.textMuted,
-          minimumSize: const Size(48, 52),
+          minimumSize: const Size(48, 56),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           elevation: 0,
           shape: const RoundedRectangleBorder(borderRadius: AppRadius.button),
           textStyle: textTheme.labelLarge?.copyWith(
             color: Colors.white,
-            fontSize: 14.5,
+            fontSize: 16,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -212,12 +212,12 @@ abstract final class AppTheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.primary,
           backgroundColor: Colors.white,
-          minimumSize: const Size(48, 50),
+          minimumSize: const Size(48, 52),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
           side: const BorderSide(color: AppColors.border, width: 1.2),
           shape: const RoundedRectangleBorder(borderRadius: AppRadius.button),
           textStyle: textTheme.labelLarge?.copyWith(
-            fontSize: 14,
+            fontSize: 15,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -225,11 +225,17 @@ abstract final class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.primary,
+          minimumSize: const Size(48, 48),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           textStyle: textTheme.labelLarge?.copyWith(
-            fontSize: 13.5,
+            fontSize: 14,
             fontWeight: FontWeight.w700,
           ),
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          minimumSize: const Size(48, 48),
         ),
       ),
       inputDecorationTheme: InputDecorationThemeData(

@@ -91,22 +91,11 @@ class RequesterHomeScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  IconButton(
-                    tooltip: l10n.reqHome_notifications,
+                  LabeledIconButton(
+                    icon: const Icon(Icons.notifications_none_rounded),
+                    label: l10n.navAlerts,
+                    badgeCount: ref.watch(requesterUnreadProvider),
                     onPressed: () => context.push('/notifications'),
-                    style: IconButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      side: const BorderSide(color: AppColors.border),
-                      minimumSize: const Size(42, 42),
-                    ),
-                    icon: Badge(
-                      isLabelVisible: ref.watch(requesterUnreadProvider) > 0,
-                      label: Text('${ref.watch(requesterUnreadProvider)}'),
-                      child: const Icon(
-                        Icons.notifications_none_rounded,
-                        size: 20,
-                      ),
-                    ),
                   ),
                   const SizedBox(width: 8),
                   GestureDetector(
@@ -461,7 +450,7 @@ class _RequesterHero extends StatelessWidget {
                   style: FilledButton.styleFrom(
                     backgroundColor: Colors.white,
                     foregroundColor: AppColors.primary,
-                    minimumSize: const Size(0, 46),
+                    minimumSize: const Size(48, 56),
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     textStyle: text.labelLarge?.copyWith(
                       color: AppColors.primary,
@@ -480,7 +469,7 @@ class _RequesterHero extends StatelessWidget {
                   onPressed: onExplore,
                   style: TextButton.styleFrom(
                     foregroundColor: Colors.white,
-                    minimumSize: const Size(0, 34),
+                    minimumSize: const Size(48, 48),
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     textStyle: text.labelMedium?.copyWith(
                       color: Colors.white,

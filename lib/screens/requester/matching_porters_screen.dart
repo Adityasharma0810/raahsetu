@@ -244,7 +244,7 @@ class _MatchingPortersScreenState
                                 ? () => _assign(shipment, porter)
                                 : null,
                             style: FilledButton.styleFrom(
-                              minimumSize: const Size(0, 40),
+                              minimumSize: const Size(48, 48),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 16,
                               ),

@@ -291,7 +291,7 @@ class _EditRequestScreenState extends ConsumerState<EditRequestScreen> {
                   child: OutlinedButton(
                     onPressed: _saving ? null : () => context.pop(),
                     style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 46),
+                      minimumSize: const Size(48, 56),
                     ),
                     child: Text(l10n.cancel),
                   ),
@@ -304,7 +304,7 @@ class _EditRequestScreenState extends ConsumerState<EditRequestScreen> {
                         ? () => _save(shipment)
                         : null,
                     style: FilledButton.styleFrom(
-                      minimumSize: const Size(0, 46),
+                      minimumSize: const Size(48, 56),
                     ),
                     child: Text(l10n.reqHome_saveChanges),
                   ),

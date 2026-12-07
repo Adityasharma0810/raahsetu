@@ -40,18 +40,13 @@ class RequesterShell extends ConsumerWidget {
             icon: Badge(
               isLabelVisible: unread > 0,
               label: Text('$unread'),
-              child: const Icon(Icons.notifications_none_rounded),
+              child: const Icon(Icons.person_outline_rounded),
             ),
             selectedIcon: Badge(
               isLabelVisible: unread > 0,
               label: Text('$unread'),
-              child: const Icon(Icons.notifications_rounded),
+              child: const Icon(Icons.person_rounded),
             ),
-            label: l10n.navAlerts,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.person_outline_rounded),
-            selectedIcon: const Icon(Icons.person_rounded),
             label: l10n.navProfile,
           ),
         ],
@@ -88,11 +83,6 @@ class PorterShell extends ConsumerWidget {
             icon: const Icon(Icons.route_outlined),
             selectedIcon: const Icon(Icons.route_rounded),
             label: l10n.navMyTrips,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.currency_rupee_rounded),
-            selectedIcon: const Icon(Icons.currency_rupee_rounded),
-            label: l10n.navEarnings,
           ),
           NavigationDestination(
             icon: Badge(

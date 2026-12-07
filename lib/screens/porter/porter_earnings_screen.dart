@@ -199,7 +199,7 @@ class _PorterEarningsScreenState extends ConsumerState<PorterEarningsScreen> {
                   style: IconButton.styleFrom(
                     backgroundColor: Colors.white,
                     side: const BorderSide(color: AppColors.border),
-                    minimumSize: const Size(42, 42),
+                    minimumSize: const Size(48, 48),
                   ),
                   icon: const Icon(Icons.account_balance_outlined, size: 20),
                 ),

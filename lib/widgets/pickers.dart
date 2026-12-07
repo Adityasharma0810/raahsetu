@@ -303,19 +303,34 @@ Future<bool> showConfirmDialog(
         ),
         actionsAlignment: MainAxisAlignment.center,
         actions: <Widget>[
-          OutlinedButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(cancelLabel ?? context.l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            style: destructive
-                ? FilledButton.styleFrom(
-                    backgroundColor: AppColors.error,
-                    foregroundColor: Colors.white,
-                  )
-                : null,
-            child: Text(confirmLabel ?? context.l10n.confirm),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(false),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(48, 52),
+                  ),
+                  child: Text(cancelLabel ?? context.l10n.cancel),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: FilledButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(true),
+                  style: destructive
+                      ? FilledButton.styleFrom(
+                          backgroundColor: AppColors.error,
+                          foregroundColor: Colors.white,
+                          minimumSize: const Size(48, 52),
+                        )
+                      : FilledButton.styleFrom(
+                          minimumSize: const Size(48, 52),
+                        ),
+                  child: Text(confirmLabel ?? context.l10n.confirm),
+                ),
+              ),
+            ],
           ),
         ],
       );

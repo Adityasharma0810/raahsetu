@@ -123,7 +123,7 @@ class _PorterFindLoadsScreenState extends ConsumerState<PorterFindLoadsScreen> {
                   style: IconButton.styleFrom(
                     backgroundColor: AppColors.softBlue,
                     foregroundColor: AppColors.secondary,
-                    minimumSize: const Size(42, 42),
+                    minimumSize: const Size(48, 48),
                   ),
                   icon: const Icon(Icons.replay_rounded, size: 21),
                 ),
@@ -278,7 +278,7 @@ class _LoadCard extends StatelessWidget {
                 child: OutlinedButton(
                   onPressed: onSkip,
                   style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(0, 40),
+                    minimumSize: const Size(48, 48),
                   ),
                   child: Text(l10n.findLoads_notForMe),
                 ),
@@ -299,7 +299,7 @@ class _LoadCard extends StatelessWidget {
                       : const Icon(Icons.check_rounded, size: 16),
                   label: Text(l10n.porterHome_accept),
                   style: FilledButton.styleFrom(
-                    minimumSize: const Size(0, 40),
+                    minimumSize: const Size(48, 48),
                   ),
                 ),
               ),

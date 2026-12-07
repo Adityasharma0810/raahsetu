@@ -291,7 +291,7 @@ class PriceBreakdownScreen extends ConsumerWidget {
                   onPressed: () =>
                       context.push('/requester/request/${shipment.id}'),
                   style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(0, 46),
+                    minimumSize: const Size(48, 56),
                   ),
                   child: Text(l10n.reqHome_backToRequest),
                 ),
@@ -300,7 +300,7 @@ class PriceBreakdownScreen extends ConsumerWidget {
               Expanded(
                 child: FilledButton(
                   onPressed: () => context.push('/requester/post'),
-                  style: FilledButton.styleFrom(minimumSize: const Size(0, 46)),
+                  style: FilledButton.styleFrom(minimumSize: const Size(48, 56)),
                   child: Text(l10n.reqHome_postSimilarLoad),
                 ),
               ),
