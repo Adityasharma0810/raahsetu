@@ -4500,4 +4500,57 @@ class AppLocalizationsHi extends AppLocalizations {
   ) {
     return 'RaahSetu ट्रिप $id: $start से $end ($km किमी)।';
   }
+
+  @override
+  String get postReqCatFlowers => 'फूल';
+
+  @override
+  String get postReqStep1Helper =>
+      'चुनें कि आप क्या भेज रहे हैं और उसका वजन कितना है।';
+
+  @override
+  String get postReqStep2Helper => 'पिकअप और ड्रॉप के शहर चुनें।';
+
+  @override
+  String get postReqStep3Helper =>
+      'पिकअप का दिन चुनें। जरूरत हो तो और विकल्प जोड़ें।';
+
+  @override
+  String get postReqReviewHelper =>
+      'भेजने से पहले अपना किराया और यात्रा विवरण जांच लें।';
+
+  @override
+  String get postReqUnitKg => 'किलो';
+
+  @override
+  String get postReqUnitTonne => 'टन';
+
+  @override
+  String get postReqChipOneTonne => '1 टन';
+
+  @override
+  String get postReqSelectBothTowns =>
+      'आगे बढ़ने के लिए पिकअप और ड्रॉप दोनों शहर चुनें।';
+
+  @override
+  String get postReqSuccessTitle => 'अनुरोध भेज दिया गया!';
+
+  @override
+  String get postReqSuccessSubtitle =>
+      'पास के ड्राइवर अब आपका लोड देख सकते हैं और जवाब दे सकते हैं।';
+
+  @override
+  String get postReqTrackMyRequest => 'मेरा अनुरोध ट्रैक करें';
+
+  @override
+  String get postReqViewRequest => 'अनुरोध देखें';
+
+  @override
+  String get postReqTodaySubtitle => 'आज पिकअप के लिए तैयार';
+
+  @override
+  String get postReqTomorrowSubtitle => 'कल के लिए तय करें';
+
+  @override
+  String get postReqPickDateSubtitle => 'कोई दूसरा दिन चुनें';
 }

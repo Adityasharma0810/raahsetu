@@ -1298,5 +1298,21 @@
   "phone_couldNotCall": "ಫೋನ್ ಆ್ಯಪ್ ತೆರೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
   "phone_couldNotWhatsApp": "WhatsApp ತೆರೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
   "phone_whatsappLoadMessage": "RaahSetu ಲೋಡ್ {id}: {pickup} ನಿಂದ {destination} ಗೆ {goods} ({weightKg} ಕೆಜಿ).",
-  "phone_whatsappTripMessage": "RaahSetu ಪ್ರವಾಸ {id}: {start} ನಿಂದ {end} ({km} ಕಿಮೀ)."
+  "phone_whatsappTripMessage": "RaahSetu ಪ್ರವಾಸ {id}: {start} ನಿಂದ {end} ({km} ಕಿಮೀ).",
+  "postReqCatFlowers": "ಹೂವುಗಳು",
+  "postReqStep1Helper": "ನೀವು ಏನು ಕಳುಹಿಸುತ್ತಿದ್ದೀರಿ ಮತ್ತು ಅದರ ತೂಕ ಎಷ್ಟು ಎಂದು ಆಯ್ಕೆಮಾಡಿ.",
+  "postReqStep2Helper": "ಪಿಕಪ್ ಮತ್ತು ಡ್ರಾಪ್ ಊರುಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+  "postReqStep3Helper": "ಪಿಕಪ್ ದಿನವನ್ನು ಆಯ್ಕೆಮಾಡಿ. ಬೇಕಿದ್ದರೆ ಹೆಚ್ಚುವರಿ ಆಯ್ಕೆಗಳನ್ನು ಸೇರಿಸಿ.",
+  "postReqReviewHelper": "ಕಳುಹಿಸುವ ಮೊದಲು ನಿಮ್ಮ ಬೆಲೆ ಮತ್ತು ಪ್ರವಾಸದ ವಿವರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.",
+  "postReqUnitKg": "ಕೆಜಿ",
+  "postReqUnitTonne": "ಟನ್",
+  "postReqChipOneTonne": "1 ಟನ್",
+  "postReqSelectBothTowns": "ಮುಂದುವರಿಯಲು ಪಿಕಪ್ ಮತ್ತು ಡ್ರಾಪ್ ಎರಡೂ ಊರುಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+  "postReqSuccessTitle": "ವಿನಂತಿ ಕಳುಹಿಸಲಾಗಿದೆ!",
+  "postReqSuccessSubtitle": "ಹತ್ತಿರದ ಚಾಲಕರು ಈಗ ನಿಮ್ಮ ಲೋಡ್ ಅನ್ನು ನೋಡಿ ಪ್ರತಿಕ್ರಿಯಿಸಬಹುದು.",
+  "postReqTrackMyRequest": "ನನ್ನ ವಿನಂತಿಯನ್ನು ಟ್ರ್ಯಾಕ್ ಮಾಡಿ",
+  "postReqViewRequest": "ವಿನಂತಿ ನೋಡಿ",
+  "postReqTodaySubtitle": "ಇಂದು ಪಿಕಪ್‌ಗೆ ಸಿದ್ಧವಾಗಿದೆ",
+  "postReqTomorrowSubtitle": "ನಾಳೆಗಾಗಿ ನಿಗದಿಪಡಿಸಿ",
+  "postReqPickDateSubtitle": "ಬೇರೆ ದಿನವನ್ನು ಆಯ್ಕೆಮಾಡಿ"
 }

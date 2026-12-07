@@ -60,8 +60,10 @@ void main() {
       expect(find.text('What are you moving?'), findsOneWidget);
       await tester.tap(find.text('Fruits'));
       await tester.pump();
+      await tester.drag(find.byType(ListView), const Offset(0, -200));
+      await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.add_rounded));
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(find.text('150 kg'), findsOneWidget);
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
@@ -91,7 +93,11 @@ void main() {
       await tester.tap(find.text('Tomorrow'));
       await tester.pumpAndSettle();
 
+      await tester.drag(find.byType(ListView), const Offset(0, -260));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('More options'));
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(ListView), const Offset(0, -200));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Spoils quickly'));
       await tester.pumpAndSettle();
@@ -100,7 +106,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Review & Send
-      expect(find.text('Review & Send'), findsOneWidget);
+      expect(find.text('Review & Send'), findsWidgets);
       expect(find.textContaining('You pay '), findsOneWidget);
       expect(find.text('See details'), findsOneWidget);
 
@@ -113,6 +119,10 @@ void main() {
       expect(fakeApi.lastPayload!['is_perishable'], isTrue);
       expect(fakeApi.lastPayload!['pickup_location'], contains('Tumakuru'));
       expect(fakeApi.lastPayload!['destination'], contains('Hoskote'));
+      expect(find.text('Request sent!'), findsOneWidget);
+      expect(find.text('Track my request'), findsOneWidget);
+      await tester.tap(find.text('View request'));
+      await tester.pumpAndSettle();
       expect(find.text('Created SH-1'), findsOneWidget);
     },
   );

@@ -7941,6 +7941,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'RaahSetu trip {id}: {start} to {end} ({km} km).'**
   String phone_whatsappTripMessage(String id, String start, String end, int km);
+
+  /// No description provided for @postReqCatFlowers.
+  ///
+  /// In en, this message translates to:
+  /// **'Flowers'**
+  String get postReqCatFlowers;
+
+  /// No description provided for @postReqStep1Helper.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick what you are sending and how much it weighs.'**
+  String get postReqStep1Helper;
+
+  /// No description provided for @postReqStep2Helper.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the pickup and drop towns.'**
+  String get postReqStep2Helper;
+
+  /// No description provided for @postReqStep3Helper.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick your pickup day. Add extra options if needed.'**
+  String get postReqStep3Helper;
+
+  /// No description provided for @postReqReviewHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your price and trip details before sending.'**
+  String get postReqReviewHelper;
+
+  /// No description provided for @postReqUnitKg.
+  ///
+  /// In en, this message translates to:
+  /// **'kg'**
+  String get postReqUnitKg;
+
+  /// No description provided for @postReqUnitTonne.
+  ///
+  /// In en, this message translates to:
+  /// **'tonne'**
+  String get postReqUnitTonne;
+
+  /// No description provided for @postReqChipOneTonne.
+  ///
+  /// In en, this message translates to:
+  /// **'1 tonne'**
+  String get postReqChipOneTonne;
+
+  /// No description provided for @postReqSelectBothTowns.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick both pickup and drop towns to continue.'**
+  String get postReqSelectBothTowns;
+
+  /// No description provided for @postReqSuccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent!'**
+  String get postReqSuccessTitle;
+
+  /// No description provided for @postReqSuccessSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby drivers can now see your load and respond.'**
+  String get postReqSuccessSubtitle;
+
+  /// No description provided for @postReqTrackMyRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Track my request'**
+  String get postReqTrackMyRequest;
+
+  /// No description provided for @postReqViewRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'View request'**
+  String get postReqViewRequest;
+
+  /// No description provided for @postReqTodaySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for pickup today'**
+  String get postReqTodaySubtitle;
+
+  /// No description provided for @postReqTomorrowSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule for tomorrow'**
+  String get postReqTomorrowSubtitle;
+
+  /// No description provided for @postReqPickDateSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another day'**
+  String get postReqPickDateSubtitle;
 }
 
 class _AppLocalizationsDelegate

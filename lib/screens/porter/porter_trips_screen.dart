@@ -91,6 +91,7 @@ class _PorterTripsScreenState extends ConsumerState<PorterTripsScreen> {
                 eyebrow: l10n.trips_eyebrow,
                 title: l10n.trips_title,
                 subtitle: l10n.trips_summary(active, completed, all.length),
+                leadingIcon: Icons.route_rounded,
                 trailing: IconButton(
                   tooltip: l10n.porterHome_planAJourney,
                   onPressed: () => context.push('/porter/journey-setup'),
@@ -103,10 +104,9 @@ class _PorterTripsScreenState extends ConsumerState<PorterTripsScreen> {
                 ),
               ),
               const SizedBox(height: 14),
-              SizedBox(
-                height: 34,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
                   children: <Widget>[
                     for (final _TripFilter filter
                         in _TripFilter.values) ...<Widget>[

@@ -120,6 +120,7 @@ class _MyRequestsScreenState extends ConsumerState<MyRequestsScreen> {
                 title: l10n.reqHome_myRequests,
                 subtitle:
                     l10n.reqHome_requestsSummary(all.length, active, delivered),
+                leadingIcon: Icons.inventory_2_rounded,
                 trailing: IconButton(
                   tooltip: l10n.reqHome_postFreightRequestTooltip,
                   onPressed: () => context.push('/requester/post'),
@@ -138,56 +139,67 @@ class _MyRequestsScreenState extends ConsumerState<MyRequestsScreen> {
                 onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: 10),
-              SizedBox(
-                height: 34,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: _RequestFilter.values.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 6),
-                  itemBuilder: (BuildContext context, int index) {
-                    final _RequestFilter filter = _RequestFilter.values[index];
-                    final bool selected = filter == _filter;
-                    final int count = all.where(filter.matches).length;
-                    return ChoiceChip(
-                      label: Text(
-                        filter == _RequestFilter.all
-                            ? '${_filterLabel(filter)} ($count)'
-                            : _filterLabel(filter),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: <Widget>[
+                    for (int i = 0; i < _RequestFilter.values.length; i++) ...<Widget>[
+                      Builder(
+                        builder: (BuildContext context) {
+                          final _RequestFilter filter = _RequestFilter.values[i];
+                          final bool selected = filter == _filter;
+                          final int count = all.where(filter.matches).length;
+                          return ChoiceChip(
+                            label: Text(
+                              filter == _RequestFilter.all
+                                  ? '${_filterLabel(filter)} ($count)'
+                                  : _filterLabel(filter),
+                            ),
+                            selected: selected,
+                            onSelected: (_) => setState(() => _filter = filter),
+                            selectedColor: AppColors.softGreen,
+                            backgroundColor: Colors.white,
+                            side: BorderSide(
+                              color: selected ? AppColors.primary : AppColors.border,
+                            ),
+                            labelStyle: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(
+                                  color: selected
+                                      ? AppColors.primary
+                                      : AppColors.textSecondary,
+                                  fontWeight: selected
+                                      ? FontWeight.w800
+                                      : FontWeight.w600,
+                                ),
+                            showCheckmark: false,
+                          );
+                        },
                       ),
-                      selected: selected,
-                      onSelected: (_) => setState(() => _filter = filter),
-                      selectedColor: AppColors.softGreen,
-                      backgroundColor: Colors.white,
-                      side: BorderSide(
-                        color: selected ? AppColors.primary : AppColors.border,
-                      ),
-                      labelStyle: Theme.of(context).textTheme.labelSmall
-                          ?.copyWith(
-                            color: selected
-                                ? AppColors.primary
-                                : AppColors.textSecondary,
-                            fontWeight: selected
-                                ? FontWeight.w800
-                                : FontWeight.w600,
-                          ),
-                      showCheckmark: false,
-                    );
-                  },
+                      if (i < _RequestFilter.values.length - 1)
+                        const SizedBox(width: 6),
+                    ],
+                  ],
                 ),
               ),
               const SizedBox(height: 16),
               if (filtered.isEmpty)
                 EmptyState(
-                  icon: Icons.search_off_rounded,
+                  icon: all.isEmpty
+                      ? Icons.local_shipping_outlined
+                      : Icons.search_off_rounded,
                   title: l10n.reqHome_noRequestsFound,
                   message: query.isNotEmpty
                       ? l10n.reqHome_noRequestMatches(_search.text.trim())
                       : l10n.reqHome_noRequestsInFilter,
-                  actionLabel: l10n.reqHome_clearFilters,
-                  onAction: () {
-                    _search.clear();
-                    setState(() => _filter = _RequestFilter.all);
-                  },
+                  actionLabel: all.isEmpty
+                      ? l10n.reqHome_postFreightRequestTooltip
+                      : l10n.reqHome_clearFilters,
+                  onAction: all.isEmpty
+                      ? () => context.push('/requester/post')
+                      : () {
+                          _search.clear();
+                          setState(() => _filter = _RequestFilter.all);
+                        },
                 )
               else
                 ...filtered.map(

@@ -2682,5 +2682,21 @@
         "type": "int"
       }
     }
-  }
+  },
+  "postReqCatFlowers": "Flowers",
+  "postReqStep1Helper": "Pick what you are sending and how much it weighs.",
+  "postReqStep2Helper": "Choose the pickup and drop towns.",
+  "postReqStep3Helper": "Pick your pickup day. Add extra options if needed.",
+  "postReqReviewHelper": "Check your price and trip details before sending.",
+  "postReqUnitKg": "kg",
+  "postReqUnitTonne": "tonne",
+  "postReqChipOneTonne": "1 tonne",
+  "postReqSelectBothTowns": "Pick both pickup and drop towns to continue.",
+  "postReqSuccessTitle": "Request sent!",
+  "postReqSuccessSubtitle": "Nearby drivers can now see your load and respond.",
+  "postReqTrackMyRequest": "Track my request",
+  "postReqViewRequest": "View request",
+  "postReqTodaySubtitle": "Ready for pickup today",
+  "postReqTomorrowSubtitle": "Schedule for tomorrow",
+  "postReqPickDateSubtitle": "Choose another day"
 }

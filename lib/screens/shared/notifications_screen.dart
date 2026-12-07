@@ -120,6 +120,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                   subtitle: unread == 0
                       ? l10n.sharedUi_allCaughtUp
                       : l10n.sharedUi_unreadUpdates(unread),
+                  leadingIcon: Icons.notifications_active_rounded,
                   trailing: TextButton(
                     onPressed: unread == 0
                         ? null

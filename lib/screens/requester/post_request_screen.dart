@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,22 +24,61 @@ import '../../widgets/pickers.dart';
 import '../../widgets/route_map.dart';
 
 enum _CargoTile {
-  vegetables(CargoCategory.agricultural, Icons.eco_rounded),
-  fruits(CargoCategory.agricultural, Icons.local_florist_rounded),
-  grain(CargoCategory.agricultural, Icons.grain_rounded),
-  dairy(CargoCategory.packaged, Icons.local_drink_rounded),
-  other(CargoCategory.other, Icons.inventory_2_rounded);
+  vegetables(
+    CargoCategory.agricultural,
+    Icons.eco_rounded,
+    AppColors.primary,
+    AppColors.softGreen,
+  ),
+  fruits(
+    CargoCategory.agricultural,
+    Icons.shopping_basket_rounded,
+    Color(0xFFB7791F),
+    AppColors.warningLight,
+  ),
+  grain(
+    CargoCategory.agricultural,
+    Icons.grain_rounded,
+    Color(0xFF8C5E1A),
+    AppColors.softCream,
+  ),
+  dairy(
+    CargoCategory.packaged,
+    Icons.local_drink_rounded,
+    AppColors.secondary,
+    AppColors.softBlue,
+  ),
+  flowers(
+    CargoCategory.agricultural,
+    Icons.local_florist_rounded,
+    Color(0xFFC2597E),
+    Color(0xFFFBEEF3),
+  ),
+  other(
+    CargoCategory.other,
+    Icons.inventory_2_rounded,
+    AppColors.textSecondary,
+    AppColors.softGrey,
+  );
 
-  const _CargoTile(this.category, this.icon);
+  const _CargoTile(
+    this.category,
+    this.icon,
+    this.accentColor,
+    this.tintColor,
+  );
 
   final CargoCategory category;
   final IconData icon;
+  final Color accentColor;
+  final Color tintColor;
 
   String label(AppLocalizations l10n) => switch (this) {
         _CargoTile.vegetables => l10n.postReqCatVegetables,
         _CargoTile.fruits => l10n.postReqCatFruits,
         _CargoTile.grain => l10n.postReqCatGrain,
         _CargoTile.dairy => l10n.postReqCatDairy,
+        _CargoTile.flowers => l10n.postReqCatFlowers,
         _CargoTile.other => l10n.postReqCatOther,
       };
 
@@ -95,6 +135,7 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
   final TextEditingController _maxTransit = TextEditingController(text: '8');
 
   bool _publishing = false;
+  String? _publishedId;
 
   static DateTime _today() {
     final DateTime now = DateTime.now();
@@ -472,16 +513,17 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
     if (mounted) context.pop();
   }
 
-  void _adjustWeight(double delta) {
+  void _adjustWeight(double deltaKg) {
+    HapticFeedback.selectionClick();
     setState(() {
-      _weightKg = (_weightKg + delta).clamp(10, 15000);
+      _weightKg = (_weightKg + deltaKg).clamp(10, 15000);
       _quantity = null;
-      _unit = WeightUnit.kilograms;
     });
     _saveDraft();
   }
 
   void _swapLocations() {
+    HapticFeedback.selectionClick();
     setState(() {
       final AppLocation? temp = _pickup;
       _pickup = _delivery;
@@ -492,11 +534,50 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
   }
 
   Future<void> _pickDate() async {
-    final DateTime? picked = await showDatePicker(
+    final DateTime initial =
+        _pickupDate.isBefore(_today()) ? _today() : _pickupDate;
+    DateTime tempPicked = initial;
+    final DateTime? picked = await showModalBottomSheet<DateTime>(
       context: context,
-      initialDate: _pickupDate.isBefore(_today()) ? _today() : _pickupDate,
-      firstDate: _today(),
-      lastDate: _today().add(const Duration(days: 60)),
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (BuildContext sheetContext) {
+        final AppLocalizations l10n = sheetContext.l10n;
+        return StatefulBuilder(
+          builder: (BuildContext ctx, StateSetter setSheetState) {
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
+                    l10n.postReqPickDate,
+                    style: Theme.of(ctx).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 8),
+                  CalendarDatePicker(
+                    initialDate: tempPicked,
+                    firstDate: _today(),
+                    lastDate: _today().add(const Duration(days: 60)),
+                    onDateChanged: (DateTime value) {
+                      HapticFeedback.selectionClick();
+                      setSheetState(() => tempPicked = value);
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: () => Navigator.of(sheetContext).pop(tempPicked),
+                      child: Text(l10n.done),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
     );
     if (picked == null || !mounted) return;
     setState(() {
@@ -618,9 +699,11 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
           await ref.read(freightProvider.notifier).postRequest(draft);
       await _clearDraftAndSaveDefaults();
       if (!mounted) return;
-      setState(() => _publishing = false);
-      showAppSnackBar(context, l10n.postReqShipmentPublished);
-      context.pushReplacement('/requester/request/$id');
+      HapticFeedback.mediumImpact();
+      setState(() {
+        _publishing = false;
+        _publishedId = id;
+      });
     } catch (error) {
       if (mounted) {
         setState(() => _publishing = false);
@@ -634,6 +717,45 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
     }
   }
 
+  String? _stepValidationHint(AppLocalizations l10n) {
+    if (_step == 0 && _weightKg <= 0) {
+      return l10n.postReqWeightInvalid;
+    }
+    if (_step == 1) {
+      if (_pickup == null || _delivery == null) {
+        return l10n.postReqSelectBothTowns;
+      }
+      if (_pickup!.id == _delivery!.id) {
+        return l10n.postReqSameLocation;
+      }
+      if (_distanceKm <= 0) {
+        return l10n.postReqDistanceInvalid;
+      }
+    }
+    return null;
+  }
+
+  String _formattedWeight(AppLocalizations l10n) {
+    if (_unit == WeightUnit.tonnes) {
+      final double tonnes = _weightKg / 1000;
+      final String formatted = tonnes == tonnes.roundToDouble()
+          ? tonnes.round().toString()
+          : tonnes.toStringAsFixed(1);
+      return '$formatted ${l10n.postReqUnitTonne}';
+    }
+    return '${_weightKg.round()} ${l10n.postReqUnitKg}';
+  }
+
+  String _formattedDateWords(AppLocalizations l10n) {
+    if (_isSameDay(_pickupDate, _today())) {
+      return '${l10n.postReqToday} • ${formatDateShort(_pickupDate)}';
+    }
+    if (_isSameDay(_pickupDate, _tomorrow())) {
+      return '${l10n.postReqTomorrow} • ${formatDateShort(_pickupDate)}';
+    }
+    return formatDateShort(_pickupDate);
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
@@ -645,12 +767,33 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
       });
     });
     final bool assistantOn = ref.watch(assistantAvailableProvider).valueOrNull ?? false;
+
+    if (_publishedId != null) {
+      return _buildSuccessScreen(l10n, text);
+    }
     final List<String> titles = <String>[
       l10n.postReqStep1Question,
       l10n.postReqStep2Question,
       l10n.postReqStep3Question,
       l10n.postReqReviewTitle,
     ];
+    final List<String> helpers = <String>[
+      l10n.postReqStep1Helper,
+      l10n.postReqStep2Helper,
+      l10n.postReqStep3Helper,
+      l10n.postReqReviewHelper,
+    ];
+    final List<IconData> stepIcons = <IconData>[
+      Icons.inventory_2_rounded,
+      Icons.route_rounded,
+      Icons.calendar_month_rounded,
+      Icons.fact_check_rounded,
+    ];
+    final String? validationHint = _stepValidationHint(l10n);
+    final bool canProceed = validationHint == null;
+    final String stepLabel = _step < 3
+        ? l10n.stepOf(_step + 1, 3)
+        : l10n.postReqReviewTitle;
 
     return Scaffold(
       appBar: AppBar(
@@ -671,11 +814,18 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
           Padding(
             padding: const EdgeInsets.only(right: 16),
             child: Center(
-              child: Text(
-                l10n.stepOf(_step + 1, 4),
-                style: text.labelSmall?.copyWith(
-                  color: AppColors.textSecondary,
-                  fontWeight: FontWeight.w700,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: AppColors.softGreen,
+                  borderRadius: BorderRadius.circular(100),
+                ),
+                child: Text(
+                  stepLabel,
+                  style: text.labelSmall?.copyWith(
+                    color: AppColors.primaryDark,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ),
@@ -691,30 +841,62 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
               onDismiss: () => setState(() => _undo = null),
             ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                ClipRRect(
+            padding: const EdgeInsets.fromLTRB(20, 6, 20, 10),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: 0, end: (_step + 1) / 4),
+              duration: const Duration(milliseconds: 280),
+              curve: Curves.easeOutCubic,
+              builder: (BuildContext context, double value, _) {
+                return ClipRRect(
                   borderRadius: BorderRadius.circular(100),
                   child: LinearProgressIndicator(
-                    value: (_step + 1) / 4,
-                    minHeight: 6,
+                    value: value,
+                    minHeight: 8,
                     backgroundColor: AppColors.softGrey,
+                    color: AppColors.primary,
                   ),
-                ),
-                const SizedBox(height: 10),
-                Text(titles[_step], style: text.titleLarge),
-              ],
+                );
+              },
             ),
           ),
           Expanded(
-            child: switch (_step) {
-              0 => _buildStep1What(l10n, text),
-              1 => _buildStep2Where(l10n, text),
-              2 => _buildStep3When(l10n, text),
-              _ => _buildReviewStep(l10n, text),
-            },
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 240),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: (Widget child, Animation<double> anim) {
+                return FadeTransition(
+                  opacity: anim,
+                  child: SlideTransition(
+                    position: Tween<Offset>(
+                      begin: const Offset(0.04, 0),
+                      end: Offset.zero,
+                    ).animate(anim),
+                    child: child,
+                  ),
+                );
+              },
+              child: KeyedSubtree(
+                key: ValueKey<int>(_step),
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                  children: <Widget>[
+                    PageIntro(
+                      title: titles[_step],
+                      subtitle: helpers[_step],
+                      leadingIcon: stepIcons[_step],
+                    ),
+                    const SizedBox(height: 16),
+                    ...switch (_step) {
+                      0 => _buildStep1What(l10n, text),
+                      1 => _buildStep2Where(l10n, text),
+                      2 => _buildStep3When(l10n, text),
+                      _ => _buildReviewStep(l10n, text),
+                    },
+                  ],
+                ),
+              ),
+            ),
           ),
         ],
       ),
@@ -726,39 +908,140 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
             color: Colors.white,
             border: Border(top: BorderSide(color: AppColors.border)),
           ),
-          child: Row(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              if (_step > 0) ...<Widget>[
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: _publishing ? null : _back,
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 52),
+              if (validationHint != null) ...<Widget>[
+                Row(
+                  children: <Widget>[
+                    const Icon(
+                      Icons.info_outline_rounded,
+                      size: 16,
+                      color: AppColors.warning,
                     ),
-                    child: Text(l10n.back),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        validationHint,
+                        style: text.bodySmall?.copyWith(
+                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+              ],
+              Row(
+                children: <Widget>[
+                  if (_step > 0) ...<Widget>[
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: _publishing ? null : _back,
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 56),
+                        ),
+                        child: Text(l10n.back),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                  ],
+                  Expanded(
+                    flex: 2,
+                    child: FilledButton(
+                      onPressed: (canProceed && !_publishing) ? _next : null,
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 56),
+                      ),
+                      child: _publishing
+                          ? const SizedBox(
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                color: Colors.white,
+                              ),
+                            )
+                          : Text(
+                              _step == 3
+                                  ? l10n.postReqSendRequest
+                                  : l10n.next,
+                            ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSuccessScreen(AppLocalizations l10n, TextTheme text) {
+    final String id = _publishedId!;
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              TweenAnimationBuilder<double>(
+                tween: Tween<double>(begin: 0.4, end: 1.0),
+                duration: const Duration(milliseconds: 520),
+                curve: Curves.elasticOut,
+                builder: (BuildContext context, double scale, Widget? child) {
+                  return Transform.scale(scale: scale, child: child);
+                },
+                child: Container(
+                  width: 96,
+                  height: 96,
+                  decoration: const BoxDecoration(
+                    color: AppColors.softGreen,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.check_circle_rounded,
+                    size: 56,
+                    color: AppColors.primary,
                   ),
                 ),
-                const SizedBox(width: 10),
-              ],
-              Expanded(
-                flex: 2,
-                child: FilledButton(
-                  onPressed: _publishing ? null : _next,
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(0, 56),
+              ),
+              const SizedBox(height: 24),
+              Text(
+                l10n.postReqSuccessTitle,
+                textAlign: TextAlign.center,
+                style: text.headlineMedium,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.postReqSuccessSubtitle,
+                textAlign: TextAlign.center,
+                style: text.bodyMedium?.copyWith(color: AppColors.textSecondary),
+              ),
+              const SizedBox(height: 28),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () =>
+                      context.pushReplacement('/requester/tracking/$id'),
+                  icon: const Icon(Icons.my_location_rounded),
+                  label: Text(l10n.postReqTrackMyRequest),
+                ),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  onPressed: () =>
+                      context.pushReplacement('/requester/request/$id'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 52),
                   ),
-                  child: _publishing
-                      ? const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            color: Colors.white,
-                          ),
-                        )
-                      : Text(
-                          _step == 3 ? l10n.postReqSendRequest : l10n.next,
-                        ),
+                  child: Text(l10n.postReqViewRequest),
                 ),
               ),
             ],
@@ -768,70 +1051,100 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
     );
   }
 
-  Widget _buildStep1What(AppLocalizations l10n, TextTheme text) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-      children: <Widget>[
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: <Widget>[
-            for (final _CargoTile tile in _CargoTile.values)
-              SizedBox(
-                width: 152,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: () {
-                    setState(() {
-                      _cargoTile = tile;
-                      _category = null;
-                    });
-                    _saveDraft();
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 14,
-                    ),
-                    decoration: BoxDecoration(
-                      color: _cargoTile == tile
-                          ? AppColors.softGreen
-                          : Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: _cargoTile == tile
-                            ? AppColors.primary
-                            : AppColors.border,
-                        width: _cargoTile == tile ? 2 : 1,
-                      ),
-                    ),
-                    child: Row(
-                      children: <Widget>[
-                        Icon(
-                          tile.icon,
-                          size: 26,
-                          color: _cargoTile == tile
-                              ? AppColors.primary
-                              : AppColors.textSecondary,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            tile.label(l10n),
-                            style: text.titleSmall?.copyWith(
+  List<Widget> _buildStep1What(AppLocalizations l10n, TextTheme text) {
+    final double deltaStep = _unit == WeightUnit.tonnes ? 500 : 50;
+    return <Widget>[
+        LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            final double tileWidth = (constraints.maxWidth - 10) / 2;
+            return Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: <Widget>[
+                for (final _CargoTile tile in _CargoTile.values)
+                  SizedBox(
+                    width: tileWidth,
+                    child: TapScale(
+                      onTap: () {
+                        setState(() {
+                          _cargoTile = tile;
+                          _category = null;
+                        });
+                        _saveDraft();
+                      },
+                      child: AnimatedScale(
+                        scale: _cargoTile == tile ? 1.02 : 1.0,
+                        duration: const Duration(milliseconds: 160),
+                        curve: Curves.easeOut,
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 14,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _cargoTile == tile
+                                ? tile.tintColor
+                                : Colors.white,
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(
                               color: _cargoTile == tile
-                                  ? AppColors.primary
-                                  : AppColors.textPrimary,
-                              fontWeight: FontWeight.w700,
+                                  ? tile.accentColor
+                                  : AppColors.border,
+                              width: _cargoTile == tile ? 2 : 1,
                             ),
+                            boxShadow: _cargoTile == tile
+                                ? const <BoxShadow>[
+                                    BoxShadow(
+                                      color: AppColors.shadow,
+                                      blurRadius: 12,
+                                      offset: Offset(0, 4),
+                                    ),
+                                  ]
+                                : null,
+                          ),
+                          child: Row(
+                            children: <Widget>[
+                              Container(
+                                width: 38,
+                                height: 38,
+                                decoration: BoxDecoration(
+                                  color: tile.tintColor,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Icon(
+                                  tile.icon,
+                                  size: 22,
+                                  color: tile.accentColor,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  tile.label(l10n),
+                                  style: text.titleSmall?.copyWith(
+                                    color: _cargoTile == tile
+                                        ? tile.accentColor
+                                        : AppColors.textPrimary,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              if (_cargoTile == tile)
+                                Icon(
+                                  Icons.check_circle_rounded,
+                                  size: 18,
+                                  color: tile.accentColor,
+                                ),
+                            ],
                           ),
                         ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
-              ),
-          ],
+              ],
+            );
+          },
         ),
         const SizedBox(height: 18),
         TextField(
@@ -845,68 +1158,108 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
         ),
         const SizedBox(height: 18),
         AppCard(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(18),
           elevated: false,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(l10n.postReqQuantityLabel, style: text.titleSmall),
-              const SizedBox(height: 12),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(l10n.postReqQuantityLabel, style: text.titleSmall),
+                  ),
+                  SegmentedButton<WeightUnit>(
+                    showSelectedIcon: false,
+                    segments: <ButtonSegment<WeightUnit>>[
+                      ButtonSegment<WeightUnit>(
+                        value: WeightUnit.kilograms,
+                        label: Text(l10n.postReqUnitKg),
+                      ),
+                      ButtonSegment<WeightUnit>(
+                        value: WeightUnit.tonnes,
+                        label: Text(l10n.postReqUnitTonne),
+                      ),
+                    ],
+                    selected: <WeightUnit>{_unit},
+                    onSelectionChanged: (Set<WeightUnit> next) {
+                      if (next.isEmpty) return;
+                      HapticFeedback.selectionClick();
+                      setState(() => _unit = next.first);
+                      _saveDraft();
+                    },
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
               Row(
                 children: <Widget>[
                   SizedBox(
-                    width: 52,
-                    height: 52,
+                    width: 56,
+                    height: 56,
                     child: OutlinedButton(
-                      onPressed: () => _adjustWeight(-50),
+                      onPressed: () => _adjustWeight(-deltaStep),
                       style: OutlinedButton.styleFrom(
                         padding: EdgeInsets.zero,
-                        minimumSize: const Size(52, 52),
+                        minimumSize: const Size(56, 56),
                       ),
                       child: Semantics(
                         label: l10n.postReqDecreaseQty,
-                        child: const Icon(Icons.remove_rounded, size: 24),
+                        child: const Icon(Icons.remove_rounded, size: 26),
                       ),
                     ),
                   ),
                   Expanded(
-                    child: Text(
-                      '${_weightKg.round()} kg',
-                      textAlign: TextAlign.center,
-                      style: text.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.primary,
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 160),
+                      child: Text(
+                        _formattedWeight(l10n),
+                        key: ValueKey<String>(_formattedWeight(l10n)),
+                        textAlign: TextAlign.center,
+                        style: text.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primary,
+                        ),
                       ),
                     ),
                   ),
                   SizedBox(
-                    width: 52,
-                    height: 52,
+                    width: 56,
+                    height: 56,
                     child: FilledButton(
-                      onPressed: () => _adjustWeight(50),
+                      onPressed: () => _adjustWeight(deltaStep),
                       style: FilledButton.styleFrom(
                         padding: EdgeInsets.zero,
-                        minimumSize: const Size(52, 52),
+                        minimumSize: const Size(56, 56),
                       ),
                       child: Semantics(
                         label: l10n.postReqIncreaseQty,
-                        child: const Icon(Icons.add_rounded, size: 24),
+                        child: const Icon(Icons.add_rounded, size: 26),
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: <Widget>[
-                  for (final double preset in <double>[50, 100, 250, 500, 1000])
+                  for (final double preset in <double>[50, 100, 500, 1000])
                     ChoiceChip(
-                      label: Text('${preset.round()} kg'),
+                      label: Text(
+                        preset == 1000
+                            ? l10n.postReqChipOneTonne
+                            : '${preset.round()} ${l10n.postReqUnitKg}',
+                      ),
                       selected: _weightKg == preset,
                       onSelected: (_) {
-                        setState(() => _weightKg = preset);
+                        HapticFeedback.selectionClick();
+                        setState(() {
+                          _weightKg = preset;
+                          _unit = preset >= 1000
+                              ? WeightUnit.tonnes
+                              : WeightUnit.kilograms;
+                        });
                         _saveDraft();
                       },
                     ),
@@ -915,14 +1268,11 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
             ],
           ),
         ),
-      ],
-    );
+      ];
   }
 
-  Widget _buildStep2Where(AppLocalizations l10n, TextTheme text) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-      children: <Widget>[
+  List<Widget> _buildStep2Where(AppLocalizations l10n, TextTheme text) {
+    return <Widget>[
         LocationPickerField(
           label: l10n.postReqPickupLocationLabel,
           value: _pickup,
@@ -994,54 +1344,126 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
             ),
           ),
         ],
-      ],
+      ];
+  }
+
+  Widget _buildDateChoiceCard({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    final TextTheme text = Theme.of(context).textTheme;
+    return TapScale(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.softGreen : Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: selected ? AppColors.primary : AppColors.border,
+            width: selected ? 2 : 1,
+          ),
+          boxShadow: selected
+              ? const <BoxShadow>[
+                  BoxShadow(
+                    color: AppColors.shadow,
+                    blurRadius: 12,
+                    offset: Offset(0, 4),
+                  ),
+                ]
+              : null,
+        ),
+        child: Row(
+          children: <Widget>[
+            IconBubble(
+              icon: icon,
+              color: selected ? AppColors.primaryDark : AppColors.textSecondary,
+              background: selected ? Colors.white : AppColors.softGrey,
+              size: 46,
+              iconSize: 22,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    title,
+                    style: text.titleMedium?.copyWith(
+                      color: selected
+                          ? AppColors.primaryDark
+                          : AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: text.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (selected)
+              const Icon(
+                Icons.check_circle_rounded,
+                color: AppColors.primary,
+                size: 24,
+              ),
+          ],
+        ),
+      ),
     );
   }
 
-  Widget _buildStep3When(AppLocalizations l10n, TextTheme text) {
+  List<Widget> _buildStep3When(AppLocalizations l10n, TextTheme text) {
     final bool isToday = _isSameDay(_pickupDate, _today());
     final bool isTomorrow = _isSameDay(_pickupDate, _tomorrow());
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-      children: <Widget>[
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: <Widget>[
-            ChoiceChip(
-              label: Text(l10n.postReqToday),
-              selected: isToday,
-              onSelected: (_) {
-                setState(() => _pickupDate = _today());
-                _saveDraft();
-              },
-            ),
-            ChoiceChip(
-              label: Text(l10n.postReqTomorrow),
-              selected: isTomorrow,
-              onSelected: (_) {
-                setState(() => _pickupDate = _tomorrow());
-                _saveDraft();
-              },
-            ),
-            ActionChip(
-              avatar: const Icon(Icons.calendar_today_rounded, size: 18),
-              label: Text(
-                (!isToday && !isTomorrow)
-                    ? formatDateShort(_pickupDate)
-                    : l10n.postReqPickDate,
-              ),
-              onPressed: _pickDate,
-            ),
-          ],
+    final bool isCustomDate = !isToday && !isTomorrow;
+    return <Widget>[
+        _buildDateChoiceCard(
+          icon: Icons.today_rounded,
+          title: l10n.postReqToday,
+          subtitle: l10n.postReqTodaySubtitle,
+          selected: isToday,
+          onTap: () {
+            setState(() => _pickupDate = _today());
+            _saveDraft();
+          },
+        ),
+        const SizedBox(height: 10),
+        _buildDateChoiceCard(
+          icon: Icons.event_rounded,
+          title: l10n.postReqTomorrow,
+          subtitle: l10n.postReqTomorrowSubtitle,
+          selected: isTomorrow,
+          onTap: () {
+            setState(() => _pickupDate = _tomorrow());
+            _saveDraft();
+          },
+        ),
+        const SizedBox(height: 10),
+        _buildDateChoiceCard(
+          icon: Icons.calendar_month_rounded,
+          title: isCustomDate ? formatDateShort(_pickupDate) : l10n.postReqPickDate,
+          subtitle: l10n.postReqPickDateSubtitle,
+          selected: isCustomDate,
+          onTap: _pickDate,
         ),
         const SizedBox(height: 14),
         AppCard(
           padding: const EdgeInsets.all(14),
           elevated: false,
+          color: AppColors.softGreen,
+          borderColor: AppColors.primary.withValues(alpha: 0.25),
           child: DetailRow(
             label: l10n.postReqPickupDateLabel,
-            value: formatDateShort(_pickupDate),
+            value: _formattedDateWords(l10n),
             icon: Icons.event_available_rounded,
           ),
         ),
@@ -1050,6 +1472,11 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
           padding: EdgeInsets.zero,
           elevated: false,
           child: ExpansionTile(
+            leading: const IconBubble(
+              icon: Icons.tune_rounded,
+              size: 38,
+              iconSize: 20,
+            ),
             title: Text(l10n.postReqMoreOptions, style: text.titleSmall),
             subtitle: Text(
               l10n.postReqMoreOptionsHint,
@@ -1059,6 +1486,7 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
             children: <Widget>[
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
+                secondary: const Icon(Icons.timer_outlined, color: AppColors.primary),
                 title: Text(l10n.postReqPerishableCargo),
                 subtitle: Text(l10n.postReqPerishableCardSubtitle),
                 value: _perishable,
@@ -1069,6 +1497,7 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
+                secondary: const Icon(Icons.schedule_rounded, color: AppColors.primary),
                 title: Text(l10n.postReqFlexiblePickup),
                 subtitle: Text(l10n.postReqFlexiblePickupSubtitle),
                 value: _flexiblePickup,
@@ -1079,6 +1508,7 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
+                secondary: const Icon(Icons.local_shipping_outlined, color: AppColors.primary),
                 title: Text(l10n.postReqAllowPooled),
                 subtitle: Text(l10n.postReqAllowPooledSubtitle),
                 value: _allowPooling,
@@ -1090,6 +1520,7 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
               if (_allowPooling)
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
+                  secondary: const Icon(Icons.alt_route_rounded, color: AppColors.primary),
                   title: Text(l10n.postReqAllowStops),
                   value: _multipleStops,
                   onChanged: (bool val) {
@@ -1103,6 +1534,7 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
                 isExpanded: true,
                 decoration: InputDecoration(
                   labelText: l10n.reqDetail_vehiclePreference,
+                  prefixIcon: const Icon(Icons.directions_car_outlined),
                 ),
                 items: _vehicles
                     .map(
@@ -1126,23 +1558,21 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
                 maxLines: 2,
                 decoration: InputDecoration(
                   labelText: l10n.postReqInstructionsLabel,
+                  prefixIcon: const Icon(Icons.notes_rounded),
                 ),
               ),
             ],
           ),
         ),
-      ],
-    );
+      ];
   }
 
-  Widget _buildReviewStep(AppLocalizations l10n, TextTheme text) {
+  List<Widget> _buildReviewStep(AppLocalizations l10n, TextTheme text) {
     final PriceBreakdown breakdown = _breakdown;
     final String goods = _cargoName.text.trim().isEmpty
         ? _cargoTile.label(l10n)
         : _cargoName.text.trim();
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-      children: <Widget>[
+    return <Widget>[
         AppCard(
           padding: const EdgeInsets.all(20),
           color: AppColors.softGreen,
@@ -1199,8 +1629,7 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
             ],
           ),
         ),
-      ],
-    );
+      ];
   }
 }
 

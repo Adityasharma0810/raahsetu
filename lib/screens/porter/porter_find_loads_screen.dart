@@ -120,6 +120,7 @@ class _PorterFindLoadsScreenState extends ConsumerState<PorterFindLoadsScreen> {
                   filtered.length,
                   all.length,
                 ),
+                leadingIcon: Icons.local_shipping_rounded,
                 trailing: IconButton(
                   tooltip: l10n.porterHome_returnLoads,
                   onPressed: () => context.push('/porter/return-loads'),

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_colors.dart';
@@ -132,12 +133,18 @@ class PageIntro extends StatelessWidget {
     this.subtitle,
     this.eyebrow,
     this.trailing,
+    this.leadingIcon,
+    this.leadingColor = AppColors.primary,
+    this.leadingBackground = AppColors.softGreen,
   });
 
   final String title;
   final String? subtitle;
   final String? eyebrow;
   final Widget? trailing;
+  final IconData? leadingIcon;
+  final Color leadingColor;
+  final Color leadingBackground;
 
   @override
   Widget build(BuildContext context) {
@@ -145,6 +152,16 @@ class PageIntro extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
+        if (leadingIcon != null) ...<Widget>[
+          IconBubble(
+            icon: leadingIcon!,
+            color: leadingColor,
+            background: leadingBackground,
+            size: 48,
+            iconSize: 24,
+          ),
+          const SizedBox(width: 12),
+        ],
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -819,14 +836,161 @@ class EmptyState extends StatelessWidget {
             FilledButton(
               onPressed: onAction,
               style: FilledButton.styleFrom(
-                minimumSize: const Size(0, 44),
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                minimumSize: const Size(0, 52),
+                padding: const EdgeInsets.symmetric(horizontal: 22),
               ),
               child: Text(actionLabel!),
             ),
           ],
         ],
       ),
+    );
+  }
+}
+
+class TapScale extends StatefulWidget {
+  const TapScale({
+    super.key,
+    required this.child,
+    this.onTap,
+    this.haptic = true,
+  });
+
+  final Widget child;
+  final VoidCallback? onTap;
+  final bool haptic;
+
+  @override
+  State<TapScale> createState() => _TapScaleState();
+}
+
+class _TapScaleState extends State<TapScale> {
+  bool _pressed = false;
+
+  void _setPressed(bool value) {
+    if (_pressed == value) return;
+    setState(() => _pressed = value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedScale(
+      scale: _pressed ? 0.97 : 1.0,
+      duration: const Duration(milliseconds: 110),
+      curve: Curves.easeOut,
+      child: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTapDown: widget.onTap == null ? null : (_) => _setPressed(true),
+        onTapUp: widget.onTap == null ? null : (_) => _setPressed(false),
+        onTapCancel: widget.onTap == null ? null : () => _setPressed(false),
+        onTap: widget.onTap == null
+            ? null
+            : () {
+                if (widget.haptic) {
+                  HapticFeedback.selectionClick();
+                }
+                widget.onTap!();
+              },
+        child: widget.child,
+      ),
+    );
+  }
+}
+
+class SkeletonBox extends StatefulWidget {
+  const SkeletonBox({
+    super.key,
+    this.width = double.infinity,
+    this.height = 16,
+    this.radius = AppRadius.sm,
+  });
+
+  final double width;
+  final double height;
+  final double radius;
+
+  @override
+  State<SkeletonBox> createState() => _SkeletonBoxState();
+}
+
+class _SkeletonBoxState extends State<SkeletonBox>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1100),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (BuildContext context, Widget? child) {
+        final Color color = Color.lerp(
+          AppColors.softGrey,
+          AppColors.border,
+          _controller.value,
+        )!;
+        return Container(
+          width: widget.width,
+          height: widget.height,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(widget.radius),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class SkeletonListPlaceholder extends StatelessWidget {
+  const SkeletonListPlaceholder({super.key, this.itemCount = 3});
+
+  final int itemCount;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: <Widget>[
+        for (int i = 0; i < itemCount; i++) ...<Widget>[
+          const AppCard(
+            padding: EdgeInsets.all(16),
+            elevated: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    SkeletonBox(width: 44, height: 44, radius: 12),
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          SkeletonBox(width: 140, height: 16),
+                          SizedBox(height: 8),
+                          SkeletonBox(width: 90, height: 12),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 14),
+                SkeletonBox(height: 12),
+                SizedBox(height: 8),
+                SkeletonBox(width: 200, height: 12),
+              ],
+            ),
+          ),
+          if (i < itemCount - 1) const SizedBox(height: 12),
+        ],
+      ],
     );
   }
 }
@@ -839,19 +1003,16 @@ class LoadingState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 48),
+      padding: const EdgeInsets.symmetric(vertical: 16),
       child: Column(
         children: <Widget>[
-          const SizedBox(
-            width: 28,
-            height: 28,
-            child: CircularProgressIndicator(strokeWidth: 2.6),
-          ),
+          const SkeletonListPlaceholder(itemCount: 3),
           const SizedBox(height: 14),
           Text(
             message ?? context.l10n.loadingMessage,
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: AppColors.textSecondary),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: AppColors.textSecondary,
+                ),
           ),
         ],
       ),

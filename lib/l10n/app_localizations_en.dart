@@ -4486,4 +4486,57 @@ class AppLocalizationsEn extends AppLocalizations {
   ) {
     return 'RaahSetu trip $id: $start to $end ($km km).';
   }
+
+  @override
+  String get postReqCatFlowers => 'Flowers';
+
+  @override
+  String get postReqStep1Helper =>
+      'Pick what you are sending and how much it weighs.';
+
+  @override
+  String get postReqStep2Helper => 'Choose the pickup and drop towns.';
+
+  @override
+  String get postReqStep3Helper =>
+      'Pick your pickup day. Add extra options if needed.';
+
+  @override
+  String get postReqReviewHelper =>
+      'Check your price and trip details before sending.';
+
+  @override
+  String get postReqUnitKg => 'kg';
+
+  @override
+  String get postReqUnitTonne => 'tonne';
+
+  @override
+  String get postReqChipOneTonne => '1 tonne';
+
+  @override
+  String get postReqSelectBothTowns =>
+      'Pick both pickup and drop towns to continue.';
+
+  @override
+  String get postReqSuccessTitle => 'Request sent!';
+
+  @override
+  String get postReqSuccessSubtitle =>
+      'Nearby drivers can now see your load and respond.';
+
+  @override
+  String get postReqTrackMyRequest => 'Track my request';
+
+  @override
+  String get postReqViewRequest => 'View request';
+
+  @override
+  String get postReqTodaySubtitle => 'Ready for pickup today';
+
+  @override
+  String get postReqTomorrowSubtitle => 'Schedule for tomorrow';
+
+  @override
+  String get postReqPickDateSubtitle => 'Choose another day';
 }
