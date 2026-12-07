@@ -1314,5 +1314,12 @@
   "postReqViewRequest": "अनुरोध देखें",
   "postReqTodaySubtitle": "आज पिकअप के लिए तैयार",
   "postReqTomorrowSubtitle": "कल के लिए तय करें",
-  "postReqPickDateSubtitle": "कोई दूसरा दिन चुनें"
+  "postReqPickDateSubtitle": "कोई दूसरा दिन चुनें",
+  "mapFrom": "यहाँ से",
+  "mapTo": "यहाँ तक",
+  "mapDistanceAndTime": "{km} किमी, लगभग {time}",
+  "mapApproxRoute": "अनुमानित मार्ग दिखाया जा रहा है",
+  "mapRecenter": "मानचित्र रीसेंटर करें",
+  "mapOsmAttribution": "© OpenStreetMap",
+  "mapTapTownHint": "पिकअप और ड्रॉप चुनने के लिए मानचित्र या नीचे किसी शहर पर टैप करें।"
 }

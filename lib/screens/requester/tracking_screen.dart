@@ -160,6 +160,13 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
               final DateTime eta = DateTime.now().add(
                 Duration(minutes: remainingMin),
               );
+              final String normalizedStatus =
+                  (shipment.status ?? 'pending').toLowerCase();
+              final bool hasVehicleProgress = _arrived ||
+                  normalizedStatus == 'in_transit' ||
+                  normalizedStatus == 'in_progress' ||
+                  normalizedStatus == 'matched' ||
+                  normalizedStatus == 'accepted';
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
@@ -168,7 +175,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                       RouteMap(
                         route: route,
                         height: 258,
-                        progress: progress,
+                        progress: hasVehicleProgress ? progress : null,
                         markers: <RouteMarker>[
                           RouteMarker(
                             location: pickup,

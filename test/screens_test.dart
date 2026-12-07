@@ -195,9 +195,11 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pump(const Duration(milliseconds: 400));
 
+      await tester.drag(find.text('From where, to where?'), const Offset(0, -520));
+      await tester.pump(const Duration(milliseconds: 250));
       expect(find.text('Pickup location'), findsOneWidget);
-      await tester.drag(find.byType(ListView), const Offset(0, -180));
-      await tester.pump(const Duration(milliseconds: 200));
+      await tester.drag(find.text('Pickup location'), const Offset(0, -240));
+      await tester.pump(const Duration(milliseconds: 250));
       expect(find.text('Delivery location'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

@@ -8037,6 +8037,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose another day'**
   String get postReqPickDateSubtitle;
+
+  /// No description provided for @mapFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get mapFrom;
+
+  /// No description provided for @mapTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get mapTo;
+
+  /// No description provided for @mapDistanceAndTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km, about {time}'**
+  String mapDistanceAndTime(int km, String time);
+
+  /// No description provided for @mapApproxRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing approximate route'**
+  String get mapApproxRoute;
+
+  /// No description provided for @mapRecenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Recenter map'**
+  String get mapRecenter;
+
+  /// No description provided for @mapOsmAttribution.
+  ///
+  /// In en, this message translates to:
+  /// **'© OpenStreetMap'**
+  String get mapOsmAttribution;
+
+  /// No description provided for @mapTapTownHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a town on the map or below to set pickup and drop.'**
+  String get mapTapTownHint;
 }
 
 class _AppLocalizationsDelegate

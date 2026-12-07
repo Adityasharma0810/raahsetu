@@ -2698,5 +2698,22 @@
   "postReqViewRequest": "View request",
   "postReqTodaySubtitle": "Ready for pickup today",
   "postReqTomorrowSubtitle": "Schedule for tomorrow",
-  "postReqPickDateSubtitle": "Choose another day"
+  "postReqPickDateSubtitle": "Choose another day",
+  "mapFrom": "From",
+  "mapTo": "To",
+  "mapDistanceAndTime": "{km} km, about {time}",
+  "@mapDistanceAndTime": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "mapApproxRoute": "Showing approximate route",
+  "mapRecenter": "Recenter map",
+  "mapOsmAttribution": "© OpenStreetMap",
+  "mapTapTownHint": "Tap a town on the map or below to set pickup and drop."
 }

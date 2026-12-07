@@ -4583,4 +4583,28 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get postReqPickDateSubtitle => 'ಬೇರೆ ದಿನವನ್ನು ಆಯ್ಕೆಮಾಡಿ';
+
+  @override
+  String get mapFrom => 'ಇಲ್ಲಿಂದ';
+
+  @override
+  String get mapTo => 'ಇಲ್ಲಿಗೆ';
+
+  @override
+  String mapDistanceAndTime(int km, String time) {
+    return '$km ಕಿಮೀ, ಸುಮಾರು $time';
+  }
+
+  @override
+  String get mapApproxRoute => 'ಅಂದಾಜು ಮಾರ್ಗವನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ';
+
+  @override
+  String get mapRecenter => 'ನಕ್ಷೆಯನ್ನು ಮರುಹೊಂದಿಸಿ';
+
+  @override
+  String get mapOsmAttribution => '© OpenStreetMap';
+
+  @override
+  String get mapTapTownHint =>
+      'ಪಿಕಪ್ ಮತ್ತು ಡ್ರಾಪ್ ಆಯ್ಕೆ ಮಾಡಲು ನಕ್ಷೆಯಲ್ಲಿ ಅಥವಾ ಕೆಳಗೆ ಊರನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ.';
 }

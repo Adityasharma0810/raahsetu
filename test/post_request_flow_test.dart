@@ -68,18 +68,17 @@ void main() {
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
 
-      // Step 2: From where, to where?
+      // Step 2: From where, to where? (pick via map chips, then swap)
       expect(find.text('From where, to where?'), findsOneWidget);
-      await tester.tap(find.text('Pickup location'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.textContaining('Tumakuru').first);
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('Delivery location'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.textContaining('Hoskote').first);
+      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Tumakuru'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Tumakuru'));
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Hoskote'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Hoskote'));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Swap places'));
       await tester.tap(find.text('Swap places'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Swap places'));

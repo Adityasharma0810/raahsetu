@@ -1271,8 +1271,78 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
       ];
   }
 
+  void _handleMapOrChipLocationTap(AppLocation loc) {
+    HapticFeedback.selectionClick();
+    setState(() {
+      if (_pickup == null) {
+        _pickup = loc;
+      } else if (_delivery == null) {
+        if (loc.id == _pickup!.id) {
+          _pickup = null;
+        } else {
+          _delivery = loc;
+        }
+      } else if (loc.id == _pickup!.id) {
+        _pickup = null;
+      } else if (loc.id == _delivery!.id) {
+        _delivery = null;
+      } else {
+        _delivery = loc;
+      }
+      _routeError = null;
+    });
+    _saveDraft();
+  }
+
   List<Widget> _buildStep2Where(AppLocalizations l10n, TextTheme text) {
+    final List<AppLocation> mapRoute = <AppLocation>[
+      ?_pickup,
+      ?_delivery,
+    ];
     return <Widget>[
+        AppCard(
+          padding: const EdgeInsets.all(8),
+          elevated: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              RouteMap(
+                route: mapRoute,
+                height: 215,
+                selectableLocations: Locations.all,
+                selectedPickup: _pickup,
+                selectedDelivery: _delivery,
+                onLocationTap: _handleMapOrChipLocationTap,
+              ),
+              const SizedBox(height: 8),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: Text(
+                  l10n.mapTapTownHint,
+                  style: text.bodySmall?.copyWith(color: AppColors.textSecondary),
+                ),
+              ),
+              const SizedBox(height: 8),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Row(
+                  children: <Widget>[
+                    for (final AppLocation loc in Locations.all) ...<Widget>[
+                      ChoiceChip(
+                        label: Text(loc.localizedName(l10n)),
+                        selected: _pickup?.id == loc.id || _delivery?.id == loc.id,
+                        onSelected: (_) => _handleMapOrChipLocationTap(loc),
+                      ),
+                      const SizedBox(width: 6),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
         LocationPickerField(
           label: l10n.postReqPickupLocationLabel,
           value: _pickup,
@@ -1316,32 +1386,6 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
             message: _routeError!,
             tone: BannerTone.error,
             icon: Icons.error_outline_rounded,
-          ),
-        ],
-        if (_pickup != null && _delivery != null && _distanceKm > 0) ...<Widget>[
-          const SizedBox(height: 16),
-          AppCard(
-            padding: const EdgeInsets.all(10),
-            elevated: false,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                RouteMap(
-                  route: <AppLocation>[_pickup!, _delivery!],
-                  height: 165,
-                  showLegend: false,
-                ),
-                const SizedBox(height: 8),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: SoftChip(
-                    label: l10n.postReqDistanceChip(_distanceKm.round()),
-                    icon: Icons.straighten_rounded,
-                    dense: true,
-                  ),
-                ),
-              ],
-            ),
           ),
         ],
       ];
@@ -1620,7 +1664,7 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
                 value: formatDateShort(_pickupDate),
                 icon: Icons.event_outlined,
               ),
-              if (_allowPooling)
+                if (_allowPooling)
                 DetailRow(
                   label: l10n.postReqPoolingDetailLabel,
                   value: l10n.postReqPoolingCardTitle,
@@ -1629,6 +1673,19 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
             ],
           ),
         ),
+        if (_pickup != null && _delivery != null) ...<Widget>[
+          const SizedBox(height: 14),
+          AppCard(
+            padding: const EdgeInsets.all(8),
+            elevated: false,
+            child: RouteMap(
+              route: <AppLocation>[_pickup!, _delivery!],
+              height: 165,
+              showLegend: false,
+              interactive: false,
+            ),
+          ),
+        ],
       ];
   }
 }

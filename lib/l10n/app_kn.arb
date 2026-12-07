@@ -1314,5 +1314,12 @@
   "postReqViewRequest": "ವಿನಂತಿ ನೋಡಿ",
   "postReqTodaySubtitle": "ಇಂದು ಪಿಕಪ್‌ಗೆ ಸಿದ್ಧವಾಗಿದೆ",
   "postReqTomorrowSubtitle": "ನಾಳೆಗಾಗಿ ನಿಗದಿಪಡಿಸಿ",
-  "postReqPickDateSubtitle": "ಬೇರೆ ದಿನವನ್ನು ಆಯ್ಕೆಮಾಡಿ"
+  "postReqPickDateSubtitle": "ಬೇರೆ ದಿನವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+  "mapFrom": "ಇಲ್ಲಿಂದ",
+  "mapTo": "ಇಲ್ಲಿಗೆ",
+  "mapDistanceAndTime": "{km} ಕಿಮೀ, ಸುಮಾರು {time}",
+  "mapApproxRoute": "ಅಂದಾಜು ಮಾರ್ಗವನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ",
+  "mapRecenter": "ನಕ್ಷೆಯನ್ನು ಮರುಹೊಂದಿಸಿ",
+  "mapOsmAttribution": "© OpenStreetMap",
+  "mapTapTownHint": "ಪಿಕಪ್ ಮತ್ತು ಡ್ರಾಪ್ ಆಯ್ಕೆ ಮಾಡಲು ನಕ್ಷೆಯಲ್ಲಿ ಅಥವಾ ಕೆಳಗೆ ಊರನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ."
 }

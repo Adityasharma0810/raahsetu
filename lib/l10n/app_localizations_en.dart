@@ -4539,4 +4539,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get postReqPickDateSubtitle => 'Choose another day';
+
+  @override
+  String get mapFrom => 'From';
+
+  @override
+  String get mapTo => 'To';
+
+  @override
+  String mapDistanceAndTime(int km, String time) {
+    return '$km km, about $time';
+  }
+
+  @override
+  String get mapApproxRoute => 'Showing approximate route';
+
+  @override
+  String get mapRecenter => 'Recenter map';
+
+  @override
+  String get mapOsmAttribution => '© OpenStreetMap';
+
+  @override
+  String get mapTapTownHint =>
+      'Tap a town on the map or below to set pickup and drop.';
 }

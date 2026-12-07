@@ -48,11 +48,27 @@ Each phase is one commit and keeps the backend API contract unchanged.
 - Added `lib/core/api/error_mapper.dart` (`friendlyErrorMessage`) mapping network/API errors to plain language in EN/KN/HI without showing raw exceptions to users.
 - Added Retry actions on offline banners and fixed first-run `/intro` routing in `language_picker_screen.dart` for the skippable 3-screen picture intro (`lib/screens/onboarding/intro_screen.dart`).
 
+## Phase 7 — UI Polish & Interactive Route Map (`c96ea17` + working tree)
+
+- **Request flow & main screen polish (`c96ea17`):**
+  - Added colourful category tiles (including `Flowers`), animated selection scale + check badge, `kg`/`tonne` unit toggle, and quick-pick weight chips (`50 kg`, `100 kg`, `500 kg`, `1 tonne`) on Step 1.
+  - Added animated progress bar (`Step X of 3`), `PageIntro` icon headers, `AnimatedSwitcher` step transitions, `TapScale` + light haptic feedback, bottom-sheet calendar picker on Step 3, disabled-until-valid Next button with inline hint, and animated success screen with `Track my request`.
+  - Added lightweight pulsing `SkeletonListPlaceholder` in `LoadingState` and `leadingIcon` headers across `My Requests`, `Find Loads`, `Trips`, and `Notifications`.
+- **Interactive Route Map (`flutter_map` + OSRM `RouteService`):**
+  - Added `lib/core/services/route_service.dart` (OSRM driving route with 6s timeout, in-memory cache, and local haversine straight-line fallback).
+  - Upgraded `lib/widgets/route_map.dart` to `flutter_map` with OpenStreetMap raster tiles (`com.raahsetu.app` user agent, attribution), offline light-canvas fallback, green `From` / red `To` / numbered stop markers, animated polyline (dashed when approximate), pinch/drag/double-tap zoom, recenter button, distance+time chip, and animated vehicle marker on `TrackingScreen`.
+  - Wired `RouteMap` into Step 2 (with tappable town markers & chips), `Review & Send`, `RequestDetailScreen`, `TrackingScreen`, and `PorterTripDetailScreen`.
+
+> [!WARNING]
+> **Development/Demo Tile & Routing Providers:** OpenStreetMap public raster tiles (`tile.openstreetmap.org`) and the public OSRM demo server (`router.project-osrm.org`) are for development/demo use only and must be replaced with a hosted tile and routing provider (with SLA/terms) before a real production launch.
+
 ## New dependencies
 
 - `flutter_localizations` (Flutter SDK)
 - `shared_preferences: ^2.3.2`
 - `url_launcher: ^6.3.3`
+- `flutter_map: ^8.4.0`
+- `latlong2: ^0.10.1`
 
 ## What still needs human review
 

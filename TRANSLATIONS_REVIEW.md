@@ -1274,3 +1274,26 @@ Total localized keys: 1270
 | `rc_deviationAlert` | Route alert | ಮಾರ್ಗ ಎಚ್ಚರಿಕೆ | मार्ग चेतावनी |
 | `rc_backToDetails` | Back to trip details | ಪ್ರವಾಸದ ವಿವರಗಳಿಗೆ ಹಿಂತಿರುಗಿ | ट्रिप विवरण पर वापस जाएं |
 | `rc_liveNotConnected` | Live road traffic monitoring is not connected yet. | ನೇರ ರಸ್ತೆ ಟ್ರಾಫಿಕ್ ಮೇಲ್ವಿಚಾರಣೆ ಇನ್ನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ. | लाइव सड़क ट्रैफ़िक निगरानी अभी जुड़ी नहीं है। |
+| `postReqCatFlowers` | Flowers | ಹೂವುಗಳು | फूल |
+| `postReqStep1Helper` | Pick what you are sending and how much it weighs. | ನೀವು ಏನು ಕಳುಹಿಸುತ್ತಿದ್ದೀರಿ ಮತ್ತು ಅದರ ತೂಕ ಎಷ್ಟು ಎಂದು ಆಯ್ಕೆಮಾಡಿ. | चुनें कि आप क्या भेज रहे हैं और उसका वजन कितना है। |
+| `postReqStep2Helper` | Choose the pickup and drop towns. | ಪಿಕಪ್ ಮತ್ತು ಡ್ರಾಪ್ ಊರುಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ. | पिकअप और ड्रॉप के शहर चुनें। |
+| `postReqStep3Helper` | Pick your pickup day. Add extra options if needed. | ಪಿಕಪ್ ದಿನವನ್ನು ಆಯ್ಕೆಮಾಡಿ. ಬೇಕಿದ್ದರೆ ಹೆಚ್ಚುವರಿ ಆಯ್ಕೆಗಳನ್ನು ಸೇರಿಸಿ. | पिकअप का दिन चुनें। जरूरत हो तो और विकल्प जोड़ें। |
+| `postReqReviewHelper` | Check your price and trip details before sending. | ಕಳುಹಿಸುವ ಮೊದಲು ನಿಮ್ಮ ಬೆಲೆ ಮತ್ತು ಪ್ರವಾಸದ ವಿವರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ. | भेजने से पहले अपना किराया और यात्रा विवरण जांच लें। |
+| `postReqUnitKg` | kg | ಕೆಜಿ | किलो |
+| `postReqUnitTonne` | tonne | ಟನ್ | टन |
+| `postReqChipOneTonne` | 1 tonne | 1 ಟನ್ | 1 टन |
+| `postReqSelectBothTowns` | Pick both pickup and drop towns to continue. | ಮುಂದುವರಿಯಲು ಪಿಕಪ್ ಮತ್ತು ಡ್ರಾಪ್ ಎರಡೂ ಊರುಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ. | आगे बढ़ने के लिए पिकअप और ड्रॉप दोनों शहर चुनें। |
+| `postReqSuccessTitle` | Request sent! | ವಿನಂತಿ ಕಳುಹಿಸಲಾಗಿದೆ! | अनुरोध भेज दिया गया! |
+| `postReqSuccessSubtitle` | Nearby drivers can now see your load and respond. | ಹತ್ತಿರದ ಚಾಲಕರು ಈಗ ನಿಮ್ಮ ಲೋಡ್ ಅನ್ನು ನೋಡಿ ಪ್ರತಿಕ್ರಿಯಿಸಬಹುದು. | पास के ड्राइवर अब आपका लोड देख सकते हैं और जवाब दे सकते हैं। |
+| `postReqTrackMyRequest` | Track my request | ನನ್ನ ವಿನಂತಿಯನ್ನು ಟ್ರ್ಯಾಕ್ ಮಾಡಿ | मेरा अनुरोध ट्रैक करें |
+| `postReqViewRequest` | View request | ವಿನಂತಿ ನೋಡಿ | अनुरोध देखें |
+| `postReqTodaySubtitle` | Ready for pickup today | ಇಂದು ಪಿಕಪ್‌ಗೆ ಸಿದ್ಧವಾಗಿದೆ | आज पिकअप के लिए तैयार |
+| `postReqTomorrowSubtitle` | Schedule for tomorrow | ನಾಳೆಗಾಗಿ ನಿಗದಿಪಡಿಸಿ | कल के लिए तय करें |
+| `postReqPickDateSubtitle` | Choose another day | ಬೇರೆ ದಿನವನ್ನು ಆಯ್ಕೆಮಾಡಿ | कोई दूसरा दिन चुनें |
+| `mapFrom` | From | ಇಲ್ಲಿಂದ | यहाँ से |
+| `mapTo` | To | ಇಲ್ಲಿಗೆ | यहाँ तक |
+| `mapDistanceAndTime` | {km} km, about {time} | {km} ಕಿಮೀ, ಸುಮಾರು {time} | {km} किमी, लगभग {time} |
+| `mapApproxRoute` | Showing approximate route | ಅಂದಾಜು ಮಾರ್ಗವನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ | अनुमानित मार्ग दिखाया जा रहा है |
+| `mapRecenter` | Recenter map | ನಕ್ಷೆಯನ್ನು ಮರುಹೊಂದಿಸಿ | मानचित्र रीसेंटर करें |
+| `mapOsmAttribution` | © OpenStreetMap | © OpenStreetMap | © OpenStreetMap |
+| `mapTapTownHint` | Tap a town on the map or below to set pickup and drop. | ಪಿಕಪ್ ಮತ್ತು ಡ್ರಾಪ್ ಆಯ್ಕೆ ಮಾಡಲು ನಕ್ಷೆಯಲ್ಲಿ ಅಥವಾ ಕೆಳಗೆ ಊರನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ. | पिकअप और ड्रॉप चुनने के लिए मानचित्र या नीचे किसी शहर पर टैप करें। |

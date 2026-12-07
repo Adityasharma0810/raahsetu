@@ -4553,4 +4553,28 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get postReqPickDateSubtitle => 'कोई दूसरा दिन चुनें';
+
+  @override
+  String get mapFrom => 'यहाँ से';
+
+  @override
+  String get mapTo => 'यहाँ तक';
+
+  @override
+  String mapDistanceAndTime(int km, String time) {
+    return '$km किमी, लगभग $time';
+  }
+
+  @override
+  String get mapApproxRoute => 'अनुमानित मार्ग दिखाया जा रहा है';
+
+  @override
+  String get mapRecenter => 'मानचित्र रीसेंटर करें';
+
+  @override
+  String get mapOsmAttribution => '© OpenStreetMap';
+
+  @override
+  String get mapTapTownHint =>
+      'पिकअप और ड्रॉप चुनने के लिए मानचित्र या नीचे किसी शहर पर टैप करें।';
 }
