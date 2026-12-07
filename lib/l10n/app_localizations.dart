@@ -3445,7 +3445,7 @@ abstract class AppLocalizations {
   /// No description provided for @postReqQuantityLabel.
   ///
   /// In en, this message translates to:
-  /// **'Quantity'**
+  /// **'How much?'**
   String get postReqQuantityLabel;
 
   /// No description provided for @postReqQuantityInvalid.
@@ -7761,6 +7761,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Live road traffic monitoring is not connected yet.'**
   String get rc_liveNotConnected;
+
+  /// No description provided for @postReqStep1Question.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you moving?'**
+  String get postReqStep1Question;
+
+  /// No description provided for @postReqStep2Question.
+  ///
+  /// In en, this message translates to:
+  /// **'From where, to where?'**
+  String get postReqStep2Question;
+
+  /// No description provided for @postReqStep3Question.
+  ///
+  /// In en, this message translates to:
+  /// **'When should we pick it up?'**
+  String get postReqStep3Question;
+
+  /// No description provided for @postReqReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review & Send'**
+  String get postReqReviewTitle;
+
+  /// No description provided for @postReqYouPay.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay {amount}'**
+  String postReqYouPay(String amount);
+
+  /// No description provided for @postReqSeeDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'See details'**
+  String get postReqSeeDetails;
+
+  /// No description provided for @postReqMoreOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get postReqMoreOptions;
+
+  /// No description provided for @postReqMoreOptionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoils quickly, vehicle type, share truck, notes'**
+  String get postReqMoreOptionsHint;
+
+  /// No description provided for @postReqToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get postReqToday;
+
+  /// No description provided for @postReqTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get postReqTomorrow;
+
+  /// No description provided for @postReqPickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get postReqPickDate;
+
+  /// No description provided for @postReqSwapLocations.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap places'**
+  String get postReqSwapLocations;
+
+  /// No description provided for @postReqSendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get postReqSendRequest;
+
+  /// No description provided for @postReqDecreaseQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease'**
+  String get postReqDecreaseQty;
+
+  /// No description provided for @postReqIncreaseQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase'**
+  String get postReqIncreaseQty;
+
+  /// No description provided for @postReqCatVegetables.
+  ///
+  /// In en, this message translates to:
+  /// **'Vegetables'**
+  String get postReqCatVegetables;
+
+  /// No description provided for @postReqCatFruits.
+  ///
+  /// In en, this message translates to:
+  /// **'Fruits'**
+  String get postReqCatFruits;
+
+  /// No description provided for @postReqCatGrain.
+  ///
+  /// In en, this message translates to:
+  /// **'Grain'**
+  String get postReqCatGrain;
+
+  /// No description provided for @postReqCatDairy.
+  ///
+  /// In en, this message translates to:
+  /// **'Milk & dairy'**
+  String get postReqCatDairy;
+
+  /// No description provided for @postReqCatOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get postReqCatOther;
+
+  /// No description provided for @postReqItemNameOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Item name (optional)'**
+  String get postReqItemNameOptional;
+
+  /// No description provided for @postReqRoutePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Route preview'**
+  String get postReqRoutePreview;
 }
 
 class _AppLocalizationsDelegate

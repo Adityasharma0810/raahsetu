@@ -1922,7 +1922,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get postReqCategoryOther => 'ಇತರೆ';
 
   @override
-  String get postReqQuantityLabel => 'ಪ್ರಮಾಣ';
+  String get postReqQuantityLabel => 'ಎಷ್ಟು?';
 
   @override
   String get postReqQuantityInvalid => '0 ಕ್ಕಿಂತ ಹೆಚ್ಚಿನ ಪ್ರಮಾಣವನ್ನು ನಮೂದಿಸಿ.';
@@ -4425,4 +4425,73 @@ class AppLocalizationsKn extends AppLocalizations {
   @override
   String get rc_liveNotConnected =>
       'ನೇರ ರಸ್ತೆ ಟ್ರಾಫಿಕ್ ಮೇಲ್ವಿಚಾರಣೆ ಇನ್ನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.';
+
+  @override
+  String get postReqStep1Question => 'ನೀವು ಏನು ಕಳುಹಿಸುತ್ತಿದ್ದೀರಿ?';
+
+  @override
+  String get postReqStep2Question => 'ಎಲ್ಲಿಂದ ಎಲ್ಲಿಗೆ?';
+
+  @override
+  String get postReqStep3Question => 'ಯಾವಾಗ ಪಿಕಪ್ ಮಾಡಬೇಕು?';
+
+  @override
+  String get postReqReviewTitle => 'ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಕಳುಹಿಸಿ';
+
+  @override
+  String postReqYouPay(String amount) {
+    return 'ನೀವು ಪಾವತಿಸುವುದು $amount';
+  }
+
+  @override
+  String get postReqSeeDetails => 'ವಿವರಗಳನ್ನು ನೋಡಿ';
+
+  @override
+  String get postReqMoreOptions => 'ಹೆಚ್ಚಿನ ಆಯ್ಕೆಗಳು';
+
+  @override
+  String get postReqMoreOptionsHint =>
+      'ಬೇಗ ಹಾಳಾಗುವ ಸರಕು, ವಾಹನ, ಟ್ರಕ್ ಹಂಚಿಕೆ, ಟಿಪ್ಪಣಿಗಳು';
+
+  @override
+  String get postReqToday => 'ಇಂದು';
+
+  @override
+  String get postReqTomorrow => 'ನಾಳೆ';
+
+  @override
+  String get postReqPickDate => 'ದಿನಾಂಕ ಆಯ್ಕೆಮಾಡಿ';
+
+  @override
+  String get postReqSwapLocations => 'ಸ್ಥಳಗಳನ್ನು ಬದಲಿಸಿ';
+
+  @override
+  String get postReqSendRequest => 'ವಿನಂತಿ ಕಳುಹಿಸಿ';
+
+  @override
+  String get postReqDecreaseQty => 'ಕಡಿಮೆ ಮಾಡಿ';
+
+  @override
+  String get postReqIncreaseQty => 'ಹೆಚ್ಚು ಮಾಡಿ';
+
+  @override
+  String get postReqCatVegetables => 'ತರಕಾರಿಗಳು';
+
+  @override
+  String get postReqCatFruits => 'ಹಣ್ಣುಗಳು';
+
+  @override
+  String get postReqCatGrain => 'ಧಾನ್ಯ';
+
+  @override
+  String get postReqCatDairy => 'ಹಾಲು ಮತ್ತು ಡೈರಿ';
+
+  @override
+  String get postReqCatOther => 'ಇತರೆ';
+
+  @override
+  String get postReqItemNameOptional => 'ವಸ್ತುವಿನ ಹೆಸರು (ಐಚ್ಛಿಕ)';
+
+  @override
+  String get postReqRoutePreview => 'ಮಾರ್ಗದ ಮುನ್ನೋಟ';
 }

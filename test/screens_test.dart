@@ -190,13 +190,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       expect(tester.takeException(), isNull);
 
-      // Move to the route step, where the location and date pickers render.
-      final Finder fields = find.byType(TextFormField);
-      expect(fields, findsNWidgets(5));
-      await tester.enterText(fields.at(0), 'Rice bags');
-      await tester.enterText(fields.at(1), '10');
-      await tester.enterText(fields.at(2), '500');
-      await tester.enterText(fields.at(3), '2');
+      // Move to the route step, where the location pickers render.
       await tester.tap(find.text('Continue'));
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pump(const Duration(milliseconds: 400));

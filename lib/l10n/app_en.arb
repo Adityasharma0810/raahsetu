@@ -1076,7 +1076,7 @@
   "postReqCategoryPackaged": "Packaged goods",
   "postReqCategoryConsumer": "Consumer products",
   "postReqCategoryOther": "Other",
-  "postReqQuantityLabel": "Quantity",
+  "postReqQuantityLabel": "How much?",
   "postReqQuantityInvalid": "Enter a quantity above 0.",
   "postReqUnitLabel": "Unit",
   "postReqTotalWeightLabel": "Total weight",
@@ -2611,5 +2611,34 @@
   "rc_resetScenario": "Reset",
   "rc_deviationAlert": "Route alert",
   "rc_backToDetails": "Back to trip details",
-  "rc_liveNotConnected": "Live road traffic monitoring is not connected yet."
+  "rc_liveNotConnected": "Live road traffic monitoring is not connected yet.",
+  "postReqStep1Question": "What are you moving?",
+  "postReqStep2Question": "From where, to where?",
+  "postReqStep3Question": "When should we pick it up?",
+  "postReqReviewTitle": "Review & Send",
+  "postReqYouPay": "You pay {amount}",
+  "@postReqYouPay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "postReqSeeDetails": "See details",
+  "postReqMoreOptions": "More options",
+  "postReqMoreOptionsHint": "Spoils quickly, vehicle type, share truck, notes",
+  "postReqToday": "Today",
+  "postReqTomorrow": "Tomorrow",
+  "postReqPickDate": "Pick a date",
+  "postReqSwapLocations": "Swap places",
+  "postReqSendRequest": "Send request",
+  "postReqDecreaseQty": "Decrease",
+  "postReqIncreaseQty": "Increase",
+  "postReqCatVegetables": "Vegetables",
+  "postReqCatFruits": "Fruits",
+  "postReqCatGrain": "Grain",
+  "postReqCatDairy": "Milk & dairy",
+  "postReqCatOther": "Other",
+  "postReqItemNameOptional": "Item name (optional)",
+  "postReqRoutePreview": "Route preview"
 }

@@ -1906,7 +1906,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postReqCategoryOther => 'Other';
 
   @override
-  String get postReqQuantityLabel => 'Quantity';
+  String get postReqQuantityLabel => 'How much?';
 
   @override
   String get postReqQuantityInvalid => 'Enter a quantity above 0.';
@@ -4381,4 +4381,73 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get rc_liveNotConnected =>
       'Live road traffic monitoring is not connected yet.';
+
+  @override
+  String get postReqStep1Question => 'What are you moving?';
+
+  @override
+  String get postReqStep2Question => 'From where, to where?';
+
+  @override
+  String get postReqStep3Question => 'When should we pick it up?';
+
+  @override
+  String get postReqReviewTitle => 'Review & Send';
+
+  @override
+  String postReqYouPay(String amount) {
+    return 'You pay $amount';
+  }
+
+  @override
+  String get postReqSeeDetails => 'See details';
+
+  @override
+  String get postReqMoreOptions => 'More options';
+
+  @override
+  String get postReqMoreOptionsHint =>
+      'Spoils quickly, vehicle type, share truck, notes';
+
+  @override
+  String get postReqToday => 'Today';
+
+  @override
+  String get postReqTomorrow => 'Tomorrow';
+
+  @override
+  String get postReqPickDate => 'Pick a date';
+
+  @override
+  String get postReqSwapLocations => 'Swap places';
+
+  @override
+  String get postReqSendRequest => 'Send request';
+
+  @override
+  String get postReqDecreaseQty => 'Decrease';
+
+  @override
+  String get postReqIncreaseQty => 'Increase';
+
+  @override
+  String get postReqCatVegetables => 'Vegetables';
+
+  @override
+  String get postReqCatFruits => 'Fruits';
+
+  @override
+  String get postReqCatGrain => 'Grain';
+
+  @override
+  String get postReqCatDairy => 'Milk & dairy';
+
+  @override
+  String get postReqCatOther => 'Other';
+
+  @override
+  String get postReqItemNameOptional => 'Item name (optional)';
+
+  @override
+  String get postReqRoutePreview => 'Route preview';
 }

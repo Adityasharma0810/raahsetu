@@ -1908,7 +1908,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get postReqCategoryOther => 'अन्य';
 
   @override
-  String get postReqQuantityLabel => 'मात्रा';
+  String get postReqQuantityLabel => 'कितना?';
 
   @override
   String get postReqQuantityInvalid => '0 से अधिक मात्रा दर्ज करें।';
@@ -4395,4 +4395,73 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get rc_liveNotConnected =>
       'लाइव सड़क ट्रैफ़िक निगरानी अभी जुड़ी नहीं है।';
+
+  @override
+  String get postReqStep1Question => 'आप क्या भेज रहे हैं?';
+
+  @override
+  String get postReqStep2Question => 'कहां से, कहां तक?';
+
+  @override
+  String get postReqStep3Question => 'पिकअप कब करना है?';
+
+  @override
+  String get postReqReviewTitle => 'समीक्षा करें और भेजें';
+
+  @override
+  String postReqYouPay(String amount) {
+    return 'आपका भुगतान $amount';
+  }
+
+  @override
+  String get postReqSeeDetails => 'विवरण देखें';
+
+  @override
+  String get postReqMoreOptions => 'अधिक विकल्प';
+
+  @override
+  String get postReqMoreOptionsHint =>
+      'जल्दी खराब होने वाला, वाहन, ट्रक साझा करना, नोट्स';
+
+  @override
+  String get postReqToday => 'आज';
+
+  @override
+  String get postReqTomorrow => 'कल';
+
+  @override
+  String get postReqPickDate => 'तारीख चुनें';
+
+  @override
+  String get postReqSwapLocations => 'स्थान बदलें';
+
+  @override
+  String get postReqSendRequest => 'अनुरोध भेजें';
+
+  @override
+  String get postReqDecreaseQty => 'कम करें';
+
+  @override
+  String get postReqIncreaseQty => 'बढ़ाएं';
+
+  @override
+  String get postReqCatVegetables => 'सब्ज़ियां';
+
+  @override
+  String get postReqCatFruits => 'फल';
+
+  @override
+  String get postReqCatGrain => 'अनाज';
+
+  @override
+  String get postReqCatDairy => 'दूध और डेयरी';
+
+  @override
+  String get postReqCatOther => 'अन्य';
+
+  @override
+  String get postReqItemNameOptional => 'सामान का नाम (वैकल्पिक)';
+
+  @override
+  String get postReqRoutePreview => 'मार्ग पूर्वावलोकन';
 }
