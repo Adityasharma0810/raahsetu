@@ -4450,4 +4450,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get postReqRoutePreview => 'Route preview';
+
+  @override
+  String get phone_callDriver => 'Call driver';
+
+  @override
+  String get phone_callSender => 'Call sender';
+
+  @override
+  String get phone_shareWhatsApp => 'Share on WhatsApp';
+
+  @override
+  String get phone_couldNotCall => 'Could not open phone app.';
+
+  @override
+  String get phone_couldNotWhatsApp => 'Could not open WhatsApp.';
+
+  @override
+  String phone_whatsappLoadMessage(
+    String id,
+    String goods,
+    int weightKg,
+    String pickup,
+    String destination,
+  ) {
+    return 'RaahSetu load $id: $goods ($weightKg kg) from $pickup to $destination.';
+  }
+
+  @override
+  String phone_whatsappTripMessage(
+    String id,
+    String start,
+    String end,
+    int km,
+  ) {
+    return 'RaahSetu trip $id: $start to $end ($km km).';
+  }
 }

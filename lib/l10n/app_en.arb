@@ -2640,5 +2640,47 @@
   "postReqCatDairy": "Milk & dairy",
   "postReqCatOther": "Other",
   "postReqItemNameOptional": "Item name (optional)",
-  "postReqRoutePreview": "Route preview"
+  "postReqRoutePreview": "Route preview",
+  "phone_callDriver": "Call driver",
+  "phone_callSender": "Call sender",
+  "phone_shareWhatsApp": "Share on WhatsApp",
+  "phone_couldNotCall": "Could not open phone app.",
+  "phone_couldNotWhatsApp": "Could not open WhatsApp.",
+  "phone_whatsappLoadMessage": "RaahSetu load {id}: {goods} ({weightKg} kg) from {pickup} to {destination}.",
+  "@phone_whatsappLoadMessage": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      },
+      "goods": {
+        "type": "String"
+      },
+      "weightKg": {
+        "type": "int"
+      },
+      "pickup": {
+        "type": "String"
+      },
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "phone_whatsappTripMessage": "RaahSetu trip {id}: {start} to {end} ({km} km).",
+  "@phone_whatsappTripMessage": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "km": {
+        "type": "int"
+      }
+    }
+  }
 }

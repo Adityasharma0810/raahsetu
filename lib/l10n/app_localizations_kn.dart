@@ -4494,4 +4494,40 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get postReqRoutePreview => 'ಮಾರ್ಗದ ಮುನ್ನೋಟ';
+
+  @override
+  String get phone_callDriver => 'ಚಾಲಕನಿಗೆ ಕರೆ ಮಾಡಿ';
+
+  @override
+  String get phone_callSender => 'ಕಳುಹಿಸುವವರಿಗೆ ಕರೆ ಮಾಡಿ';
+
+  @override
+  String get phone_shareWhatsApp => 'WhatsApp ನಲ್ಲಿ ಹಂಚಿಕೊಳ್ಳಿ';
+
+  @override
+  String get phone_couldNotCall => 'ಫೋನ್ ಆ್ಯಪ್ ತೆರೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.';
+
+  @override
+  String get phone_couldNotWhatsApp => 'WhatsApp ತೆರೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.';
+
+  @override
+  String phone_whatsappLoadMessage(
+    String id,
+    String goods,
+    int weightKg,
+    String pickup,
+    String destination,
+  ) {
+    return 'RaahSetu ಲೋಡ್ $id: $pickup ನಿಂದ $destination ಗೆ $goods ($weightKg ಕೆಜಿ).';
+  }
+
+  @override
+  String phone_whatsappTripMessage(
+    String id,
+    String start,
+    String end,
+    int km,
+  ) {
+    return 'RaahSetu ಪ್ರವಾಸ $id: $start ನಿಂದ $end ($km ಕಿಮೀ).';
+  }
 }

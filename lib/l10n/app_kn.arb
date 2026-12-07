@@ -1291,5 +1291,12 @@
   "postReqCatDairy": "ಹಾಲು ಮತ್ತು ಡೈರಿ",
   "postReqCatOther": "ಇತರೆ",
   "postReqItemNameOptional": "ವಸ್ತುವಿನ ಹೆಸರು (ಐಚ್ಛಿಕ)",
-  "postReqRoutePreview": "ಮಾರ್ಗದ ಮುನ್ನೋಟ"
+  "postReqRoutePreview": "ಮಾರ್ಗದ ಮುನ್ನೋಟ",
+  "phone_callDriver": "ಚಾಲಕನಿಗೆ ಕರೆ ಮಾಡಿ",
+  "phone_callSender": "ಕಳುಹಿಸುವವರಿಗೆ ಕರೆ ಮಾಡಿ",
+  "phone_shareWhatsApp": "WhatsApp ನಲ್ಲಿ ಹಂಚಿಕೊಳ್ಳಿ",
+  "phone_couldNotCall": "ಫೋನ್ ಆ್ಯಪ್ ತೆರೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
+  "phone_couldNotWhatsApp": "WhatsApp ತೆರೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
+  "phone_whatsappLoadMessage": "RaahSetu ಲೋಡ್ {id}: {pickup} ನಿಂದ {destination} ಗೆ {goods} ({weightKg} ಕೆಜಿ).",
+  "phone_whatsappTripMessage": "RaahSetu ಪ್ರವಾಸ {id}: {start} ನಿಂದ {end} ({km} ಕಿಮೀ)."
 }

@@ -1,15 +1,16 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/utils/phone_actions.dart';
 import '../../l10n/l10n.dart';
 import '../../models/app_location.dart';
 import '../../models/freight_state.dart';
+import '../../providers/porter_provider.dart';
 import '../../providers/requester_provider.dart';
 import '../../widgets/common.dart';
 import '../../widgets/pickers.dart';
@@ -317,20 +318,21 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: () => showInfoDialog(
-                    context,
-                    title: l10n.reqDetail_callTransporterTitle,
-                    message: l10n.reqDetail_callSimulatedMessage,
-                    icon: Icons.call_outlined,
-                    buttonLabel: l10n.close,
+              if (hasValidPhone(
+                ref.watch(nearbyPortersProvider).firstOrNull?.phone,
+              )) ...<Widget>[
+                const SizedBox(width: 8),
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: () => launchPhoneCall(
+                      context,
+                      ref.read(nearbyPortersProvider).first.phone,
+                    ),
+                    icon: const Icon(Icons.call_outlined, size: 16),
+                    label: Text(l10n.phone_callDriver),
                   ),
-                  icon: const Icon(Icons.call_outlined, size: 16),
-                  label: Text(l10n.reqDetail_callDriver),
                 ),
-              ),
+              ],
             ],
           ),
           const SizedBox(height: 14),
@@ -455,20 +457,18 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
             children: <Widget>[
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () {
-                    Clipboard.setData(
-                      ClipboardData(
-                        text: l10n.reqDetail_trackingLinkFor(shipment.id),
-                      ),
-                    );
-                    showAppSnackBar(
-                      context,
-                      l10n.reqDetail_trackingLinkCopied,
-                      icon: Icons.link_rounded,
-                    );
-                  },
+                  onPressed: () => shareOnWhatsApp(
+                    context,
+                    message: l10n.phone_whatsappLoadMessage(
+                      shipment.id,
+                      shipment.goodsType,
+                      shipment.quantityKg.round(),
+                      shipment.pickupLocation,
+                      shipment.destination,
+                    ),
+                  ),
                   icon: const Icon(Icons.share_outlined, size: 17),
-                  label: Text(l10n.reqDetail_shareLink),
+                  label: Text(l10n.phone_shareWhatsApp),
                 ),
               ),
               const SizedBox(width: 8),

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/utils/phone_actions.dart';
 import '../../l10n/l10n.dart';
 import '../../models/app_location.dart';
 import '../../models/trip_model.dart';
@@ -431,6 +432,20 @@ class PorterTripDetailScreen extends ConsumerWidget {
             ),
           ],
           const SizedBox(height: 16),
+          OutlinedButton.icon(
+            onPressed: () => shareOnWhatsApp(
+              context,
+              message: l10n.phone_whatsappTripMessage(
+                trip.id,
+                trip.start.localizedName(l10n),
+                trip.end.localizedName(l10n),
+                trip.distanceKm.round(),
+              ),
+            ),
+            icon: const Icon(Icons.share_outlined, size: 18),
+            label: Text(l10n.phone_shareWhatsApp),
+          ),
+          const SizedBox(height: 8),
           if (active) ...<Widget>[
             FilledButton.icon(
               onPressed: () => context.push('/porter/route-control/${trip.id}'),

@@ -5,11 +5,14 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/utils/phone_actions.dart';
 import '../../l10n/l10n.dart';
 import '../../models/app_location.dart';
 import '../../models/freight_request_model.dart';
 import '../../models/freight_state.dart';
+import '../../models/porter_model.dart';
 import '../../providers/freight_provider.dart';
+import '../../providers/porter_provider.dart';
 import '../../widgets/common.dart';
 import '../../widgets/pickers.dart';
 import '../../widgets/route_map.dart';
@@ -67,6 +70,12 @@ class RequestDetailScreen extends ConsumerWidget {
     );
 
     final TextTheme text = Theme.of(context).textTheme;
+    final List<PorterModel> porters = ref.watch(nearbyPortersProvider);
+    final bool hasDriver =
+        shipment.statusEnum.isActive && !shipment.statusEnum.isOpenForPorter;
+    final String? driverPhone = hasDriver && porters.isNotEmpty
+        ? (hasValidPhone(porters.first.phone) ? porters.first.phone : null)
+        : null;
 
     return Scaffold(
       appBar: AppBar(
@@ -407,6 +416,7 @@ class RequestDetailScreen extends ConsumerWidget {
           const SizedBox(height: 16),
           _Actions(
             shipment: shipment,
+            driverPhone: driverPhone,
             canEdit: canEdit,
             canCancel: canCancel,
             onEdit: () =>
@@ -573,6 +583,7 @@ class _DetailSection extends StatelessWidget {
 class _Actions extends StatelessWidget {
   const _Actions({
     required this.shipment,
+    this.driverPhone,
     required this.canEdit,
     required this.canCancel,
     required this.onEdit,
@@ -582,6 +593,7 @@ class _Actions extends StatelessWidget {
   });
 
   final ShipmentModel shipment;
+  final String? driverPhone;
   final bool canEdit;
   final bool canCancel;
   final VoidCallback onEdit;
@@ -635,6 +647,31 @@ class _Actions extends StatelessWidget {
         ),
       );
     }
+    if (hasValidPhone(driverPhone)) {
+      actions.add(
+        OutlinedButton.icon(
+          onPressed: () => launchPhoneCall(context, driverPhone!),
+          icon: const Icon(Icons.call_outlined, size: 18),
+          label: Text(l10n.phone_callDriver),
+        ),
+      );
+    }
+    actions.add(
+      OutlinedButton.icon(
+        onPressed: () => shareOnWhatsApp(
+          context,
+          message: l10n.phone_whatsappLoadMessage(
+            shipment.id,
+            shipment.goodsType,
+            shipment.quantityKg.round(),
+            shipment.pickupLocation,
+            shipment.destination,
+          ),
+        ),
+        icon: const Icon(Icons.share_outlined, size: 18),
+        label: Text(l10n.phone_shareWhatsApp),
+      ),
+    );
     if (canCancel) {
       actions.add(
         OutlinedButton.icon(

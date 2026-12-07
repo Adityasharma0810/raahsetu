@@ -4464,4 +4464,40 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get postReqRoutePreview => 'मार्ग पूर्वावलोकन';
+
+  @override
+  String get phone_callDriver => 'ड्राइवर को कॉल करें';
+
+  @override
+  String get phone_callSender => 'भेजने वाले को कॉल करें';
+
+  @override
+  String get phone_shareWhatsApp => 'WhatsApp पर साझा करें';
+
+  @override
+  String get phone_couldNotCall => 'फ़ोन ऐप नहीं खुल सका।';
+
+  @override
+  String get phone_couldNotWhatsApp => 'WhatsApp नहीं खुल सका।';
+
+  @override
+  String phone_whatsappLoadMessage(
+    String id,
+    String goods,
+    int weightKg,
+    String pickup,
+    String destination,
+  ) {
+    return 'RaahSetu लोड $id: $pickup से $destination तक $goods ($weightKg किग्रा)।';
+  }
+
+  @override
+  String phone_whatsappTripMessage(
+    String id,
+    String start,
+    String end,
+    int km,
+  ) {
+    return 'RaahSetu ट्रिप $id: $start से $end ($km किमी)।';
+  }
 }

@@ -7893,6 +7893,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Route preview'**
   String get postReqRoutePreview;
+
+  /// No description provided for @phone_callDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Call driver'**
+  String get phone_callDriver;
+
+  /// No description provided for @phone_callSender.
+  ///
+  /// In en, this message translates to:
+  /// **'Call sender'**
+  String get phone_callSender;
+
+  /// No description provided for @phone_shareWhatsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Share on WhatsApp'**
+  String get phone_shareWhatsApp;
+
+  /// No description provided for @phone_couldNotCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open phone app.'**
+  String get phone_couldNotCall;
+
+  /// No description provided for @phone_couldNotWhatsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open WhatsApp.'**
+  String get phone_couldNotWhatsApp;
+
+  /// No description provided for @phone_whatsappLoadMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'RaahSetu load {id}: {goods} ({weightKg} kg) from {pickup} to {destination}.'**
+  String phone_whatsappLoadMessage(
+    String id,
+    String goods,
+    int weightKg,
+    String pickup,
+    String destination,
+  );
+
+  /// No description provided for @phone_whatsappTripMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'RaahSetu trip {id}: {start} to {end} ({km} km).'**
+  String phone_whatsappTripMessage(String id, String start, String end, int km);
 }
 
 class _AppLocalizationsDelegate
