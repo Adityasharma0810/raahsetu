@@ -765,6 +765,7 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _consumePendingPatch();
       });
+      WidgetsBinding.instance.ensureVisualUpdate();
     });
     final bool assistantOn = ref.watch(assistantAvailableProvider).valueOrNull ?? false;
 
@@ -1184,7 +1185,10 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
                     onSelectionChanged: (Set<WeightUnit> next) {
                       if (next.isEmpty) return;
                       HapticFeedback.selectionClick();
-                      setState(() => _unit = next.first);
+                      setState(() {
+                        _unit = next.first;
+                        _quantity = null;
+                      });
                       _saveDraft();
                     },
                   ),
@@ -1256,6 +1260,7 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
                         HapticFeedback.selectionClick();
                         setState(() {
                           _weightKg = preset;
+                          _quantity = null;
                           _unit = preset >= 1000
                               ? WeightUnit.tonnes
                               : WeightUnit.kilograms;

@@ -1412,6 +1412,12 @@ abstract class AppLocalizations {
   /// **'Find Return Cargo'**
   String get porterHome_findReturnCargo;
 
+  /// No description provided for @porterHome_noReturnLoadsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No return loads found.'**
+  String get porterHome_noReturnLoadsFound;
+
   /// No description provided for @porterHome_returnMatchingUnavailable.
   ///
   /// In en, this message translates to:

@@ -710,6 +710,10 @@ class AppLocalizationsKn extends AppLocalizations {
   String get porterHome_findReturnCargo => 'ಮರಳು ಸರಕು ಹುಡುಕಿ';
 
   @override
+  String get porterHome_noReturnLoadsFound =>
+      'ಹಿಂತಿರುಗುವ ದಾರಿಗೆ ಯಾವುದೇ ಸರಕು ಸಿಗಲಿಲ್ಲ.';
+
+  @override
   String porterHome_returnMatchingUnavailable(Object error) {
     return 'ಮರಳು-ಲೋಡ್ ಹೊಂದಾಣಿಕೆ ಲಭ್ಯವಿಲ್ಲ: $error';
   }

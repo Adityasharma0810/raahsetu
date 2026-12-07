@@ -218,6 +218,7 @@
   "porterHome_returnMatchingNotConnected": "वापसी लोड मिलान लाइव शिपमेंट डेटा से जुड़ा नहीं है।",
   "porterHome_scanningReverseCorridor": "रिवर्स कॉरिडोर स्कैन हो रहा है…",
   "porterHome_findReturnCargo": "वापसी माल खोजें",
+  "porterHome_noReturnLoadsFound": "वापसी का कोई माल नहीं मिला।",
   "porterHome_returnMatchingUnavailable": "वापसी लोड मिलान उपलब्ध नहीं: {error}",
   "porterHome_returnLoadAttached": "{cargoName} जुड़ गया • +{earnings} उदाहरण के लिए।",
   "porterHome_capacityCheck": "क्षमता जाँच",

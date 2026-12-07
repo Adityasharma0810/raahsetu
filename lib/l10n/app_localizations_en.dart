@@ -710,6 +710,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get porterHome_findReturnCargo => 'Find Return Cargo';
 
   @override
+  String get porterHome_noReturnLoadsFound => 'No return loads found.';
+
+  @override
   String porterHome_returnMatchingUnavailable(Object error) {
     return 'Return-load matching is unavailable: $error';
   }

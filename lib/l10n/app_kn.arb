@@ -218,6 +218,7 @@
   "porterHome_returnMatchingNotConnected": "ಮರಳು-ಲೋಡ್ ಹೊಂದಾಣಿಕೆ ಲೈವ್ ಸರಕು ಡೇಟಾಗೆ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.",
   "porterHome_scanningReverseCorridor": "ಹಿಮ್ಮುಖ ಕಾರಿಡಾರ್ ಸ್ಕ್ಯಾನ್ ಆಗುತ್ತಿದೆ…",
   "porterHome_findReturnCargo": "ಮರಳು ಸರಕು ಹುಡುಕಿ",
+  "porterHome_noReturnLoadsFound": "ಹಿಂತಿರುಗುವ ದಾರಿಗೆ ಯಾವುದೇ ಸರಕು ಸಿಗಲಿಲ್ಲ.",
   "porterHome_returnMatchingUnavailable": "ಮರಳು-ಲೋಡ್ ಹೊಂದಾಣಿಕೆ ಲಭ್ಯವಿಲ್ಲ: {error}",
   "porterHome_returnLoadAttached": "{cargoName} ಜೋಡಿಸಲಾಗಿದೆ • +{earnings} ಉದಾಹರಣೆಗಾಗಿ.",
   "porterHome_capacityCheck": "ಸಾಮರ್ಥ್ಯ ಪರಿಶೀಲನೆ",

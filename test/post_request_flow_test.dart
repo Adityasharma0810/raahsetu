@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:raahsetu/app/theme.dart';
 import 'package:raahsetu/core/api/api_providers.dart';
+import 'package:raahsetu/features/assistant/form_patch.dart';
 import 'package:raahsetu/l10n/l10n.dart';
 import 'package:raahsetu/providers/auth_provider.dart';
 import 'package:raahsetu/providers/locale_provider.dart';
@@ -15,9 +16,11 @@ import 'publish_request_test.dart';
 
 void main() {
   testWidgets(
-    '3-step request flow submits cargo, swapped locations, date, and options to fake API',
+    '3-step request flow supports Saathi undo and submits to the fake API',
     (WidgetTester tester) async {
-      SharedPreferences.setMockInitialValues(<String, Object>{});
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'post_request_draft_v1': '{"weightKg":125,"cargoTile":"dairy"}',
+      });
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       final PublishFakeApiClient fakeApi = PublishFakeApiClient();
 
@@ -58,13 +61,33 @@ void main() {
 
       // Step 1: What are you moving?
       expect(find.text('What are you moving?'), findsOneWidget);
+      final BuildContext form = tester.element(find.byType(PostRequestScreen));
+      final ProviderContainer container = ProviderScope.containerOf(form);
+      container.read(assistantFormPatchProvider.notifier).state =
+          const FormPatch(
+        form: 'post_request',
+        fields: <String, dynamic>{
+          'cargo.name': 'Rice',
+          'cargo.weight_kg': 250,
+        },
+        nonce: 1,
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Saathi filled 2 fields. Please check them before you publish.'),
+        findsOneWidget,
+      );
+      expect(AssistantFormRegistry.snapshot!()['draft']['cargo.weight_kg'], 250);
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect(AssistantFormRegistry.snapshot!()['draft']['cargo.weight_kg'], 125);
       await tester.tap(find.text('Fruits'));
       await tester.pump();
       await tester.drag(find.byType(ListView), const Offset(0, -200));
       await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.add_rounded));
       await tester.pumpAndSettle();
-      expect(find.text('150 kg'), findsOneWidget);
+      expect(find.text('175 kg'), findsOneWidget);
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
 
@@ -114,7 +137,7 @@ void main() {
 
       expect(fakeApi.lastPayload, isNotNull);
       expect(fakeApi.lastPayload!['goods_type'], 'Fruits');
-      expect(fakeApi.lastPayload!['quantity_kg'], 150.0);
+      expect(fakeApi.lastPayload!['quantity_kg'], 175.0);
       expect(fakeApi.lastPayload!['is_perishable'], isTrue);
       expect(fakeApi.lastPayload!['pickup_location'], contains('Tumakuru'));
       expect(fakeApi.lastPayload!['destination'], contains('Hoskote'));

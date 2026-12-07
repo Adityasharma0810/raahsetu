@@ -705,6 +705,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get porterHome_findReturnCargo => 'वापसी माल खोजें';
 
   @override
+  String get porterHome_noReturnLoadsFound => 'वापसी का कोई माल नहीं मिला।';
+
+  @override
   String porterHome_returnMatchingUnavailable(Object error) {
     return 'वापसी लोड मिलान उपलब्ध नहीं: $error';
   }

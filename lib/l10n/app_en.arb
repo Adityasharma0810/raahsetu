@@ -242,6 +242,7 @@
   "porterHome_returnMatchingNotConnected": "Return-load matching is not connected to live shipment data.",
   "porterHome_scanningReverseCorridor": "Checking loads for your return trip…",
   "porterHome_findReturnCargo": "Find Return Cargo",
+  "porterHome_noReturnLoadsFound": "No return loads found.",
   "porterHome_returnMatchingUnavailable": "Return-load matching is unavailable: {error}",
   "porterHome_returnLoadAttached": "{cargoName} added • +{earnings} estimated.",
   "porterHome_capacityCheck": "Capacity check",
