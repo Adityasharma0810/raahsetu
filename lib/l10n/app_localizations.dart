@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -79,7 +79,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,7 +88,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -1618,7 +1621,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterHome_driverDeviationAlert.
   ///
   /// In en, this message translates to:
-  /// **'Driver left the planned route'**
+  /// **'You went off the planned route'**
   String get porterHome_driverDeviationAlert;
 
   /// No description provided for @porterHome_tripDetails.
@@ -1630,26 +1633,26 @@ abstract class AppLocalizations {
   /// No description provided for @porterHome_driverOffRoute.
   ///
   /// In en, this message translates to:
-  /// **'Driver is 4.2 km off the planned route'**
+  /// **'You are off the planned route'**
   String get porterHome_driverOffRoute;
 
   /// No description provided for @porterHome_deviationDetectedMessage.
   ///
   /// In en, this message translates to:
-  /// **'Detected near Nelamangala at {time}. Estimated delay: 18 min. Trip {tripId}.'**
-  String porterHome_deviationDetectedMessage(String time, String tripId);
+  /// **'Route change detected. Extra distance and time are estimates.'**
+  String get porterHome_deviationDetectedMessage;
 
   /// No description provided for @porterHome_assignedDriver.
   ///
   /// In en, this message translates to:
-  /// **'Assigned driver'**
+  /// **'Your trip'**
   String get porterHome_assignedDriver;
 
   /// No description provided for @porterHome_tripStatusLine.
   ///
   /// In en, this message translates to:
-  /// **'Trip {tripId} • {status}'**
-  String porterHome_tripStatusLine(String tripId, String status);
+  /// **'{route} • {status}'**
+  String porterHome_tripStatusLine(String route, String status);
 
   /// No description provided for @porterHome_reportedReason.
   ///
@@ -1678,67 +1681,67 @@ abstract class AppLocalizations {
   /// No description provided for @porterHome_reasonDriverError.
   ///
   /// In en, this message translates to:
-  /// **'Driver error'**
+  /// **'Wrong turn'**
   String get porterHome_reasonDriverError;
 
   /// No description provided for @porterHome_reasonUnknown.
   ///
   /// In en, this message translates to:
-  /// **'Unknown'**
+  /// **'Other'**
   String get porterHome_reasonUnknown;
 
   /// No description provided for @porterHome_deviationBannerMessage.
   ///
   /// In en, this message translates to:
-  /// **'The driver remains on the current road until you either return them to the plan or accept the detour. Confirming the detour updates the trip distance and duration.'**
+  /// **'You can get back to the planned route or take the new route. Taking the new route updates your trip distance and time estimate.'**
   String get porterHome_deviationBannerMessage;
 
   /// No description provided for @porterHome_instructDriverToReturn.
   ///
   /// In en, this message translates to:
-  /// **'Instruct driver to return'**
+  /// **'Get back to the route'**
   String get porterHome_instructDriverToReturn;
 
   /// No description provided for @porterHome_recordingDetour.
   ///
   /// In en, this message translates to:
-  /// **'Recording detour...'**
+  /// **'Saving new route...'**
   String get porterHome_recordingDetour;
 
   /// No description provided for @porterHome_acceptDetour.
   ///
   /// In en, this message translates to:
-  /// **'Accept detour and re-route'**
+  /// **'Take the new route'**
   String get porterHome_acceptDetour;
 
   /// No description provided for @porterHome_alertSentToDriver.
   ///
   /// In en, this message translates to:
-  /// **'Alert sent to the driver.'**
+  /// **'Update ready to share with sender.'**
   String get porterHome_alertSentToDriver;
 
   /// No description provided for @porterHome_sendAlertToDriver.
   ///
   /// In en, this message translates to:
-  /// **'Send an alert to the driver'**
+  /// **'Tell the sender about the delay'**
   String get porterHome_sendAlertToDriver;
 
   /// No description provided for @porterHome_deviationHandled.
   ///
   /// In en, this message translates to:
-  /// **'Route alert handled'**
+  /// **'Route updated'**
   String get porterHome_deviationHandled;
 
   /// No description provided for @porterHome_deviationHandledMessage.
   ///
   /// In en, this message translates to:
-  /// **'The alert has been noted and the trip is updated. Open route control to check the new route.'**
+  /// **'Your trip distance and time estimate have been updated. Open route view to check the new plan.'**
   String get porterHome_deviationHandledMessage;
 
   /// No description provided for @porterHome_openRouteControl.
   ///
   /// In en, this message translates to:
-  /// **'Open route control'**
+  /// **'Open route view'**
   String get porterHome_openRouteControl;
 
   /// No description provided for @porterHome_backToTrip.
@@ -1750,7 +1753,7 @@ abstract class AppLocalizations {
   /// No description provided for @porterHome_noLiveTracking.
   ///
   /// In en, this message translates to:
-  /// **'No live driver tracking, SMS or phone service is connected.'**
+  /// **'Live GPS tracking is not connected yet.'**
   String get porterHome_noLiveTracking;
 
   /// No description provided for @porterHome_updateRouteFailed.
@@ -1762,13 +1765,13 @@ abstract class AppLocalizations {
   /// No description provided for @porterHome_detourAccepted.
   ///
   /// In en, this message translates to:
-  /// **'Detour accepted • +4.2 km, +18 min recorded on {tripId}.'**
-  String porterHome_detourAccepted(String tripId);
+  /// **'New route saved for {route}.'**
+  String porterHome_detourAccepted(String route);
 
   /// No description provided for @porterHome_navigationNotConnected.
   ///
   /// In en, this message translates to:
-  /// **'Live driver navigation is not connected.'**
+  /// **'Live GPS navigation is not connected yet. Follow road signs or the map.'**
   String get porterHome_navigationNotConnected;
 
   /// No description provided for @porterHome_shipmentHidden.
@@ -6468,7 +6471,7 @@ abstract class AppLocalizations {
   /// No description provided for @dev_headerTitle.
   ///
   /// In en, this message translates to:
-  /// **'Driver route alert'**
+  /// **'Route alert'**
   String get dev_headerTitle;
 
   /// No description provided for @dev_tripNotFound.
@@ -6492,37 +6495,37 @@ abstract class AppLocalizations {
   /// No description provided for @dev_offRouteHeading.
   ///
   /// In en, this message translates to:
-  /// **'Driver is 4.2 km off the planned route'**
+  /// **'You are off the planned route'**
   String get dev_offRouteHeading;
 
   /// No description provided for @dev_detectedDetails.
   ///
   /// In en, this message translates to:
-  /// **'Detected near Nelamangala at {time}. Estimated delay: 18 min. Trip {tripId}.'**
+  /// **'Updated at {time} • {tripId}'**
   String dev_detectedDetails(String time, String tripId);
 
   /// No description provided for @dev_assignedDriver.
   ///
   /// In en, this message translates to:
-  /// **'Assigned driver'**
+  /// **'Your trip'**
   String get dev_assignedDriver;
 
   /// No description provided for @dev_tripStatusLine.
   ///
   /// In en, this message translates to:
-  /// **'Trip {tripId} • {status}'**
+  /// **'{tripId} • {status}'**
   String dev_tripStatusLine(String tripId, String status);
 
   /// No description provided for @dev_reportedReason.
   ///
   /// In en, this message translates to:
-  /// **'Reported reason'**
+  /// **'Why did you leave the route?'**
   String get dev_reportedReason;
 
   /// No description provided for @dev_reasonSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Used in the trip route review'**
+  /// **'Pick a reason so the sender knows.'**
   String get dev_reasonSubtitle;
 
   /// No description provided for @dev_reasonTraffic.
@@ -6534,31 +6537,31 @@ abstract class AppLocalizations {
   /// No description provided for @dev_reasonRoadClosure.
   ///
   /// In en, this message translates to:
-  /// **'Road closure'**
+  /// **'Road closed'**
   String get dev_reasonRoadClosure;
 
   /// No description provided for @dev_reasonDriverError.
   ///
   /// In en, this message translates to:
-  /// **'Driver error'**
+  /// **'Wrong turn'**
   String get dev_reasonDriverError;
 
   /// No description provided for @dev_reasonUnknown.
   ///
   /// In en, this message translates to:
-  /// **'Unknown'**
+  /// **'Other'**
   String get dev_reasonUnknown;
 
   /// No description provided for @dev_infoMessage.
   ///
   /// In en, this message translates to:
-  /// **'The driver stays on the current road until you ask them to return or accept the new route. Confirming updates the trip distance and time.'**
+  /// **'You can get back to the planned route or take the new route. Taking the new route updates your trip distance and time estimate.'**
   String get dev_infoMessage;
 
   /// No description provided for @dev_instructReturn.
   ///
   /// In en, this message translates to:
-  /// **'Ask driver to return'**
+  /// **'Get back to the route'**
   String get dev_instructReturn;
 
   /// No description provided for @dev_recordingDetour.
@@ -6570,37 +6573,37 @@ abstract class AppLocalizations {
   /// No description provided for @dev_acceptDetour.
   ///
   /// In en, this message translates to:
-  /// **'Accept new route'**
+  /// **'Take the new route'**
   String get dev_acceptDetour;
 
   /// No description provided for @dev_alertSent.
   ///
   /// In en, this message translates to:
-  /// **'Alert sent to the driver.'**
+  /// **'Update ready to share with sender.'**
   String get dev_alertSent;
 
   /// No description provided for @dev_sendAlert.
   ///
   /// In en, this message translates to:
-  /// **'Send an alert to the driver'**
+  /// **'Tell the sender about the delay'**
   String get dev_sendAlert;
 
   /// No description provided for @dev_handledTitle.
   ///
   /// In en, this message translates to:
-  /// **'Route alert handled'**
+  /// **'Route updated'**
   String get dev_handledTitle;
 
   /// No description provided for @dev_handledMessage.
   ///
   /// In en, this message translates to:
-  /// **'The alert has been noted and the trip is updated. Open route control to review the alternate route.'**
+  /// **'Your trip distance and time estimate have been updated. Open route view to check the new plan.'**
   String get dev_handledMessage;
 
   /// No description provided for @dev_openRouteControl.
   ///
   /// In en, this message translates to:
-  /// **'Open route control'**
+  /// **'Open route view'**
   String get dev_openRouteControl;
 
   /// No description provided for @dev_backToTrip.
@@ -6612,7 +6615,7 @@ abstract class AppLocalizations {
   /// No description provided for @dev_detourAccepted.
   ///
   /// In en, this message translates to:
-  /// **'New route saved • +4.2 km, +18 min recorded on {tripId}.'**
+  /// **'New route saved for {tripId}.'**
   String dev_detourAccepted(String tripId);
 
   /// No description provided for @dev_updateRouteFailed.
@@ -6624,13 +6627,13 @@ abstract class AppLocalizations {
   /// No description provided for @dev_liveNavNotConnected.
   ///
   /// In en, this message translates to:
-  /// **'Live driver navigation is not connected.'**
+  /// **'Live GPS navigation is not connected yet. Follow road signs or the map.'**
   String get dev_liveNavNotConnected;
 
   /// No description provided for @dev_noLiveTrackingNote.
   ///
   /// In en, this message translates to:
-  /// **'Live driver tracking, SMS or phone service is not connected yet.'**
+  /// **'Live GPS tracking is not connected yet.'**
   String get dev_noLiveTrackingNote;
 
   /// No description provided for @findLoads_eyebrow.
@@ -7564,19 +7567,19 @@ abstract class AppLocalizations {
   /// No description provided for @rc_incidentRoadBlockDesc.
   ///
   /// In en, this message translates to:
-  /// **'A tree fall and road work closed the Doddaballapur cross-road. The route goes via Nelamangala.'**
+  /// **'Use this if a road on your route is blocked and you need an alternate way.'**
   String get rc_incidentRoadBlockDesc;
 
   /// No description provided for @rc_incidentDriver.
   ///
   /// In en, this message translates to:
-  /// **'Vehicle issue'**
+  /// **'Vehicle trouble'**
   String get rc_incidentDriver;
 
   /// No description provided for @rc_incidentDriverDesc.
   ///
   /// In en, this message translates to:
-  /// **'The driver reported a vehicle issue near Nelamangala. A handover and updated route are needed.'**
+  /// **'Use this if your vehicle has trouble and you need a slower or safer route.'**
   String get rc_incidentDriverDesc;
 
   /// No description provided for @rc_incidentBridge.
@@ -7588,7 +7591,7 @@ abstract class AppLocalizations {
   /// No description provided for @rc_incidentBridgeDesc.
   ///
   /// In en, this message translates to:
-  /// **'A culvert on the route is closed. The only detour adds more time than the trip limit allows.'**
+  /// **'A bridge on the route is closed. The detour may take longer than planned.'**
   String get rc_incidentBridgeDesc;
 
   /// No description provided for @rc_rerouted.
@@ -7612,13 +7615,13 @@ abstract class AppLocalizations {
   /// No description provided for @rc_monitoringOn.
   ///
   /// In en, this message translates to:
-  /// **'Route monitoring is on'**
+  /// **'Route check'**
   String get rc_monitoringOn;
 
   /// No description provided for @rc_monitoringDesc.
   ///
   /// In en, this message translates to:
-  /// **'Check how a road blockage, vehicle issue, or closed bridge affects your trip before confirming a new route.'**
+  /// **'See how a road blockage, vehicle trouble, or closed bridge changes your estimated distance and time.'**
   String get rc_monitoringDesc;
 
   /// No description provided for @rc_checkIssue.
@@ -7630,19 +7633,19 @@ abstract class AppLocalizations {
   /// No description provided for @rc_checkIssueSub.
   ///
   /// In en, this message translates to:
-  /// **'See how each issue affects your trip'**
+  /// **'See estimated impact on your trip'**
   String get rc_checkIssueSub;
 
   /// No description provided for @rc_altSummary.
   ///
   /// In en, this message translates to:
-  /// **'+{km} km • +{min} min alternate route'**
+  /// **'Est. +{km} km • +{min} min alternate route'**
   String rc_altSummary(String km, int min);
 
   /// No description provided for @rc_openAlert.
   ///
   /// In en, this message translates to:
-  /// **'Open driver route alert'**
+  /// **'Open route alert'**
   String get rc_openAlert;
 
   /// No description provided for @rc_detected.
@@ -8082,6 +8085,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap a town on the map or below to set pickup and drop.'**
   String get mapTapTownHint;
+
+  /// No description provided for @errorNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not find that trip. Please refresh and try again.'**
+  String get errorNotFound;
+
+  /// No description provided for @errorConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip cannot be updated right now. Check its status and try again.'**
+  String get errorConflict;
+
+  /// No description provided for @errorInvalidInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check the numbers entered and try again.'**
+  String get errorInvalidInput;
+
+  /// No description provided for @tripFallbackLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip'**
+  String get tripFallbackLabel;
+
+  /// No description provided for @tripDetail_tripIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip ID'**
+  String get tripDetail_tripIdLabel;
+
+  /// No description provided for @dev_delayWhatsappMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'RaahSetu update for {route}: delayed due to {reason}.'**
+  String dev_delayWhatsappMessage(String route, String reason);
 }
 
 class _AppLocalizationsDelegate

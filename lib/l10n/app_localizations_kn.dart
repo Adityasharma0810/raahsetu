@@ -840,26 +840,25 @@ class AppLocalizationsKn extends AppLocalizations {
       'ಮಾರ್ಗ ಭೇದ ಎಚ್ಚರಿಕೆಗಳಿಗೆ ಸಕ್ರಿಯ ಪ್ರಯಾಣ ಬೇಕು. ಆಯ್ಕೆಮಾಡಲು ನನ್ನ ಪ್ರಯಾಣಗಳಿಗೆ ಹಿಂತಿರುಗಿ.';
 
   @override
-  String get porterHome_driverDeviationAlert => 'ಚಾಲಕ ಮಾರ್ಗ ಭೇದ ಎಚ್ಚರಿಕೆ';
+  String get porterHome_driverDeviationAlert =>
+      'ನೀವು ಯೋಜಿತ ಮಾರ್ಗದಿಂದ ಓಟ ಹೋಗಿದ್ದೀರಿ';
 
   @override
   String get porterHome_tripDetails => 'ಪ್ರಯಾಣ ವಿವರಗಳು';
 
   @override
-  String get porterHome_driverOffRoute =>
-      'ಚಾಲಕ ಯೋಜಿತ ಮಾರ್ಗದಿಂದ 4.2 ಕಿ.ಮೀ ದೂರದಲ್ಲಿದ್ದಾನೆ';
+  String get porterHome_driverOffRoute => 'ನೀವು ಯೋಜಿತ ಮಾರ್ಗದಿಂದ ಓಟ ಹೋಗಿದ್ದೀರಿ';
 
   @override
-  String porterHome_deviationDetectedMessage(String time, String tripId) {
-    return '$timeಕ್ಕೆ ನೆಲಮಂಗಲದ ಬಳಿ ಪತ್ತೆಯಾಗಿದೆ. ಅಂದಾಜು ವಿಳಂಬ: 18 ನಿಮಿಷ. ಪ್ರಯಾಣ $tripId.';
-  }
+  String get porterHome_deviationDetectedMessage =>
+      'ಮಾರ್ಗ ಬದಲಾವಣೆ ಪತ್ತೆಯಾಗಿದೆ. ಹೆಚ್ಚುವರಿ ದೂರ ಮತ್ತು ಸಮಯ ಅಂದಾಜಾಗಿರುತ್ತವೆ.';
 
   @override
-  String get porterHome_assignedDriver => 'ನಿಗದಿತ ಚಾಲಕ';
+  String get porterHome_assignedDriver => 'ನಿಮ್ಮ ಪ್ರಯಾಣ';
 
   @override
-  String porterHome_tripStatusLine(String tripId, String status) {
-    return 'ಪ್ರಯಾಣ $tripId • $status';
+  String porterHome_tripStatusLine(String route, String status) {
+    return '$route • $status';
   }
 
   @override
@@ -876,47 +875,48 @@ class AppLocalizationsKn extends AppLocalizations {
   String get porterHome_reasonRoadClosure => 'ರಸ್ತೆ ಮುಚ್ಚುವಿಕೆ';
 
   @override
-  String get porterHome_reasonDriverError => 'ಚಾಲಕ ದೋಷ';
+  String get porterHome_reasonDriverError => 'ತಪ್ಪు ತಿರುಪು';
 
   @override
-  String get porterHome_reasonUnknown => 'ತಿಳಿಯದೆ';
+  String get porterHome_reasonUnknown => 'ಇತ್ತರೆ';
 
   @override
   String get porterHome_deviationBannerMessage =>
-      'ನೀವು ಚಾಲಕನನ್ನು ಯೋಜನೆಗೆ ಮರಳಿಸುವವರೆಗೆ ಅಥವಾ ಮಾರ್ಗ ಬದಲಾವಣೆ ಸ್ವೀಕರಿಸುವವರೆಗೆ ಚಾಲಕ ಪ್ರಸ್ತುತ ರಸ್ತೆಯಲ್ಲೇ ಇರುತ್ತಾನೆ. ಮಾರ್ಗ ಬದಲಾವಣೆ ದೃಢೀಕರಿಸಿದರೆ ಪ್ರಯಾಣದ ದೂರ ಮತ್ತು ಅವಧಿ ನವೀಕರಣವಾಗುತ್ತದೆ.';
+      'ನೀವು ಯೋಜಿತ ಮಾರ್ಗಕ್ಕೆ ಹಿಂತಿರುಗಬಹುದು ಅಥವಾ ಹೊಸ ಮಾರ್ಗವ ತೆಗೆಯಬಹುದು. ಹೊಸ ಮಾರ್ಗವ ತೆಗೆಯಾದರೆ ನಿಮ್ಮ ಪ್ರಯಾಣದ ದೂರ ಮತ್ತು ಸಮಯ ಅಂದಾಜು ನವೀಕರಿಸುತ್ತದೆ.';
 
   @override
-  String get porterHome_instructDriverToReturn => 'ಚಾಲಕನಿಗೆ ಮರಳಲು ಸೂಚಿಸಿ';
+  String get porterHome_instructDriverToReturn => 'ಮಾರ್ಗದ ಮೇಲೆ ಮರಳಿ';
 
   @override
-  String get porterHome_recordingDetour => 'ಮಾರ್ಗ ಬದಲಾವಣೆ ದಾಖಲಾಗುತ್ತಿದೆ...';
+  String get porterHome_recordingDetour => 'ಹೊಸ ಮಾರ್ಗ当年 సేవಿಸುತ್ತಿದೆ...';
 
   @override
-  String get porterHome_acceptDetour =>
-      'ಮಾರ್ಗ ಬದಲಾವಣೆ ಸ್ವೀಕರಿಸಿ ಮತ್ತು ಮರುಮಾರ್ಗ ಮಾಡಿ';
+  String get porterHome_acceptDetour => 'ಹೊಸ ಮಾರ್ಗ ತೆಗೆದುಕೊಳ್ಳಿ';
 
   @override
-  String get porterHome_alertSentToDriver => 'ಚಾಲಕನಿಗೆ ಎಚ್ಚರಿಕೆ ಕಳುಹಿಸಲಾಗಿದೆ.';
+  String get porterHome_alertSentToDriver =>
+      'ಕಳುಹಿಸಿದವರೊಂದಿಗೆ ಹಂಚಿಕೊಳ್ಳಲು ಅಪ್‌ಡೇಟ್ ಸಿದ್ಧವಾಗಿದೆ';
 
   @override
-  String get porterHome_sendAlertToDriver => 'ಚಾಲಕನಿಗೆ ಎಚ್ಚರಿಕೆ ಕಳುಹಿಸಿ';
+  String get porterHome_sendAlertToDriver =>
+      'ವಿಲಂಬದ ಬಗ್ಗೆ ಕಳುಹಿಸಿದವರಿಗೆ ತಿಳಿಸಿ';
 
   @override
-  String get porterHome_deviationHandled => 'ಮಾರ್ಗ ಭೇದ ನಿಭಾಯಿಸಲಾಗಿದೆ';
+  String get porterHome_deviationHandled => 'ಮಾರ್ಗ ನವೀಕರಿಸಲಾಗಿದೆ';
 
   @override
   String get porterHome_deviationHandledMessage =>
-      'ಎಚ್ಚರಿಕೆ ಸ್ವೀಕರಿಸಲಾಗಿದೆ ಮತ್ತು ಪ್ರಯಾಣವು ಇತ್ತೀಚಿನ ಸೂಚನೆಯನ್ನು ಪ್ರತಿಬಿಂಬಿಸುತ್ತದೆ. ಪರ್ಯಾಯ ಕಾರಿಡಾರ್ ಪರಿಶೀಲಿಸಲು ಮಾರ್ಗ ನಿಯಂತ್ರಣ ತೆರೆಯಿರಿ.';
+      'ನಿಮ್ಮ ಪ್ರಯಾಣದ ದೂರ ಮತ್ತು ಸಮಯ ಅಂದಾಜು ನವೀಕರಿಸಲಾಗಿದೆ. ಹೊಸ ಯೋಜನೆಯನ್ನು ನೋಡಲು ಮಾರ್ಗ ದೃಶ್ಯ ತೆರೆದುಕೊಳ್ಳಿ.';
 
   @override
-  String get porterHome_openRouteControl => 'ಮಾರ್ಗ ನಿಯಂತ್ರಣ ತೆರೆಯಿರಿ';
+  String get porterHome_openRouteControl => 'ಮಾರ್ಗ ದೃಶ್ಯ ತೆರೆದುಕೊಳ್ಳಿ';
 
   @override
   String get porterHome_backToTrip => 'ಪ್ರಯಾಣಕ್ಕೆ ಹಿಂತಿರುಗಿ';
 
   @override
   String get porterHome_noLiveTracking =>
-      'ನೇರ ಚಾಲಕ ಟ್ರ್ಯಾಕಿಂಗ್, SMS ಅಥವಾ ಫೋನ್ ಸೇವೆ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.';
+      'ಲೈವ್ ಜಿ.ಪಿ.ಎಸ್ ಟ್ರ್ಯಾಕಿಂಗ್ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.';
 
   @override
   String porterHome_updateRouteFailed(String error) {
@@ -924,13 +924,13 @@ class AppLocalizationsKn extends AppLocalizations {
   }
 
   @override
-  String porterHome_detourAccepted(String tripId) {
-    return 'ಮಾರ್ಗ ಬದಲಾವಣೆ ಸ್ವೀಕರಿಸಲಾಗಿದೆ • +4.2 ಕಿ.ಮೀ, +18 ನಿಮಿಷ $tripId ನಲ್ಲಿ ದಾಖಲಾಗಿದೆ.';
+  String porterHome_detourAccepted(String route) {
+    return 'ಹೊಸ ಮಾರ್ಗ ಸೇವ್ ಆಗಿದೆ $route ಗೆ.';
   }
 
   @override
   String get porterHome_navigationNotConnected =>
-      'ಲೈವ್ ಚಾಲಕ ನ್ಯಾವಿಗೇಶನ್ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.';
+      'ಲೈವ್ ಜಿ.ಪಿ.ಎಸ್ ನ್ಯಾವಿಗೇಶನ್ ಇನ್ನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ. ರಸ್ತೆಯ ಸಂಕೇತಗಳು ಅಥವಾ ಮ್ಯಾಪ್ ಅನ್ನು ಪಾಲಿಸಿ.';
 
   @override
   String get porterHome_shipmentHidden => 'ಈ ಸೆಷನ್‌ಗೆ ಸರಕು ಮರೆಮಾಡಲಾಗಿದೆ.';
@@ -3682,7 +3682,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get dev_title => 'ಮಾರ್ಗ ಎಚ್ಚರಿಕೆ';
 
   @override
-  String get dev_headerTitle => 'ಚಾಲಕನ ಮಾರ್ಗ ಎಚ್ಚರಿಕೆ';
+  String get dev_headerTitle => 'ಮಾರ್ಗ ಎಚ್ಚರಿಕೆ';
 
   @override
   String get dev_tripNotFound => 'ಪ್ರವಾಸ ಕಂಡುಬಂದಿಲ್ಲ';
@@ -3695,27 +3695,26 @@ class AppLocalizationsKn extends AppLocalizations {
   String get dev_tripDetails => 'ಪ್ರವಾಸದ ವಿವರಗಳು';
 
   @override
-  String get dev_offRouteHeading =>
-      'ಚಾಲಕ ಯೋಜಿತ ಮಾರ್ಗದಿಂದ 4.2 ಕಿಮೀ ದೂರದಲ್ಲಿದ್ದಾರೆ';
+  String get dev_offRouteHeading => 'ನೀವು ಯೋಜಿತ ಮಾರ್ಗದಿಂದ ಹೊರಗಿದ್ದೀರಿ';
 
   @override
   String dev_detectedDetails(String time, String tripId) {
-    return 'ನೆಲಮಂಗಲದ ಬಳಿ $time ಕ್ಕೆ ಪತ್ತೆಯಾಗಿದೆ. ಅಂದಾಜು ವಿಳಂಬ: 18 ನಿಮಿಷ. ಪ್ರವಾಸ $tripId.';
+    return '$time ಕ್ಕೆ ನವೀಕರಿಸಲಾಗಿದೆ • $tripId';
   }
 
   @override
-  String get dev_assignedDriver => 'ನಿಯೋಜಿತ ಚಾಲಕ';
+  String get dev_assignedDriver => 'ನಿಮ್ಮ ಪ್ರವಾಸ';
 
   @override
   String dev_tripStatusLine(String tripId, String status) {
-    return 'ಪ್ರವಾಸ $tripId • $status';
+    return '$tripId • $status';
   }
 
   @override
-  String get dev_reportedReason => 'ವರದಿಯಾದ ಕಾರಣ';
+  String get dev_reportedReason => 'ನೀವು ಮಾರ್ಗವನ್ನು ಏಕೆ ಬಿಟ್ಟಿರಿ?';
 
   @override
-  String get dev_reasonSubtitle => 'ಪ್ರವಾಸ ಮಾರ್ಗ ಪರಿಶೀಲನೆಯಲ್ಲಿ ಬಳಸಲಾಗುತ್ತದೆ';
+  String get dev_reasonSubtitle => 'ಕಳುಹಿಸುವವರಿಗೆ ತಿಳಿಯಲು ಕಾರಣವನ್ನು ಆಯ್ಕೆಮಾಡಿ.';
 
   @override
   String get dev_reasonTraffic => 'ಟ್ರಾಫಿಕ್';
@@ -3724,46 +3723,46 @@ class AppLocalizationsKn extends AppLocalizations {
   String get dev_reasonRoadClosure => 'ರಸ್ತೆ ಮುಚ್ಚಿದೆ';
 
   @override
-  String get dev_reasonDriverError => 'ಚಾಲಕನ ತಪ್ಪು';
+  String get dev_reasonDriverError => 'ತಪ್ಪು ತಿರುವು';
 
   @override
-  String get dev_reasonUnknown => 'ತಿಳಿದಿಲ್ಲ';
+  String get dev_reasonUnknown => 'ಇತರೆ';
 
   @override
   String get dev_infoMessage =>
-      'ನೀವು ಅವರನ್ನು ಮರಳಲು ಕೇಳುವವರೆಗೆ ಅಥವಾ ಹೊಸ ಮಾರ್ಗವನ್ನು ಸ್ವೀಕರಿಸುವವರೆಗೆ ಚಾಲಕ ಪ್ರಸ್ತುತ ರಸ್ತೆಯಲ್ಲಿಯೇ ಇರುತ್ತಾರೆ. ದೃಢೀಕರಿಸುವುದರಿಂದ ಪ್ರವಾಸದ ದೂರ ಮತ್ತು ಸಮಯ ಅಪ್‌ಡೇಟ್ ಆಗುತ್ತದೆ.';
+      'ನೀವು ಯೋಜಿತ ಮಾರ್ಗಕ್ಕೆ ಹಿಂತಿರುಗಬಹುದು ಅಥವಾ ಹೊಸ ಮಾರ್ಗವನ್ನು ತೆಗೆದುಕೊಳ್ಳಬಹುದು. ಹೊಸ ಮಾರ್ಗವನ್ನು ತೆಗೆದುಕೊಳ್ಳುವುದರಿಂದ ನಿಮ್ಮ ಪ್ರವಾಸದ ಅಂದಾಜು ದೂರ ಮತ್ತು ಸಮಯ ಅಪ್‌ಡೇಟ್ ಆಗುತ್ತದೆ.';
 
   @override
-  String get dev_instructReturn => 'ಚಾಲಕನಿಗೆ ಮರಳಲು ಹೇಳಿ';
+  String get dev_instructReturn => 'ಮಾರ್ಗಕ್ಕೆ ಹಿಂತಿರುಗಿ';
 
   @override
   String get dev_recordingDetour => 'ಹೊಸ ಮಾರ್ಗ ಉಳಿಸಲಾಗುತ್ತಿದೆ...';
 
   @override
-  String get dev_acceptDetour => 'ಹೊಸ ಮಾರ್ಗ ಸ್ವೀಕರಿಸಿ';
+  String get dev_acceptDetour => 'ಹೊಸ ಮಾರ್ಗ ತೆಗೆದುಕೊಳ್ಳಿ';
 
   @override
-  String get dev_alertSent => 'ಚಾಲಕನಿಗೆ ಎಚ್ಚರಿಕೆ ಕಳುಹಿಸಲಾಗಿದೆ.';
+  String get dev_alertSent => 'ಕಳುಹಿಸುವವರೊಂದಿಗೆ ಹಂಚಿಕೊಳ್ಳಲು ಸಿದ್ಧವಾಗಿದೆ.';
 
   @override
-  String get dev_sendAlert => 'ಚಾಲಕನಿಗೆ ಎಚ್ಚರಿಕೆ ಕಳುಹಿಸಿ';
+  String get dev_sendAlert => 'ಕಳುಹಿಸುವವರಿಗೆ ವಿಳಂಬದ ಬಗ್ಗೆ ತಿಳಿಸಿ';
 
   @override
-  String get dev_handledTitle => 'ಮಾರ್ಗ ಎಚ್ಚರಿಕೆ ನಿರ್ವಹಿಸಲಾಗಿದೆ';
+  String get dev_handledTitle => 'ಮಾರ್ಗ ಅಪ್‌ಡೇಟ್ ಆಗಿದೆ';
 
   @override
   String get dev_handledMessage =>
-      'ಎಚ್ಚರಿಕೆಯನ್ನು ದಾಖಲಿಸಲಾಗಿದೆ ಮತ್ತು ಪ್ರವಾಸವನ್ನು ನವೀಕರಿಸಲಾಗಿದೆ. ಪರ್ಯಾಯ ಮಾರ್ಗವನ್ನು ನೋಡಲು ಮಾರ್ಗ ನಿಯಂತ್ರಣವನ್ನು ತೆರೆಯಿರಿ.';
+      'ನಿಮ್ಮ ಪ್ರವಾಸದ ಅಂದಾಜು ದೂರ ಮತ್ತು ಸಮಯ ಅಪ್‌ಡೇಟ್ ಆಗಿದೆ. ಹೊಸ ಯೋಜನೆಯನ್ನು ನೋಡಲು ಮಾರ್ಗ ನೋಟವನ್ನು ತೆರೆಯಿರಿ.';
 
   @override
-  String get dev_openRouteControl => 'ಮಾರ್ಗ ನಿಯಂತ್ರಣ ತೆರೆಯಿರಿ';
+  String get dev_openRouteControl => 'ಮಾರ್ಗ ನೋಟ ತೆರೆಯಿರಿ';
 
   @override
   String get dev_backToTrip => 'ಪ್ರವಾಸಕ್ಕೆ ಹಿಂತಿರುಗಿ';
 
   @override
   String dev_detourAccepted(String tripId) {
-    return 'ಹೊಸ ಮಾರ್ಗ ಉಳಿಸಲಾಗಿದೆ • $tripId ನಲ್ಲಿ +4.2 ಕಿಮೀ, +18 ನಿಮಿಷ ದಾಖಲಾಗಿದೆ.';
+    return '$tripId ಗಾಗಿ ಹೊಸ ಮಾರ್ಗ ಉಳಿಸಲಾಗಿದೆ.';
   }
 
   @override
@@ -3772,11 +3771,12 @@ class AppLocalizationsKn extends AppLocalizations {
   }
 
   @override
-  String get dev_liveNavNotConnected => 'ನೇರ ಚಾಲಕ ನ್ಯಾವಿಗೇಷನ್ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.';
+  String get dev_liveNavNotConnected =>
+      'ನೇರ GPS ನ್ಯಾವಿಗೇಷನ್ ಇನ್ನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ. ರಸ್ತೆ ಫಲಕಗಳು ಅಥವಾ ನಕ್ಷೆಯನ್ನು ಅನುಸರಿಸಿ.';
 
   @override
   String get dev_noLiveTrackingNote =>
-      'ನೇರ ಚಾಲಕ ಟ್ರ್ಯಾಕಿಂಗ್, SMS ಅಥವಾ ಫೋನ್ ಸೇವೆ ಇನ್ನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.';
+      'ನೇರ GPS ಟ್ರ್ಯಾಕಿಂಗ್ ಇನ್ನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.';
 
   @override
   String get findLoads_eyebrow => 'ಲೋಡ್ ಬೋರ್ಡ್';
@@ -4311,21 +4311,21 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get rc_incidentRoadBlockDesc =>
-      'ಮರ ಬಿದ್ದಿರುವುದು ಮತ್ತು ರಸ್ತೆ ಕಾಮಗಾರಿಯಿಂದ ದೊಡ್ಡಬಳ್ಳಾಪುರ ಕ್ರಾಸ್ ರಸ್ತೆ ಮುಚ್ಚಿದೆ. ಮಾರ್ಗವು ನೆಲಮಂಗಲ ಮೂಲಕ ಹೋಗುತ್ತದೆ.';
+      'ನಿಮ್ಮ ಮಾರ್ಗದ ರಸ್ತೆ ಮುಚ್ಚಿದ್ದರೆ ಮತ್ತು ಪರ್ಯಾಯ ದಾರಿ ಬೇಕಿದ್ದರೆ ಇದನ್ನು ಬಳಸಿ.';
 
   @override
-  String get rc_incidentDriver => 'ವಾಹನ ಸಮಸ್ಯೆ';
+  String get rc_incidentDriver => 'ವಾಹನ ತೊಂದರೆ';
 
   @override
   String get rc_incidentDriverDesc =>
-      'ನೆಲಮಂಗಲದ ಬಳಿ ವಾಹನ ಸಮಸ್ಯೆ ವರದಿಯಾಗಿದೆ. ಹಸ್ತಾಂತರ ಮತ್ತು ಹೊಸ ಮಾರ್ಗದ ಅಗತ್ಯವಿದೆ.';
+      'ನಿಮ್ಮ ವಾಹನದಲ್ಲಿ ತೊಂದರೆ ಇದ್ದು ನಿಧಾನ ಅಥವಾ ಸುರಕ್ಷಿತ ಮಾರ್ಗ ಬೇಕಿದ್ದರೆ ಇದನ್ನು ಬಳಸಿ.';
 
   @override
   String get rc_incidentBridge => 'ಸೇತುವೆ ಮುಚ್ಚಿದೆ';
 
   @override
   String get rc_incidentBridgeDesc =>
-      'ಮಾರ್ಗದಲ್ಲಿನ ಸೇತುವೆ ಮುಚ್ಚಿದೆ. ಪರ್ಯಾಯ ಮಾರ್ಗವು ಸಮಯ ಮಿತಿಗಿಂತ ಹೆಚ್ಚು ಸಮಯ ತೆಗೆದುಕೊಳ್ಳುತ್ತದೆ.';
+      'ಮಾರ್ಗದಲ್ಲಿನ ಸೇತುವೆ ಮುಚ್ಚಿದೆ. ಪರ್ಯಾಯ ಮಾರ್ಗವು ಯೋಜನೆಗಿಂತ ಹೆಚ್ಚು ಸಮಯ ತೆಗೆದುಕೊಳ್ಳಬಹುದು.';
 
   @override
   String get rc_rerouted => 'ಮಾರ್ಗ ಬದಲಾಗಿದೆ';
@@ -4337,26 +4337,25 @@ class AppLocalizationsKn extends AppLocalizations {
   String get rc_monitoring => 'ಸಕ್ರಿಯ';
 
   @override
-  String get rc_monitoringOn => 'ಮಾರ್ಗ ಮೇಲ್ವಿಚಾರಣೆ ಆನ್ ಆಗಿದೆ';
+  String get rc_monitoringOn => 'ಮಾರ್ಗ ಪರಿಶೀಲನೆ';
 
   @override
   String get rc_monitoringDesc =>
-      'ಹೊಸ ಮಾರ್ಗವನ್ನು ದೃಢೀಕರಿಸುವ ಮೊದಲು ರಸ್ತೆ ತಡೆ, ವಾಹನ ಸಮಸ್ಯೆ ಅಥವಾ ಮುಚ್ಚಿದ ಸೇತುವೆ ನಿಮ್ಮ ಪ್ರವಾಸದ ಮೇಲೆ ಹೇಗೆ ಪರಿಣಾಮ ಬೀರುತ್ತದೆ ಎಂಬುದನ್ನು ನೋಡಿ.';
+      'ರಸ್ತೆ ತಡೆ, ವಾಹನ ತೊಂದರೆ ಅಥವಾ ಮುಚ್ಚಿದ ಸೇತುವೆ ನಿಮ್ಮ ಅಂದಾಜು ದೂರ ಮತ್ತು ಸಮಯವನ್ನು ಹೇಗೆ ಬದಲಾಯಿಸುತ್ತದೆ ಎಂಬುದನ್ನು ನೋಡಿ.';
 
   @override
   String get rc_checkIssue => 'ಮಾರ್ಗದ ಸಮಸ್ಯೆ ಪರಿಶೀಲಿಸಿ';
 
   @override
-  String get rc_checkIssueSub =>
-      'ಪ್ರತಿ ಸಮಸ್ಯೆಯು ನಿಮ್ಮ ಪ್ರವಾಸದ ಮೇಲೆ ಹೇಗೆ ಪರಿಣಾಮ ಬೀರುತ್ತದೆ ನೋಡಿ';
+  String get rc_checkIssueSub => 'ನಿಮ್ಮ ಪ್ರವಾಸದ ಅಂದಾಜು ಪರಿಣಾಮ ನೋಡಿ';
 
   @override
   String rc_altSummary(String km, int min) {
-    return '+$km ಕಿಮೀ • +$min ನಿಮಿಷ ಪರ್ಯಾಯ ಮಾರ್ಗ';
+    return 'ಅಂದಾಜು +$km ಕಿಮೀ • +$min ನಿಮಿಷ ಪರ್ಯಾಯ ಮಾರ್ಗ';
   }
 
   @override
-  String get rc_openAlert => 'ಚಾಲಕನ ಮಾರ್ಗ ಎಚ್ಚರಿಕೆ ತೆರೆಯಿರಿ';
+  String get rc_openAlert => 'ಮಾರ್ಗ ಎಚ್ಚರಿಕೆ ತೆರೆಯಿರಿ';
 
   @override
   String rc_detected(String label) {
@@ -4611,4 +4610,27 @@ class AppLocalizationsKn extends AppLocalizations {
   @override
   String get mapTapTownHint =>
       'ಪಿಕಪ್ ಮತ್ತು ಡ್ರಾಪ್ ಆಯ್ಕೆ ಮಾಡಲು ನಕ್ಷೆಯಲ್ಲಿ ಅಥವಾ ಕೆಳಗೆ ಊರನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ.';
+
+  @override
+  String get errorNotFound =>
+      'ಆ ಪ್ರವಾಸ ಕಂಡುಬಂದಿಲ್ಲ. ದಯವಿಟ್ಟು ರಿಫ್ರೆಶ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get errorConflict =>
+      'ಈ ಪ್ರವಾಸವನ್ನು ಈಗ ನವೀಕರಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. ಅದರ ಸ್ಥಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get errorInvalidInput =>
+      'ದಯವಿಟ್ಟು ನಮೂದಿಸಿದ ಸಂಖ್ಯೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get tripFallbackLabel => 'ಪ್ರವಾಸ';
+
+  @override
+  String get tripDetail_tripIdLabel => 'ಪ್ರವಾಸದ ID';
+
+  @override
+  String dev_delayWhatsappMessage(String route, String reason) {
+    return '$route ಗಾಗಿ RaahSetu ಅಪ್‌ಡೇಟ್: $reason ಕಾರಣದಿಂದ ವಿಳಂಬವಾಗಿದೆ.';
+  }
 }

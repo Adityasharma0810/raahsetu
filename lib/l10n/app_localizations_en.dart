@@ -839,26 +839,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'Route alerts need an active trip. Return to Trips to choose one.';
 
   @override
-  String get porterHome_driverDeviationAlert => 'Driver left the planned route';
+  String get porterHome_driverDeviationAlert =>
+      'You went off the planned route';
 
   @override
   String get porterHome_tripDetails => 'Trip details';
 
   @override
-  String get porterHome_driverOffRoute =>
-      'Driver is 4.2 km off the planned route';
+  String get porterHome_driverOffRoute => 'You are off the planned route';
 
   @override
-  String porterHome_deviationDetectedMessage(String time, String tripId) {
-    return 'Detected near Nelamangala at $time. Estimated delay: 18 min. Trip $tripId.';
-  }
+  String get porterHome_deviationDetectedMessage =>
+      'Route change detected. Extra distance and time are estimates.';
 
   @override
-  String get porterHome_assignedDriver => 'Assigned driver';
+  String get porterHome_assignedDriver => 'Your trip';
 
   @override
-  String porterHome_tripStatusLine(String tripId, String status) {
-    return 'Trip $tripId • $status';
+  String porterHome_tripStatusLine(String route, String status) {
+    return '$route • $status';
   }
 
   @override
@@ -875,46 +874,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get porterHome_reasonRoadClosure => 'Road closure';
 
   @override
-  String get porterHome_reasonDriverError => 'Driver error';
+  String get porterHome_reasonDriverError => 'Wrong turn';
 
   @override
-  String get porterHome_reasonUnknown => 'Unknown';
+  String get porterHome_reasonUnknown => 'Other';
 
   @override
   String get porterHome_deviationBannerMessage =>
-      'The driver remains on the current road until you either return them to the plan or accept the detour. Confirming the detour updates the trip distance and duration.';
+      'You can get back to the planned route or take the new route. Taking the new route updates your trip distance and time estimate.';
 
   @override
-  String get porterHome_instructDriverToReturn => 'Instruct driver to return';
+  String get porterHome_instructDriverToReturn => 'Get back to the route';
 
   @override
-  String get porterHome_recordingDetour => 'Recording detour...';
+  String get porterHome_recordingDetour => 'Saving new route...';
 
   @override
-  String get porterHome_acceptDetour => 'Accept detour and re-route';
+  String get porterHome_acceptDetour => 'Take the new route';
 
   @override
-  String get porterHome_alertSentToDriver => 'Alert sent to the driver.';
+  String get porterHome_alertSentToDriver =>
+      'Update ready to share with sender.';
 
   @override
-  String get porterHome_sendAlertToDriver => 'Send an alert to the driver';
+  String get porterHome_sendAlertToDriver => 'Tell the sender about the delay';
 
   @override
-  String get porterHome_deviationHandled => 'Route alert handled';
+  String get porterHome_deviationHandled => 'Route updated';
 
   @override
   String get porterHome_deviationHandledMessage =>
-      'The alert has been noted and the trip is updated. Open route control to check the new route.';
+      'Your trip distance and time estimate have been updated. Open route view to check the new plan.';
 
   @override
-  String get porterHome_openRouteControl => 'Open route control';
+  String get porterHome_openRouteControl => 'Open route view';
 
   @override
   String get porterHome_backToTrip => 'Back to trip';
 
   @override
   String get porterHome_noLiveTracking =>
-      'No live driver tracking, SMS or phone service is connected.';
+      'Live GPS tracking is not connected yet.';
 
   @override
   String porterHome_updateRouteFailed(String error) {
@@ -922,13 +922,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String porterHome_detourAccepted(String tripId) {
-    return 'Detour accepted • +4.2 km, +18 min recorded on $tripId.';
+  String porterHome_detourAccepted(String route) {
+    return 'New route saved for $route.';
   }
 
   @override
   String get porterHome_navigationNotConnected =>
-      'Live driver navigation is not connected.';
+      'Live GPS navigation is not connected yet. Follow road signs or the map.';
 
   @override
   String get porterHome_shipmentHidden => 'Shipment hidden for this session.';
@@ -3647,7 +3647,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dev_title => 'Route alert';
 
   @override
-  String get dev_headerTitle => 'Driver route alert';
+  String get dev_headerTitle => 'Route alert';
 
   @override
   String get dev_tripNotFound => 'Trip not found';
@@ -3660,74 +3660,74 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dev_tripDetails => 'Trip details';
 
   @override
-  String get dev_offRouteHeading => 'Driver is 4.2 km off the planned route';
+  String get dev_offRouteHeading => 'You are off the planned route';
 
   @override
   String dev_detectedDetails(String time, String tripId) {
-    return 'Detected near Nelamangala at $time. Estimated delay: 18 min. Trip $tripId.';
+    return 'Updated at $time • $tripId';
   }
 
   @override
-  String get dev_assignedDriver => 'Assigned driver';
+  String get dev_assignedDriver => 'Your trip';
 
   @override
   String dev_tripStatusLine(String tripId, String status) {
-    return 'Trip $tripId • $status';
+    return '$tripId • $status';
   }
 
   @override
-  String get dev_reportedReason => 'Reported reason';
+  String get dev_reportedReason => 'Why did you leave the route?';
 
   @override
-  String get dev_reasonSubtitle => 'Used in the trip route review';
+  String get dev_reasonSubtitle => 'Pick a reason so the sender knows.';
 
   @override
   String get dev_reasonTraffic => 'Traffic';
 
   @override
-  String get dev_reasonRoadClosure => 'Road closure';
+  String get dev_reasonRoadClosure => 'Road closed';
 
   @override
-  String get dev_reasonDriverError => 'Driver error';
+  String get dev_reasonDriverError => 'Wrong turn';
 
   @override
-  String get dev_reasonUnknown => 'Unknown';
+  String get dev_reasonUnknown => 'Other';
 
   @override
   String get dev_infoMessage =>
-      'The driver stays on the current road until you ask them to return or accept the new route. Confirming updates the trip distance and time.';
+      'You can get back to the planned route or take the new route. Taking the new route updates your trip distance and time estimate.';
 
   @override
-  String get dev_instructReturn => 'Ask driver to return';
+  String get dev_instructReturn => 'Get back to the route';
 
   @override
   String get dev_recordingDetour => 'Saving new route...';
 
   @override
-  String get dev_acceptDetour => 'Accept new route';
+  String get dev_acceptDetour => 'Take the new route';
 
   @override
-  String get dev_alertSent => 'Alert sent to the driver.';
+  String get dev_alertSent => 'Update ready to share with sender.';
 
   @override
-  String get dev_sendAlert => 'Send an alert to the driver';
+  String get dev_sendAlert => 'Tell the sender about the delay';
 
   @override
-  String get dev_handledTitle => 'Route alert handled';
+  String get dev_handledTitle => 'Route updated';
 
   @override
   String get dev_handledMessage =>
-      'The alert has been noted and the trip is updated. Open route control to review the alternate route.';
+      'Your trip distance and time estimate have been updated. Open route view to check the new plan.';
 
   @override
-  String get dev_openRouteControl => 'Open route control';
+  String get dev_openRouteControl => 'Open route view';
 
   @override
   String get dev_backToTrip => 'Back to trip';
 
   @override
   String dev_detourAccepted(String tripId) {
-    return 'New route saved • +4.2 km, +18 min recorded on $tripId.';
+    return 'New route saved for $tripId.';
   }
 
   @override
@@ -3737,11 +3737,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dev_liveNavNotConnected =>
-      'Live driver navigation is not connected.';
+      'Live GPS navigation is not connected yet. Follow road signs or the map.';
 
   @override
   String get dev_noLiveTrackingNote =>
-      'Live driver tracking, SMS or phone service is not connected yet.';
+      'Live GPS tracking is not connected yet.';
 
   @override
   String get findLoads_eyebrow => 'Load board';
@@ -4268,21 +4268,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rc_incidentRoadBlockDesc =>
-      'A tree fall and road work closed the Doddaballapur cross-road. The route goes via Nelamangala.';
+      'Use this if a road on your route is blocked and you need an alternate way.';
 
   @override
-  String get rc_incidentDriver => 'Vehicle issue';
+  String get rc_incidentDriver => 'Vehicle trouble';
 
   @override
   String get rc_incidentDriverDesc =>
-      'The driver reported a vehicle issue near Nelamangala. A handover and updated route are needed.';
+      'Use this if your vehicle has trouble and you need a slower or safer route.';
 
   @override
   String get rc_incidentBridge => 'Bridge closed';
 
   @override
   String get rc_incidentBridgeDesc =>
-      'A culvert on the route is closed. The only detour adds more time than the trip limit allows.';
+      'A bridge on the route is closed. The detour may take longer than planned.';
 
   @override
   String get rc_rerouted => 'Rerouted';
@@ -4294,25 +4294,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rc_monitoring => 'Active';
 
   @override
-  String get rc_monitoringOn => 'Route monitoring is on';
+  String get rc_monitoringOn => 'Route check';
 
   @override
   String get rc_monitoringDesc =>
-      'Check how a road blockage, vehicle issue, or closed bridge affects your trip before confirming a new route.';
+      'See how a road blockage, vehicle trouble, or closed bridge changes your estimated distance and time.';
 
   @override
   String get rc_checkIssue => 'Check route issue';
 
   @override
-  String get rc_checkIssueSub => 'See how each issue affects your trip';
+  String get rc_checkIssueSub => 'See estimated impact on your trip';
 
   @override
   String rc_altSummary(String km, int min) {
-    return '+$km km • +$min min alternate route';
+    return 'Est. +$km km • +$min min alternate route';
   }
 
   @override
-  String get rc_openAlert => 'Open driver route alert';
+  String get rc_openAlert => 'Open route alert';
 
   @override
   String rc_detected(String label) {
@@ -4566,4 +4566,27 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mapTapTownHint =>
       'Tap a town on the map or below to set pickup and drop.';
+
+  @override
+  String get errorNotFound =>
+      'We could not find that trip. Please refresh and try again.';
+
+  @override
+  String get errorConflict =>
+      'This trip cannot be updated right now. Check its status and try again.';
+
+  @override
+  String get errorInvalidInput =>
+      'Please check the numbers entered and try again.';
+
+  @override
+  String get tripFallbackLabel => 'Trip';
+
+  @override
+  String get tripDetail_tripIdLabel => 'Trip ID';
+
+  @override
+  String dev_delayWhatsappMessage(String route, String reason) {
+    return 'RaahSetu update for $route: delayed due to $reason.';
+  }
 }

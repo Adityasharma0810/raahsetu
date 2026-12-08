@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/phone_actions.dart';
+import '../../core/utils/trip_route_helper.dart';
 import '../../core/api/error_mapper.dart';
 import '../../l10n/l10n.dart';
 import '../../models/app_location.dart';
@@ -71,7 +72,7 @@ class PorterTripDetailScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final bool confirmed = await showConfirmDialog(
       context,
-      title: l10n.tripDetail_cancelConfirmTitle(trip.id),
+      title: l10n.tripDetail_cancelConfirmTitle(tripRouteTitleFromTrip(l10n, trip)),
       message: l10n.tripDetail_cancelConfirmMessage,
       confirmLabel: l10n.tripDetail_cancelTrip,
       cancelLabel: l10n.tripDetail_keepTrip,
@@ -131,7 +132,11 @@ class PorterTripDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(trip.id),
+        title: Text(
+          tripRouteTitleFromTrip(l10n, trip),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         actions: <Widget>[
           IconButton(
             tooltip: l10n.tripDetail_copyTripId,
@@ -246,6 +251,20 @@ class PorterTripDetailScreen extends ConsumerWidget {
               to: trip.end,
               distanceKm: trip.distanceKm,
               durationMin: trip.durationMin,
+            ),
+          ),
+          const SizedBox(height: 10),
+          AppCard(
+            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+            elevated: false,
+            onTap: () {
+              Clipboard.setData(ClipboardData(text: trip.id));
+              showAppSnackBar(context, l10n.tripDetail_copied(trip.id));
+            },
+            child: DetailRow(
+              label: l10n.tripDetail_tripIdLabel,
+              value: trip.id,
+              icon: Icons.tag_rounded,
             ),
           ),
           if (trip.needsReoptimisation) ...<Widget>[

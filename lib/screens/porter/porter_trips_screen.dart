@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
+import '../../core/utils/trip_route_helper.dart';
 import '../../l10n/l10n.dart';
 import '../../models/freight_state.dart';
 import '../../providers/freight_provider.dart';
@@ -265,14 +266,15 @@ class _TripModelCard extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: Text(
-                  trip.id,
-                  style: text.labelMedium?.copyWith(
+                  formatTripRouteTitle(l10n, trip.stops),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.titleSmall?.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: AppColors.textSecondary,
-                    letterSpacing: 0.2,
                   ),
                 ),
               ),
+              const SizedBox(width: 8),
               SoftChip(
                 label: _statusLabel(l10n, trip.status),
                 dense: true,

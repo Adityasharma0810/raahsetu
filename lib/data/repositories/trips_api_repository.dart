@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../../core/api/api_client.dart';
+import '../../core/api/api_exception.dart';
 import '../../core/json_parsing.dart';
 
 class TripDto {
@@ -153,5 +154,26 @@ class TripsApiRepository {
     }
     throw Exception(
         'Failed to complete trip $id: ${res.statusCode} ${res.body}');
+  }
+
+  /// PATCH /api/trips/{id}/reroute
+  Future<TripDto> rerouteTrip(
+    String id, {
+    required double additionalKm,
+    required int additionalMinutes,
+    String? reason,
+  }) async {
+    final res = await apiClient.patch(
+      '/api/trips/$id/reroute',
+      body: <String, dynamic>{
+        'additional_km': additionalKm,
+        'additional_minutes': additionalMinutes,
+        if (reason != null && reason.trim().isNotEmpty) 'reason': reason.trim(),
+      },
+    );
+    if (res.statusCode >= 200 && res.statusCode < 300) {
+      return TripDto.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
+    }
+    throw ApiException(res.statusCode, res.body);
   }
 }

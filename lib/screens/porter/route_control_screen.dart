@@ -6,6 +6,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/mock_geo.dart';
 import '../../core/utils/locations.dart';
+import '../../core/utils/trip_route_helper.dart';
 import '../../core/api/error_mapper.dart';
 import '../../l10n/l10n.dart';
 import '../../models/app_location.dart';
@@ -54,22 +55,34 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
   bool _active = false;
   bool _confirmed = false;
   bool _applying = false;
+  String? _errorMessage;
 
   Future<void> _confirm(Trip trip) async {
     final l10n = context.l10n;
-    setState(() => _applying = true);
-    await simulateDelay(duration: const Duration(milliseconds: 700));
-    if (!mounted) return;
+    setState(() {
+      _applying = true;
+      _errorMessage = null;
+    });
     try {
       await ref.read(freightProvider.notifier).confirmReroute(
-          trip.id,
-          additionalKm: _incident.extraKm,
-          additionalMinutes: _incident.extraMin,
-        );
+            trip.id,
+            additionalKm: _incident.extraKm,
+            additionalMinutes: _incident.extraMin,
+            reason: _incident.localizedLabel(l10n),
+          );
     } catch (error) {
       if (mounted) {
-        setState(() => _applying = false);
-        showAppSnackBar(context, friendlyErrorMessage(l10n, error));
+        final String msg = friendlyErrorMessage(l10n, error);
+        setState(() {
+          _applying = false;
+          _errorMessage = msg;
+        });
+        showAppSnackBar(
+          context,
+          msg,
+          icon: Icons.error_outline_rounded,
+          iconColor: AppColors.error,
+        );
       }
       return;
     }
@@ -163,7 +176,7 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '${trip.id} • ${trip.vehicleNumber} • ${formatDuration(trip.durationMin)}',
+                        '${trip.vehicleNumber} • ${formatDuration(trip.durationMin)}',
                         style: text.bodySmall?.copyWith(
                           color: AppColors.textSecondary,
                         ),
@@ -363,6 +376,16 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
                 ),
               ),
               const SizedBox(height: 12),
+              if (_errorMessage != null) ...<Widget>[
+                InfoBanner(
+                  message: _errorMessage!,
+                  tone: BannerTone.error,
+                  icon: Icons.error_outline_rounded,
+                  actionLabel: l10n.retry,
+                  onAction: () => _confirm(trip),
+                ),
+                const SizedBox(height: 12),
+              ],
               if (infeasible) ...<Widget>[
                 InfoBanner(
                   title: l10n.rc_noFeasibleRoute,
@@ -427,7 +450,7 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
               InfoBanner(
                 title: l10n.rc_confirmedTitle,
                 message: l10n.rc_confirmedMsg(
-                  trip.id,
+                  tripRouteTitleFromTrip(l10n, trip),
                   trip.distanceKm.round(),
                   formatDuration(trip.durationMin),
                 ),

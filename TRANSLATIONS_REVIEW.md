@@ -254,32 +254,32 @@ Total localized keys: 1270
 | `porterHome_deviationAlert` | Deviation alert | ಮಾರ್ಗ ಭೇದ ಎಚ್ಚರಿಕೆ | मार्ग विचलन अलर्ट |
 | `porterHome_tripNotFound` | Trip not found | ಪ್ರಯಾಣ ಸಿಗಲಿಲ್ಲ | यात्रा नहीं मिली |
 | `porterHome_tripNotFoundMessage` | Deviation alerts need an active trip. Return to My Trips to choose one. | ಮಾರ್ಗ ಭೇದ ಎಚ್ಚರಿಕೆಗಳಿಗೆ ಸಕ್ರಿಯ ಪ್ರಯಾಣ ಬೇಕು. ಆಯ್ಕೆಮಾಡಲು ನನ್ನ ಪ್ರಯಾಣಗಳಿಗೆ ಹಿಂತಿರುಗಿ. | मार्ग विचलन अलर्ट के लिए सक्रिय यात्रा चाहिए। चुनने के लिए मेरी यात्राएं पर वापस जाएं। |
-| `porterHome_driverDeviationAlert` | Driver deviation alert | ಚಾಲಕ ಮಾರ್ಗ ಭೇದ ಎಚ್ಚರಿಕೆ | ड्राइवर मार्ग विचलन अलर्ट |
+| `porterHome_driverDeviationAlert` | You went off the planned route | ನೀವು ಯೋಜಿತ ಮಾರ್ಗದಿಂದ ಓಟ ಹೋಗಿದ್ದೀರಿ | आप योजना वाले मार्ग से हट गए हैं |
 | `porterHome_tripDetails` | Trip details | ಪ್ರಯಾಣ ವಿವರಗಳು | यात्रा विवरण |
-| `porterHome_driverOffRoute` | Driver is 4.2 km off the planned route | ಚಾಲಕ ಯೋಜಿತ ಮಾರ್ಗದಿಂದ 4.2 ಕಿ.ಮೀ ದೂರದಲ್ಲಿದ್ದಾನೆ | ड्राइवर नियोजित मार्ग से 4.2 किमी दूर है |
-| `porterHome_deviationDetectedMessage` | Detected near Nelamangala at {time}. Estimated delay: 18 min. Trip {tripId}. | {time}ಕ್ಕೆ ನೆಲಮಂಗಲದ ಬಳಿ ಪತ್ತೆಯಾಗಿದೆ. ಅಂದಾಜು ವಿಳಂಬ: 18 ನಿಮಿಷ. ಪ್ರಯಾಣ {tripId}. | {time} पर नेलमंगला के पास पाया गया। अनुमानित देरी: 18 मिनट। यात्रा {tripId}। |
-| `porterHome_assignedDriver` | Assigned driver | ನಿಗದಿತ ಚಾಲಕ | नियुक्त ड्राइवर |
-| `porterHome_tripStatusLine` | Trip {tripId} • {status} | ಪ್ರಯಾಣ {tripId} • {status} | यात्रा {tripId} • {status} |
+| `porterHome_driverOffRoute` | You are off the planned route | ನೀವು ಯೋಜಿತ ಮಾರ್ಗದಿಂದ ಓಟ ಹೋಗಿದ್ದೀರಿ | आप योजना वाले मार्ग से हट गए हैं |
+| `porterHome_deviationDetectedMessage` | Route change detected. Extra distance and time are estimates. | ಮಾರ್ಗ ಬದಲಾವಣೆ ಪತ್ತೆಯಾಗಿದೆ. ಹೆಚ್ಚುವರಿ ದೂರ ಮತ್ತು ಸಮಯ ಅಂದಾಜಾಗಿಲ್ಲ., | मार्ग बदलाव का पता चला। अतिरिक्त दूरी और समय अनुमानित हैं। |
+| `porterHome_assignedDriver` | Your trip | ನಿಮ್ಮ ಪ್ರಯಾಣ | आपकी यात्रा |
+| `porterHome_tripStatusLine` | {route} • {status} | {route} • {status} | {route} • {status} |
 | `porterHome_reportedReason` | Reported reason | ವರದಿಯಾದ ಕಾರಣ | बताया गया कारण |
 | `porterHome_reportedReasonSubtitle` | Used in the trip route review | ಪ್ರಯಾಣದ ಮಾರ್ಗ ಪರಿಶೀಲನೆಯಲ್ಲಿ ಬಳಸಲಾಗುತ್ತದೆ | यात्रा मार्ग समीक्षा में उपयोग होता है |
 | `porterHome_reasonTraffic` | Traffic | ಸಂಚಾರ ದಟ್ಟಣೆ | ट्रैफ़िक |
 | `porterHome_reasonRoadClosure` | Road closure | ರಸ್ತೆ ಮುಚ್ಚುವಿಕೆ | सड़क बंद |
-| `porterHome_reasonDriverError` | Driver error | ಚಾಲಕ ದೋಷ | ड्राइवर की गलती |
-| `porterHome_reasonUnknown` | Unknown | ತಿಳಿಯದೆ | अज्ञात |
-| `porterHome_deviationBannerMessage` | The driver remains on the current road until you either return them to the plan or accept the detour. Confirming the detour updates the trip distance and duration. | ನೀವು ಚಾಲಕನನ್ನು ಯೋಜನೆಗೆ ಮರಳಿಸುವವರೆಗೆ ಅಥವಾ ಮಾರ್ಗ ಬದಲಾವಣೆ ಸ್ವೀಕರಿಸುವವರೆಗೆ ಚಾಲಕ ಪ್ರಸ್ತುತ ರಸ್ತೆಯಲ್ಲೇ ಇರುತ್ತಾನೆ. ಮಾರ್ಗ ಬದಲಾವಣೆ ದೃಢೀಕರಿಸಿದರೆ ಪ್ರಯಾಣದ ದೂರ ಮತ್ತು ಅವಧಿ ನವೀಕರಣವಾಗುತ್ತದೆ. | जब तक आप ड्राइवर को योजना पर वापस नहीं भेजते या डिटेर स्वीकार नहीं करते, ड्राइवर मौजूदा सड़क पर ही रहता है। डिटेर पक्का करने से यात्रा की दूरी और अवधि अपडेट होती है। |
-| `porterHome_instructDriverToReturn` | Instruct driver to return | ಚಾಲಕನಿಗೆ ಮರಳಲು ಸೂಚಿಸಿ | ड्राइवर को वापस लौटने का निर्देश दें |
-| `porterHome_recordingDetour` | Recording detour... | ಮಾರ್ಗ ಬದಲಾವಣೆ ದಾಖಲಾಗುತ್ತಿದೆ... | डिटेर दर्ज हो रहा है... |
-| `porterHome_acceptDetour` | Accept detour and re-route | ಮಾರ್ಗ ಬದಲಾವಣೆ ಸ್ವೀಕರಿಸಿ ಮತ್ತು ಮರುಮಾರ್ಗ ಮಾಡಿ | डिटेर स्वीकार करें और फिर से रूट करें |
-| `porterHome_alertSentToDriver` | Alert sent to the driver. | ಚಾಲಕನಿಗೆ ಎಚ್ಚರಿಕೆ ಕಳುಹಿಸಲಾಗಿದೆ. | ड्राइवर को अलर्ट भेज दिया गया। |
-| `porterHome_sendAlertToDriver` | Send an alert to the driver | ಚಾಲಕನಿಗೆ ಎಚ್ಚರಿಕೆ ಕಳುಹಿಸಿ | ड्राइवर को अलर्ट भेजें |
-| `porterHome_deviationHandled` | Deviation handled | ಮಾರ್ಗ ಭೇದ ನಿಭಾಯಿಸಲಾಗಿದೆ | मार्ग विचलन संभाला गया |
-| `porterHome_deviationHandledMessage` | The alert has been acknowledged and the trip reflects the latest instruction. Open route control to review the alternative corridor. | ಎಚ್ಚರಿಕೆ ಸ್ವೀಕರಿಸಲಾಗಿದೆ ಮತ್ತು ಪ್ರಯಾಣವು ಇತ್ತೀಚಿನ ಸೂಚನೆಯನ್ನು ಪ್ರತಿಬಿಂಬಿಸುತ್ತದೆ. ಪರ್ಯಾಯ ಕಾರಿಡಾರ್ ಪರಿಶೀಲಿಸಲು ಮಾರ್ಗ ನಿಯಂತ್ರಣ ತೆರೆಯಿರಿ. | अलर्ट स्वीकार कर लिया गया है और यात्रा नवीनतम निर्देश दिखाती है। वैकल्पिक कॉरिडोर देखने के लिए रूट नियंत्रण खोलें। |
-| `porterHome_openRouteControl` | Open route control | ಮಾರ್ಗ ನಿಯಂತ್ರಣ ತೆರೆಯಿರಿ | रूट नियंत्रण खोलें |
+| `porterHome_reasonDriverError` | Wrong turn | ತಪ್ಪು ತಿರುಪು | गलत मोड़ |
+| `porterHome_reasonUnknown` | Other | ಇತ್ತರೆ | अन्य |
+| `porterHome_deviationBannerMessage` | You can get back to the planned route or take the new route. Taking the new route updates your trip distance and time estimate. | ನೀವು ಯೋಜಿತ ಮಾರ್ಗಕ್ಕೆ ಹಿಂತಿರುಗಬಹುದು ಅಥವಾ ಹೊಸ ಮಾರ್ಗವ ತೆಗೆಯಬಹುದು. ಹೊಸ ಮಾರ್ಗವ ತೆಗೆಯಾದರೆ ನಿಮ್ಮ ಪ್ರಯಾಣದ ದೂರ ಮತ್ತು ಸಮಯ ಅಂದಾಜು ನವೀಕರಿಸುತ್ತದೆ. | आप योजना वाले मार्ग पर वापस जा सकते हैं या नया मार्ग ले सकते हैं। नया मार्ग लेने से आपकी यात्रा की दूरी और समय अनुमान अपडेट हो जाता है। |
+| `porterHome_instructDriverToReturn` | Get back to the route | ಮಾರ್ಗದ ಮೇಲೆ ಮರಳಿ | मार्ग पर वापस जाएं |
+| `porterHome_recordingDetour` | Saving new route... | ಹೊಸ ಮಾರ್ಗ ಸೇವ್ ಆಗುತ್ತಿದೆ... | नया मार्ग सेव हो रहा है... |
+| `porterHome_acceptDetour` | Take the new route | ಹೊಸ ಮಾರ್ಗ ತೆಗೆದುಕೊಳ್ಳಿ | नया मार्ग लें |
+| `porterHome_alertSentToDriver` | Update ready to share with sender. | ಕಳುಹಿಸಿದವರೊಂದಿಗೆ ಹಂಚಿಕೊಳ್ಳಲು ಅಪ್‌ಡೇಟ್ ಸಿದ್ಧമാണ് | भेजने वाले के साथ शेयर करने के लिए अपडेट तैयार है। |
+| `porterHome_sendAlertToDriver` | Tell the sender about the delay | ವಿಲಂಬದ ಬಗ್ಗೆ ಕಳುಹಿಸಿದವರಿಗೆ ತಿಳಿಸಿ | देरी के बारे में भेजने वाले को बताएं |
+| `porterHome_deviationHandled` | Route updated | ಮಾರ್ಗ ನವೀಕರಿಸಲಾಗಿದೆ | यात्रा अपडेट की गई |
+| `porterHome_deviationHandledMessage` | Your trip distance and time estimate have been updated. Open route view to check the new plan. | ನಿಮ್ಮ ಪ್ರಯಾಣದ ದೂರ ಮತ್ತು ಸಮಯ ಅಂದಾಜು ನವೀಕರಿಸಲಾಗಿದೆ. ಹೊಸ ಯೋಜನೆಯನ್ನು ನೋಡಲು ಮಾರ್ಗ ದೃಶ್ಯ ತೆರೆದುಕೊಳ್ಳಿ. | आपकी यात्रा की दूरी और समय अनुमान अपडेट हो गए हैं। नई योजना देखने के लिए रूट व्यू खोलें। |
+| `porterHome_openRouteControl` | Open route view | ಮಾರ್ಗ ದೃಶ್ಯ ತೆರೆದುಕೊಳ್ಳಿ | रूट व्यू खोलें |
 | `porterHome_backToTrip` | Back to trip | ಪ್ರಯಾಣಕ್ಕೆ ಹಿಂತಿರುಗಿ | यात्रा पर वापस जाएं |
-| `porterHome_noLiveTracking` | No live driver tracking, SMS or phone service is connected. | ನೇರ ಚಾಲಕ ಟ್ರ್ಯಾಕಿಂಗ್, SMS ಅಥವಾ ಫೋನ್ ಸೇವೆ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ. | लाइव ड्राइवर ट्रैकिंग, SMS या फ़ोन सेवा जुड़ी नहीं है। |
+| `porterHome_noLiveTracking` | Live GPS tracking is not connected yet. | ಲೈವ್ ಜಿ.ಪಿ.ಎಸ್ ಟ್ರ್ಯಾಕಿಂಗ್ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ. | लाइव जीपीएस ट्रैकिंग जुड़ी नहीं है। |
 | `porterHome_updateRouteFailed` | Could not update route: {error} | ಮಾರ್ಗ ನವೀಕರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: {error} | रूट अपडेट नहीं हो सका: {error} |
-| `porterHome_detourAccepted` | Detour accepted • +4.2 km, +18 min recorded on {tripId}. | ಮಾರ್ಗ ಬದಲಾವಣೆ ಸ್ವೀಕರಿಸಲಾಗಿದೆ • +4.2 ಕಿ.ಮೀ, +18 ನಿಮಿಷ {tripId} ನಲ್ಲಿ ದಾಖಲಾಗಿದೆ. | डिटेर स्वीकार हुआ • +4.2 किमी, +18 मिनट {tripId} पर दर्ज किए गए। |
-| `porterHome_navigationNotConnected` | Live driver navigation is not connected. | ಲೈವ್ ಚಾಲಕ ನ್ಯಾವಿಗೇಶನ್ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ. | लाइव ड्राइवर नेविगेशन जुड़ा नहीं है। |
+| `porterHome_detourAccepted` | New route saved for {route}. | ಹೊಸ ಮಾರ್ಗ ಸೇವ್ ಆಗಿದೆ {route} ಗೆ. | नया मार्ग सेव हो गया है {route} के लिए। |
+| `porterHome_navigationNotConnected` | Live GPS navigation is not connected yet. Follow road signs or the map. | ಲೈವ್ ಜಿ.ಪಿ.ಎಸ್ ನ್ಯಾವಿಗೇಶನ್ ಇನ್ನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ. ರಸ್ತೆಯ ಸಂಕೇತಗಳು ಅಥವಾ ಮ್ಯಾಪ್ ಅನ್ನು ಪಾಲಿಸಿ. | लाइव जीपीएस नेविगेशन अभी जुड़ा नहीं है। सड़क के संकेतों या मैप का पालन करें। |
 | `porterHome_shipmentHidden` | Shipment hidden for this session. | ಈ ಸೆಷನ್‌ಗೆ ಸರಕು ಮರೆಮಾಡಲಾಗಿದೆ. | इस सत्र के लिए शिपमेंट छिपाया गया। |
 | `porterHome_undo` | Undo | ರದ್ದುಮಾಡಿ | पूर्ववत करें |
 | `porterHome_loadBoardRefreshed` | Load board refreshed. | ಲೋಡ್ ಬೋರ್ಡ್ ರಿಫ್ರೆಶ್ ಆಗಿದೆ. | लोड बोर्ड रीफ़्रेश हो गया। |
@@ -1297,3 +1297,19 @@ Total localized keys: 1270
 | `mapRecenter` | Recenter map | ನಕ್ಷೆಯನ್ನು ಮರುಹೊಂದಿಸಿ | मानचित्र रीसेंटर करें |
 | `mapOsmAttribution` | © OpenStreetMap | © OpenStreetMap | © OpenStreetMap |
 | `mapTapTownHint` | Tap a town on the map or below to set pickup and drop. | ಪಿಕಪ್ ಮತ್ತು ಡ್ರಾಪ್ ಆಯ್ಕೆ ಮಾಡಲು ನಕ್ಷೆಯಲ್ಲಿ ಅಥವಾ ಕೆಳಗೆ ಊರನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ. | पिकअप और ड्रॉप चुनने के लिए मानचित्र या नीचे किसी शहर पर टैप करें। |
+| `errorNotFound` | We could not find that trip. Please refresh and try again. | ಆ ಪ್ರವಾಸ ಕಂಡುಬಂದಿಲ್ಲ. ದಯವಿಟ್ಟು ರಿಫ್ರೆಶ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. | यह ट्रिप नहीं मिली। कृपया रीफ़्रेश करें और फिर से कोशिश करें। |
+| `errorConflict` | This trip cannot be updated right now. Check its status and try again. | ಈ ಪ್ರವಾಸವನ್ನು ಈಗ ನವೀಕರಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. ಅದರ ಸ್ಥಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. | यह ट्रिप अभी अपडेट नहीं हो सकती। इसकी स्थिति जांचें और फिर से कोशिश करें। |
+| `errorInvalidInput` | Please check the numbers entered and try again. | ದಯವಿಟ್ಟು ನಮೂದಿಸಿದ ಸಂಖ್ಯೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. | कृपया दर्ज किए गए नंबर जांचें और फिर से कोशिश करें। |
+| `tripFallbackLabel` | Trip | ಪ್ರವಾಸ | ट्रिप |
+| `tripDetail_tripIdLabel` | Trip ID | ಪ್ರವಾಸದ ID | ट्रिप ID |
+| `dev_headerTitle` | Route alert | ಮಾರ್ಗ ಎಚ್ಚರಿಕೆ | मार्ग चेतावनी |
+| `dev_offRouteHeading` | You are off the planned route | ನೀವು ಯೋಜಿತ ಮಾರ್ಗದಿಂದ ಹೊರಗಿದ್ದೀರಿ | आप तय मार्ग से बाहर हैं |
+| `dev_detectedDetails` | Updated at {time} • {tripId} | {time} ಕ್ಕೆ ನವೀಕರಿಸಲಾಗಿದೆ • {tripId} | {time} बजे अपडेट • {tripId} |
+| `dev_assignedDriver` | Your trip | ನಿಮ್ಮ ಪ್ರವಾಸ | आपकी ट्रिप |
+| `dev_reportedReason` | Why did you leave the route? | ನೀವು ಮಾರ್ಗವನ್ನು ಏಕೆ ಬಿಟ್ಟಿರಿ? | आपने मार्ग क्यों छोड़ा? |
+| `dev_reasonDriverError` | Wrong turn | ತಪ್ಪು ತಿರುವು | गलत मोड़ |
+| `dev_reasonUnknown` | Other | ಇತರೆ | अन्य |
+| `dev_instructReturn` | Get back to the route | ಮಾರ್ಗಕ್ಕೆ ಹಿಂತಿರುಗಿ | तय मार्ग पर लौटें |
+| `dev_acceptDetour` | Take the new route | ಹೊಸ ಮಾರ್ಗ ತೆಗೆದುಕೊಳ್ಳಿ | नया मार्ग चुनें |
+| `dev_sendAlert` | Tell the sender about the delay | ಕಳುಹಿಸುವವರಿಗೆ ವಿಳಂಬದ ಬಗ್ಗೆ ತಿಳಿಸಿ | भेजने वाले को देरी की सूचना दें |
+| `dev_delayWhatsappMessage` | RaahSetu update for {route}: delayed due to {reason}. | {route} ಗಾಗಿ RaahSetu ಅಪ್‌ಡೇಟ್: {reason} ಕಾರಣದಿಂದ ವಿಳಂಬವಾಗಿದೆ. | {route} के लिए RaahSetu अपडेट: {reason} के कारण देरी हुई है। |

@@ -70,6 +70,19 @@ Each phase is one commit and keeps the backend API contract unchanged.
 - `flutter_map: ^8.4.0`
 - `latlong2: ^0.10.1`
 
+## Driver-side Bug Fixes (Reroute, Driver-first Wording, Route Cards)
+
+- **Bug 1 — Real `PATCH /api/trips/{trip_id}/reroute` endpoint & provider:**
+  - Added `PATCH /api/trips/{trip_id}/reroute` in `backend/app/api/routes/trips.py` (`TripRerouteRequest` in `backend/app/schemas/trip.py`) with row-level `FOR UPDATE` locking, ownership/role enforcement, `accepted`/`in_transit` status guard (409), 404/403/422 responses, `Decimal`/`None`-safe updates, and JSON number serialization.
+  - Added `TripsApiRepository.rerouteTrip(...)`, implemented `FreightNotifier.confirmReroute(...)` (removed `UnsupportedError` stub), removed `simulateDelay(...)` from `RouteControlScreen`, and mapped 403/404/409/422/network errors via `friendlyErrorMessage` with inline Retry banners.
+- **Bug 2 — Driver-first wording on route alert & porter screens:**
+  - Rewrote `dev_*` and `rc_*` strings in `lib/l10n/app_en.arb`, `app_kn.arb`, `app_hi.arb` to speak directly to the driver (`You are off the planned route`, `Get back to the route`, `Take the new route`, `Tell the sender about the delay`, reasons: `Traffic` / `Road closed` / `Wrong turn` / `Other`).
+  - Also rewrote unused `porterHome_*` deviation strings (`porterHome_driverDeviationAlert`, `porterHome_driverOffRoute`, `porterHome_deviationDetectedMessage`, `porterHome_assignedDriver`, `porterHome_tripStatusLine`, `porterHome_reasonDriverError`, `porterHome_deviationBannerMessage`, `porterHome_instructDriverToReturn`, `porterHome_recordingDetour`, `porterHome_acceptDetour`, `porterHome_alertSentToDriver`, `porterHome_sendAlertToDriver`, `porterHome_deviationHandled`, `porterHome_deviationHandledMessage`, `porterHome_openRouteControl`, `porterHome_noLiveTracking`, `porterHome_detourAccepted`, `porterHome_navigationNotConnected`) to the same driver-first standard in all three languages.
+  - Removed the fake `'P'` `Assigned driver` card and invented `4.2 km` / `18 min` / `Detected near Nelamangala` text; replaced the fake SMS snackbar on `DeviationAlertScreen` with `shareOnWhatsApp`.
+- **Bug 3 — Trip cards show `Start → End` instead of raw UUIDs:**
+  - Added `lib/core/utils/trip_route_helper.dart` (`tripRouteEndpoints`, `formatTripRouteTitle`, `tripRouteTitleFromTrip`, `localizeLocationName`, `localizedTripStatus`).
+  - Updated `_TripSummaryCard` (`porter_dashboard_screen.dart`), `_TripCard` (`porter_trips_screen.dart`), `porter_trip_detail_screen.dart` (AppBar shows route; full Trip ID appears only inside as a copyable `Trip ID` row), `deviation_alert_screen.dart`, `route_control_screen.dart`, and `tracking_screen.dart`.
+
 ## What still needs human review
 
 - Native-speaker review of Kannada and Hindi copy in `TRANSLATIONS_REVIEW.md`.

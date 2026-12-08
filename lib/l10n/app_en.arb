@@ -275,32 +275,32 @@
   "porterHome_deviationAlert": "Route alert",
   "porterHome_tripNotFound": "Trip not found",
   "porterHome_tripNotFoundMessage": "Route alerts need an active trip. Return to Trips to choose one.",
-  "porterHome_driverDeviationAlert": "Driver left the planned route",
+  "porterHome_driverDeviationAlert": "You went off the planned route",
   "porterHome_tripDetails": "Trip details",
-  "porterHome_driverOffRoute": "Driver is 4.2 km off the planned route",
-  "porterHome_deviationDetectedMessage": "Detected near Nelamangala at {time}. Estimated delay: 18 min. Trip {tripId}.",
-  "porterHome_assignedDriver": "Assigned driver",
-  "porterHome_tripStatusLine": "Trip {tripId} • {status}",
+  "porterHome_driverOffRoute": "You are off the planned route",
+  "porterHome_deviationDetectedMessage": "Route change detected. Extra distance and time are estimates.",
+  "porterHome_assignedDriver": "Your trip",
+  "porterHome_tripStatusLine": "{route} • {status}",
   "porterHome_reportedReason": "Reported reason",
   "porterHome_reportedReasonSubtitle": "Used in the trip route review",
   "porterHome_reasonTraffic": "Traffic",
   "porterHome_reasonRoadClosure": "Road closure",
-  "porterHome_reasonDriverError": "Driver error",
-  "porterHome_reasonUnknown": "Unknown",
-  "porterHome_deviationBannerMessage": "The driver remains on the current road until you either return them to the plan or accept the detour. Confirming the detour updates the trip distance and duration.",
-  "porterHome_instructDriverToReturn": "Instruct driver to return",
-  "porterHome_recordingDetour": "Recording detour...",
-  "porterHome_acceptDetour": "Accept detour and re-route",
-  "porterHome_alertSentToDriver": "Alert sent to the driver.",
-  "porterHome_sendAlertToDriver": "Send an alert to the driver",
-  "porterHome_deviationHandled": "Route alert handled",
-  "porterHome_deviationHandledMessage": "The alert has been noted and the trip is updated. Open route control to check the new route.",
-  "porterHome_openRouteControl": "Open route control",
+  "porterHome_reasonDriverError": "Wrong turn",
+  "porterHome_reasonUnknown": "Other",
+  "porterHome_deviationBannerMessage": "You can get back to the planned route or take the new route. Taking the new route updates your trip distance and time estimate.",
+  "porterHome_instructDriverToReturn": "Get back to the route",
+  "porterHome_recordingDetour": "Saving new route...",
+  "porterHome_acceptDetour": "Take the new route",
+  "porterHome_alertSentToDriver": "Update ready to share with sender.",
+  "porterHome_sendAlertToDriver": "Tell the sender about the delay",
+  "porterHome_deviationHandled": "Route updated",
+  "porterHome_deviationHandledMessage": "Your trip distance and time estimate have been updated. Open route view to check the new plan.",
+  "porterHome_openRouteControl": "Open route view",
   "porterHome_backToTrip": "Back to trip",
-  "porterHome_noLiveTracking": "No live driver tracking, SMS or phone service is connected.",
+  "porterHome_noLiveTracking": "Live GPS tracking is not connected yet.",
   "porterHome_updateRouteFailed": "Could not update route: {error}",
-  "porterHome_detourAccepted": "Detour accepted • +4.2 km, +18 min recorded on {tripId}.",
-  "porterHome_navigationNotConnected": "Live driver navigation is not connected.",
+  "porterHome_detourAccepted": "New route saved for {route}.",
+  "porterHome_navigationNotConnected": "Live GPS navigation is not connected yet. Follow road signs or the map.",
   "porterHome_shipmentHidden": "Shipment hidden for this session.",
   "porterHome_undo": "Undo",
   "porterHome_loadBoardRefreshed": "Load board refreshed.",
@@ -468,19 +468,9 @@
       }
     }
   },
-  "@porterHome_deviationDetectedMessage": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      },
-      "tripId": {
-        "type": "String"
-      }
-    }
-  },
   "@porterHome_tripStatusLine": {
     "placeholders": {
-      "tripId": {
+      "route": {
         "type": "String"
       },
       "status": {
@@ -497,7 +487,7 @@
   },
   "@porterHome_detourAccepted": {
     "placeholders": {
-      "tripId": {
+      "route": {
         "type": "String"
       }
     }
@@ -2135,12 +2125,12 @@
   "opt_notConnected": "Automated route planning is not connected to a live routing service yet.",
   "opt_browseLoads": "Browse live loads",
   "dev_title": "Route alert",
-  "dev_headerTitle": "Driver route alert",
+  "dev_headerTitle": "Route alert",
   "dev_tripNotFound": "Trip not found",
   "dev_tripNotFoundMsg": "Route alerts need an active trip. Return to Trips to choose one.",
   "dev_tripDetails": "Trip details",
-  "dev_offRouteHeading": "Driver is 4.2 km off the planned route",
-  "dev_detectedDetails": "Detected near Nelamangala at {time}. Estimated delay: 18 min. Trip {tripId}.",
+  "dev_offRouteHeading": "You are off the planned route",
+  "dev_detectedDetails": "Updated at {time} • {tripId}",
   "@dev_detectedDetails": {
     "placeholders": {
       "time": {
@@ -2151,8 +2141,8 @@
       }
     }
   },
-  "dev_assignedDriver": "Assigned driver",
-  "dev_tripStatusLine": "Trip {tripId} • {status}",
+  "dev_assignedDriver": "Your trip",
+  "dev_tripStatusLine": "{tripId} • {status}",
   "@dev_tripStatusLine": {
     "placeholders": {
       "tripId": {
@@ -2163,23 +2153,23 @@
       }
     }
   },
-  "dev_reportedReason": "Reported reason",
-  "dev_reasonSubtitle": "Used in the trip route review",
+  "dev_reportedReason": "Why did you leave the route?",
+  "dev_reasonSubtitle": "Pick a reason so the sender knows.",
   "dev_reasonTraffic": "Traffic",
-  "dev_reasonRoadClosure": "Road closure",
-  "dev_reasonDriverError": "Driver error",
-  "dev_reasonUnknown": "Unknown",
-  "dev_infoMessage": "The driver stays on the current road until you ask them to return or accept the new route. Confirming updates the trip distance and time.",
-  "dev_instructReturn": "Ask driver to return",
+  "dev_reasonRoadClosure": "Road closed",
+  "dev_reasonDriverError": "Wrong turn",
+  "dev_reasonUnknown": "Other",
+  "dev_infoMessage": "You can get back to the planned route or take the new route. Taking the new route updates your trip distance and time estimate.",
+  "dev_instructReturn": "Get back to the route",
   "dev_recordingDetour": "Saving new route...",
-  "dev_acceptDetour": "Accept new route",
-  "dev_alertSent": "Alert sent to the driver.",
-  "dev_sendAlert": "Send an alert to the driver",
-  "dev_handledTitle": "Route alert handled",
-  "dev_handledMessage": "The alert has been noted and the trip is updated. Open route control to review the alternate route.",
-  "dev_openRouteControl": "Open route control",
+  "dev_acceptDetour": "Take the new route",
+  "dev_alertSent": "Update ready to share with sender.",
+  "dev_sendAlert": "Tell the sender about the delay",
+  "dev_handledTitle": "Route updated",
+  "dev_handledMessage": "Your trip distance and time estimate have been updated. Open route view to check the new plan.",
+  "dev_openRouteControl": "Open route view",
   "dev_backToTrip": "Back to trip",
-  "dev_detourAccepted": "New route saved • +4.2 km, +18 min recorded on {tripId}.",
+  "dev_detourAccepted": "New route saved for {tripId}.",
   "@dev_detourAccepted": {
     "placeholders": {
       "tripId": {
@@ -2195,8 +2185,8 @@
       }
     }
   },
-  "dev_liveNavNotConnected": "Live driver navigation is not connected.",
-  "dev_noLiveTrackingNote": "Live driver tracking, SMS or phone service is not connected yet.",
+  "dev_liveNavNotConnected": "Live GPS navigation is not connected yet. Follow road signs or the map.",
+  "dev_noLiveTrackingNote": "Live GPS tracking is not connected yet.",
   "findLoads_eyebrow": "Load board",
   "findLoads_title": "Find loads",
   "findLoads_availableCount": "{filtered} of {total} available loads",
@@ -2519,19 +2509,19 @@
   "rc_dynamicTitle": "Route control",
   "rc_tripNotFoundMsg": "Route control needs an active trip.",
   "rc_incidentRoadBlock": "Road blockage",
-  "rc_incidentRoadBlockDesc": "A tree fall and road work closed the Doddaballapur cross-road. The route goes via Nelamangala.",
-  "rc_incidentDriver": "Vehicle issue",
-  "rc_incidentDriverDesc": "The driver reported a vehicle issue near Nelamangala. A handover and updated route are needed.",
+  "rc_incidentRoadBlockDesc": "Use this if a road on your route is blocked and you need an alternate way.",
+  "rc_incidentDriver": "Vehicle trouble",
+  "rc_incidentDriverDesc": "Use this if your vehicle has trouble and you need a slower or safer route.",
   "rc_incidentBridge": "Bridge closed",
-  "rc_incidentBridgeDesc": "A culvert on the route is closed. The only detour adds more time than the trip limit allows.",
+  "rc_incidentBridgeDesc": "A bridge on the route is closed. The detour may take longer than planned.",
   "rc_rerouted": "Rerouted",
   "rc_incident": "Issue",
   "rc_monitoring": "Active",
-  "rc_monitoringOn": "Route monitoring is on",
-  "rc_monitoringDesc": "Check how a road blockage, vehicle issue, or closed bridge affects your trip before confirming a new route.",
+  "rc_monitoringOn": "Route check",
+  "rc_monitoringDesc": "See how a road blockage, vehicle trouble, or closed bridge changes your estimated distance and time.",
   "rc_checkIssue": "Check route issue",
-  "rc_checkIssueSub": "See how each issue affects your trip",
-  "rc_altSummary": "+{km} km • +{min} min alternate route",
+  "rc_checkIssueSub": "See estimated impact on your trip",
+  "rc_altSummary": "Est. +{km} km • +{min} min alternate route",
   "@rc_altSummary": {
     "placeholders": {
       "km": {
@@ -2542,7 +2532,7 @@
       }
     }
   },
-  "rc_openAlert": "Open driver route alert",
+  "rc_openAlert": "Open route alert",
   "rc_detected": "{label} reported",
   "@rc_detected": {
     "placeholders": {
@@ -2716,5 +2706,21 @@
   "mapApproxRoute": "Showing approximate route",
   "mapRecenter": "Recenter map",
   "mapOsmAttribution": "© OpenStreetMap",
-  "mapTapTownHint": "Tap a town on the map or below to set pickup and drop."
+  "mapTapTownHint": "Tap a town on the map or below to set pickup and drop.",
+  "errorNotFound": "We could not find that trip. Please refresh and try again.",
+  "errorConflict": "This trip cannot be updated right now. Check its status and try again.",
+  "errorInvalidInput": "Please check the numbers entered and try again.",
+  "tripFallbackLabel": "Trip",
+  "tripDetail_tripIdLabel": "Trip ID",
+  "dev_delayWhatsappMessage": "RaahSetu update for {route}: delayed due to {reason}.",
+  "@dev_delayWhatsappMessage": {
+    "placeholders": {
+      "route": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  }
 }

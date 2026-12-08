@@ -476,14 +476,23 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
     }
   }
 
-  /// Confirm a route deviation/reroute for a trip.
-  Future<void> confirmReroute(
+  /// Confirm a route change/reroute for a trip.
+  Future<TripDto> confirmReroute(
     String tripId, {
     double? additionalKm,
     int? additionalMinutes,
+    String? reason,
     Object? newRoute,
   }) async {
-    throw UnsupportedError('Live route changes are not configured on this server.');
+    await _ensureReady();
+    final TripDto updated = await _tripsRepo.rerouteTrip(
+      tripId,
+      additionalKm: additionalKm ?? 0,
+      additionalMinutes: additionalMinutes ?? 0,
+      reason: reason,
+    );
+    await refresh();
+    return updated;
   }
 
   /// Post a new freight request (legacy compatibility).

@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/phone_actions.dart';
+import '../../core/utils/trip_route_helper.dart';
 import '../../l10n/l10n.dart';
 import '../../models/app_location.dart';
 import '../../models/freight_state.dart';
@@ -129,7 +130,9 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      shipment.id,
+                      '${localizeLocationName(l10n, shipment.pickupLocation)} → ${localizeLocationName(l10n, shipment.destination)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: text.bodySmall?.copyWith(
                         color: AppColors.textSecondary,
                       ),

@@ -560,6 +560,93 @@ def test_manage_trip_not_owner_is_403(client, db_session, headers):
     )
 
 
+@pytest.mark.parametrize("status", [TripStatus.accepted, TripStatus.in_transit])
+def test_reroute_trip_success_updates_distance_duration_and_locks(
+    client, db_session, headers, status
+):
+    set_current(db_session, UserRole.transporter)
+    trip_row = make_trip(VEHICLE_ID, TRIP_ID, status)
+    trip_row.total_distance_km = None
+    trip_row.estimated_duration_hours = None
+    db_session.set(Trip, trip_row)
+    db_session.set(Vehicle, make_vehicle(USER_ID, VEHICLE_ID))
+
+    response = client.patch(
+        f"/api/trips/{TRIP_ID}/reroute",
+        headers=headers,
+        json={"additional_km": 8.5, "additional_minutes": 30, "reason": "Traffic"},
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert isinstance(body["total_distance_km"], (int, float))
+    assert isinstance(body["estimated_duration_hours"], (int, float))
+    assert body["total_distance_km"] == pytest.approx(8.5)
+    assert body["estimated_duration_hours"] == pytest.approx(0.5)
+    assert body["updated_at"] is not None
+    assert any("FOR UPDATE" in query for query in db_session.lock_queries)
+
+
+def test_reroute_trip_missing_is_404(client, db_session, headers):
+    set_current(db_session, UserRole.transporter)
+    db_session.set(Trip, None)
+    assert_error(
+        client.patch(
+            f"/api/trips/{TRIP_ID}/reroute",
+            headers=headers,
+            json={"additional_km": 5, "additional_minutes": 15},
+        ),
+        404,
+        "Trip not found.",
+    )
+
+
+def test_reroute_trip_wrong_owner_is_403(client, db_session, headers):
+    set_current(db_session, UserRole.transporter)
+    db_session.set(Trip, make_trip(VEHICLE_ID, TRIP_ID, TripStatus.in_transit))
+    db_session.set(Vehicle, make_vehicle(OTHER_ID, VEHICLE_ID))
+    assert_error(
+        client.patch(
+            f"/api/trips/{TRIP_ID}/reroute",
+            headers=headers,
+            json={"additional_km": 5, "additional_minutes": 15},
+        ),
+        403,
+        "Only the owning transporter can manage this trip.",
+    )
+
+
+@pytest.mark.parametrize(
+    "status",
+    [TripStatus.proposed, TripStatus.completed, TripStatus.cancelled],
+)
+def test_reroute_trip_invalid_status_is_409_and_locks(
+    client, db_session, headers, status
+):
+    set_current(db_session, UserRole.transporter)
+    db_session.set(Trip, make_trip(VEHICLE_ID, TRIP_ID, status))
+    db_session.set(Vehicle, make_vehicle(USER_ID, VEHICLE_ID))
+    assert_error(
+        client.patch(
+            f"/api/trips/{TRIP_ID}/reroute",
+            headers=headers,
+            json={"additional_km": 5, "additional_minutes": 15},
+        ),
+        409,
+        "Only accepted or in_transit trips can be rerouted.",
+    )
+    assert any("FOR UPDATE" in query for query in db_session.lock_queries)
+
+
+def test_reroute_trip_negative_values_is_422(client, db_session, headers):
+    set_current(db_session, UserRole.transporter)
+    response = client.patch(
+        f"/api/trips/{TRIP_ID}/reroute",
+        headers=headers,
+        json={"additional_km": -1, "additional_minutes": -5},
+    )
+    assert response.status_code == 422
+
+
 # ---------------------------------------------------------------------------
 # Bookings
 # ---------------------------------------------------------------------------
