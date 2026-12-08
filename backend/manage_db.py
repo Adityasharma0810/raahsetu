@@ -4,9 +4,12 @@ Run from backend/: ``python manage_db.py``. This only creates missing objects;
 it does not alter or delete existing data. Existing installations should be
 backed up and migrated deliberately before running application changes.
 """
+from pathlib import Path
+
 from sqlalchemy import text
 
 from app.db.database import Base, engine
+from app.core.config import settings
 from app import models  # noqa: F401 - registers every mapped model on Base
 
 
@@ -56,6 +59,9 @@ def main() -> None:
                 f"ALTER TABLE vehicles ADD COLUMN IF NOT EXISTS {column} {sql_type}"
             ))
         connection.execute(text(
+            "ALTER TABLE shipments ADD COLUMN IF NOT EXISTS pickup_window_end TIMESTAMPTZ"
+        ))
+        connection.execute(text(
             "CREATE UNIQUE INDEX IF NOT EXISTS one_active_trip_per_shipment "
             "ON trip_orders (shipment_id) "
             "WHERE assignment_status IN ('proposed', 'accepted', 'in_transit')"
@@ -64,6 +70,11 @@ def main() -> None:
             "CREATE UNIQUE INDEX IF NOT EXISTS uq_bookings_trip_shipper "
             "ON bookings (trip_id, shipper_id)"
         ))
+        if settings.lyzr_superflow_tools_enabled:
+            migration = Path(__file__).parent / "migrations" / "superflow_tools.sql"
+            connection.exec_driver_sql(
+                migration.read_text(encoding="utf-8"), execution_options={"no_parameters": True}
+            )
     print("Database schema created/verified. Existing rows were not modified.")
 
 

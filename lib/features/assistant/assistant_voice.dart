@@ -24,14 +24,22 @@ class AssistantVoice {
     return _sttReady;
   }
 
-  /// Whether the phone has a recognition voice for e.g. `hi_IN`.
-  Future<bool> supports(String speechLocale) async {
+  /// Prefer the selected dialect, then a recognizer for the same language.
+  Future<String?> recognitionLocale(String speechLocale) async {
     try {
       final List<LocaleName> locales = await _stt.locales();
       String norm(String id) => id.replaceAll('-', '_').toLowerCase();
-      return locales.any((LocaleName l) => norm(l.localeId) == norm(speechLocale));
+      final String wanted = norm(speechLocale);
+      for (final LocaleName locale in locales) {
+        if (norm(locale.localeId) == wanted) return locale.localeId;
+      }
+      final String base = wanted.split('_').first;
+      for (final LocaleName locale in locales) {
+        if (norm(locale.localeId).split('_').first == base) return locale.localeId;
+      }
+      return null;
     } on Object {
-      return true; // unknown: let the recogniser try
+      return speechLocale; // unknown: let the recogniser try
     }
   }
 

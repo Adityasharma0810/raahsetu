@@ -81,5 +81,13 @@ void main() {
       expect(AssistantLanguage.byCode('kn-IN').speechLocale, 'kn_IN');
       expect(AssistantLanguage.byCode('xx-XX').code, 'hi-IN');
     });
+
+    test('matches a complete localized confirmation phrase', () {
+      final language = AssistantLanguage.byCode('bn-IN');
+      expect(language.speechLocale, 'bn_IN');
+      expect(language.isConfirmation('নিশ্চিত করুন।'), isTrue);
+      expect(language.isConfirmation('Do not confirm'), isFalse);
+      expect(language.isConfirmation('confirm another action'), isFalse);
+    });
   });
 }

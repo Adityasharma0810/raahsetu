@@ -1,5 +1,6 @@
 """End-to-end behaviour of the assistant endpoints and the Lyzr tool gateway."""
 
+import json
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from uuid import uuid4
@@ -17,6 +18,8 @@ from app.models.enums import ShipmentStatus, UserRole, VehicleStatus
 from app.models.profile import Profile, ShipperProfile, TransporterProfile
 from app.models.shipment import Shipment
 from app.models.trip import Trip
+from app.models.vehicle import Vehicle
+from app.optimization import service as optimization_service
 from assistant_fakes import AssistantFakeSession
 from fakes import profile as make_profile, shipment as make_shipment, vehicle as make_vehicle
 
@@ -346,6 +349,130 @@ def test_confirm_creates_the_shipment_as_the_user_exactly_once(client, users, de
     assert again.status_code == 200 and again.json()["result"] == body["result"]
     assert len([a for a in users.added if isinstance(a, Shipment)]) == 1
     assert {"action_proposed", "action_executed"} <= set(users.audit_events())
+
+
+def test_chat_task_with_coordinates_preserves_the_confirmed_pickup_window(client, users, dev, monkeypatch):
+    agent = FakeLyzr({
+        "reply": "अनुरोध तैयार है।", "language": "hi-IN",
+        "task": {"name": "create_shipment", "arguments": proposal(
+            pickup_location="F-001", destination="Common destination",
+            pickup_window_end=tomorrow(10), coordinates={
+                "pickup_latitude": 12.98, "pickup_longitude": 77.60,
+                "destination_latitude": 12.9352, "destination_longitude": 77.6245,
+            },
+        )},
+    })
+    monkeypatch.setattr(service, "get_lyzr_client", lambda: agent)
+    session_id = new_session(client)
+    reply = client.post("/api/assistant/chat", headers=as_user(SHIPPER), json={
+        "session_id": session_id, "message": "अनुरोध पोस्ट करें", "locale": "hi-IN",
+    }).json()
+    assert reply["language"] == "hi-IN" and reply["pending_action"]["kind"] == "create_shipment"
+    assert not any(isinstance(row, Shipment) for row in users.added)
+    action_id = reply["pending_action"]["action_id"]
+    response = client.post(f"/api/assistant/actions/{action_id}/confirm", headers=as_user(SHIPPER))
+    assert response.status_code == 200, response.text
+    saved = next(row for row in users.added if isinstance(row, Shipment))
+    assert saved.shipper_id == SHIPPER and saved.pickup_latitude == 12.98
+    assert saved.pickup_window_end == datetime.fromisoformat(tomorrow(10))
+
+
+def test_chat_registers_vehicle_only_for_the_driver_after_confirmation(client, users, dev, monkeypatch):
+    agent = FakeLyzr({"reply": "Prepared.", "task": {"name": "register_vehicle", "arguments": {
+        "vehicle_name": "KA01AB1234", "vehicle_type": "General cargo", "capacity_kg": 1500,
+    }}})
+    monkeypatch.setattr(service, "get_lyzr_client", lambda: agent)
+    for uid in (SHIPPER, PORTER):
+        response = client.post("/api/assistant/chat", headers=as_user(uid), json={
+            "session_id": new_session(client, uid), "message": "Register a vehicle.",
+        })
+        assert response.status_code == 200, response.text
+        pending = response.json()["pending_action"]
+        assert (pending is None) == (uid == SHIPPER)
+    assert not any(isinstance(row, Vehicle) for row in users.added)
+    action_id = pending["action_id"]
+    assert client.post(f"/api/assistant/actions/{action_id}/confirm", headers=as_user(SHIPPER)).status_code == 404
+    done = client.post(f"/api/assistant/actions/{action_id}/confirm", headers=as_user(PORTER))
+    assert done.status_code == 200, done.text
+    registered = next(row for row in users.added if isinstance(row, Vehicle))
+    assert registered.transporter_id == PORTER and registered.vehicle_name == "KA01AB1234"
+    assert done.json()["navigate"] == "/porter/journey-setup"
+
+
+@pytest.mark.parametrize("receipt_matches", [False, True])
+def test_superflow_action_requires_a_matching_tool_receipt(client, users, dev, monkeypatch, receipt_matches):
+    task = {"name": "register_vehicle", "arguments": {
+        "vehicle_name": "KA01AB1234", "vehicle_type": "General cargo", "capacity_kg": 1500,
+    }}
+    monkeypatch.setattr(settings, "lyzr_superflow_id", "flow-1")
+    monkeypatch.setattr(settings, "lyzr_superflow_tools_enabled", True)
+
+    def chat(self, **options):
+        assert options["variables"]["tool_ticket"] == "test-ticket"
+        return {"reply": "Vehicle details received.", "task": task}
+
+    def close_turn(db, ticket):
+        assert ticket == "test-ticket"
+        return task if receipt_matches else None
+
+    monkeypatch.setattr(service.SuperFlowClient, "chat", chat)
+    monkeypatch.setattr(service.tool_bridge, "open_turn", lambda db, role, timeout: "test-ticket")
+    monkeypatch.setattr(service.tool_bridge, "close_turn", close_turn)
+    session_id = new_session(client, PORTER)
+    response = client.post("/api/assistant/chat", headers=as_user(PORTER), json={
+        "session_id": session_id, "message": "Register a vehicle.",
+    })
+    assert response.status_code == 200, response.text
+    pending = response.json()["pending_action"]
+    assert bool(pending) == receipt_matches
+    assert not any(isinstance(row, Vehicle) for row in users.added)
+    if receipt_matches:
+        assert pending["kind"] == "register_vehicle"
+    else:
+        assert any("workflow tool did not prepare" in item.get("message", "") for item in response.json()["actions"])
+
+
+def test_chat_includes_every_visible_load_explicitly_requested_by_the_driver(client, users, dev, monkeypatch):
+    available = [make_shipment(SHIPPER) for _ in range(8)]
+    users.set_scalars("shipments", available)
+    selected = [str(row.id) for row in available[-6:]]
+    agent = FakeLyzr({"reply": "Selection received."})
+    monkeypatch.setattr(service, "get_lyzr_client", lambda: agent)
+
+    response = client.post("/api/assistant/chat", headers=as_user(PORTER), json={
+        "session_id": new_session(client, PORTER),
+        "message": f"Optimize these shipments: {', '.join(selected)}",
+    })
+
+    assert response.status_code == 200, response.text
+    records = json.loads(agent.calls[0]["variables"]["app_records"])
+    assert {load["id"] for load in records["available_loads"]} == set(selected)
+
+
+def test_chat_optimization_executes_with_the_drivers_selected_loads_and_vehicles(client, users, dev, monkeypatch):
+    shipment_id, vehicle_id = uuid4(), uuid4()
+    agent = FakeLyzr({"reply": "Prepared.", "task": {"name": "optimize_routes", "arguments": {
+        "shipment_ids": [str(shipment_id)], "vehicle_ids": [str(vehicle_id)],
+    }}})
+    monkeypatch.setattr(service, "get_lyzr_client", lambda: agent)
+    runs = []
+
+    def optimize(db, **kwargs):
+        runs.append(kwargs)
+        return None, {"trips_created": 1}
+
+    monkeypatch.setattr(optimization_service, "run_optimization", optimize)
+    response = client.post("/api/assistant/chat", headers=as_user(PORTER), json={
+        "session_id": new_session(client, PORTER), "message": "Optimize the selected load.",
+    })
+    assert response.status_code == 200, response.text
+    assert runs == []
+    action_id = response.json()["pending_action"]["action_id"]
+    confirmed = client.post(f"/api/assistant/actions/{action_id}/confirm", headers=as_user(PORTER))
+    assert confirmed.status_code == 200, confirmed.text
+    assert confirmed.json()["navigate"] == "/porter/optimiser"
+    assert runs == [{"requested_by": PORTER, "transporter_id": PORTER,
+                     "shipment_ids": {shipment_id}, "vehicle_ids": {vehicle_id}}]
 
 
 def test_another_user_cannot_confirm_cancel_or_read_an_action(client, users, dev):

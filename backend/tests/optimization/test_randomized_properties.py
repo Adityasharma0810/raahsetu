@@ -315,11 +315,11 @@ def test_greedy_properties_hypothesis(seed, n_shipments, n_vehicles):
 @pytest.mark.skipif(not HYPOTHESIS_AVAILABLE, reason="hypothesis not importable on this host")
 @settings(max_examples=30, deadline=None)
 @given(
-    st.lists(st.integers(min_value=1, max_value=900), min_size=1, max_size=6),
-    st.lists(st.integers(min_value=1, max_value=300), min_size=1, max_size=6),
+    st.lists(st.tuples(st.integers(1, 900), st.integers(1, 300)), min_size=1, max_size=6),
     st.integers(min_value=0, max_value=1_000_000),
 )
-def test_allocation_reconciliation_hypothesis(quantities, contributions, cost):
+def test_allocation_reconciliation_hypothesis(shipments, cost):
+    quantities, contributions = zip(*shipments)
     allocation_property(quantities, contributions, cost, "hyp")
 
 

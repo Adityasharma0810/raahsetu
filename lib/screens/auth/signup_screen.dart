@@ -35,11 +35,16 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       _message = null;
     });
     try {
-      await ref.read(authControllerProvider.notifier).signUpWithEmail(
+      final hasSession =
+          await ref.read(authControllerProvider.notifier).signUpWithEmail(
             _emailCtrl.text.trim(),
             _passCtrl.text,
           );
       if (!mounted) return;
+      if (hasSession) {
+        context.go('/splash');
+        return;
+      }
       setState(() => _message = context.l10n.accountCreated);
     } catch (e) {
       if (!mounted) return;

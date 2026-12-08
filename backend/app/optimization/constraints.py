@@ -76,6 +76,7 @@ CONSTRAINT_STATE_INCONSISTENT = "state_inconsistent"
 CONSTRAINT_UNASSIGNABLE_STATUS = "unassignable_status"
 CONSTRAINT_EXPIRED_DEADLINE = "expired_deadline"
 CONSTRAINT_DELIVERY_AFTER_DEADLINE = "delivery_after_deadline"
+CONSTRAINT_PICKUP_AFTER_WINDOW = "pickup_after_window"
 CONSTRAINT_TRIP_DURATION = "trip_duration_exceeded"
 CONSTRAINT_UNKNOWN_REFERENCE = "unknown_reference"
 CONSTRAINT_EMPTY_TRIP = "empty_trip"
@@ -166,7 +167,6 @@ def simulate_route(
         leg_distance = provider.distance_km(position, stop.location)
         total_distance += leg_distance
         current_time += timedelta(hours=provider.travel_time_hours(position, stop.location))
-        arrival[stop.key] = current_time
         shipment = shipments[stop.shipment_id]
         if stop.kind is StopKind.pickup:
             if current_time < shipment.pickup_time:
@@ -177,6 +177,7 @@ def simulate_route(
                 max_load = load
         else:
             load -= shipment.quantity_kg
+        arrival[stop.key] = current_time
         loads_after_stops.append(load)
         current_time += service
         position = stop.location
@@ -271,8 +272,10 @@ class ConstraintChecker:
         return eligible
 
     def _window_overlaps_shipment(self, vehicle: Vehicle, shipment: Shipment) -> bool:
-        latest_start = shipment.delivery_deadline
+        latest_start = shipment.pickup_window_end or shipment.delivery_deadline
         earliest_end = max(self.problem.reference_time, shipment.pickup_time)
+        if earliest_end > latest_start:
+            return False
         if vehicle.available_from is not None and vehicle.available_from > latest_start:
             return False
         if vehicle.available_until is not None and vehicle.available_until < earliest_end:
@@ -466,17 +469,17 @@ class ConstraintChecker:
                 )
             )
 
-        # C9: delivery arrival must respect the shipment deadline.
+        # C9: scheduled pickup and delivery must respect their deadlines.
         for (shipment_id, kind), arrival_time in schedule.arrival.items():
-            if kind is not StopKind.delivery:
-                continue
-            deadline = shipments[shipment_id].delivery_deadline
-            if arrival_time > deadline:
+            shipment = shipments[shipment_id]
+            is_pickup = kind is StopKind.pickup
+            deadline = shipment.pickup_window_end if is_pickup else shipment.delivery_deadline
+            if deadline is not None and arrival_time > deadline:
                 violations.append(
                     Violation(
-                        constraint=CONSTRAINT_DELIVERY_AFTER_DEADLINE,
+                        constraint=CONSTRAINT_PICKUP_AFTER_WINDOW if is_pickup else CONSTRAINT_DELIVERY_AFTER_DEADLINE,
                         message=(
-                            f"Shipment {shipment_id} arrives at {arrival_time.isoformat()}, after "
+                            f"Shipment {shipment_id} {kind.value} arrives at {arrival_time.isoformat()}, after "
                             f"its deadline {deadline.isoformat()}."
                         ),
                         vehicle_id=vehicle.id,

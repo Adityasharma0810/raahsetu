@@ -1,9 +1,6 @@
 # RaahSetu AI assistant (Lyzr) — setup guide
 
-Users talk or type in Hindi, Kannada, English (or another Indian language); the
-assistant answers in that language, **fills the post-request form**, **navigates
-the app**, answers questions about their loads/trips, and can **propose** posting
-a request or claiming a load. Nothing is created until the user taps **Confirm**.
+Senders and drivers can talk or type in the app. Saathi fills freight forms, opens screens, and prepares shipment posting and cancellation, vehicle registration, load claims, optimization, and trip start or completion. The user can confirm a prepared change by voice or with the **Confirm** button. Saathi then runs the same backend operation used by the app and opens the result.
 
 ```
 Flutter app ──JWT──▶ FastAPI /api/assistant/*  ──x-api-key──▶ Lyzr agent (LLM)
@@ -25,7 +22,7 @@ Flutter app ──JWT──▶ FastAPI /api/assistant/*  ──x-api-key──�
 
 | Finding | What to do |
 |---|---|
-| **SuperFlow** ("Form Assist"): *Custom tool / Custom tool 1 / Custom tool 2* all say **"no tool selected"**, Knowledge Base says **"no KB selected"**, Hacker News says "no action yet". | The flow is a skeleton: it can't call anything yet. I did **not** wire the app to it. A SuperFlow is a pipeline you trigger and wait on; for a chat that must also drive the UI, a plain **Agent + tools** gives faster replies and a stable JSON contract. Keep the flow for background jobs (e.g. nightly summaries) if you like. |
+| **SuperFlow** (`voice-tool-call`) | The RaahSetu app branch routes the transcript to a sender or driver agent and dispatches any requested change to a named tool node. |
 | **Voice agent** intro text reads `what caआज में आपकी मदद के लिए क्या कर सकता हूँ?` — a stray `what ca` prefix. | Delete the prefix. Use: `नमस्ते! मैं राहसेतु सहायक हूँ। बताइए, क्या करना है?` |
 | Voice agent **Language = Hindi (hi-IN)** only. | That is single-language. For "any language" see *Voice* below. |
 | Voice agent **Goal / Role / Instructions** are placeholder one-liners (and Goal text is duplicated into Instructions). | Replace with `prompts/requester.md` (or `porter.md`). |
@@ -47,15 +44,32 @@ LYZR_API_KEY=<from Lyzr Studio>
 LYZR_REQUESTER_AGENT_ID=<agent id>
 LYZR_PORTER_AGENT_ID=<agent id>
 LYZR_AGENT_TOOL_KEY=<python -c "import secrets; print(secrets.token_urlsafe(48))">
+LYZR_SUPERFLOW_ID=<voice-tool-call workflow id>
+LYZR_SUPERFLOW_TOOLS_ENABLED=true
 ```
 Everything is **off by default**. Kill switches: `ASSISTANT_ENABLED=false` (hides the
 button), `ASSISTANT_WRITES_ENABLED=false` (read-only help, no proposals/confirms),
 `ASSISTANT_REQUESTER_ENABLED` / `ASSISTANT_PORTER_ENABLED` per role.
 
-Lyzr must reach the gateway over the internet. In development expose it with a
-tunnel (ngrok / Cloudflare Tunnel) and use that URL below.
+With SuperFlow tools enabled, `manage_db.py` also installs the six callbacks in
+`backend/migrations/superflow_tools.sql` on the app's Supabase database. If you
+use the direct Studio agent tools described below, their existing FastAPI gateway
+needs a URL that Lyzr can reach.
 
-## 2. Lyzr Studio (I cannot do this part for you)
+## 2. Lyzr Studio
+
+Find the workspace API key under the organization menu → **Account & API Key**. For each role's Studio Builder agent, open **Deploy → Agent API** and read `agent_id` from the sample request. Add the key and IDs to the backend `.env`. Set `LYZR_SUPERFLOW_ID` to use the deployed SuperFlow for both roles. Leaving it empty selects the direct Studio agent API.
+
+The app sends the transcript, verified account role, an opaque conversation ID,
+the current app context, and a short-lived callback ticket to the SuperFlow.
+`RaahSetu Sender Tools` routes shipment creation and cancellation. `RaahSetu
+Driver Tools` routes vehicle registration, load claims, route optimization, and
+trip updates. Each named HTTP Request node stages its arguments through a
+dedicated Supabase RPC using the project's publishable key and the turn ticket.
+The backend checks the tool's receipt against the agent's requested action,
+validates the arguments and account permissions, and shows a confirmation.
+
+### Direct Studio agent setup
 
 1. **Create two agents** (Agent Studio): `raahsetu_requester_v1`, `raahsetu_porter_v1`.
    Paste `prompts/requester.md` / `prompts/porter.md`, then append `prompts/_context_block.md`.
@@ -87,9 +101,7 @@ Android: `RECORD_AUDIO` permission and recogniser/TTS `<queries>` were added to 
 
 ## Voice and "any language"
 
-* **In-app (built):** the mic uses the phone's speech recogniser. The language menu
-  picks the *recognition* language (हिन्दी, ಕನ್ನಡ, English, मराठी, தமிழ், తెలుగు). The agent replies in
-  whatever language the text is in. Phones need that language's voice pack installed;
+* **In-app:** the mic uses the phone's speech recogniser. The language menu includes Hindi, Kannada, English, Marathi, Tamil, Telugu, Bengali, Gujarati, Malayalam, Punjabi and Urdu. The Studio agent receives the selected language and can reply in the language spoken. Speech input and playback depend on the device's installed language support;
   the app tells the user when it is missing. Low-confidence transcripts are left in the
   box for the user to check instead of being auto-sent. Replies are spoken only if the
   speaker toggle is on.
@@ -116,8 +128,7 @@ Android: `RECORD_AUDIO` permission and recogniser/TTS `<queries>` were added to 
 
 ## Not built / open items
 
-* Trip actions by voice (start/complete/cancel), shipment cancel/edit: deliberately
-  out of this first version.
+* Shipment edits and trip cancellations are handled on their respective app screens.
 * The form patch can set only fields the backend already saves (+ unit/category). Budget,
   volume, shelf-life and pooling are UI-only today; the agent is told it cannot set them.
 * No "delete my assistant memory" endpoint: I could not verify a Lyzr memory-deletion API.

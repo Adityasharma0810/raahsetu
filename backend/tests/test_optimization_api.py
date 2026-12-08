@@ -111,6 +111,20 @@ class TestOptimizationRun:
         response = client.post(OPTIMIZATION_RUNS_URL, json={})
         assert response.status_code == 401
 
+    def test_preview_returns_routes_and_costs_without_changing_shipments(self, client, db_session, enable_dev_auth):
+        transporter, vehicles, shipments = world(db_session)
+        response = client.post("/api/optimization/preview", headers=auth_headers(transporter.id), json={
+            "shipment_ids": [str(row.id) for row in shipments],
+            "vehicle_ids": [str(row.id) for row in vehicles],
+        })
+        assert response.status_code == 200, response.text
+        result = response.json()
+        assert result["shipments_assigned"] == len(shipments)
+        assert result["trips"][0]["cost"]["reconciles"]
+        assert result["trips"][0]["stops"]
+        assert all(row.status == ShipmentStatus.pending for row in shipments)
+        assert not any(isinstance(row, OptimizationRun) for row in db_session.added)
+
     def test_seed_override_respected(self, client, db_session, enable_dev_auth):
         transporter, vehicles, shipments = world(db_session)
         response = client.post(

@@ -75,6 +75,7 @@ class Shipment:
     urgency: str = "normal"
     vehicle_preference: str | None = None
     status: str = "pending"
+    pickup_window_end: datetime | None = None
 
     def __post_init__(self) -> None:
         if not self.id or not self.shipper_id:
@@ -84,6 +85,10 @@ class Shipment:
         _require_aware(self.delivery_deadline, "delivery_deadline")
         if self.delivery_deadline <= self.pickup_time:
             raise ValueError("delivery_deadline must be after pickup_time.")
+        if self.pickup_window_end is not None:
+            _require_aware(self.pickup_window_end, "pickup_window_end")
+            if not self.pickup_time <= self.pickup_window_end <= self.delivery_deadline:
+                raise ValueError("pickup_window_end must be between pickup_time and delivery_deadline.")
         if not self.goods_type or not self.goods_type.strip():
             raise ValueError("goods_type must be non-empty.")
         if self.urgency not in {"normal", "urgent"}:

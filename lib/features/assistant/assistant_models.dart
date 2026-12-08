@@ -55,7 +55,11 @@ class PendingAction {
 
   String get title => switch (kind) {
         'create_shipment' => 'Confirm freight request',
+        'cancel_shipment' => 'Confirm cancellation',
         'claim_load' => 'Confirm load claim',
+        'register_vehicle' => 'Confirm vehicle registration',
+        'optimize_routes' => 'Confirm route optimization',
+        'trip_progress' => 'Confirm trip update',
         _ => 'Confirm action',
       };
 }
@@ -162,6 +166,7 @@ class ChatMessage {
     required this.role,
     required this.text,
     this.isError = false,
+    this.isReply = false,
     this.pending,
     this.pendingStatus = PendingStatus.waiting,
     this.pendingNote,
@@ -173,6 +178,7 @@ class ChatMessage {
   final ChatRole role;
   final String text;
   final bool isError;
+  final bool isReply;
   final PendingAction? pending;
   final PendingStatus pendingStatus;
   final String? pendingNote;
@@ -189,6 +195,7 @@ class ChatMessage {
       role: role,
       text: text,
       isError: isError,
+      isReply: isReply,
       pending: pending,
       pendingStatus: pendingStatus ?? this.pendingStatus,
       pendingNote: pendingNote ?? this.pendingNote,
@@ -201,23 +208,34 @@ class ChatMessage {
 /// Languages offered in the picker. The AI answers in whatever language the
 /// user writes; this only chooses the speech-recognition locale.
 class AssistantLanguage {
-  const AssistantLanguage(this.code, this.label);
+  const AssistantLanguage(this.code, this.label, this.confirmWord);
 
   /// BCP-47 as sent to the backend, e.g. `hi-IN`.
   final String code;
   final String label;
+  final String confirmWord;
 
   /// Locale id format used by the speech plugins, e.g. `hi_IN`.
   String get speechLocale => code.replaceAll('-', '_');
 
   static const List<AssistantLanguage> all = <AssistantLanguage>[
-    AssistantLanguage('hi-IN', 'हिन्दी'),
-    AssistantLanguage('kn-IN', 'ಕನ್ನಡ'),
-    AssistantLanguage('en-IN', 'English'),
-    AssistantLanguage('mr-IN', 'मराठी'),
-    AssistantLanguage('ta-IN', 'தமிழ்'),
-    AssistantLanguage('te-IN', 'తెలుగు'),
+    AssistantLanguage('hi-IN', 'हिन्दी', 'पुष्टि करें'),
+    AssistantLanguage('kn-IN', 'ಕನ್ನಡ', 'ದೃಢೀಕರಿಸಿ'),
+    AssistantLanguage('en-IN', 'English', 'confirm'),
+    AssistantLanguage('mr-IN', 'मराठी', 'पुष्टी करा'),
+    AssistantLanguage('ta-IN', 'தமிழ்', 'உறுதிப்படுத்து'),
+    AssistantLanguage('te-IN', 'తెలుగు', 'నిర్ధారించండి'),
+    AssistantLanguage('bn-IN', 'বাংলা', 'নিশ্চিত করুন'),
+    AssistantLanguage('gu-IN', 'ગુજરાતી', 'પુષ્ટિ કરો'),
+    AssistantLanguage('ml-IN', 'മലയാളം', 'സ്ഥിരീകരിക്കുക'),
+    AssistantLanguage('pa-IN', 'ਪੰਜਾਬੀ', 'ਪੁਸ਼ਟੀ ਕਰੋ'),
+    AssistantLanguage('ur-IN', 'اردو', 'تصدیق کریں'),
   ];
+
+  bool isConfirmation(String text) {
+    final normalized = text.trim().toLowerCase().replaceFirst(RegExp(r'[.!?।؟]+$'), '');
+    return normalized == confirmWord || normalized == 'confirm';
+  }
 
   static AssistantLanguage byCode(String code) {
     for (final AssistantLanguage language in all) {

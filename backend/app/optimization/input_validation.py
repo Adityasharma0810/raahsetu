@@ -132,6 +132,15 @@ def parse_shipment(data: Mapping[str, Any], errors: list[str]) -> Shipment | Non
     quantity = parse_positive_decimal(data.get("quantity_kg"), f"{prefix}.quantity_kg", errors)
     pickup_time = parse_datetime(data.get("pickup_time"), f"{prefix}.pickup_time", errors)
     deadline = parse_datetime(data.get("delivery_deadline"), f"{prefix}.delivery_deadline", errors)
+    raw_window_end = data.get("pickup_window_end")
+    window_end = None
+    if raw_window_end is not None:
+        window_end = parse_datetime(raw_window_end, f"{prefix}.pickup_window_end", errors)
+        if window_end is None:
+            ok = False
+        elif pickup_time and deadline and not pickup_time <= window_end <= deadline:
+            _err(errors, f"{prefix}: pickup_window_end must be between pickup_time and delivery_deadline.")
+            ok = False
     if pickup_time and deadline and deadline <= pickup_time:
         _err(errors, f"{prefix}: delivery_deadline must be after pickup_time.")
         ok = False
@@ -158,6 +167,7 @@ def parse_shipment(data: Mapping[str, Any], errors: list[str]) -> Shipment | Non
         quantity_kg=quantity,
         pickup_time=pickup_time,
         delivery_deadline=deadline,
+        pickup_window_end=window_end,
         is_perishable=bool(data.get("is_perishable") or False),
         urgency=urgency,
         vehicle_preference=(str(data["vehicle_preference"]) if data.get("vehicle_preference") else None),

@@ -97,6 +97,7 @@ def shipment_payload(row: ORMAShipment, status_override: str | None = None) -> d
         "is_perishable": bool(row.is_perishable),
         "urgency": row.urgency or "normal",
         "pickup_time": row.pickup_time.isoformat(),
+        "pickup_window_end": row.pickup_window_end.isoformat() if row.pickup_window_end else None,
         "delivery_deadline": row.delivery_deadline.isoformat(),
         "vehicle_preference": row.vehicle_preference,
         "status": status_override or (row.status.value if row.status else "pending"),
@@ -156,28 +157,38 @@ def _try_advisory_lock(db: Session) -> bool:
         return True
 
 
-def load_lock_and_build_problem(db: Session) -> tuple[Problem, list[ORMAShipment], list[ORMVehicle]]:
-    """Lock eligible rows (vehicles then shipments, consistent order), recheck
-    statuses in-transaction, and build the engine Problem."""
-    vehicles = list(
-        db.scalars(
-            select(ORMVehicle)
-            .where(ORMVehicle.status == VehicleStatus.available)
-            .order_by(ORMVehicle.id)
-            .with_for_update()
-        ).all()
-    )
-    shipments = list(
-        db.scalars(
-            select(ORMAShipment)
-            .where(ORMAShipment.status == ShipmentStatus.pending)
-            .order_by(ORMAShipment.id)
-            .with_for_update()
-        ).all()
-    )
+def _load_eligible_rows(db: Session, transporter_id, shipment_ids, vehicle_ids, *, lock: bool):
+    vehicle_query = select(ORMVehicle).where(ORMVehicle.status == VehicleStatus.available)
+    shipment_query = select(ORMAShipment).where(ORMAShipment.status == ShipmentStatus.pending)
+    if transporter_id is not None:
+        vehicle_query = vehicle_query.where(ORMVehicle.transporter_id == transporter_id)
+    if vehicle_ids is not None:
+        vehicle_query = vehicle_query.where(ORMVehicle.id.in_(vehicle_ids))
+    if shipment_ids is not None:
+        shipment_query = shipment_query.where(ORMAShipment.id.in_(shipment_ids))
+    vehicle_query = vehicle_query.order_by(ORMVehicle.id)
+    shipment_query = shipment_query.order_by(ORMAShipment.id)
+    if lock:
+        vehicle_query = vehicle_query.with_for_update()
+        shipment_query = shipment_query.with_for_update()
+    vehicles = list(db.scalars(vehicle_query).all())
+    shipments = list(db.scalars(shipment_query).all())
     # In-transaction recheck: rows may have changed between SELECT snapshots.
     vehicles = [v for v in vehicles if v.status == VehicleStatus.available]
     shipments = [s for s in shipments if s.status == ShipmentStatus.pending]
+    if vehicle_ids is not None and {vehicle.id for vehicle in vehicles} != vehicle_ids:
+        raise OptimizationConflictError("Choose available vehicles from your fleet.")
+    if shipment_ids is not None and {shipment.id for shipment in shipments} != shipment_ids:
+        raise OptimizationConflictError("Choose pending shipments for the optimizer.")
+    return shipments, vehicles
+
+
+def load_lock_and_build_problem(
+    db: Session, transporter_id: UUID | None = None,
+    shipment_ids: set[UUID] | None = None, vehicle_ids: set[UUID] | None = None,
+) -> tuple[Problem, list[ORMAShipment], list[ORMVehicle]]:
+    """Lock eligible rows in a consistent order and build the engine Problem."""
+    shipments, vehicles = _load_eligible_rows(db, transporter_id, shipment_ids, vehicle_ids, lock=True)
     payload = {
         "shipments": [shipment_payload(s) for s in shipments],
         "vehicles": [vehicle_payload(v) for v in vehicles],
@@ -321,6 +332,10 @@ def run_optimization(
     requested_by: UUID,
     overrides: Mapping[str, Any] | None = None,
     distance_provider=None,
+    *,
+    transporter_id: UUID | None = None,
+    shipment_ids: set[UUID] | None = None,
+    vehicle_ids: set[UUID] | None = None,
 ) -> tuple[OptimizationRun, dict[str, Any]]:
     """Full optimization run inside the caller's transaction.
 
@@ -332,7 +347,7 @@ def run_optimization(
         raise OptimizationConflictError("Another optimization run is in progress.")
 
     config = build_engine_config(overrides)
-    problem, shipment_rows, vehicle_rows = load_lock_and_build_problem(db)
+    problem, shipment_rows, vehicle_rows = load_lock_and_build_problem(db, transporter_id, shipment_ids, vehicle_ids)
 
     run = OptimizationRun(
         algorithm_name="quantum_inspired_simulated_annealing",
@@ -352,29 +367,7 @@ def run_optimization(
         response = _run_response(run, trips_created=0, assigned=0, unassigned=0, reasons={})
         return run, response
 
-    checker = ConstraintChecker(
-        problem, config=config,
-        distance_provider=distance_provider or HaversineProvider(
-            circuity_factor=config.operations.road_circuity_factor,
-            average_speed_kmh=config.operations.average_speed_kmh,
-        ),
-    )
-    initial = build_initial_solution(problem, checker=checker, seed=config.annealing.seed)
-    result = quantum_inspired_anneal(
-        problem, config=config, checker=checker,
-        initial_solution=initial.solution,
-    )
-    route_optimizer = RouteOptimizer(
-        problem, config=config, checker=checker,
-        distance_provider=checker.provider,
-    )
-    allocator = CostAllocator(config=config, distance_provider=checker.provider)
-
-    plans = route_optimizer.optimize_solution(result.best_solution)
-    allocations = {
-        vehicle_id: allocator.allocate_for_plan(plan, problem)
-        for vehicle_id, plan in plans.items()
-    }
+    result, plans, allocations, reasons = _solve(problem, config, distance_provider)
 
     trip_rows = _persist_trips(
         db, run, problem, result, plans, allocations, shipment_rows, vehicle_rows
@@ -400,19 +393,62 @@ def run_optimization(
         ],
     }
 
-    unassigned = result.best_solution.unassigned
-    reasons = {
-        sid: initial.unassigned_reasons.get(sid, "no feasible assignment found")
-        for sid in unassigned
-    }
     response = _run_response(
         run,
         trips_created=len(trip_rows),
         assigned=len(result.best_solution.assigned_shipment_ids()),
-        unassigned=len(unassigned),
+        unassigned=len(reasons),
         reasons=reasons,
     )
     return run, response
+
+
+def _solve(problem: Problem, config: EngineConfig, distance_provider=None):
+    checker = ConstraintChecker(
+        problem, config=config,
+        distance_provider=distance_provider or HaversineProvider(
+            circuity_factor=config.operations.road_circuity_factor,
+            average_speed_kmh=config.operations.average_speed_kmh,
+        ),
+    )
+    initial = build_initial_solution(problem, checker=checker, seed=config.annealing.seed)
+    result = quantum_inspired_anneal(
+        problem, config=config, checker=checker, initial_solution=initial.solution,
+    )
+    route_optimizer = RouteOptimizer(problem, config=config, checker=checker, distance_provider=checker.provider)
+    plans = route_optimizer.optimize_solution(result.best_solution)
+    allocator = CostAllocator(config=config, distance_provider=checker.provider)
+    allocations = {vehicle_id: allocator.allocate_for_plan(plan, problem) for vehicle_id, plan in plans.items()}
+    reasons = {
+        sid: initial.unassigned_reasons.get(sid, "no feasible assignment found")
+        for sid in result.best_solution.unassigned
+    }
+    return result, plans, allocations, reasons
+
+
+def preview_optimization(
+    db: Session, profile: Profile, shipment_ids: set[UUID], vehicle_ids: set[UUID], seed: int | None,
+) -> dict[str, Any]:
+    transporter_id = profile.id if profile.role.value == "transporter" else None
+    shipments, vehicles = _load_eligible_rows(db, transporter_id, shipment_ids, vehicle_ids, lock=False)
+    problem = parse_problem({
+        "shipments": [shipment_payload(row) for row in shipments],
+        "vehicles": [vehicle_payload(row) for row in vehicles],
+        "reference_time": datetime.now(timezone.utc).isoformat(),
+    })
+    result, plans, allocations, reasons = _solve(problem, build_engine_config({"seed": seed}))
+    trips = []
+    for vehicle_id, plan in sorted(plans.items()):
+        trips.append({
+            **plan.metrics_dict(),
+            "stops": plan.trip_stop_rows(),
+            "cost": allocations[vehicle_id].as_dict(),
+        })
+    return {
+        "trips": trips,
+        "shipments_assigned": len(result.best_solution.assigned_shipment_ids()),
+        "unassigned_reasons": reasons,
+    }
 
 
 def _input_snapshot(problem: Problem, config: EngineConfig) -> dict:

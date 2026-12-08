@@ -37,6 +37,7 @@ from app.optimization.service import (
     StaleProposalError,
 )
 from app.schemas.optimization import (
+    OptimizationPreviewRequest,
     OptimizationRunRequest,
     ReoptimizeRequest,
     ReturnLoadDecision,
@@ -63,10 +64,13 @@ def start_optimization_run(
     current_profile: Profile = Depends(get_current_profile),
 ):
     _require_roles(current_profile, "transporter", "admin")
-    overrides = payload.model_dump(exclude_none=True) if payload else None
+    overrides = payload.model_dump(exclude={"shipment_ids", "vehicle_ids"}, exclude_none=True) if payload else None
     try:
         run, response = service.run_optimization(
-            db, requested_by=current_profile.id, overrides=overrides
+            db, requested_by=current_profile.id, overrides=overrides,
+            transporter_id=current_profile.id if current_profile.role.value == "transporter" else None,
+            shipment_ids=payload.shipment_ids if payload else None,
+            vehicle_ids=payload.vehicle_ids if payload else None,
         )
         db.commit()
     except OptimizationConflictError as exc:
@@ -83,6 +87,19 @@ def start_optimization_run(
             detail="Optimization run failed. The incident was logged.",
         )
     return response
+
+
+@router.post("/preview")
+def preview_optimization(
+    payload: OptimizationPreviewRequest,
+    db: Session = Depends(get_db),
+    current_profile: Profile = Depends(get_current_profile),
+):
+    _require_roles(current_profile, "transporter", "admin")
+    try:
+        return service.preview_optimization(db, current_profile, payload.shipment_ids, payload.vehicle_ids, payload.seed)
+    except OptimizationConflictError as exc:
+        raise _conflict(exc) from exc
 
 
 @router.get("/runs/{run_id}")

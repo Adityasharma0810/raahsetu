@@ -136,7 +136,7 @@ _ROUTES: dict[str, tuple[str, ...]] = {
         r"/notifications",
     ),
     "transporter": (
-        r"/porter/(home|find|trips|earnings|profile|return-loads|journey-setup)",
+        r"/porter/(home|find|trips|earnings|profile|return-loads|journey-setup|optimiser)",
         rf"/porter/trips/{_UUID}",
         r"/notifications",
     ),

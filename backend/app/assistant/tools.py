@@ -36,6 +36,7 @@ from app.schemas.trip import TripResponse
 from app.schemas.vehicle import VehicleResponse
 
 _CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
+_UUID = re.compile(r"\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b", re.IGNORECASE)
 _ACTIVE = {AssignmentStatus.proposed, AssignmentStatus.accepted, AssignmentStatus.in_transit}
 MAX_RESULTS = 5
 
@@ -162,6 +163,7 @@ class ProposeCreateShipment(BaseModel):
     is_perishable: bool = False
     urgency: str = "normal"
     pickup_time: datetime
+    pickup_window_end: datetime | None = None
     delivery_deadline: datetime
     vehicle_preference: str | None = None
     additional_notes: str | None = Field(default=None, max_length=500)
@@ -175,21 +177,37 @@ class ProposeCreateShipment(BaseModel):
 
 
 def propose_create_shipment(
-    db: Session, session: AssistantSession, profile: Profile, body: ProposeCreateShipment
+    db: Session, session: AssistantSession, profile: Profile, body: ProposeCreateShipment,
+    *, coordinates: tuple[float, float, float, float] | None = None,
 ) -> dict[str, Any]:
     from app.api.routes.shipments import _normalize_urgency
 
     _require_role(profile, "shipper")
-    a = locations.resolve(body.pickup_location)
-    b = locations.resolve(body.destination)
-    for label, found, raw in (("pickup", a, body.pickup_location), ("destination", b, body.destination)):
-        if found["match"] is None:
-            return fail("unknown_location", f"Could not recognise the {label} place '{_clean(raw, 40)}'.",
-                        candidates=[c.public() for c in found["candidates"]],
-                        known_locations=[loc.name for loc in locations.LOCATIONS])
-    pickup_loc, drop_loc = a["match"], b["match"]
-    if pickup_loc.id == drop_loc.id:
-        return fail("same_location", "Pickup and delivery must be different places.")
+    if coordinates is None:
+        a = locations.resolve(body.pickup_location)
+        b = locations.resolve(body.destination)
+        for label, found, raw in (("pickup", a, body.pickup_location), ("destination", b, body.destination)):
+            if found["match"] is None:
+                return fail("unknown_location", f"Could not recognise the {label} place '{_clean(raw, 40)}'.",
+                            candidates=[c.public() for c in found["candidates"]],
+                            known_locations=[loc.name for loc in locations.LOCATIONS])
+        pickup_loc, drop_loc = a["match"], b["match"]
+        if pickup_loc.id == drop_loc.id:
+            return fail("same_location", "Pickup and delivery must be different places.")
+        pickup_label, drop_label = pickup_loc.short_label, drop_loc.short_label
+        pickup_name, drop_name = pickup_loc.name, drop_loc.name
+        coordinates = (pickup_loc.latitude, pickup_loc.longitude, drop_loc.latitude, drop_loc.longitude)
+        estimate = pricing.estimate(pickup_loc.id, drop_loc.id, body.quantity_kg, pooled=True)["total_inr"]
+    else:
+        if coordinates[:2] == coordinates[2:]:
+            return fail("same_location", "Pickup and delivery must be different places.")
+        pickup_label = _clean(body.pickup_location, 80)
+        drop_label = _clean(body.destination, 80)
+        if not pickup_label or not drop_label:
+            return fail("unknown_location", "Provide a name for each stop.")
+        pickup_name = f"{pickup_label} ({coordinates[0]:g}, {coordinates[1]:g})"
+        drop_name = f"{drop_label} ({coordinates[2]:g}, {coordinates[3]:g})"
+        estimate = None
 
     pickup, deadline = _aware(body.pickup_time), _aware(body.delivery_deadline)
     now = utcnow()
@@ -199,6 +217,9 @@ def propose_create_shipment(
         return fail("pickup_too_far", "Pickup must be within 90 days.")
     if deadline <= pickup:
         return fail("bad_deadline", "Delivery deadline must be after pickup time.")
+    window_end = _aware(body.pickup_window_end) if body.pickup_window_end else None
+    if window_end is not None and not pickup <= window_end <= deadline:
+        return fail("bad_pickup_window", "The pickup window must end between pickup time and the delivery deadline.")
     if deadline > pickup + timedelta(days=30):
         return fail("deadline_too_far", "Delivery deadline must be within 30 days of pickup.")
 
@@ -213,38 +234,40 @@ def propose_create_shipment(
                         "Any available vehicle")
     notes = _clean(body.additional_notes, 500)
 
-    estimate = pricing.estimate(pickup_loc.id, drop_loc.id, body.quantity_kg, pooled=True)
+    display = {
+        "Cargo": goods,
+        "Weight": f"{body.quantity_kg:g} kg",
+        "Route": f"{pickup_name} → {drop_name}",
+        "Pickup": f"{_fmt(pickup)}–{_fmt(window_end)}" if window_end else _fmt(pickup),
+        "Deadline": _fmt(deadline),
+        "Vehicle": vehicle_pref,
+        "Urgency": urgency,
+    }
+    if estimate is not None:
+        display["Estimated price"] = f"₹{estimate:,} (estimate)"
     payload = {
-        "pickup_location": pickup_loc.short_label,
-        "pickup_latitude": pickup_loc.latitude,
-        "pickup_longitude": pickup_loc.longitude,
-        "destination": drop_loc.short_label,
-        "destination_latitude": drop_loc.latitude,
-        "destination_longitude": drop_loc.longitude,
+        "pickup_location": pickup_label,
+        "pickup_latitude": coordinates[0],
+        "pickup_longitude": coordinates[1],
+        "destination": drop_label,
+        "destination_latitude": coordinates[2],
+        "destination_longitude": coordinates[3],
         "goods_type": goods,
         "quantity_kg": body.quantity_kg,
         "is_perishable": body.is_perishable,
         "urgency": urgency,
         "pickup_time": pickup.isoformat(),
+        "pickup_window_end": window_end.isoformat() if window_end else None,
         "delivery_deadline": deadline.isoformat(),
         "vehicle_preference": vehicle_pref,
         "additional_notes": notes,
         # Display-only facts for the confirmation sheet; stripped before execution.
-        "_display": {
-            "Cargo": goods,
-            "Weight": f"{body.quantity_kg:g} kg",
-            "Route": f"{pickup_loc.name} → {drop_loc.name}",
-            "Pickup": _fmt(pickup),
-            "Deadline": _fmt(deadline),
-            "Vehicle": vehicle_pref,
-            "Urgency": urgency,
-            "Estimated price": f"₹{estimate['total_inr']:,} (estimate)",
-        },
+        "_display": display,
     }
-    summary = (f"{body.quantity_kg:g} kg {goods}, {pickup_loc.name} → {drop_loc.name}, "
+    summary = (f"{body.quantity_kg:g} kg {goods}, {pickup_name} → {drop_name}, "
                f"pickup {_fmt(pickup)}, deadline {_fmt(deadline)}")
     action, already = store_proposal(db, session, "create_shipment", payload, summary)
-    return _proposal_response(action, already, estimate_inr=estimate["total_inr"])
+    return _proposal_response(action, already, **({"estimate_inr": estimate} if estimate is not None else {}))
 
 
 # --------------------------------------------------------------------------
@@ -266,6 +289,7 @@ def list_vehicles(db: Session, profile: Profile) -> dict[str, Any]:
 def list_available_loads(
     db: Session, profile: Profile, *, pickup: str | None, destination: str | None,
     max_weight_kg: float | None, vehicle_id: UUID | None, limit: int,
+    requested_ids: set[str] | None = None,
 ) -> dict[str, Any]:
     from app.api.routes.shipments import list_shipments
 
@@ -305,8 +329,11 @@ def list_available_loads(
             pricing.estimate(a.id, b.id, weight, pooled=True)["total_inr"] if a and b and a.id != b.id else None
         )
         items.append((_aware(row.pickup_time), item))
-    items.sort(key=lambda pair: pair[0])
-    top = [item for _, item in items[: max(1, min(limit, MAX_RESULTS))]]
+    requested = requested_ids or set()
+    items.sort(key=lambda pair: (pair[1]["id"] not in requested, pair[0]))
+    requested_count = sum(item["id"] in requested for _, item in items)
+    count = max(requested_count, max(1, min(limit, MAX_RESULTS)))
+    top = [item for _, item in items[:count]]
     return {"ok": True, "count": len(top), "total_matching": len(items), "loads": top,
             "note": "Prices are illustrative estimates, not guaranteed earnings."}
 
@@ -336,6 +363,47 @@ def list_my_trips(db: Session, profile: Profile, status_filter: str | None, limi
             ],
         })
     return {"ok": True, "count": len(trips), "trips": trips}
+
+
+def _agent_load_summary(row: dict[str, Any]) -> dict[str, Any]:
+    summary = {key: row[key] for key in ("id", "goods_type", "quantity_kg", "status")}
+    summary["goods_type"] = _clean(summary["goods_type"], 80)
+    for field in ("pickup_location", "destination"):
+        label = row.get(field) or ""
+        place = locations.find_by_label(label)
+        if place:
+            summary[field] = place.town
+        elif re.fullmatch(r"[A-Za-z]{1,5}-[0-9]{1,12}", label):
+            summary[field] = label
+    return summary
+
+
+def recent_app_records(db: Session, profile: Profile, message: str = "") -> dict[str, Any]:
+    """Give the agent visible record IDs and short labels for resolving requests."""
+    if profile.role.value == "shipper":
+        owned = list_my_shipments(db, profile, None, MAX_RESULTS)["shipments"]
+        return {"my_shipments": [_agent_load_summary(row) for row in owned]}
+
+    requested = set(_UUID.findall(message.lower()))
+    vehicles = list_vehicles(db, profile)["vehicles"]
+    vehicles.sort(key=lambda row: row["id"] not in requested)
+    vehicle_count = max(MAX_RESULTS, sum(row["id"] in requested for row in vehicles))
+    trips = list_my_trips(db, profile, None, MAX_RESULTS)["trips"]
+    loads = list_available_loads(
+        db, profile, pickup=None, destination=None,
+        max_weight_kg=None, vehicle_id=None, limit=MAX_RESULTS, requested_ids=requested,
+    )["loads"]
+    return {
+        "my_vehicles": [{
+            "id": row["id"], "vehicle_name": _clean(row["vehicle_name"], 80),
+            "capacity_kg": row["capacity_kg"], "status": row["status"],
+        } for row in vehicles[:vehicle_count]],
+        "my_trips": [{
+            "id": row["id"], "vehicle": _clean(row["vehicle"], 80),
+            "status": row["status"], "total_cargo_kg": row["total_cargo_kg"],
+        } for row in trips],
+        "available_loads": [_agent_load_summary(row) for row in loads],
+    }
 
 
 class ProposeClaimLoad(BaseModel):

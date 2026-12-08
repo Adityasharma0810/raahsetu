@@ -27,6 +27,17 @@
         }
       }
     },
+    "task": {
+      "type": "object",
+      "required": ["name", "arguments"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "enum": ["create_shipment", "cancel_shipment", "claim_load", "register_vehicle", "optimize_routes", "trip_progress"]
+        },
+        "arguments": { "type": "object" }
+      }
+    },
     "missing_fields": { "type": "array", "items": { "type": "string" } },
     "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
   }

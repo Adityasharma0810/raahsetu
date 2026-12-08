@@ -87,7 +87,7 @@ class AuthController extends AsyncNotifier<AppProfile?> {
     }
   }
 
-  Future<void> signUpWithEmail(String email, String password) async {
+  Future<bool> signUpWithEmail(String email, String password) async {
     final client = ref.read(supabaseClientProvider);
     if (client == null) {
       throw const AppConfigurationException(
@@ -96,7 +96,8 @@ class AuthController extends AsyncNotifier<AppProfile?> {
         '--dart-define-from-file=env.json.',
       );
     }
-    await client.auth.signUp(email: email, password: password);
+    final response = await client.auth.signUp(email: email, password: password);
+    return response.session != null;
   }
 
   Future<void> signInWithEmail(String email, String password) async {

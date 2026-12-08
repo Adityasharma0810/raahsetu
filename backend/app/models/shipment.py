@@ -32,6 +32,7 @@ class Shipment(Base):
     is_perishable: Mapped[Optional[bool]] = mapped_column(Boolean, nullable=True, server_default="false")
     urgency: Mapped[Optional[str]] = mapped_column(Text, nullable=True, server_default="normal")
     pickup_time: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    pickup_window_end: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     delivery_deadline: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     vehicle_preference: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     additional_notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)

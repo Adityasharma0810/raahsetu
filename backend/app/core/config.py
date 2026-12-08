@@ -56,6 +56,8 @@ class Settings(BaseSettings):
     assistant_writes_enabled: bool = True
     lyzr_api_key: str | None = None
     lyzr_base_url: str = "https://agent-prod.studio.lyzr.ai"
+    lyzr_superflow_id: str | None = None
+    lyzr_superflow_tools_enabled: bool = False
     lyzr_requester_agent_id: str | None = None
     lyzr_porter_agent_id: str | None = None
     lyzr_timeout_seconds: float = 25.0

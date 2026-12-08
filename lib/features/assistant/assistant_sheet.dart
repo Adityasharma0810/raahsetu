@@ -80,6 +80,16 @@ class _AssistantSheetState extends ConsumerState<AssistantSheet> {
     setState(() => _voiceHint = null);
     _scrollToEnd();
     final AssistantController controller = ref.read(assistantControllerProvider.notifier);
+    final AssistantState current = ref.read(assistantControllerProvider);
+    if (current.writesEnabled && !current.busy &&
+        AssistantLanguage.byCode(current.language).isConfirmation(message)) {
+      final ChatMessage? latest = current.messages.reversed.where((item) => item.isReply).firstOrNull;
+      if (latest != null && latest.pending != null && latest.pendingStatus == PendingStatus.waiting &&
+          (latest.pending!.expiresAt?.isAfter(DateTime.now()) ?? true)) {
+        await _confirm(latest);
+        return;
+      }
+    }
     final AssistantReply? reply = await controller.send(
       message,
       screen: AssistantActionRunner.currentPath(widget.router),
@@ -97,6 +107,7 @@ class _AssistantSheetState extends ConsumerState<AssistantSheet> {
 
   String _ttsLocale(String? replyLanguage, String selected) {
     if (replyLanguage != null && replyLanguage.isNotEmpty) {
+      if (replyLanguage.contains('-')) return replyLanguage;
       final String prefix = replyLanguage.split('-').first.toLowerCase();
       for (final AssistantLanguage l in AssistantLanguage.all) {
         if (l.code.startsWith('$prefix-')) return l.code;
@@ -123,8 +134,9 @@ class _AssistantSheetState extends ConsumerState<AssistantSheet> {
       setState(() => _voiceHint = 'Voice input is not available on this phone. Please type instead.');
       return;
     }
-    if (!await _voice.supports(language.speechLocale)) {
-      if (!mounted) return;
+    final String? speechLocale = await _voice.recognitionLocale(language.speechLocale);
+    if (!mounted) return;
+    if (speechLocale == null) {
       setState(() => _voiceHint =
           '${language.label} voice is not installed on this phone. Pick another language or type.');
       return;
@@ -135,7 +147,7 @@ class _AssistantSheetState extends ConsumerState<AssistantSheet> {
     });
     try {
       await _voice.listen(
-        speechLocale: language.speechLocale,
+        speechLocale: speechLocale,
         onResult: (String text, bool isFinal, double confidence) {
           if (!mounted) return;
           _input.text = text;
@@ -170,12 +182,14 @@ class _AssistantSheetState extends ConsumerState<AssistantSheet> {
       role: _role,
       result: result,
     );
+    final String? route = result.navigate;
+    if (result.ok && route != null) _openCreated(route);
   }
 
   void _openCreated(String route) {
     if (!AssistantActionRunner.routeAllowed(_role, route)) return;
     Navigator.of(context).pop(); // close the sheet, then go to the record
-    widget.router.push(route);
+    if (AssistantActionRunner.currentPath(widget.router) != route) widget.router.push(route);
   }
 
   @override
@@ -222,6 +236,7 @@ class _AssistantSheetState extends ConsumerState<AssistantSheet> {
                         _Bubble(
                           message: m,
                           writesEnabled: state.writesEnabled,
+                          confirmWord: language.confirmWord,
                           onConfirm: () => _confirm(m),
                           onCancel: () =>
                               ref.read(assistantControllerProvider.notifier).cancel(m.id),
@@ -346,6 +361,7 @@ class _Bubble extends StatelessWidget {
   const _Bubble({
     required this.message,
     required this.writesEnabled,
+    required this.confirmWord,
     required this.onConfirm,
     required this.onCancel,
     required this.onOpen,
@@ -353,6 +369,7 @@ class _Bubble extends StatelessWidget {
 
   final ChatMessage message;
   final bool writesEnabled;
+  final String confirmWord;
   final VoidCallback onConfirm;
   final VoidCallback onCancel;
   final ValueChanged<String> onOpen;
@@ -388,6 +405,7 @@ class _Bubble extends StatelessWidget {
               _PendingCard(
                 message: message,
                 writesEnabled: writesEnabled,
+                confirmWord: confirmWord,
                 onConfirm: onConfirm,
                 onCancel: onCancel,
                 onOpen: onOpen,
@@ -403,6 +421,7 @@ class _PendingCard extends StatelessWidget {
   const _PendingCard({
     required this.message,
     required this.writesEnabled,
+    required this.confirmWord,
     required this.onConfirm,
     required this.onCancel,
     required this.onOpen,
@@ -410,6 +429,7 @@ class _PendingCard extends StatelessWidget {
 
   final ChatMessage message;
   final bool writesEnabled;
+  final String confirmWord;
   final VoidCallback onConfirm;
   final VoidCallback onCancel;
   final ValueChanged<String> onOpen;
@@ -451,6 +471,8 @@ class _PendingCard extends StatelessWidget {
           else
             Text(pending.summary, style: text.bodySmall),
           const SizedBox(height: 8),
+          if (waiting && writesEnabled)
+            Text('Say “$confirmWord” or tap Confirm.', style: text.bodySmall),
           if (waiting && writesEnabled)
             Row(
               children: <Widget>[

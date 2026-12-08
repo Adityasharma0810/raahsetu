@@ -20,6 +20,14 @@ class OptimizationRunRequest(BaseModel):
     replicas: Optional[int] = Field(default=None, ge=1, le=16)
     gamma_initial: Optional[float] = Field(default=None, ge=0)
     candidate_cloud_size: Optional[int] = Field(default=None, ge=1, le=10)
+    shipment_ids: set[UUID] | None = Field(default=None, min_length=1, max_length=50)
+    vehicle_ids: set[UUID] | None = Field(default=None, min_length=1, max_length=20)
+
+
+class OptimizationPreviewRequest(BaseModel):
+    shipment_ids: set[UUID] = Field(min_length=1, max_length=50)
+    vehicle_ids: set[UUID] = Field(min_length=1, max_length=20)
+    seed: Optional[int] = Field(default=None, ge=0, le=2**31 - 1)
 
 
 class OptimizationRunResponse(BaseModel):

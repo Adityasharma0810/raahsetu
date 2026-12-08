@@ -112,6 +112,7 @@ paths:
                 is_perishable: { type: boolean, default: false }
                 urgency: { type: string, enum: [normal, urgent, standard, priority, critical], default: normal }
                 pickup_time: { type: string, format: date-time }
+                pickup_window_end: { type: string, format: date-time, description: Optional latest pickup time. }
                 delivery_deadline: { type: string, format: date-time, description: Must be after pickup_time. }
                 vehicle_preference: { type: string, description: 'Any available vehicle, Mini truck, Pickup, Tempo, 5-tonne truck, Closed container or Tractor + trailer.' }
                 additional_notes: { type: string, maxLength: 500 }

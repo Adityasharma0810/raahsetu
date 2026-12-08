@@ -21,6 +21,7 @@ class ShipmentCreate(BaseModel):
     is_perishable: Optional[bool] = False
     urgency: Optional[str] = "normal"
     pickup_time: datetime
+    pickup_window_end: Optional[datetime] = None
     delivery_deadline: datetime
     vehicle_preference: Optional[str] = None
     additional_notes: Optional[str] = None
@@ -38,6 +39,7 @@ class ShipmentUpdate(BaseModel):
     is_perishable: Optional[bool] = None
     urgency: Optional[str] = None
     pickup_time: Optional[datetime] = None
+    pickup_window_end: Optional[datetime] = None
     delivery_deadline: Optional[datetime] = None
     vehicle_preference: Optional[str] = None
     additional_notes: Optional[str] = None
@@ -59,6 +61,7 @@ class ShipmentResponse(BaseModel):
     is_perishable: Optional[bool] = None
     urgency: Optional[str] = None
     pickup_time: datetime
+    pickup_window_end: Optional[datetime] = None
     delivery_deadline: datetime
     vehicle_preference: Optional[str] = None
     additional_notes: Optional[str] = None

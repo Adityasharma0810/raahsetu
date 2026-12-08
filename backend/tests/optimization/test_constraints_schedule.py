@@ -7,6 +7,7 @@ Loading/unloading service is 30 minutes per stop (default config).
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import timedelta
 from decimal import Decimal
 
@@ -16,6 +17,7 @@ from app.optimization.constraints import (
     CONSTRAINT_CAPACITY_TOTAL,
     CONSTRAINT_DELIVERY_AFTER_DEADLINE,
     CONSTRAINT_EXPIRED_DEADLINE,
+    CONSTRAINT_PICKUP_AFTER_WINDOW,
     CONSTRAINT_TRIP_DURATION,
     simulate_route,
 )
@@ -122,6 +124,20 @@ class TestDeadlines:
 
 
 class TestWaitingAndWindows:
+    def test_pickup_is_planned_after_waiting_and_rejected_after_window(self):
+        shipment = replace(make_shipment(pickup_offset_hours=2, deadline_hours=24), pickup_window_end=T0 + timedelta(hours=3))
+        vehicle = make_vehicle(position=None)
+        checker = make_checker(shipment, vehicles=[vehicle])
+        assignment = make_assignment("v1", shipment)
+        schedule = simulate_route(
+            assignment=assignment, vehicle=vehicle, shipments={shipment.id: shipment},
+            provider=checker.provider, config=checker.config, start_time=T0,
+        )
+        assert schedule.arrival[(shipment.id, StopKind.pickup)] == shipment.pickup_time
+        late = make_vehicle(position=None, available_from_offset_hours=4)
+        violations = make_checker(shipment, vehicles=[late]).check_assignment("v1", assignment)
+        assert any(v.constraint == CONSTRAINT_PICKUP_AFTER_WINDOW for v in violations)
+
     def test_waiting_for_pickup_time_is_legal(self):
         # Vehicle ready at T0, pickup opens at T0+2h, generous deadline.
         shipment = make_shipment(pickup_offset_hours=2, deadline_hours=24)

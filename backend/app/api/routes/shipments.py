@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -49,6 +49,19 @@ def _commit(db: Session) -> None:
         raise
 
 
+def _validate_schedule(pickup: datetime | None, window_end: datetime | None, deadline: datetime | None) -> None:
+    if pickup is None or deadline is None:
+        raise HTTPException(status_code=422, detail="pickup_time and delivery_deadline are required.")
+    pickup = pickup.replace(tzinfo=pickup.tzinfo or timezone.utc)
+    deadline = deadline.replace(tzinfo=deadline.tzinfo or timezone.utc)
+    if deadline <= pickup:
+        raise HTTPException(status_code=422, detail="delivery_deadline must be after pickup_time.")
+    if window_end is not None:
+        window_end = window_end.replace(tzinfo=window_end.tzinfo or timezone.utc)
+        if not pickup <= window_end <= deadline:
+            raise HTTPException(status_code=422, detail="pickup_window_end must be between pickup_time and delivery_deadline.")
+
+
 def _require_shipper_profile(db: Session, profile: Profile) -> ShipperProfile:
     if profile.role.value != "shipper":
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only shippers can perform this action.")
@@ -88,11 +101,7 @@ def create_shipment(
 ):
     _require_shipper_profile(db, current_profile)
 
-    if payload.delivery_deadline <= payload.pickup_time:
-        raise HTTPException(
-            status_code=422,
-            detail="delivery_deadline must be after pickup_time.",
-        )
+    _validate_schedule(payload.pickup_time, payload.pickup_window_end, payload.delivery_deadline)
 
     shipment = Shipment(
         shipper_id=current_profile.id,
@@ -107,6 +116,7 @@ def create_shipment(
         is_perishable=payload.is_perishable if payload.is_perishable is not None else False,
         urgency=_normalize_urgency(payload.urgency) or "normal",
         pickup_time=payload.pickup_time,
+        pickup_window_end=payload.pickup_window_end,
         delivery_deadline=payload.delivery_deadline,
         vehicle_preference=payload.vehicle_preference,
         additional_notes=payload.additional_notes,
@@ -183,13 +193,11 @@ def update_shipment(
     update_data = payload.model_dump(exclude_unset=True)
     if "urgency" in update_data:
         update_data["urgency"] = _normalize_urgency(update_data["urgency"])
-    new_pickup = update_data.get("pickup_time", shipment.pickup_time)
-    new_deadline = update_data.get("delivery_deadline", shipment.delivery_deadline)
-    if new_deadline <= new_pickup:
-        raise HTTPException(
-            status_code=422,
-            detail="delivery_deadline must be after pickup_time.",
-        )
+    _validate_schedule(
+        update_data.get("pickup_time", shipment.pickup_time),
+        update_data.get("pickup_window_end", shipment.pickup_window_end),
+        update_data.get("delivery_deadline", shipment.delivery_deadline),
+    )
 
     for field, value in update_data.items():
         setattr(shipment, field, value)

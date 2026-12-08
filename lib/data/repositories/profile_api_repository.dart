@@ -14,7 +14,14 @@ class ProfileApi {
     if (res.statusCode >= 200 && res.statusCode < 300) {
       return jsonDecode(res.body) as Map<String, dynamic>;
     }
-    throw ApiException(res.statusCode, res.body);
+    final error = ApiException(res.statusCode, res.body);
+    if (res.statusCode == 403 &&
+        error.detail ==
+            'Authenticated user has no profile. '
+                'Create a profile first via POST /api/profiles.') {
+      return null;
+    }
+    throw error;
   }
 
   Future<Map<String, dynamic>> createProfile({

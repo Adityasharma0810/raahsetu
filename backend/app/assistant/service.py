@@ -23,9 +23,10 @@ from fastapi import HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.assistant import copy
+from app.assistant import copy, tool_bridge
 from app.assistant.lyzr_client import LyzrClient, LyzrError
-from app.assistant.protocol import FALLBACK_REPLY, normalize_reply, route_allowed
+from app.assistant.protocol import FALLBACK_REPLY, normalize_reply, parse_model_text, route_allowed
+from app.assistant.superflow_client import SuperFlowClient
 from app.core.config import settings
 from app.models.assistant import AssistantAudit, AssistantPendingAction, AssistantSession
 from app.models.profile import Profile
@@ -129,6 +130,7 @@ def create_or_resume_session(db: Session, profile: Profile, locale: str | None) 
         last_seen_at=now,
     )
     db.add(session)
+    db.flush()
     audit(db, "session_created", user_id=profile.id, session_id=session.id, role=role)
     db.commit()
     return session
@@ -137,7 +139,7 @@ def create_or_resume_session(db: Session, profile: Profile, locale: str | None) 
 def get_user_session(db: Session, session_id: UUID, profile: Profile) -> AssistantSession:
     session = db.scalar(select(AssistantSession).where(AssistantSession.id == session_id))
     # Same answer for "missing" and "someone else's": do not leak existence.
-    if session is None or session.user_id != profile.id:
+    if session is None or session.user_id != profile.id or session.role != profile.role.value:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Assistant session not found.")
     return session
 
@@ -202,7 +204,13 @@ def _enforce_daily_limit(db: Session, profile: Profile) -> None:
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, copy.FRIENDLY_ERRORS["limit"])
 
 
-def get_lyzr_client() -> LyzrClient:
+def get_lyzr_client() -> LyzrClient | SuperFlowClient:
+    if settings.lyzr_superflow_id:
+        return SuperFlowClient(
+            api_key=settings.lyzr_api_key or "",
+            workflow_id=settings.lyzr_superflow_id,
+            timeout=settings.lyzr_timeout_seconds,
+        )
     return LyzrClient(
         api_key=settings.lyzr_api_key or "",
         base_url=settings.lyzr_base_url,
@@ -218,7 +226,7 @@ def run_chat_turn(
     message: str,
     locale: str | None,
     context: dict[str, Any] | None,
-    client: LyzrClient | None = None,
+    client: LyzrClient | SuperFlowClient | None = None,
 ) -> dict[str, Any]:
     role = role_of(profile)
     ensure_enabled(role)
@@ -237,8 +245,18 @@ def run_chat_turn(
 
     started = time.monotonic()
     variables = build_variables(profile, session, locale, context)
+    from app.assistant.tools import recent_app_records
+
+    variables["app_records"] = json.dumps(recent_app_records(db, profile, message), ensure_ascii=False)
+    provider = client or get_lyzr_client()
+    require_tool = isinstance(provider, SuperFlowClient) and settings.lyzr_superflow_tools_enabled
+    tool_ticket = None
+    tool_task = None
+    if require_tool and settings.assistant_writes_enabled:
+        tool_ticket = tool_bridge.open_turn(db, role, settings.lyzr_timeout_seconds)
+        variables["tool_ticket"] = tool_ticket
     try:
-        raw = (client or get_lyzr_client()).chat(
+        raw = provider.chat(
             user_id=str(profile.id),
             agent_id=session.agent_id,
             session_id=session.lyzr_session_id,
@@ -252,11 +270,25 @@ def run_chat_turn(
         if exc.timeout:
             raise HTTPException(status.HTTP_504_GATEWAY_TIMEOUT, copy.FRIENDLY_ERRORS["timeout"]) from exc
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, copy.FRIENDLY_ERRORS["unavailable"]) from exc
+    finally:
+        if tool_ticket is not None:
+            tool_task = tool_bridge.close_turn(db, tool_ticket)
 
     normalized = normalize_reply(raw, role)
     actions = list(normalized.actions)
 
-    pending = _latest_pending_for_session(db, session)
+    requested_task = (parse_model_text(raw) or {}).get("task")
+    notice = None
+    if tool_ticket is not None and tool_task != requested_task:
+        notice = "The workflow tool did not prepare this action. Please try again or use the app screen."
+    elif requested_task is not None:
+        from app.assistant.tasks import prepare_task
+
+        notice = prepare_task(db, session, profile, tool_task if tool_ticket is not None else requested_task, message_id)
+    if notice:
+        actions.append({"type": "show_message", "message": notice, "tone": "warning"})
+
+    pending = None if notice else _latest_pending_for_session(db, session)
     pending_payload = None
     if pending is not None:
         pending_payload = _pending_view(pending)
@@ -390,9 +422,52 @@ def _exec_claim_load(db: Session, profile: Profile, payload: dict[str, Any]) -> 
     )
 
 
+def _exec_register_vehicle(db: Session, profile: Profile, payload: dict[str, Any]) -> tuple[dict, list[str]]:
+    from app.api.routes.vehicles import create_vehicle
+    from app.schemas.vehicle import VehicleCreate
+
+    vehicle = create_vehicle(VehicleCreate(**payload), db=db, current_profile=profile)
+    return {"vehicle_id": str(vehicle.id), "open_route": "/porter/journey-setup"}, ["vehicles", "porter_home"]
+
+
+def _exec_optimize_routes(db: Session, profile: Profile, payload: dict[str, Any]) -> tuple[dict, list[str]]:
+    from app.optimization.service import OptimizationConflictError, run_optimization
+
+    try:
+        shipments = payload.get("shipment_ids")
+        vehicles = payload.get("vehicle_ids")
+        _, run = run_optimization(
+            db, requested_by=profile.id, transporter_id=profile.id,
+            shipment_ids={UUID(value) for value in shipments} if shipments else None,
+            vehicle_ids={UUID(value) for value in vehicles} if vehicles else None,
+        )
+    except OptimizationConflictError as error:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(error)) from error
+    return {**run, "open_route": "/porter/optimiser"}, ["trips", "porter_home"]
+
+
+def _exec_cancel_shipment(db: Session, profile: Profile, payload: dict[str, Any]) -> tuple[dict, list[str]]:
+    from app.api.routes.shipments import cancel_shipment
+
+    shipment = cancel_shipment(UUID(payload["shipment_id"]), db=db, current_profile=profile)
+    return {"shipment_id": str(shipment.id), "open_route": "/requester/requests"}, ["shipments", "requester_home"]
+
+
+def _exec_trip_progress(db: Session, profile: Profile, payload: dict[str, Any]) -> tuple[dict, list[str]]:
+    from app.api.routes.trips import complete_trip, start_trip
+
+    update_trip = {"start": start_trip, "complete": complete_trip}[payload["transition"]]
+    trip = update_trip(UUID(payload["trip_id"]), db=db, current_profile=profile)
+    return {"trip_id": str(trip.id), "open_route": f"/porter/trips/{trip.id}"}, ["trips", "porter_home", "vehicles"]
+
+
 EXECUTORS: dict[str, tuple[str, Callable[[Session, Profile, dict[str, Any]], tuple[dict, list[str]]]]] = {
     "create_shipment": ("shipper", _exec_create_shipment),
+    "cancel_shipment": ("shipper", _exec_cancel_shipment),
     "claim_load": ("transporter", _exec_claim_load),
+    "register_vehicle": ("transporter", _exec_register_vehicle),
+    "optimize_routes": ("transporter", _exec_optimize_routes),
+    "trip_progress": ("transporter", _exec_trip_progress),
 }
 
 

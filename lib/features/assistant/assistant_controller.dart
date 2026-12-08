@@ -68,7 +68,7 @@ class AssistantController extends Notifier<AssistantState> {
   }
 
   void _addError(String text) {
-    _add(ChatMessage(id: _nextId(), role: ChatRole.assistant, text: text, isError: true));
+    _add(ChatMessage(id: _nextId(), role: ChatRole.assistant, text: text, isError: true, isReply: true));
   }
 
   void setLanguage(String code) => state = state.copyWith(language: code);
@@ -134,6 +134,7 @@ class AssistantController extends Notifier<AssistantState> {
         id: _nextId(),
         role: ChatRole.assistant,
         text: reply.reply,
+        isReply: true,
         pending: reply.pending,
         formFilled: filled,
       ));
@@ -160,7 +161,7 @@ class AssistantController extends Notifier<AssistantState> {
     );
   }
 
-  /// The button press is the user's consent; chat text alone never writes.
+  /// Confirms the specific proposal selected by the user.
   Future<ConfirmResult?> confirm(String messageId) async {
     final ChatMessage? message = _find(messageId);
     final PendingAction? pending = message?.pending;

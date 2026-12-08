@@ -12,6 +12,10 @@ import '../../widgets/route_map.dart';
 import '../../widgets/pickers.dart';
 import '../../l10n/l10n.dart';
 
+final _proposalDetailProvider = FutureProvider.autoDispose.family<TripProposalDetail, String>(
+  (ref, tripId) => ref.watch(freightProvider.notifier).getProposalDetail(tripId),
+);
+
 /// Route planning screen: triggers the server-side QISA optimization and
 /// displays the resulting trip proposals with route sequences, cost
 /// allocations and unassigned shipments (with reasons).
@@ -29,7 +33,6 @@ class _OptimiserScreenState extends ConsumerState<OptimiserScreen> {
   bool _running = false;
   OptimizationRunResult? _lastRun;
   String? _error;
-  final Map<String, TripProposalDetail> _details = <String, TripProposalDetail>{};
 
   Future<void> _runOptimization() async {
     setState(() {
@@ -39,21 +42,6 @@ class _OptimiserScreenState extends ConsumerState<OptimiserScreen> {
     try {
       final OptimizationRunResult result =
           await ref.read(freightProvider.notifier).runOptimization();
-      final FreightState? freight = ref.read(freightProvider).valueOrNull;
-      final List<TripModel> proposals = freight == null
-          ? <TripModel>[]
-          : freight.trips
-              .where((TripModel trip) => trip.status == 'proposed')
-              .toList();
-      for (final TripModel trip in proposals) {
-        try {
-          _details[trip.id] =
-              await ref.read(freightProvider.notifier).getProposalDetail(trip.id);
-        } on Object {
-          // Detail is optional enrichment; the card still renders from the
-          // trip DTO if the detail call fails.
-        }
-      }
       if (mounted) {
         setState(() {
           _lastRun = result;
@@ -195,7 +183,7 @@ class _OptimiserScreenState extends ConsumerState<OptimiserScreen> {
               for (final TripModel trip in proposals)
                 _ProposalCard(
                   trip: trip,
-                  detail: _details[trip.id],
+                  detail: ref.watch(_proposalDetailProvider(trip.id)).valueOrNull,
                   onAccept: () => _accept(trip.id),
                   onReject: () => _reject(trip.id),
                 ),
