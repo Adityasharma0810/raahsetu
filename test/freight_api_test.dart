@@ -6,22 +6,27 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
 
 import 'package:raahsetu/core/api/api_client.dart';
 import 'package:raahsetu/core/api/api_providers.dart';
 import 'package:raahsetu/models/app_location.dart';
 import 'package:raahsetu/models/freight_request_model.dart';
 import 'package:raahsetu/models/freight_state.dart';
+import 'package:raahsetu/models/journey_plan.dart';
 import 'package:raahsetu/models/notification_model.dart';
 import 'package:raahsetu/models/trip_model.dart';
 import 'package:raahsetu/models/user_model.dart';
+import 'package:raahsetu/models/vehicle_model.dart';
 import 'package:raahsetu/providers/auth_provider.dart';
 import 'package:raahsetu/providers/freight_provider.dart';
 import 'package:raahsetu/providers/porter_provider.dart';
+import 'package:raahsetu/providers/requester_provider.dart';
 
 class FakeApiClient extends ApiClient {
   final List<String> calls = <String>[];
   final List<Map<String, dynamic>> shipments = <Map<String, dynamic>>[];
+  final List<Map<String, dynamic>> vehicles = <Map<String, dynamic>>[];
 
   static http.Response _json(Object body, [int statusCode = 200]) =>
       http.Response(
@@ -61,6 +66,8 @@ class FakeApiClient extends ApiClient {
         return _json(shipments);
       case '/api/trips':
         return _json(<dynamic>[]);
+      case '/api/vehicles':
+        return _json(vehicles);
       default:
         throw StateError('Unexpected GET $path');
     }
@@ -73,8 +80,8 @@ class FakeApiClient extends ApiClient {
     final Map<String, dynamic> payload = body is String
         ? jsonDecode(body) as Map<String, dynamic>
         : Map<String, dynamic>.from(body! as Map);
-    final Map<String, dynamic> created =
-        _shipment('SH-1', 'pending')..addAll(payload);
+    final Map<String, dynamic> created = _shipment('SH-1', 'pending')
+      ..addAll(payload);
     created['id'] = 'SH-1';
     created['status'] = 'pending';
     shipments.add(created);
@@ -84,6 +91,17 @@ class FakeApiClient extends ApiClient {
   @override
   Future<http.Response> patch(String path, {Object? body}) async {
     calls.add('PATCH $path');
+    if (path.startsWith('/api/vehicles/')) {
+      final String id = path.split('/').last;
+      final Map<String, dynamic> vehicle = vehicles.firstWhere(
+        (Map<String, dynamic> item) => item['id'] == id,
+      );
+      final Map<String, dynamic> payload = body is String
+          ? jsonDecode(body) as Map<String, dynamic>
+          : Map<String, dynamic>.from(body! as Map);
+      vehicle.addAll(payload);
+      return _json(vehicle);
+    }
     if (path != '/api/shipments/SH-1/cancel') {
       throw StateError('Unexpected PATCH $path');
     }
@@ -95,10 +113,16 @@ class FakeApiClient extends ApiClient {
 class FakeAuthController extends AuthController {
   @override
   Future<AppProfile?> build() async => AppProfile(
-        id: 'user-1',
-        fullName: 'Test Shipper',
-        role: UserRole.requester,
-      );
+    id: 'user-1',
+    fullName: 'Test Shipper',
+    role: UserRole.requester,
+  );
+}
+
+class FakeTransporterAuthController extends AuthController {
+  @override
+  Future<AppProfile?> build() async =>
+      AppProfile(id: 'user-1', fullName: 'Test Driver', role: UserRole.porter);
 }
 
 FreightRequestDraft _draft() {
@@ -139,6 +163,49 @@ FreightRequestDraft _draft() {
 }
 
 void main() {
+  testWidgets('requester views refresh when a shipment is accepted', (
+    WidgetTester tester,
+  ) async {
+    final FakeApiClient api = FakeApiClient()
+      ..shipments.add(FakeApiClient._shipment('SH-ACCEPTED', 'pending'));
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: <Override>[
+          apiClientProvider.overrideWithValue(api),
+          authControllerProvider.overrideWith(FakeAuthController.new),
+        ],
+        child: MaterialApp(
+          home: Consumer(
+            builder: (context, ref, _) {
+              ref.watch(requesterShipmentStatusSyncProvider);
+              final List<ShipmentModel>? shipments = ref
+                  .watch(freightProvider)
+                  .valueOrNull
+                  ?.shipments;
+              final String status = shipments == null || shipments.isEmpty
+                  ? 'loading'
+                  : shipments.first.status ?? 'unknown';
+              return Scaffold(body: Text(status));
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('pending'), findsOneWidget);
+
+    api.shipments.single['status'] = 'booked';
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
+
+    expect(find.text('booked'), findsOneWidget);
+    expect(
+      api.calls.where((String call) => call == 'GET /api/shipments').length,
+      greaterThan(1),
+    );
+  });
+
   test('a published request reaches the API and can be cancelled', () async {
     final FakeApiClient api = FakeApiClient();
     final ProviderContainer container = ProviderContainer(
@@ -176,6 +243,72 @@ void main() {
       }),
       throwsA(isA<TypeError>()),
     );
+  });
+
+  test('journey save reuses an available vehicle when duplicate records share its registration', () async {
+    final FakeApiClient api = FakeApiClient()
+      ..vehicles.addAll(<Map<String, dynamic>>[
+        <String, dynamic>{
+          'id': 'vehicle-1',
+          'transporter_id': 'user-1',
+          'vehicle_name': 'KA-01-1234',
+          'vehicle_type': 'miniTruck',
+          'capacity_kg': 2000,
+          'status': 'available',
+        },
+        <String, dynamic>{
+          'id': 'vehicle-2',
+          'transporter_id': 'user-1',
+          'vehicle_name': 'KA-01-1234',
+          'vehicle_type': 'miniTruck',
+          'capacity_kg': 2000,
+          'status': 'available',
+        },
+      ]);
+    final ProviderContainer container = ProviderContainer(
+      overrides: <Override>[
+        apiClientProvider.overrideWithValue(api),
+        authControllerProvider.overrideWith(FakeTransporterAuthController.new),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await container.read(freightProvider.future);
+    final FreightNotifier notifier = container.read(freightProvider.notifier);
+    final JourneyPlan plan = JourneyPlan(
+      from: AppLocation.fromCoordinates(name: 'Hosakote', lat: 12.9, lng: 77.7),
+      to: AppLocation.fromCoordinates(
+        name: 'Devanahalli',
+        lat: 13.2,
+        lng: 77.7,
+      ),
+      departure: DateTime.utc(2026, 12, 10, 2, 30),
+      vehicleType: VehicleType.miniTruck,
+      registrationNumber: 'KA-01-1234',
+      capacityKg: 2000,
+      capacityM3: 8,
+      fuelType: 'Diesel',
+      cargoCompatibility: 'Any',
+      directDistanceKm: 38,
+      directDurationMin: 71,
+    );
+
+    final String vehicleId = await notifier.updateJourney(plan);
+
+    expect(vehicleId, 'vehicle-1');
+    expect(api.calls, contains('PATCH /api/vehicles/vehicle-1'));
+    expect(
+      api.calls.where((String call) => call.startsWith('POST /api/vehicles')),
+      isEmpty,
+    );
+    final Map<String, dynamic> savedVehicle = api.vehicles.first;
+    expect(
+      DateTime.parse(savedVehicle['available_until'] as String),
+      plan.departure.toUtc().add(
+        Duration(minutes: plan.maxAvailabilityDurationMin),
+      ),
+    );
+    expect(savedVehicle['max_trip_duration_hours'], plan.maxDurationMin / 60);
   });
 
   test('porter trips use real stop locations returned by the API', () {

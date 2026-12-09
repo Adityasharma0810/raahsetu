@@ -31,7 +31,7 @@ from decimal import Decimal
 from typing import Any, Mapping
 from uuid import UUID
 
-from sqlalchemy import select, text
+from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -347,6 +347,8 @@ def run_optimization(
         raise OptimizationConflictError("Another optimization run is in progress.")
 
     config = build_engine_config(overrides)
+    if shipment_ids is None:
+        _supersede_vehicle_proposals(db, transporter_id, vehicle_ids, requested_by)
     problem, shipment_rows, vehicle_rows = load_lock_and_build_problem(db, transporter_id, shipment_ids, vehicle_ids)
 
     run = OptimizationRun(
@@ -558,6 +560,147 @@ def _persist_trips(
             )
         created.append(trip)
     return created
+
+
+def _supersede_vehicle_proposals(
+    db: Session,
+    transporter_id: UUID | None,
+    vehicle_ids: set[UUID] | None,
+    requested_by: UUID,
+) -> None:
+    """Release open proposals for the selected vehicle before rebuilding its route."""
+    if transporter_id is None or vehicle_ids is None or not vehicle_ids:
+        return
+
+    vehicles = list(
+        db.scalars(
+            select(ORMVehicle)
+            .where(
+                ORMVehicle.id.in_(vehicle_ids),
+                ORMVehicle.transporter_id == transporter_id,
+                ORMVehicle.status == VehicleStatus.available,
+            )
+            .order_by(ORMVehicle.id)
+            .with_for_update()
+        ).all()
+    )
+    owned_vehicle_ids = {
+        vehicle.id
+        for vehicle in vehicles
+        if vehicle.id in vehicle_ids
+        and vehicle.transporter_id == transporter_id
+        and vehicle.status == VehicleStatus.available
+    }
+    if owned_vehicle_ids != vehicle_ids:
+        return
+
+    vehicle_names = {
+        vehicle.vehicle_name.strip().upper()
+        for vehicle in vehicles
+        if vehicle.id in owned_vehicle_ids and vehicle.vehicle_name
+    }
+    proposal_vehicle_ids = set(owned_vehicle_ids)
+    if vehicle_names:
+        duplicate_vehicle_rows = list(
+            db.scalars(
+                select(ORMVehicle)
+                .where(
+                    ORMVehicle.transporter_id == transporter_id,
+                    func.upper(func.trim(ORMVehicle.vehicle_name)).in_(vehicle_names),
+                )
+                .order_by(ORMVehicle.id)
+                .with_for_update()
+            ).all()
+        )
+        proposal_vehicle_ids.update(
+            vehicle.id
+            for vehicle in duplicate_vehicle_rows
+            if vehicle.transporter_id == transporter_id
+            and vehicle.vehicle_name
+            and vehicle.vehicle_name.strip().upper() in vehicle_names
+        )
+
+    trips = list(
+        db.scalars(
+            select(Trip)
+            .where(
+                Trip.vehicle_id.in_(proposal_vehicle_ids),
+                Trip.status == TripStatus.proposed,
+            )
+            .order_by(Trip.id)
+            .with_for_update()
+        ).all()
+    )
+    trips = [
+        trip
+        for trip in trips
+        if trip.vehicle_id in proposal_vehicle_ids
+        and trip.status == TripStatus.proposed
+    ]
+    if not trips:
+        return
+
+    trips_by_id = {trip.id: trip for trip in trips}
+    orders = list(
+        db.scalars(
+            select(TripOrder)
+            .where(TripOrder.trip_id.in_(trips_by_id))
+            .order_by(TripOrder.id)
+            .with_for_update()
+        ).all()
+    )
+    orders = [order for order in orders if order.trip_id in trips_by_id]
+    shipment_ids = {order.shipment_id for order in orders}
+    shipments = (
+        list(
+            db.scalars(
+                select(ORMAShipment)
+                .where(ORMAShipment.id.in_(shipment_ids))
+                .order_by(ORMAShipment.id)
+                .with_for_update()
+            ).all()
+        )
+        if shipment_ids
+        else []
+    )
+    shipments_by_id = {
+        shipment.id: shipment
+        for shipment in shipments
+        if shipment.id in shipment_ids
+    }
+    if set(shipments_by_id) != shipment_ids:
+        raise OptimizationConflictError(
+            "An existing vehicle proposal is missing one or more shipments."
+        )
+    if any(order.assignment_status != AssignmentStatus.proposed for order in orders):
+        raise OptimizationConflictError(
+            "An existing vehicle proposal changed state; refresh before optimizing."
+        )
+    if any(
+        shipment.status != ShipmentStatus.proposed
+        for shipment in shipments_by_id.values()
+    ):
+        raise OptimizationConflictError(
+            "An existing vehicle proposal changed state; refresh before optimizing."
+        )
+
+    for trip in trips:
+        old_status = trip.status
+        trip.status = TripStatus.rejected
+        db.add(
+            TripStatusHistory(
+                trip_id=trip.id,
+                old_status=old_status,
+                new_status=TripStatus.rejected,
+                changed_by=requested_by,
+                notes="superseded by a refreshed optimization run",
+            )
+        )
+    for order in orders:
+        order.assignment_status = AssignmentStatus.released
+    for shipment in shipments_by_id.values():
+        shipment.status = ShipmentStatus.pending
+    db.flush()
 
 
 # ------------------------------------------------------- proposal decisions
@@ -802,6 +945,16 @@ def build_proposal_detail(db: Session, trip: Trip) -> dict:
     orders = list(
         db.scalars(select(TripOrder).where(TripOrder.trip_id == trip.id)).all()
     )
+    shipment_ids = {order.shipment_id for order in orders}
+    shipments = (
+        list(
+            db.scalars(
+                select(ORMAShipment).where(ORMAShipment.id.in_(shipment_ids))
+            ).all()
+        )
+        if shipment_ids
+        else []
+    )
     allocations = list(
         db.scalars(
             select(CostAllocation).where(
@@ -818,6 +971,16 @@ def build_proposal_detail(db: Session, trip: Trip) -> dict:
         "optimization_run_id": str(trip.optimization_run_id) if trip.optimization_run_id else None,
         "status": trip.status.value if trip.status else "proposed",
         "shipment_ids": sorted({str(order.shipment_id) for order in orders}),
+        "shipments": [
+            {
+                "shipment_id": str(shipment.id),
+                "goods_type": shipment.goods_type,
+                "quantity_kg": float(shipment.quantity_kg),
+                "pickup_location": shipment.pickup_location,
+                "destination": shipment.destination,
+            }
+            for shipment in sorted(shipments, key=lambda row: str(row.id))
+        ],
         "total_distance_km": float(trip.total_distance_km) if trip.total_distance_km is not None else None,
         "estimated_duration_hours": (
             float(trip.estimated_duration_hours)

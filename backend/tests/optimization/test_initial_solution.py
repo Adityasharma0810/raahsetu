@@ -7,6 +7,7 @@ from datetime import timedelta
 import pytest
 
 from app.optimization.initial_solution import build_initial_solution, initial_solution_shipment_order
+from app.optimization.route_optimizer import RouteOptimizer
 from fixtures import T0, make_checker, make_shipment, make_vehicle
 
 
@@ -57,6 +58,142 @@ class TestUrgentPrioritization:
 
 
 class TestFeasibility:
+    def test_intermediate_pickup_is_inserted_on_a_to_b_route(self):
+        main_load = make_shipment(
+            "main",
+            pickup=(12.0, 77.0),
+            destination=(12.0, 77.4),
+            goods_type="grains",
+            quantity_kg="500",
+            deadline_hours=12,
+        )
+        intermediate_load = make_shipment(
+            "intermediate",
+            pickup=(12.0, 77.2),
+            destination=(12.0, 77.4),
+            goods_type="fruits",
+            quantity_kg="300",
+            deadline_hours=12,
+        )
+        vehicle = make_vehicle(
+            capacity_kg="1000",
+            position=(12.0, 77.0),
+            available_until_offset_hours=4.2,
+            max_trip_duration_hours="2.2",
+        )
+        checker = make_checker(main_load, intermediate_load, vehicles=[vehicle])
+
+        result = build_initial_solution(checker.problem, checker=checker)
+
+        assert result.assigned_count == 2
+        assert len(result.solution.trips) == 1
+        plan = RouteOptimizer(checker.problem, checker=checker).optimize_trip(
+            vehicle.id, ("main", "intermediate")
+        )
+        assert plan.feasible
+        assert plan.total_duration_hours > 2.2
+        assert plan.total_duration_hours <= 2.7
+        first_delivery = next(
+            index
+            for index, stop in enumerate(plan.stop_sequence)
+            if stop.kind.value == "delivery"
+        )
+        main_pickup = next(
+            index
+            for index, stop in enumerate(plan.stop_sequence)
+            if stop.shipment_id == "main" and stop.kind.value == "pickup"
+        )
+        intermediate_pickup = next(
+            index
+            for index, stop in enumerate(plan.stop_sequence)
+            if stop.shipment_id == "intermediate" and stop.kind.value == "pickup"
+        )
+        assert main_pickup < intermediate_pickup < first_delivery
+
+    def test_trip_accepts_at_most_three_en_route_stops(self):
+        main_load = make_shipment(
+            "a-main",
+            pickup=(12.0, 77.0),
+            destination=(12.0, 77.4),
+            goods_type="grains",
+            quantity_kg="100",
+            deadline_hours=12,
+        )
+        intermediate_loads = [
+            make_shipment(
+                f"b-{index}",
+                pickup=(12.0, 77.0 + index * 0.07),
+                destination=(12.0, 77.4),
+                goods_type="fruits",
+                quantity_kg="100",
+                deadline_hours=12,
+            )
+            for index in range(1, 5)
+        ]
+        vehicle = make_vehicle(
+            capacity_kg="1000",
+            position=(12.0, 77.0),
+            available_until_offset_hours=4.2,
+            max_trip_duration_hours="2.2",
+        )
+
+        result = run(
+            main_load,
+            *intermediate_loads,
+            vehicles=[vehicle],
+        )
+
+        assert result.assigned_count == 4
+        assert result.unassigned_count == 1
+        assert len(result.solution.trips) == 1
+
+    def test_colocated_milk_and_flower_loads_share_a_single_route(self):
+        shipments = [
+            make_shipment(
+                "milk",
+                pickup=(12.0, 77.0),
+                destination=(12.0, 77.2),
+                goods_type="milk",
+                quantity_kg="150",
+                deadline_hours=8,
+                is_perishable=True,
+            ),
+            make_shipment(
+                "marigold",
+                pickup=(12.0, 77.0),
+                destination=(12.0, 77.2),
+                goods_type="marigold",
+                quantity_kg="150",
+                deadline_hours=8,
+            ),
+            make_shipment(
+                "roses",
+                pickup=(12.0, 77.0),
+                destination=(12.0, 77.2),
+                goods_type="roses",
+                quantity_kg="150",
+                deadline_hours=8,
+            ),
+        ]
+        vehicle = make_vehicle(
+            capacity_kg="5000",
+            position=(12.0, 77.0),
+            available_until_offset_hours=3,
+            max_trip_duration_hours="1.75",
+        )
+        checker = make_checker(*shipments, vehicles=[vehicle])
+
+        result = build_initial_solution(checker.problem, checker=checker)
+
+        assert result.assigned_count == 3
+        assert len(result.solution.trips) == 1
+        plan = RouteOptimizer(checker.problem, checker=checker).optimize_trip(
+            vehicle.id, tuple(shipment.id for shipment in shipments)
+        )
+        assert plan.feasible
+        assert plan.service_duration_hours == pytest.approx(1.0)
+        assert plan.total_duration_hours <= 1.75
+
     def test_impossible_shipment_left_unassigned_with_reason(self):
         shipment = make_shipment(deadline_hours=1)  # unreachable
         result = run(shipment, vehicles=[make_vehicle(position=None, max_trip_duration_hours=None)])

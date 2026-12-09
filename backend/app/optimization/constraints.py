@@ -78,6 +78,7 @@ CONSTRAINT_EXPIRED_DEADLINE = "expired_deadline"
 CONSTRAINT_DELIVERY_AFTER_DEADLINE = "delivery_after_deadline"
 CONSTRAINT_PICKUP_AFTER_WINDOW = "pickup_after_window"
 CONSTRAINT_TRIP_DURATION = "trip_duration_exceeded"
+CONSTRAINT_MAX_EN_ROUTE_STOPS = "max_en_route_stops_exceeded"
 CONSTRAINT_UNKNOWN_REFERENCE = "unknown_reference"
 CONSTRAINT_EMPTY_TRIP = "empty_trip"
 CONSTRAINT_STOP_MISMATCH = "stop_location_mismatch"
@@ -122,7 +123,8 @@ class RouteSchedule:
 
     arrival maps (shipment_id, kind) -> arrival datetime at that stop (before
     service). max_load is the largest load carried at any point (after each
-    pickup). duration covers travel + waiting + loading/unloading.
+    pickup). duration covers travel + waiting + one handling service per
+    consecutive physical stop location.
     """
 
     vehicle_id: str
@@ -149,9 +151,9 @@ def simulate_route(
     Semantics: the vehicle departs ``start_time`` from ``vehicle.current_position``
     (or from the first stop if no position is known), drives stop to stop,
     waits at pickup stops until the shipment's pickup_time (waiting is legal,
-    penalized later by the objective), performs loading/unloading service at
-    every stop, and picks up / drops off load. Delivery arrival is recorded
-    BEFORE service so deadlines bind on arrival at the destination.
+    penalized later by the objective), performs handling once per consecutive
+    physical stop location, and picks up / drops off load. Co-located shipment
+    actions share one visit. Delivery arrival is recorded BEFORE service.
     """
     service = timedelta(minutes=config.operations.loading_unloading_minutes)
     position = vehicle.current_position or assignment.stop_sequence[0].location
@@ -163,7 +165,8 @@ def simulate_route(
     arrival: dict[tuple[str, StopKind], datetime] = {}
     loads_after_stops: list[Decimal] = []
 
-    for stop in assignment.stop_sequence:
+    stops = assignment.stop_sequence
+    for index, stop in enumerate(stops):
         leg_distance = provider.distance_km(position, stop.location)
         total_distance += leg_distance
         current_time += timedelta(hours=provider.travel_time_hours(position, stop.location))
@@ -179,7 +182,8 @@ def simulate_route(
             load -= shipment.quantity_kg
         arrival[stop.key] = current_time
         loads_after_stops.append(load)
-        current_time += service
+        if index + 1 == len(stops) or stop.location != stops[index + 1].location:
+            current_time += service
         position = stop.location
 
     return RouteSchedule(
@@ -191,6 +195,16 @@ def simulate_route(
         waiting_total=waiting_total,
         max_load=max_load,
         loads_after_stops=tuple(loads_after_stops),
+    )
+
+
+def service_visit_count(assignment: VehicleAssignment) -> int:
+    """Count consecutive groups of actions at the same physical location."""
+    stops = assignment.stop_sequence
+    return sum(
+        1
+        for index, stop in enumerate(stops)
+        if index + 1 == len(stops) or stop.location != stops[index + 1].location
     )
 
 
@@ -469,6 +483,20 @@ class ConstraintChecker:
                 )
             )
 
+        en_route_stops = max(0, service_visit_count(assignment) - 2)
+        if en_route_stops > self.config.operations.max_en_route_stops:
+            violations.append(
+                Violation(
+                    constraint=CONSTRAINT_MAX_EN_ROUTE_STOPS,
+                    message=(
+                        f"Trip has {en_route_stops} additional physical stops beyond its "
+                        f"route endpoints; the maximum is "
+                        f"{self.config.operations.max_en_route_stops}."
+                    ),
+                    vehicle_id=vehicle.id,
+                )
+            )
+
         # C9: scheduled pickup and delivery must respect their deadlines.
         for (shipment_id, kind), arrival_time in schedule.arrival.items():
             shipment = shipments[shipment_id]
@@ -503,13 +531,21 @@ class ConstraintChecker:
         # C11: maximum trip duration (travel + waiting + service).
         if vehicle.max_trip_duration_hours is not None:
             duration_hours = Decimal(str((schedule.end_time - schedule.start_time).total_seconds() / 3600.0))
-            if duration_hours > vehicle.max_trip_duration_hours:
+            extra_duration_minutes = min(
+                en_route_stops
+                * self.config.operations.en_route_stop_extension_minutes,
+                self.config.operations.max_en_route_extension_minutes,
+            )
+            maximum_duration_hours = vehicle.max_trip_duration_hours + (
+                Decimal(extra_duration_minutes) / Decimal(60)
+            )
+            if duration_hours > maximum_duration_hours:
                 violations.append(
                     Violation(
                         constraint=CONSTRAINT_TRIP_DURATION,
                         message=(
                             f"Vehicle {vehicle.id} trip duration {duration_hours:.2f} h exceeds its "
-                            f"maximum {vehicle.max_trip_duration_hours} h."
+                            f"maximum {maximum_duration_hours} h including en-route stop allowance."
                         ),
                         vehicle_id=vehicle.id,
                     )

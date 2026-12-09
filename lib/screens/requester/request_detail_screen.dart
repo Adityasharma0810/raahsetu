@@ -14,6 +14,7 @@ import '../../models/freight_state.dart';
 import '../../models/porter_model.dart';
 import '../../providers/freight_provider.dart';
 import '../../providers/porter_provider.dart';
+import '../../providers/requester_provider.dart';
 import '../../widgets/common.dart';
 import '../../widgets/pickers.dart';
 import '../../widgets/route_map.dart';
@@ -27,6 +28,7 @@ class RequestDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    ref.watch(requesterShipmentStatusSyncProvider);
     final ShipmentModel? shipment = ref
         .watch(freightProvider)
         .valueOrNull
@@ -56,9 +58,11 @@ class RequestDetailScreen extends ConsumerWidget {
       lng: shipment.destinationLongitude,
     );
 
-    final bool canEdit = shipment.statusEnum == ShipmentStatus.pending ||
+    final bool canEdit =
+        shipment.statusEnum == ShipmentStatus.pending ||
         shipment.statusEnum == ShipmentStatus.proposed;
-    final bool canCancel = shipment.statusEnum != ShipmentStatus.delivered &&
+    final bool canCancel =
+        shipment.statusEnum != ShipmentStatus.delivered &&
         shipment.statusEnum != ShipmentStatus.cancelled;
     final bool isCancelled = shipment.statusEnum == ShipmentStatus.cancelled;
     final bool isDelivered = shipment.statusEnum == ShipmentStatus.delivered;
@@ -169,9 +173,11 @@ class RequestDetailScreen extends ConsumerWidget {
               ),
               const SizedBox(width: 8),
               SoftChip(
-                label: shipment.status ?? 'pending',
+                label: shipmentStatusLabel(l10n, shipment.status),
                 dense: false,
-                foreground: isActive ? AppColors.primary : AppColors.textSecondary,
+                foreground: isActive
+                    ? AppColors.primary
+                    : AppColors.textSecondary,
                 background: isActive ? AppColors.softGreen : AppColors.softGrey,
               ),
             ],
@@ -423,10 +429,8 @@ class RequestDetailScreen extends ConsumerWidget {
             onEdit: () =>
                 context.push('/requester/request/${shipment.id}/edit'),
             onCancel: () => _cancel(context, ref, shipment),
-            onMatches: () =>
-                context.push('/requester/matches/${shipment.id}'),
-            onTrack: () =>
-                context.push('/requester/tracking/${shipment.id}'),
+            onMatches: () => context.push('/requester/matches/${shipment.id}'),
+            onTrack: () => context.push('/requester/tracking/${shipment.id}'),
           ),
           const SizedBox(height: 12),
           InfoBanner(
@@ -483,7 +487,8 @@ class _StatusTimeline extends StatelessWidget {
     final bool cancelled = status == ShipmentStatus.cancelled;
     final bool delivered = status == ShipmentStatus.delivered;
     final bool inTransit = status == ShipmentStatus.in_transit;
-    final bool booked = status == ShipmentStatus.booked || inTransit || delivered;
+    final bool booked =
+        status == ShipmentStatus.booked || inTransit || delivered;
 
     final List<TimelineEntry> entries = <TimelineEntry>[
       TimelineEntry(
@@ -528,7 +533,9 @@ class _StatusTimeline extends StatelessWidget {
         completed: inTransit || delivered,
       ),
       TimelineEntry(
-        title: delivered ? l10n.reqDetail_delivered : l10n.reqDetail_deliveryDeadline,
+        title: delivered
+            ? l10n.reqDetail_delivered
+            : l10n.reqDetail_deliveryDeadline,
         subtitle: delivered
             ? l10n.reqDetail_deliveredTo(shipment.destination)
             : l10n.reqDetail_due(shipment.deliveryDeadline),

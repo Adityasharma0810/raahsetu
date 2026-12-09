@@ -78,6 +78,7 @@ class _MyRequestsScreenState extends ConsumerState<MyRequestsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    ref.watch(requesterShipmentStatusSyncProvider);
     final List<ShipmentModel> all = ref.watch(requesterRequestsProvider);
     final String query = _search.text.trim().toLowerCase();
     final List<ShipmentModel> filtered = all
@@ -118,8 +119,11 @@ class _MyRequestsScreenState extends ConsumerState<MyRequestsScreen> {
               PageIntro(
                 eyebrow: l10n.reqHome_requesterWorkspace,
                 title: l10n.reqHome_myRequests,
-                subtitle:
-                    l10n.reqHome_requestsSummary(all.length, active, delivered),
+                subtitle: l10n.reqHome_requestsSummary(
+                  all.length,
+                  active,
+                  delivered,
+                ),
                 leadingIcon: Icons.inventory_2_rounded,
                 trailing: IconButton(
                   tooltip: l10n.reqHome_postFreightRequestTooltip,
@@ -143,10 +147,15 @@ class _MyRequestsScreenState extends ConsumerState<MyRequestsScreen> {
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: <Widget>[
-                    for (int i = 0; i < _RequestFilter.values.length; i++) ...<Widget>[
+                    for (
+                      int i = 0;
+                      i < _RequestFilter.values.length;
+                      i++
+                    ) ...<Widget>[
                       Builder(
                         builder: (BuildContext context) {
-                          final _RequestFilter filter = _RequestFilter.values[i];
+                          final _RequestFilter filter =
+                              _RequestFilter.values[i];
                           final bool selected = filter == _filter;
                           final int count = all.where(filter.matches).length;
                           return ChoiceChip(
@@ -160,7 +169,9 @@ class _MyRequestsScreenState extends ConsumerState<MyRequestsScreen> {
                             selectedColor: AppColors.softGreen,
                             backgroundColor: Colors.white,
                             side: BorderSide(
-                              color: selected ? AppColors.primary : AppColors.border,
+                              color: selected
+                                  ? AppColors.primary
+                                  : AppColors.border,
                             ),
                             labelStyle: Theme.of(context).textTheme.labelSmall
                                 ?.copyWith(
@@ -238,7 +249,8 @@ class _ShipmentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextTheme text = Theme.of(context).textTheme;
     final l10n = context.l10n;
-    final bool isActive = shipment.statusEnum == ShipmentStatus.in_transit ||
+    final bool isActive =
+        shipment.statusEnum == ShipmentStatus.in_transit ||
         shipment.statusEnum == ShipmentStatus.booked;
     return AppCard(
       onTap: onTap,
@@ -274,9 +286,11 @@ class _ShipmentCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               SoftChip(
-                label: shipment.status ?? 'pending',
+                label: shipmentStatusLabel(l10n, shipment.status),
                 dense: true,
-                foreground: isActive ? AppColors.primary : AppColors.textSecondary,
+                foreground: isActive
+                    ? AppColors.primary
+                    : AppColors.textSecondary,
                 background: isActive ? AppColors.softGreen : AppColors.softGrey,
               ),
             ],
@@ -335,7 +349,9 @@ class _ShipmentCard extends StatelessWidget {
             runSpacing: 5,
             children: <Widget>[
               SoftChip(
-                label: l10n.reqHome_weightKg(shipment.quantityKg.round().toString()),
+                label: l10n.reqHome_weightKg(
+                  shipment.quantityKg.round().toString(),
+                ),
                 icon: Icons.scale_outlined,
                 dense: true,
                 foreground: AppColors.textSecondary,
@@ -364,9 +380,8 @@ class _ShipmentCard extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: OutlinedButton(
-                  onPressed: () => context.push(
-                    '/requester/price/${shipment.id}',
-                  ),
+                  onPressed: () =>
+                      context.push('/requester/price/${shipment.id}'),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(0, 38),
                     padding: const EdgeInsets.symmetric(horizontal: 8),

@@ -34,7 +34,10 @@ class OperationsConfig:
     """Operational constants used by routing, timing and distance estimation."""
 
     average_speed_kmh: float = 40.0  # planning speed, km per hour
-    loading_unloading_minutes: int = 30  # handling time per stop, minutes
+    loading_unloading_minutes: int = 30  # handling time per physical stop visit, minutes
+    max_en_route_stops: int = 3  # additional physical visits beyond the route endpoints
+    en_route_stop_extension_minutes: int = 30  # added trip-time allowance per en-route stop
+    max_en_route_extension_minutes: int = 120  # total added trip-time allowance
     max_waiting_minutes: int = 90  # waiting counted in the objective is capped at this, minutes
     road_circuity_factor: float = 1.25  # haversine-to-road-distance multiplier (straight line is NOT road distance)
 
@@ -196,6 +199,12 @@ class EngineConfig:
             raise ValueError("average_speed_kmh must be > 0.")
         if o.loading_unloading_minutes < 0:
             raise ValueError("loading_unloading_minutes must be >= 0.")
+        if o.max_en_route_stops < 0:
+            raise ValueError("max_en_route_stops must be >= 0.")
+        if o.en_route_stop_extension_minutes < 0:
+            raise ValueError("en_route_stop_extension_minutes must be >= 0.")
+        if o.max_en_route_extension_minutes < 0:
+            raise ValueError("max_en_route_extension_minutes must be >= 0.")
         if o.road_circuity_factor < 1:
             raise ValueError("road_circuity_factor must be >= 1 (road distance >= straight line).")
         if self.max_shipments_per_trip < 1 or self.max_stops_per_trip < 2:

@@ -423,7 +423,7 @@ class _RouteMapState extends State<RouteMap> with TickerProviderStateMixin {
                 ],
               ),
             ),
-            if (distanceKm > 0)
+            if (widget.showBadge && distanceKm > 0)
               Positioned(
                 top: 10,
                 left: 10,

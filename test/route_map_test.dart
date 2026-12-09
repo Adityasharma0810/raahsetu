@@ -78,6 +78,32 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('RouteMap hides its independent distance badge when requested', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        home: Scaffold(
+          body: RouteMap(
+            route: const <AppLocation>[Locations.tumakuru, Locations.hoskote],
+            routeService: fakeOkService(),
+            showBadge: false,
+            enableTileLayer: false,
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 800));
+
+    expect(find.textContaining('62 km'), findsNothing);
+    expect(find.byType(FlutterMap), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('RouteMap falls back to dashed approximate line when RouteService fails', (
     WidgetTester tester,
   ) async {

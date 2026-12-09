@@ -122,12 +122,39 @@ class ProposalAllocation {
   }
 }
 
+class ProposalShipment {
+  const ProposalShipment({
+    required this.shipmentId,
+    required this.goodsType,
+    required this.quantityKg,
+    required this.pickupLocation,
+    required this.destination,
+  });
+
+  final String shipmentId;
+  final String goodsType;
+  final double quantityKg;
+  final String pickupLocation;
+  final String destination;
+
+  factory ProposalShipment.fromJson(Map<String, dynamic> json) {
+    return ProposalShipment(
+      shipmentId: json['shipment_id'] as String,
+      goodsType: json['goods_type'] as String,
+      quantityKg: parseDoubleRequired(json['quantity_kg'], 'quantity_kg'),
+      pickupLocation: json['pickup_location'] as String,
+      destination: json['destination'] as String,
+    );
+  }
+}
+
 class TripProposalDetail {
   const TripProposalDetail({
     required this.tripId,
     required this.vehicleId,
     required this.status,
     required this.shipmentIds,
+    required this.shipments,
     required this.stops,
     required this.allocations,
     required this.requiresAcceptance,
@@ -142,6 +169,7 @@ class TripProposalDetail {
   final String vehicleId;
   final String status;
   final List<String> shipmentIds;
+  final List<ProposalShipment> shipments;
   final List<ProposalStop> stops;
   final List<ProposalAllocation> allocations;
   final bool requiresAcceptance;
@@ -158,6 +186,12 @@ class TripProposalDetail {
       status: json['status'] as String? ?? 'proposed',
       shipmentIds: (json['shipment_ids'] as List<dynamic>? ?? const <dynamic>[])
           .map((e) => e.toString())
+          .toList(),
+      shipments: ((json['shipments'] as List<dynamic>?) ?? const <dynamic>[])
+          .map(
+            (e) =>
+                ProposalShipment.fromJson((e as Map).cast<String, dynamic>()),
+          )
           .toList(),
       stops: ((json['stops'] as List<dynamic>?) ?? const <dynamic>[])
           .map((e) => ProposalStop.fromJson((e as Map).cast<String, dynamic>()))

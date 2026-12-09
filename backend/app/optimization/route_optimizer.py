@@ -42,6 +42,7 @@ from app.optimization.constraints import (
     ConstraintChecker,
     RouteSchedule,
     Violation,
+    service_visit_count,
     simulate_route,
 )
 from app.optimization.data_models import (
@@ -340,7 +341,11 @@ class RouteOptimizer:
             start_time=self.checker.trip_start_time(vehicle),
         )
         stops = assignment.stop_sequence
-        service_hours = len(stops) * self.config.operations.loading_unloading_minutes / 60.0
+        service_hours = (
+            service_visit_count(assignment)
+            * self.config.operations.loading_unloading_minutes
+            / 60.0
+        )
 
         repositioning_km = 0.0
         return_to_base_km = 0.0

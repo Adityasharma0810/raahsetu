@@ -17,6 +17,7 @@ from sqlalchemy.exc import IntegrityError
 from app.models.enums import ShipmentStatus, StopType, TripStatus, UserRole
 from app.models.optimization import OptimizationRun
 from app.models.trip import Trip, TripOrder, TripStop
+from app.optimization import service as optimization_service
 from fakes import profile as make_profile_row
 from fakes import shipment as make_shipment_row
 from fakes import trip as make_trip_row
@@ -77,6 +78,106 @@ class TestOptimizationRun:
         assert allocations
         assert all(row.final_amount is None for row in allocations)
         assert all(row.allocation_method == "quantity_distance" for row in allocations)
+
+    def test_scoped_rerun_combines_shipments_from_existing_vehicle_proposal(
+        self, client, db_session, enable_dev_auth
+    ):
+        transporter, vehicles, shipments = world(db_session, n_shipments=2)
+        vehicle = vehicles[0]
+        old_trip = make_trip_row(vehicle.id)
+        old_order = make_trip_order_row(old_trip.id, shipments[0].id)
+        old_stops = [
+            make_trip_stop_row(old_trip.id, shipments[0].id, StopType.pickup, 1),
+            make_trip_stop_row(old_trip.id, shipments[0].id, StopType.delivery, 2),
+        ]
+        shipments[0].status = ShipmentStatus.proposed
+        shipments[1].pickup_location = "En-route village"
+        shipments[1].pickup_latitude = 12.5
+        shipments[1].pickup_longitude = 77.5
+        db_session.set_scalars("trips", [old_trip])
+        db_session.set_scalars("trip_orders", [old_order])
+        db_session.set_scalars("trip_stops", old_stops)
+
+        response = client.post(
+            OPTIMIZATION_RUNS_URL,
+            json={"vehicle_ids": [str(vehicle.id)]},
+            headers=auth_headers(transporter.id),
+        )
+
+        assert response.status_code == 201, response.text
+        result = response.json()
+        assert result["trips_created"] == 1
+        assert result["shipments_assigned"] == 2
+        assert old_trip.status == TripStatus.rejected
+        assert old_order.assignment_status.value == "released"
+        assert all(shipment.status == ShipmentStatus.proposed for shipment in shipments)
+
+        replacement_trip = next(
+            trip
+            for trip in db_session.added
+            if isinstance(trip, Trip) and trip.id != old_trip.id
+        )
+        replacement_orders = [
+            order
+            for order in db_session.added
+            if isinstance(order, TripOrder) and order.trip_id == replacement_trip.id
+        ]
+        assert {order.shipment_id for order in replacement_orders} == {
+            shipment.id for shipment in shipments
+        }
+        replacement_stops = [
+            stop
+            for stop in db_session.added
+            if isinstance(stop, TripStop) and stop.trip_id == replacement_trip.id
+        ]
+        db_session.set_get(Trip, replacement_trip.id, replacement_trip)
+        db_session.set(type(vehicle), vehicle)
+        db_session.set_scalars("trip_orders", replacement_orders)
+        db_session.set_scalars("trip_stops", replacement_stops)
+        db_session.set_scalars("shipments", shipments)
+
+        accept_response = client.patch(
+            f"/api/optimization/proposals/{replacement_trip.id}/accept",
+            headers=auth_headers(transporter.id),
+        )
+
+        assert accept_response.status_code == 200, accept_response.text
+        assert all(shipment.status == ShipmentStatus.booked for shipment in shipments)
+        assert all(order.assignment_status.value == "accepted" for order in replacement_orders)
+
+    def test_scoped_rerun_releases_proposals_on_duplicate_registration_records(
+        self, db_session
+    ):
+        transporter, vehicles, shipments = world(db_session, n_shipments=2)
+        first_vehicle = vehicles[0]
+        duplicate_vehicle = make_vehicle_row(transporter.id)
+        first_vehicle.vehicle_name = duplicate_vehicle.vehicle_name = "KA-01-1234"
+        trips = [
+            make_trip_row(first_vehicle.id),
+            make_trip_row(duplicate_vehicle.id),
+        ]
+        orders = [
+            make_trip_order_row(trip.id, shipment.id)
+            for trip, shipment in zip(trips, shipments)
+        ]
+        for shipment in shipments:
+            shipment.status = ShipmentStatus.proposed
+
+        db_session.set_scalars("vehicles", [first_vehicle, duplicate_vehicle])
+        db_session.set_scalars("trips", trips)
+        db_session.set_scalars("trip_orders", orders)
+        db_session.set_scalars("shipments", shipments)
+
+        optimization_service._supersede_vehicle_proposals(
+            db_session,
+            transporter.id,
+            {first_vehicle.id},
+            transporter.id,
+        )
+
+        assert all(trip.status == TripStatus.rejected for trip in trips)
+        assert all(order.assignment_status.value == "released" for order in orders)
+        assert all(shipment.status == ShipmentStatus.pending for shipment in shipments)
 
     def test_unassigned_shipments_reported_with_reasons(self, client, db_session, enable_dev_auth):
         transporter = make_profile_row(UserRole.transporter, uuid4())
@@ -337,6 +438,22 @@ class TestProposalAcceptReject:
         trip_row, vehicle_row, shipment_row, order = self._proposed_trip(
             db_session, transporter, shipment_row
         )
+        second_shipment = make_shipment_row(transporter.id, quantity_kg=Decimal("250"))
+        second_shipment.goods_type = "mango"
+        second_shipment.pickup_location = "Hosakote"
+        second_shipment.destination = "Devanahalli"
+        second_order = make_trip_order_row(trip_row.id, second_shipment.id)
+        db_session.set_scalars("shipments", [shipment_row, second_shipment])
+        db_session.set_scalars("trip_orders", [order, second_order])
+        db_session.set_scalars(
+            "trip_stops",
+            [
+                make_trip_stop_row(trip_row.id, shipment_row.id, StopType.pickup, 1),
+                make_trip_stop_row(trip_row.id, shipment_row.id, StopType.delivery, 2),
+                make_trip_stop_row(trip_row.id, second_shipment.id, StopType.pickup, 3),
+                make_trip_stop_row(trip_row.id, second_shipment.id, StopType.delivery, 4),
+            ],
+        )
         allocation = CostAllocation(
             id=uuid4(), trip_order_id=order.id, estimated_amount=Decimal("123.45"),
             allocation_method="quantity_distance",
@@ -349,6 +466,19 @@ class TestProposalAcceptReject:
         body = response.json()
         assert body["status"] == "proposed"
         assert body["requires_acceptance"] is True
-        assert len(body["stops"]) == 2
+        assert len(body["stops"]) == 4
+        shipments_by_id = {
+            shipment["shipment_id"]: shipment for shipment in body["shipments"]
+        }
+        assert len(shipments_by_id) == 2
+        assert shipments_by_id[str(shipment_row.id)]["goods_type"] == "grain"
+        assert shipments_by_id[str(shipment_row.id)]["quantity_kg"] == 100.0
+        assert shipments_by_id[str(second_shipment.id)] == {
+            "shipment_id": str(second_shipment.id),
+            "goods_type": "mango",
+            "quantity_kg": 250.0,
+            "pickup_location": "Hosakote",
+            "destination": "Devanahalli",
+        }
         assert body["allocations"][0]["estimated_amount"] == 123.45
         assert body["allocations"][0]["final_amount"] is None  # confirmed stays separate

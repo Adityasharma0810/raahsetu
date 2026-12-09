@@ -34,7 +34,11 @@ class JourneyPlan {
   final double bookedWeightKg;
   final double bookedVolumeM3;
 
+  static const int maxEnRouteExtensionMin = 120;
+
   int get maxDurationMin => (directDurationMin * 1.5).round();
+
+  int get maxAvailabilityDurationMin => maxDurationMin + maxEnRouteExtensionMin;
 
   double get weightUtilisation =>
       capacityKg <= 0 ? 0 : (bookedWeightKg / capacityKg).clamp(0, 1);

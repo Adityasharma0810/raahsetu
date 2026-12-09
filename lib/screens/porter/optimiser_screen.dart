@@ -226,6 +226,12 @@ class _ProposalCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextTheme text = Theme.of(context).textTheme;
     final List<ProposalStop> stops = detail?.stops ?? const <ProposalStop>[];
+    final Map<String, ProposalShipment> shipmentsById =
+        <String, ProposalShipment>{
+          for (final ProposalShipment shipment
+              in detail?.shipments ?? const <ProposalShipment>[])
+            shipment.shipmentId: shipment,
+        };
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
@@ -247,8 +253,8 @@ class _ProposalCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              '${trip.distanceKm?.round() ?? '?'} km • '
-              '${_durationLabel(trip.estimatedDurationHours)} • '
+              'Optimizer estimate: ${trip.distanceKm?.round() ?? '?'} km • '
+              'planned ${_durationLabel(trip.estimatedDurationHours)} • '
               'est. cost ${formatRupees(trip.estimatedTotalCost ?? 0)}'
               '${_utilizationLabel()}',
               style: text.bodySmall?.copyWith(color: AppColors.textSecondary),
@@ -256,6 +262,7 @@ class _ProposalCard extends StatelessWidget {
             if (stops.length >= 2) ...<Widget>[
               const SizedBox(height: 10),
               RouteMap(
+                showBadge: false,
                 route: stops
                     .map(
                       (ProposalStop stop) => AppLocation.fromCoordinates(
@@ -284,7 +291,8 @@ class _ProposalCard extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                'Stop order from the optimization engine — indicative map, '
+                'Stop order follows the optimizer. Distance and duration '
+                'above are the optimizer estimates; the map is illustrative, '
                 'not turn-by-turn navigation.',
                 style: text.bodySmall?.copyWith(
                   color: AppColors.textSecondary,
@@ -298,33 +306,82 @@ class _ProposalCard extends StatelessWidget {
               const SizedBox(height: 4),
               for (final ProposalStop stop in stops)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 2),
-                  child: Row(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      SizedBox(
-                        width: 26,
-                        child: Text(
-                          '${stop.stopSequence}.',
-                          style: text.bodySmall,
+                      Row(
+                        children: <Widget>[
+                          SizedBox(
+                            width: 26,
+                            child: Text(
+                              '${stop.stopSequence}.',
+                              style: text.bodySmall,
+                            ),
+                          ),
+                          Icon(
+                            stop.stopType == 'pickup'
+                                ? Icons.outbound_rounded
+                                : Icons.move_down_rounded,
+                            size: 14,
+                            color: stop.stopType == 'pickup'
+                                ? Colors.green
+                                : Colors.deepOrange,
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              '${stop.stopType == 'pickup' ? 'Pickup' : 'Delivery'} • '
+                              '${stop.locationName}',
+                              style: text.bodySmall,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (shipmentsById[stop.shipmentId] case final shipment?)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 48, top: 2),
+                          child: Text(
+                            '${stop.stopType == 'pickup' ? 'Load' : 'Deliver'}: '
+                            '${shipment.goodsType} • '
+                            '${_formatQuantityKg(shipment.quantityKg)} kg',
+                            style: text.bodySmall?.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+            if (detail != null && detail!.shipments.isNotEmpty) ...<Widget>[
+              const SizedBox(height: 8),
+              Text(
+                'Loads on this trip (${detail!.shipments.length})',
+                style: text.labelLarge,
+              ),
+              const SizedBox(height: 4),
+              for (final ProposalShipment shipment in detail!.shipments)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        '${shipment.goodsType} • '
+                        '${_formatQuantityKg(shipment.quantityKg)} kg',
+                        style: text.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                      Icon(
-                        stop.stopType == 'pickup'
-                            ? Icons.outbound_rounded
-                            : Icons.move_down_rounded,
-                        size: 14,
-                        color: stop.stopType == 'pickup'
-                            ? Colors.green
-                            : Colors.deepOrange,
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          '${stop.stopType == 'pickup' ? 'Pickup' : 'Delivery'} • '
-                          '${stop.locationName}',
-                          style: text.bodySmall,
-                          overflow: TextOverflow.ellipsis,
+                      Text(
+                        '${shipment.pickupLocation} → ${shipment.destination}',
+                        style: text.bodySmall?.copyWith(
+                          color: AppColors.textSecondary,
                         ),
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
@@ -410,6 +467,11 @@ class _ProposalCard extends StatelessWidget {
 
   String _shipmentLabelShort(String shipmentId) =>
       'Shipment ${shipmentId.length > 8 ? shipmentId.substring(0, 8) : shipmentId}';
+
+  String _formatQuantityKg(double quantityKg) =>
+      quantityKg == quantityKg.roundToDouble()
+      ? quantityKg.toStringAsFixed(0)
+      : quantityKg.toStringAsFixed(1);
 }
 
 class _Banner extends StatelessWidget {

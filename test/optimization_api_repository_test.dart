@@ -42,21 +42,66 @@ void main() {
     expect(detail.totalDistanceKm, isNotNull);
     expect(detail.totalDistanceKm! > 0, isTrue);
     expect(detail.estimatedTotalCost, isNotNull);
+    expect(detail.shipments, isEmpty);
     // Estimated-only allocations: never confirmed amounts.
     for (final ProposalAllocation allocation in detail.allocations) {
       expect(allocation.finalAmount, isNull);
       expect(allocation.estimatedAmount, isNotNull);
     }
     // Allocation sum equals the trip's estimated cost (proportional split).
-    final double sum = detail.allocations
-        .fold(0.0, (double acc, ProposalAllocation a) => acc + a.estimatedAmount!);
+    final double sum = detail.allocations.fold(
+      0.0,
+      (double acc, ProposalAllocation a) => acc + a.estimatedAmount!,
+    );
     expect((sum - detail.estimatedTotalCost!).abs() < 0.01, isTrue);
   });
+
+  test(
+    'proposal detail parses all assigned shipments for a route manifest',
+    () {
+      final TripProposalDetail detail = TripProposalDetail.fromJson(
+        <String, dynamic>{
+          'trip_id': 'trip-1',
+          'vehicle_id': 'vehicle-1',
+          'status': 'proposed',
+          'shipment_ids': <String>['shipment-1', 'shipment-2'],
+          'shipments': <Map<String, dynamic>>[
+            <String, dynamic>{
+              'shipment_id': 'shipment-1',
+              'goods_type': 'mango',
+              'quantity_kg': 250,
+              'pickup_location': 'Hosakote',
+              'destination': 'Devanahalli',
+            },
+            <String, dynamic>{
+              'shipment_id': 'shipment-2',
+              'goods_type': 'tomatoes',
+              'quantity_kg': 125.5,
+              'pickup_location': 'Hoskote',
+              'destination': 'Bengaluru',
+            },
+          ],
+          'stops': <dynamic>[],
+          'allocations': <dynamic>[],
+          'requires_acceptance': true,
+        },
+      );
+
+      expect(detail.shipments, hasLength(2));
+      expect(detail.shipments.first.goodsType, 'mango');
+      expect(detail.shipments.first.quantityKg, 250);
+      expect(detail.shipments.last.goodsType, 'tomatoes');
+      expect(detail.shipments.last.quantityKg, 125.5);
+    },
+  );
 
   test('empty return-load list parses', () {
     final List<dynamic> list = fixtures['return_loads'] as List<dynamic>;
     final List<ReturnLoadProposal> proposals = list
-        .map((e) => ReturnLoadProposal.fromJson((e as Map).cast<String, dynamic>()))
+        .map(
+          (e) =>
+              ReturnLoadProposal.fromJson((e as Map).cast<String, dynamic>()),
+        )
         .toList();
     expect(proposals, isEmpty);
   });

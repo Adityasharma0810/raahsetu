@@ -91,6 +91,13 @@ RequestStatus requestStatusFromApi(String? raw) {
   };
 }
 
+String shipmentStatusLabel(AppLocalizations l10n, String? raw) {
+  if ((raw ?? '').trim().toLowerCase() == 'booked') {
+    return l10n.trips_statusAccepted;
+  }
+  return raw ?? 'pending';
+}
+
 extension LocalizedUrgency on Urgency {
   String localizedLabel(AppLocalizations l10n) => switch (this) {
     Urgency.standard => l10n.urgencyStandard,

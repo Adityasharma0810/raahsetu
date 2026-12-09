@@ -12,6 +12,11 @@ void main() {
     expect(requestStatusFromApi('booked'), RequestStatus.matched);
   });
 
+  test('booked shipment status is shown as accepted to the shipper', () {
+    final AppLocalizations l10n = lookupAppLocalizations(const Locale('en'));
+    expect(shipmentStatusLabel(l10n, 'booked'), 'Accepted');
+  });
+
   testWidgets('a pending shipment never becomes delivered with elapsed time', (
     WidgetTester tester,
   ) async {

@@ -18,6 +18,7 @@ class RequesterProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    ref.watch(requesterShipmentStatusSyncProvider);
     final UserModel user = ref.watch(currentRequesterProvider);
     final List<ShipmentModel> shipments = ref.watch(requesterRequestsProvider);
     final int activeCount = shipments
@@ -135,8 +136,7 @@ class RequesterProfileScreen extends ConsumerWidget {
                   label: l10n.termsConditions,
                   value: '',
                   trailing: const Icon(Icons.arrow_forward_rounded),
-                  onTap: () =>
-                      showAppSnackBar(context, l10n.termsComingSoon),
+                  onTap: () => showAppSnackBar(context, l10n.termsComingSoon),
                 ),
                 _ProfileRow(
                   icon: Icons.logout_outlined,

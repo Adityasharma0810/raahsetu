@@ -20,10 +20,13 @@ class RequesterHomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final UserModel requester = ref.watch(currentRequesterProvider);
+    ref.watch(requesterShipmentStatusSyncProvider);
     final freight = ref.watch(freightProvider);
-    final List<ShipmentModel> shipments = freight.valueOrNull?.shipments ?? const [];
-    final ({int active, int completed, int saved}) metrics =
-        _calculateMetrics(shipments);
+    final List<ShipmentModel> shipments =
+        freight.valueOrNull?.shipments ?? const [];
+    final ({int active, int completed, int saved}) metrics = _calculateMetrics(
+      shipments,
+    );
     final TextTheme text = Theme.of(context).textTheme;
     final l10n = context.l10n;
 
@@ -34,13 +37,11 @@ class RequesterHomeScreen extends ConsumerWidget {
           onRefresh: () async {
             try {
               await ref.read(freightProvider.notifier).refresh();
-              if (context.mounted) showAppSnackBar(context, l10n.reqHome_dashboardRefreshed);
+              if (context.mounted)
+                showAppSnackBar(context, l10n.reqHome_dashboardRefreshed);
             } catch (error) {
               if (context.mounted) {
-                showAppSnackBar(
-                  context,
-                  friendlyErrorMessage(l10n, error),
-                );
+                showAppSnackBar(context, friendlyErrorMessage(l10n, error));
               }
             }
           },
@@ -167,8 +168,8 @@ class RequesterHomeScreen extends ConsumerWidget {
                       shipment: shipments.isNotEmpty ? shipments.first : null,
                       onDetails: shipments.isNotEmpty
                           ? () => context.push(
-                                '/requester/request/${shipments.first.id}',
-                              )
+                              '/requester/request/${shipments.first.id}',
+                            )
                           : () {},
                     )
                   : EmptyState(
@@ -354,8 +355,8 @@ class _RequesterHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme text = Theme.of(context).textTheme;
     final l10n = context.l10n;
+    final TextTheme text = Theme.of(context).textTheme;
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -498,10 +499,7 @@ class _RequesterHero extends StatelessWidget {
 }
 
 class _ActiveShipmentCard extends StatelessWidget {
-  const _ActiveShipmentCard({
-    required this.shipment,
-    required this.onDetails,
-  });
+  const _ActiveShipmentCard({required this.shipment, required this.onDetails});
 
   final ShipmentModel? shipment;
   final VoidCallback onDetails;
@@ -544,10 +542,7 @@ class _ActiveShipmentCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              SoftChip(
-                label: shipment!.status ?? 'pending',
-                dense: true,
-              ),
+              SoftChip(label: shipment!.status ?? 'pending', dense: true),
             ],
           ),
           const SizedBox(height: 12),
@@ -584,6 +579,7 @@ class _ShipmentListCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final TextTheme text = Theme.of(context).textTheme;
     return AppCard(
       onTap: onDetails,
@@ -606,15 +602,16 @@ class _ShipmentListCard extends StatelessWidget {
                   '${shipment.pickupLocation} \u2192 ${shipment.destination}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: text.bodySmall
-                      ?.copyWith(color: AppColors.textSecondary),
+                  style: text.bodySmall?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ],
             ),
           ),
           const SizedBox(width: 8),
           SoftChip(
-            label: shipment.status ?? 'pending',
+            label: shipmentStatusLabel(l10n, shipment.status),
             dense: true,
           ),
         ],

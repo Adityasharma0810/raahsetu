@@ -55,6 +55,14 @@ class TestValidation:
         with pytest.raises(ValueError, match="circuity"):
             EngineConfig(operations=OperationsConfig(road_circuity_factor=0.9)).validate()
 
+    def test_en_route_stop_limits_must_be_non_negative(self):
+        with pytest.raises(ValueError, match="max_en_route_stops"):
+            EngineConfig(operations=OperationsConfig(max_en_route_stops=-1)).validate()
+        with pytest.raises(ValueError, match="extension"):
+            EngineConfig(
+                operations=OperationsConfig(max_en_route_extension_minutes=-1)
+            ).validate()
+
 
 class TestRateLookup:
     def test_known_vehicle_type(self):

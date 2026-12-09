@@ -40,6 +40,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    ref.watch(requesterShipmentStatusSyncProvider);
     final ShipmentModel? shipment = ref.watch(
       requesterRequestByIdProvider(widget.requestId),
     );
@@ -124,8 +125,10 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
               ),
               const SizedBox(width: 8),
               SoftChip(
-                label: requestStatusFromApi(shipment.status)
-                    .localizedLabel(l10n),
+                label: shipment.statusEnum == ShipmentStatus.booked
+                    ? shipmentStatusLabel(l10n, shipment.status)
+                    : requestStatusFromApi(shipment.status)
+                          .localizedLabel(l10n),
                 dense: true,
                 foreground: delivered
                     ? AppColors.success

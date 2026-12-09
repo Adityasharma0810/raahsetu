@@ -189,12 +189,13 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
       return;
     }
 
+    final AsyncValue<FreightState> previous = state;
     final Future<FreightState> load = _startLoad();
-    state = const AsyncLoading<FreightState>();
+    state = const AsyncLoading<FreightState>().copyWithPrevious(previous);
     try {
       state = AsyncData<FreightState>(await load);
     } catch (error, stack) {
-      state = AsyncError<FreightState>(error, stack);
+      state = AsyncError<FreightState>(error, stack).copyWithPrevious(previous);
       rethrow;
     }
   }
@@ -463,7 +464,7 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
       'current_longitude': plan.from.longitude,
       'available_from': availableFrom.toIso8601String(),
       'available_until': availableFrom
-          .add(Duration(minutes: plan.maxDurationMin))
+          .add(Duration(minutes: plan.maxAvailabilityDurationMin))
           .toIso8601String(),
       'max_trip_duration_hours': plan.maxDurationMin / 60,
       'cargo_restrictions': <String>[],
@@ -478,13 +479,13 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
               plan.registrationNumber.trim().toUpperCase(),
         )
         .toList();
-    if (registeredVehicles.length > 1) {
-      throw StateError('More than one vehicle uses this registration number.');
-    }
-    final ApiVehicleModel? registered = registeredVehicles.firstOrNull;
-    if (registered != null && registered.status != 'available') {
+    final List<ApiVehicleModel> availableMatches = registeredVehicles
+        .where((ApiVehicleModel vehicle) => vehicle.status == 'available')
+        .toList();
+    if (registeredVehicles.isNotEmpty && availableMatches.isEmpty) {
       throw StateError('The registered vehicle is not available.');
     }
+    final ApiVehicleModel? registered = availableMatches.firstOrNull;
     final List<ApiVehicleModel> availableVehicles = vehicles
         .where((ApiVehicleModel vehicle) => vehicle.status == 'available')
         .toList();
