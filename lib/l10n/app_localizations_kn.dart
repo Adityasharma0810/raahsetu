@@ -4154,13 +4154,14 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get js_bannerMsg =>
-      'ನಿಮ್ಮ ದಾರಿಯಲ್ಲಿರುವ ಲೋಡ್‌ಗಳನ್ನು ಹುಡುಕಲು ನಿಮ್ಮ ಮಾರ್ಗ, ಸಮಯ, ಟ್ರಕ್ ಗಾತ್ರ ಮತ್ತು ಹೆಚ್ಚುವರಿ ದೂರದ ಮಿತಿಯನ್ನು ಬಳಸಲಾಗುತ್ತದೆ.';
+      'ಆಪ್ಟಿಮೈಜರ್ ನಿಮ್ಮ ಆರಂಭದ ಸ್ಥಳ, ಹೊರಡುವ ಸಮಯ ಮತ್ತು ವಾಹನ ಸಾಮರ್ಥ್ಯವನ್ನು ಬಳಸಿ ಹೊಂದುವ ಬಹು-ಲೋಡ್ ಪ್ರಯಾಣಗಳನ್ನು ಸೂಚಿಸುತ್ತದೆ.';
 
   @override
   String get js_routeSection => 'ಮಾರ್ಗ';
 
   @override
-  String get js_routeSubtitle => 'ಪ್ರವಾಸ ಎಲ್ಲಿಂದ ಎಲ್ಲಿಗೆ';
+  String get js_routeSubtitle =>
+      'ಗಮ್ಯಸ್ಥಾನವು ಪ್ರಯಾಣದ ಸಮಯ ಮಿತಿಯನ್ನು ಅಂದಾಜಿಸಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ';
 
   @override
   String get js_startLocation => 'ಪ್ರಾರಂಭದ ಸ್ಥಳ';
@@ -4282,13 +4283,13 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get js_saveNote =>
-      'ಉಳಿಸುವುದರಿಂದ ಭವಿಷ್ಯದ ಲೋಡ್ ಸಲಹೆಗಳಿಗಾಗಿ ನಿಮ್ಮ ಪ್ರವಾಸದ ಯೋಜನೆ ನವೀಕರಣಗೊಳ್ಳುತ್ತದೆ.';
+      'ಉಳಿಸಿದಾಗ ಆಪ್ಟಿಮೈಜರ್ ಪ್ರಸ್ತಾವಿತ ಪ್ರಯಾಣಗಳನ್ನು ತೋರಿಸುತ್ತದೆ. ನೀವು ಪ್ರಯಾಣವನ್ನು ಒಪ್ಪಿದ ನಂತರವೇ ಲೋಡ್‌ಗಳು ಬುಕ್ ಆಗುತ್ತವೆ.';
 
   @override
   String get js_saving => 'ಉಳಿಸಲಾಗುತ್ತಿದೆ…';
 
   @override
-  String get js_findRoute => 'ಮಾರ್ಗದಲ್ಲಿ ಲೋಡ್‌ಗಳನ್ನು ಹುಡುಕಿ';
+  String get js_findRoute => 'ಮಾರ್ಗ ಉಳಿಸಿ ಮತ್ತು ಲೋಡ್ ಹುಡುಕಿ';
 
   @override
   String get js_saveOnly => 'ಪ್ರವಾಸವನ್ನು ಮಾತ್ರ ಉಳಿಸಿ';

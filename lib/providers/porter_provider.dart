@@ -38,43 +38,42 @@ JourneyPlan kDefaultJourneyPlan = JourneyPlan(
   capacityKg: 5000,
   capacityM3: 10,
   fuelType: 'Diesel',
-  preferredRoute: 'Fastest route',
   cargoCompatibility: 'General cargo',
   directDistanceKm: 48,
   directDurationMin: 72,
-  maxDetourKm: 25,
 );
 
 /// The porter's current journey plan. Serves the journey setup and
-/// optimiser screens; not yet persisted to the backend.
+/// optimizer screens; its availability and vehicle fields are persisted.
 final StateProvider<JourneyPlan> journeyPlanProvider =
     StateProvider<JourneyPlan>((Ref ref) => kDefaultJourneyPlan);
 
 /// The current porter as a [UserModel] placeholder until the backend
 /// profile endpoint is wired into the porter UI.
-final Provider<UserModel> currentPorterProvider = Provider<UserModel>(
-  (Ref ref) {
-    final profile = ref.watch(authControllerProvider).valueOrNull;
-    final location = profile?.baseLatitude != null && profile?.baseLongitude != null
-        ? AppLocation.fromCoordinates(
-            name: profile!.baseLocationName ?? '',
-            lat: profile.baseLatitude!,
-            lng: profile.baseLongitude!,
-          )
-        : null;
-    final name = profile?.fullName ?? '';
-    return UserModel(
-      id: profile?.id ?? '',
-      name: name,
-      businessName: profile?.businessName ?? '',
-      category: UserCategory.other,
-      phone: profile?.phone ?? '',
-      location: location,
-      initials: name.isEmpty ? '' : name[0].toUpperCase(),
-      role: UserRole.porter,
-    );
-  },
-);
+final Provider<UserModel> currentPorterProvider = Provider<UserModel>((
+  Ref ref,
+) {
+  final profile = ref.watch(authControllerProvider).valueOrNull;
+  final location =
+      profile?.baseLatitude != null && profile?.baseLongitude != null
+      ? AppLocation.fromCoordinates(
+          name: profile!.baseLocationName ?? '',
+          lat: profile.baseLatitude!,
+          lng: profile.baseLongitude!,
+        )
+      : null;
+  final name = profile?.fullName ?? '';
+  return UserModel(
+    id: profile?.id ?? '',
+    name: name,
+    businessName: profile?.businessName ?? '',
+    category: UserCategory.other,
+    phone: profile?.phone ?? '',
+    location: location,
+    initials: name.isEmpty ? '' : name[0].toUpperCase(),
+    role: UserRole.porter,
+  );
+});
 
 /// A [DemoPorterModel] instance with placeholder values for the edit-profile
 /// screen until a real porter backend profile is available.
@@ -134,7 +133,11 @@ Trip tripFromApi(TripModel model) {
       completed: raw['completed'] as bool? ?? false,
     );
   }).toList()..sort((a, b) => a.sequence.compareTo(b.sequence));
-  final locationFallback = AppLocation.fromCoordinates(name: '', lat: 0, lng: 0);
+  final locationFallback = AppLocation.fromCoordinates(
+    name: '',
+    lat: 0,
+    lng: 0,
+  );
   final vehicle = model.vehicle ?? const <String, dynamic>{};
   return Trip(
     id: model.id,
@@ -174,93 +177,78 @@ bool _isActiveTripStatus(String status) =>
 
 final Provider<List<ShipmentModel>> porterAvailableLoadsProvider =
     Provider<List<ShipmentModel>>(
-  (Ref ref) => _freightStateSync(ref).availableLoads,
-);
+      (Ref ref) => _freightStateSync(ref).availableLoads,
+    );
 
 final Provider<List<ShipmentModel>> porterOpportunitiesProvider =
-    Provider<List<ShipmentModel>>(
-  (Ref ref) {
-    final List<ShipmentModel> available =
-        _freightStateSync(ref).availableLoads;
-    // Return up to 3 opportunities
-    return available.take(3).toList();
-  },
-);
+    Provider<List<ShipmentModel>>((Ref ref) {
+      final List<ShipmentModel> available = _freightStateSync(ref)
+          .availableLoads;
+      // Return up to 3 opportunities
+      return available.take(3).toList();
+    });
 
-final Provider<List<TripModel>> porterTripsProvider =
-    Provider<List<TripModel>>(
+final Provider<List<TripModel>> porterTripsProvider = Provider<List<TripModel>>(
   (Ref ref) => _freightStateSync(ref).myTrips,
 );
 
 final Provider<List<TripModel>> porterUpcomingTripsProvider =
     Provider<List<TripModel>>(
-  (Ref ref) => _freightStateSync(ref)
-      .myTrips
-      .where((TripModel trip) => _isActiveTripStatus(trip.status))
-      .toList(),
-);
+      (Ref ref) =>
+          _freightStateSync(ref).myTrips
+              .where((TripModel trip) => _isActiveTripStatus(trip.status))
+              .toList(),
+    );
 
 /// Returns completed trips as the rich demo [Trip] type for the earnings
 /// screen.
-final Provider<List<Trip>> porterCompletedTripsProvider =
-    Provider<List<Trip>>(
-  (Ref ref) => _freightStateSync(ref)
-      .myTrips
-      .where((TripModel trip) => trip.status == 'completed')
-      .map(tripFromApi)
-      .toList(),
+final Provider<List<Trip>> porterCompletedTripsProvider = Provider<List<Trip>>(
+  (Ref ref) =>
+      _freightStateSync(ref).myTrips
+          .where((TripModel trip) => trip.status == 'completed')
+          .map(tripFromApi)
+          .toList(),
 );
 
-final Provider<TripModel?> activeTripProvider = Provider<TripModel?>(
-  (Ref ref) {
-    final FreightState state = _freightStateSync(ref);
-    if (state.optimisedTripId != null) {
-      final TripModel? optimised = state.tripById(state.optimisedTripId!);
-      if (optimised != null && _isActiveTripStatus(optimised.status)) {
-        return optimised;
-      }
+final Provider<TripModel?> activeTripProvider = Provider<TripModel?>((Ref ref) {
+  final FreightState state = _freightStateSync(ref);
+  if (state.optimisedTripId != null) {
+    final TripModel? optimised = state.tripById(state.optimisedTripId!);
+    if (optimised != null && _isActiveTripStatus(optimised.status)) {
+      return optimised;
     }
-    return _firstOrNull(
-      state.myTrips.where(
-        (TripModel trip) => _isActiveTripStatus(trip.status),
-      ),
-    );
-  },
-);
+  }
+  return _firstOrNull(
+    state.myTrips.where((TripModel trip) => _isActiveTripStatus(trip.status)),
+  );
+});
 
 /// Returns a trip by ID as the rich demo [Trip] type for screens that
 /// need the full Trip object (route control, deviation alert, trip detail).
 final ProviderFamily<Trip?, String> porterTripByIdProvider =
-    Provider.family<Trip?, String>(
-  (Ref ref, String id) {
-    final TripModel? model = _freightStateSync(ref).tripById(id);
-    if (model == null) return null;
-    return tripFromApi(model);
-  },
-);
+    Provider.family<Trip?, String>((Ref ref, String id) {
+      final TripModel? model = _freightStateSync(ref).tripById(id);
+      if (model == null) return null;
+      return tripFromApi(model);
+    });
 
 final Provider<({double todayEarnings, int completedTrips, int utilisation})>
-    porterMetricsProvider = Provider<
-        ({double todayEarnings, int completedTrips, int utilisation})>(
-  (Ref ref) {
-    final FreightState state = _freightStateSync(ref);
-    final int completed = state.myTrips
-        .where((TripModel t) => t.status == 'completed')
-        .length;
-    // Utilisation: total cargo vs estimated capacity (placeholder)
-    return (
-      todayEarnings: 0.0,
-      completedTrips: completed,
-      utilisation: 0,
-    );
-  },
-);
+porterMetricsProvider =
+    Provider<({double todayEarnings, int completedTrips, int utilisation})>((
+      Ref ref,
+    ) {
+      final FreightState state = _freightStateSync(ref);
+      final int completed = state.myTrips
+          .where((TripModel t) => t.status == 'completed')
+          .length;
+      // Utilisation: total cargo vs estimated capacity (placeholder)
+      return (todayEarnings: 0.0, completedTrips: completed, utilisation: 0);
+    });
 
 final Provider<List<AppNotification>> porterNotificationsProvider =
     Provider<List<AppNotification>>(
-  (Ref ref) =>
-      _freightStateSync(ref).notificationsFor(UserRole.porter),
-);
+      (Ref ref) => _freightStateSync(ref).notificationsFor(UserRole.porter),
+    );
 
 final Provider<int> porterUnreadProvider = Provider<int>(
   (Ref ref) => _freightStateSync(ref).unreadCount,
@@ -319,31 +307,28 @@ ReturnLoad returnLoadFromApi(
 Future<List<ReturnLoad>> fetchReturnLoads(Ref ref) async {
   final notifier = ref.read(freightProvider.notifier);
   final proposals = await notifier.loadReturnLoads();
-  final shipments = ref.read(freightProvider).valueOrNull?.shipments ??
+  final shipments =
+      ref.read(freightProvider).valueOrNull?.shipments ??
       const <ShipmentModel>[];
   final byId = <String, ShipmentModel>{
     for (final shipment in shipments) shipment.id: shipment,
   };
   final mapped = proposals
-      .map((proposal) =>
-          returnLoadFromApi(proposal, byId[proposal.shipmentId]))
+      .map((proposal) => returnLoadFromApi(proposal, byId[proposal.shipmentId]))
       .toList();
   ref.read(returnLoadsProvider.notifier).state = mapped;
   return mapped;
 }
 
-final Provider<double> projectedTourEarningsProvider = Provider<double>(
-  (Ref ref) {
-    final TripModel? trip = ref.watch(activeTripProvider);
-    // Projected earnings from API data
-    return trip?.expectedEarnings ?? 0;
-  },
-);
+final Provider<double> projectedTourEarningsProvider = Provider<double>((
+  Ref ref,
+) {
+  final TripModel? trip = ref.watch(activeTripProvider);
+  // Projected earnings from API data
+  return trip?.expectedEarnings ?? 0;
+});
 
-final Provider<bool> porterAvailabilityProvider = Provider<bool>(
-  (Ref ref) {
-    return _freightStateSync(ref).vehicles.any(
-          (ApiVehicleModel vehicle) => vehicle.status == 'available',
-        );
-  },
-);
+final Provider<bool> porterAvailabilityProvider = Provider<bool>((Ref ref) {
+  return _freightStateSync(ref).vehicles
+      .any((ApiVehicleModel vehicle) => vehicle.status == 'available');
+});

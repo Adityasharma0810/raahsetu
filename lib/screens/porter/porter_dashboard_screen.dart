@@ -19,16 +19,12 @@ class PorterDashboardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final List<ShipmentModel> availableLoads =
-        ref.watch(porterAvailableLoadsProvider);
     final freight = ref.watch(freightProvider);
-    final List<TripModel> upcomingTrips =
-        ref.watch(porterUpcomingTripsProvider);
-    final ({
-      double todayEarnings,
-      int completedTrips,
-      int utilisation,
-    }) metrics = ref.watch(porterMetricsProvider);
+    final List<TripModel> upcomingTrips = ref.watch(
+      porterUpcomingTripsProvider,
+    );
+    final ({double todayEarnings, int completedTrips, int utilisation})
+    metrics = ref.watch(porterMetricsProvider);
     final int unread = ref.watch(porterUnreadProvider);
     final TextTheme text = Theme.of(context).textTheme;
     final l10n = context.l10n;
@@ -44,10 +40,7 @@ class PorterDashboardScreen extends ConsumerWidget {
               }
             } catch (error) {
               if (context.mounted) {
-                showAppSnackBar(
-                  context,
-                  friendlyErrorMessage(l10n, error),
-                );
+                showAppSnackBar(context, friendlyErrorMessage(l10n, error));
               }
             }
           },
@@ -167,6 +160,7 @@ class PorterDashboardScreen extends ConsumerWidget {
                 actionLabel: upcomingTrips.isNotEmpty
                     ? l10n.porterHome_viewAll
                     : null,
+                onAction: () => context.go('/porter/trips'),
               ),
               const SizedBox(height: 10),
               upcomingTrips.isEmpty
@@ -192,31 +186,11 @@ class PorterDashboardScreen extends ConsumerWidget {
                     ),
               const SizedBox(height: 22),
               SectionHeader(
-                title: l10n.porterHome_availableLoads,
-                subtitle: l10n.porterHome_availableLoadsSubtitle,
+                title: l10n.opt_title,
+                subtitle: l10n.js_bannerMsg,
+                actionLabel: l10n.porterHome_viewAll,
+                onAction: () => context.push('/porter/optimiser'),
               ),
-              const SizedBox(height: 10),
-              availableLoads.isEmpty
-                  ? EmptyState(
-                      icon: Icons.inbox_outlined,
-                      title: l10n.porterHome_noAvailableLoads,
-                      message: l10n.porterHome_noAvailableLoadsMessage,
-                      compact: true,
-                    )
-                  : Column(
-                      children: availableLoads
-                          .map(
-                            (ShipmentModel load) => Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
-                              child: _AvailableLoadCard(
-                                load: load,
-                                onAccept: () =>
-                                    _acceptLoad(context, ref, load),
-                              ),
-                            ),
-                          )
-                          .toList(),
-                    ),
               const SizedBox(height: 16),
               InfoBanner(
                 message: l10n.porterHome_liveDataMessage,
@@ -230,40 +204,6 @@ class PorterDashboardScreen extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  Future<void> _acceptLoad(
-    BuildContext context,
-    WidgetRef ref,
-    ShipmentModel load,
-  ) async {
-    final l10n = context.l10n;
-    final bool confirmed = await showConfirmDialog(
-      context,
-      title: l10n.porterHome_acceptShipment,
-      message: l10n.porterHome_acceptShipmentMessage(
-        load.goodsType,
-        load.pickupLocation,
-        load.destination,
-      ),
-      confirmLabel: l10n.porterHome_accept,
-      icon: Icons.check_circle,
-    );
-    if (!confirmed || !context.mounted) return;
-
-    try {
-      final tripId = await ref.read(freightProvider.notifier).acceptOpportunity(load.id);
-      if (!context.mounted) return;
-      showAppSnackBar(context, l10n.porterHome_shipmentAccepted);
-      context.push('/porter/trips/$tripId');
-    } catch (error) {
-      if (context.mounted) {
-        showAppSnackBar(
-          context,
-          friendlyErrorMessage(l10n, error),
-        );
-      }
-    }
   }
 }
 
@@ -467,89 +407,7 @@ class _TripSummaryCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 4),
-          const Icon(
-            Icons.chevron_right_rounded,
-            color: AppColors.textMuted,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _AvailableLoadCard extends StatelessWidget {
-  const _AvailableLoadCard({required this.load, required this.onAccept});
-
-  final ShipmentModel load;
-  final VoidCallback onAccept;
-
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme text = Theme.of(context).textTheme;
-    final l10n = context.l10n;
-    return AppCard(
-      padding: const EdgeInsets.all(15),
-      elevated: false,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      l10n.porterHome_loadSummary(
-                        load.goodsType,
-                        load.quantityKg.round(),
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.titleSmall,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${load.pickupLocation} \u2192 ${load.destination}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.bodySmall?.copyWith(fontSize: 10.5),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              SoftChip(
-                label: load.status ?? 'pending',
-                dense: true,
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: FilledButton(
-                  onPressed: onAccept,
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(0, 42),
-                    textStyle: text.labelLarge?.copyWith(fontSize: 12),
-                  ),
-                  child: Text(l10n.porterHome_accept),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () {},
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(0, 42),
-                  ),
-                  child: Text(l10n.porterHome_details),
-                ),
-              ),
-            ],
-          ),
+          const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
         ],
       ),
     );

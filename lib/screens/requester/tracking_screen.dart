@@ -1,16 +1,15 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
-import '../../core/utils/formatters.dart';
 import '../../core/utils/phone_actions.dart';
 import '../../core/utils/trip_route_helper.dart';
+import '../../core/api/error_mapper.dart';
 import '../../l10n/l10n.dart';
 import '../../models/app_location.dart';
 import '../../models/freight_state.dart';
+import '../../providers/freight_provider.dart';
 import '../../providers/porter_provider.dart';
 import '../../providers/requester_provider.dart';
 import '../../widgets/common.dart';
@@ -27,33 +26,15 @@ class TrackingScreen extends ConsumerStatefulWidget {
   ConsumerState<TrackingScreen> createState() => _TrackingScreenState();
 }
 
-class _TrackingScreenState extends ConsumerState<TrackingScreen>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  bool _arrived = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller =
-        AnimationController(vsync: this, duration: const Duration(seconds: 18))
-          ..addStatusListener((AnimationStatus status) {
-            if (status == AnimationStatus.completed && mounted) {
-              setState(() => _arrived = true);
-            }
-          });
-    _controller.forward();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _restart() {
-    setState(() => _arrived = false);
-    _controller.forward(from: 0);
+class _TrackingScreenState extends ConsumerState<TrackingScreen> {
+  Future<void> _refreshTracking() async {
+    try {
+      await ref.read(freightProvider.notifier).refresh();
+    } catch (error) {
+      if (mounted) {
+        showAppSnackBar(context, friendlyErrorMessage(context.l10n, error));
+      }
+    }
   }
 
   @override
@@ -89,28 +70,29 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
 
     final TextTheme text = Theme.of(context).textTheme;
     final List<AppLocation> route = <AppLocation>[pickup, delivery];
-    const double base = 0.2;
+    final ShipmentStatus status = shipment.statusEnum;
+    final bool pickedUp =
+        status == ShipmentStatus.in_transit ||
+        status == ShipmentStatus.delivered;
+    final bool inTransit = pickedUp;
+    final bool delivered = status == ShipmentStatus.delivered;
+    final String statusMessage = switch (status) {
+      ShipmentStatus.pending ||
+      ShipmentStatus.proposed => l10n.reqDetail_shipmentNotTrackable,
+      ShipmentStatus.booked => l10n.reqDetail_timelinePickupScheduled,
+      ShipmentStatus.in_transit => l10n.porterHome_noLiveTracking,
+      ShipmentStatus.delivered => l10n.reqDetail_deliveredBannerMessage,
+      ShipmentStatus.cancelled => l10n.reqDetail_shipmentCancelled,
+      _ => l10n.reqDetail_shipmentNotTrackable,
+    };
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.reqDetail_liveTracking),
         actions: <Widget>[
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: Center(
-              child: SoftChip(
-                label: l10n.reqDetail_simulated,
-                dense: true,
-                icon: Icons.science_outlined,
-                foreground: AppColors.secondary,
-                background: AppColors.softBlue,
-              ),
-            ),
-          ),
           IconButton(
             tooltip: l10n.reqDetail_requestDetails,
-            onPressed: () =>
-                context.push('/requester/request/${shipment.id}'),
+            onPressed: () => context.push('/requester/request/${shipment.id}'),
             icon: const Icon(Icons.open_in_new_rounded, size: 19),
           ),
         ],
@@ -142,190 +124,62 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
               ),
               const SizedBox(width: 8),
               SoftChip(
-                label: _arrived ? 'delivered' : (shipment.status ?? 'pending'),
+                label: requestStatusFromApi(shipment.status)
+                    .localizedLabel(l10n),
                 dense: true,
-                foreground: _arrived ? AppColors.success : AppColors.textSecondary,
-                background: _arrived ? AppColors.successLight : AppColors.softGrey,
+                foreground: delivered
+                    ? AppColors.success
+                    : AppColors.textSecondary,
+                background: delivered
+                    ? AppColors.successLight
+                    : AppColors.softGrey,
               ),
             ],
           ),
           const SizedBox(height: 14),
-          AnimatedBuilder(
-            animation: _controller,
-            builder: (BuildContext context, Widget? child) {
-              final double progress = _arrived
-                  ? 1
-                  : (base + (1 - base) * _controller.value).clamp(0.0, 1.0);
-              final double remainingKm = math.max(0, 50 * (1 - progress));
-              final int remainingMin = remainingKm <= 0
-                  ? 0
-                  : (remainingKm / 42 * 60).round() + 6;
-              final DateTime eta = DateTime.now().add(
-                Duration(minutes: remainingMin),
-              );
-              final String normalizedStatus =
-                  (shipment.status ?? 'pending').toLowerCase();
-              final bool hasVehicleProgress = _arrived ||
-                  normalizedStatus == 'in_transit' ||
-                  normalizedStatus == 'in_progress' ||
-                  normalizedStatus == 'matched' ||
-                  normalizedStatus == 'accepted';
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Stack(
-                    children: <Widget>[
-                      RouteMap(
-                        route: route,
-                        height: 258,
-                        progress: hasVehicleProgress ? progress : null,
-                        markers: <RouteMarker>[
-                          RouteMarker(
-                            location: pickup,
-                            kind: RouteMarkerKind.start,
-                            label: pickup.town,
-                          ),
-                          RouteMarker(
-                            location: delivery,
-                            kind: RouteMarkerKind.end,
-                            label: delivery.town,
-                          ),
-                        ],
-                        showLegend: false,
-                      ),
-                      Positioned(
-                        left: 10,
-                        top: 10,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 9,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.94),
-                            borderRadius: BorderRadius.circular(100),
-                            border: Border.all(color: AppColors.border),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              Container(
-                                width: 6,
-                                height: 6,
-                                decoration: BoxDecoration(
-                                  color: _arrived
-                                      ? AppColors.success
-                                      : AppColors.error,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(width: 5),
-                              Text(
-                                _arrived
-                                    ? l10n.reqDetail_simulatedArrival
-                                    : l10n.reqDetail_simulatedLiveTrip,
-                                style: text.labelSmall?.copyWith(
-                                  fontSize: 9.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  AppCard(
-                    padding: const EdgeInsets.all(14),
-                    child: Column(
-                      children: <Widget>[
-                        Row(
-                          children: <Widget>[
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: <Widget>[
-                                  Text(
-                                    _arrived
-                                        ? l10n.reqDetail_arrivedAtDestination
-                                        : l10n.reqDetail_arrivingIn(
-                                            formatDuration(remainingMin),
-                                          ),
-                                    style: text.titleSmall?.copyWith(
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    _arrived
-                                        ? l10n.reqDetail_arrivedDetails(
-                                            delivery.name,
-                                            formatTime(eta),
-                                          )
-                                        : l10n.reqDetail_etaDetails(
-                                            formatTime(eta),
-                                            remainingKm.toStringAsFixed(1),
-                                          ),
-                                    style: text.bodySmall?.copyWith(
-                                      fontSize: 10.5,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            SoftChip(
-                              label: l10n.reqDetail_progressPercent(
-                                '${(progress * 100).round()}',
-                              ),
-                              dense: true,
-                              foreground: AppColors.primary,
-                              background: AppColors.softGreen,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        ProgressBar(value: progress, height: 8),
-                        const SizedBox(height: 7),
-                        Row(
-                          children: <Widget>[
-                            Text(
-                              pickup.town,
-                              style: text.labelSmall?.copyWith(
-                                fontSize: 9.5,
-                                color: AppColors.textMuted,
-                              ),
-                            ),
-                            const Spacer(),
-                            Text(
-                              delivery.town,
-                              style: text.labelSmall?.copyWith(
-                                fontSize: 9.5,
-                                color: AppColors.textMuted,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              );
-            },
+          RouteMap(
+            route: route,
+            height: 258,
+            progress: delivered ? 1 : null,
+            markers: <RouteMarker>[
+              RouteMarker(
+                location: pickup,
+                kind: RouteMarkerKind.start,
+                label: pickup.town,
+              ),
+              RouteMarker(
+                location: delivery,
+                kind: RouteMarkerKind.end,
+                label: delivery.town,
+              ),
+            ],
+            showLegend: false,
+          ),
+          const SizedBox(height: 12),
+          AppCard(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Icon(
+                  delivered
+                      ? Icons.check_circle_outline_rounded
+                      : Icons.info_outline_rounded,
+                  color: delivered ? AppColors.success : AppColors.secondary,
+                ),
+                const SizedBox(width: 10),
+                Expanded(child: Text(statusMessage, style: text.bodyMedium)),
+              ],
+            ),
           ),
           const SizedBox(height: 10),
           Row(
             children: <Widget>[
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: _arrived ? _restart : null,
-                  icon: const Icon(Icons.replay_rounded, size: 17),
-                  label: Text(
-                    _arrived
-                        ? l10n.reqDetail_replaySimulation
-                        : l10n.reqDetail_simulationRunning,
-                  ),
+                  onPressed: _refreshTracking,
+                  icon: const Icon(Icons.refresh_rounded, size: 17),
+                  label: Text(l10n.retry),
                 ),
               ),
               if (hasValidPhone(
@@ -402,62 +256,51 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                   ],
                 ),
                 const SizedBox(height: 12),
-                AnimatedBuilder(
-                  animation: _controller,
-                  builder: (BuildContext context, Widget? child) {
-                    final double progress = _arrived
-                        ? 1
-                        : (base + (1 - base) * _controller.value).clamp(
-                            0.0,
-                            1.0,
-                          );
-                    return TimelineList(
-                      entries: <TimelineEntry>[
-                        TimelineEntry(
-                          title: l10n.reqDetail_timelineRequestPublished,
-                          subtitle: l10n.reqDetail_timelineShipperPosted,
-                          meta: l10n.done,
-                          tone: TimelineTone.success,
-                          completed: true,
-                        ),
-                        TimelineEntry(
-                          title: l10n.reqDetail_timelineCargoPickedUp,
-                          subtitle: l10n.reqDetail_pickupSimulated(pickup.name),
-                          meta: l10n.done,
-                          tone: TimelineTone.success,
-                          completed: progress >= 0.1,
-                        ),
-                        TimelineEntry(
-                          title: l10n.reqDetail_timelineInTransit,
-                          subtitle: progress >= 1
-                              ? l10n.reqDetail_demoTripReached(delivery.town)
-                              : l10n.reqDetail_movingAlongCorridor,
-                          meta: progress >= 1
-                              ? l10n.done
-                              : l10n.reqDetail_live,
-                          tone: TimelineTone.secondary,
-                          completed: progress >= 1,
-                        ),
-                        TimelineEntry(
-                          title: l10n.reqDetail_delivered,
-                          subtitle: progress >= 1
-                              ? l10n.reqDetail_simulatedProofGenerated(
-                                  delivery.town,
-                                )
-                              : l10n.reqDetail_pendingDeadline(
-                                  shipment.deliveryDeadline,
-                                ),
-                          meta: progress >= 1
-                              ? l10n.done
-                              : l10n.reqDetail_next,
-                          tone: progress >= 1
-                              ? TimelineTone.success
-                              : TimelineTone.muted,
-                          completed: progress >= 1,
-                        ),
-                      ],
-                    );
-                  },
+                TimelineList(
+                  entries: <TimelineEntry>[
+                    TimelineEntry(
+                      title: l10n.reqDetail_timelineRequestPublished,
+                      subtitle: l10n.reqDetail_timelineShipperPosted,
+                      meta: l10n.done,
+                      tone: TimelineTone.success,
+                      completed: true,
+                    ),
+                    TimelineEntry(
+                      title: l10n.reqDetail_timelineCargoPickedUp,
+                      subtitle: pickedUp
+                          ? l10n.reqDetail_timelineBeingTransported
+                          : l10n.reqDetail_shipmentNotTrackable,
+                      meta: pickedUp ? l10n.done : l10n.reqDetail_next,
+                      tone: pickedUp
+                          ? TimelineTone.success
+                          : TimelineTone.muted,
+                      completed: pickedUp,
+                    ),
+                    TimelineEntry(
+                      title: l10n.reqDetail_timelineInTransit,
+                      subtitle: inTransit
+                          ? l10n.reqDetail_timelineBeingTransported
+                          : l10n.reqDetail_timelinePickupScheduled,
+                      meta: inTransit ? l10n.done : l10n.reqDetail_next,
+                      tone: inTransit
+                          ? TimelineTone.secondary
+                          : TimelineTone.muted,
+                      completed: inTransit,
+                    ),
+                    TimelineEntry(
+                      title: l10n.reqDetail_delivered,
+                      subtitle: delivered
+                          ? l10n.reqDetail_timelineTransportedSuccessfully
+                          : l10n.reqDetail_pendingDeadline(
+                              shipment.deliveryDeadline,
+                            ),
+                      meta: delivered ? l10n.done : l10n.reqDetail_next,
+                      tone: delivered
+                          ? TimelineTone.success
+                          : TimelineTone.muted,
+                      completed: delivered,
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -497,10 +340,10 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
           ),
           const SizedBox(height: 12),
           InfoBanner(
-            title: l10n.reqDetail_aboutSimulationTitle,
-            message: l10n.reqDetail_aboutSimulationMessage,
+            title: l10n.reqDetail_liveTracking,
+            message: l10n.porterHome_noLiveTracking,
             tone: BannerTone.neutral,
-            icon: Icons.science_outlined,
+            icon: Icons.info_outline_rounded,
           ),
         ],
       ),

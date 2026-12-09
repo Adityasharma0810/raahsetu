@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/constants/app_colors.dart';
+import '../data/repositories/optimization_api_repository.dart';
 import '../models/user_model.dart';
 import 'navigator_keys.dart';
 import '../screens/auth/login_screen.dart';
@@ -82,7 +83,8 @@ GoRouter appRouter({
     redirect: (BuildContext context, GoRouterState state) {
       // Splash and welcome are always accessible (they handle auth flow).
       final String loc = state.matchedLocation;
-      final bool isPublicRoute = loc == AppRoutes.splash ||
+      final bool isPublicRoute =
+          loc == AppRoutes.splash ||
           loc == AppRoutes.welcome ||
           loc == AppRoutes.language ||
           loc == AppRoutes.intro ||
@@ -161,7 +163,9 @@ GoRouter appRouter({
         path: AppRoutes.requesterAlerts,
         builder: (BuildContext context, GoRouterState state) =>
             const NotificationsScreen(
-                role: UserRole.requester, showBack: false),
+              role: UserRole.requester,
+              showBack: false,
+            ),
       ),
       GoRoute(
         path: AppRoutes.requesterProfile,
@@ -232,8 +236,11 @@ GoRouter appRouter({
       ),
       GoRoute(
         path: '/porter/optimiser',
-        builder: (BuildContext context, GoRouterState state) =>
-            const OptimiserScreen(),
+        builder: (BuildContext context, GoRouterState state) => OptimiserScreen(
+          lastRun: state.extra is OptimizationRunResult
+              ? state.extra! as OptimizationRunResult
+              : null,
+        ),
       ),
       GoRoute(
         path: '/porter/route-control/:tripId',
@@ -324,10 +331,8 @@ class _RouteErrorScreen extends StatelessWidget {
                       textAlign: TextAlign.center,
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: AppColors.textMuted,
-                            fontSize: 10,
-                          ),
+                      style: Theme.of(context).textTheme.labelSmall
+                          ?.copyWith(color: AppColors.textMuted, fontSize: 10),
                     ),
                   ],
                 ],

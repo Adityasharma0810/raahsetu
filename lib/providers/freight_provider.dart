@@ -35,15 +35,19 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
 
   @override
   Future<FreightState> build() async {
-    _shipmentsRepo =
-        ShipmentsApiRepository(apiClient: ref.read(apiClientProvider));
-    _vehiclesRepo =
-        VehiclesApiRepository(apiClient: ref.read(apiClientProvider));
+    _shipmentsRepo = ShipmentsApiRepository(
+      apiClient: ref.read(apiClientProvider),
+    );
+    _vehiclesRepo = VehiclesApiRepository(
+      apiClient: ref.read(apiClientProvider),
+    );
     _tripsRepo = TripsApiRepository(apiClient: ref.read(apiClientProvider));
-    _bookingsRepo =
-        BookingsApiRepository(apiClient: ref.read(apiClientProvider));
-    _optimizationRepo =
-        OptimizationApiRepository(apiClient: ref.read(apiClientProvider));
+    _bookingsRepo = BookingsApiRepository(
+      apiClient: ref.read(apiClientProvider),
+    );
+    _optimizationRepo = OptimizationApiRepository(
+      apiClient: ref.read(apiClientProvider),
+    );
 
     return _startLoad();
   }
@@ -68,36 +72,36 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
   // ---------------------------------------------------------------------------
 
   Future<FreightState> _loadInitialState() async {
-      final profile = await ref.read(authControllerProvider.future);
-      if (profile == null) return const FreightState();
-      final String currentUserId = profile.id;
-      final bool isTransporter = profile.role == UserRole.porter;
+    final profile = await ref.read(authControllerProvider.future);
+    if (profile == null) return const FreightState();
+    final String currentUserId = profile.id;
+    final bool isTransporter = profile.role == UserRole.porter;
 
-      final List<ShipmentDto> shipmentDtos = await _shipmentsRepo.listShipments();
-      final List<VehicleDto> vehicleDtos = isTransporter
-          ? await _vehiclesRepo.listVehicles()
-          : <VehicleDto>[];
-      final List<TripDto> tripDtos = await _tripsRepo.listTrips();
+    final List<ShipmentDto> shipmentDtos = await _shipmentsRepo.listShipments();
+    final List<VehicleDto> vehicleDtos = isTransporter
+        ? await _vehiclesRepo.listVehicles()
+        : <VehicleDto>[];
+    final List<TripDto> tripDtos = await _tripsRepo.listTrips();
 
-      final List<ShipmentModel> shipments = shipmentDtos
-          .map((dto) => ShipmentModel.fromJson(_shipmentDtoToMap(dto)))
-          .toList();
+    final List<ShipmentModel> shipments = shipmentDtos
+        .map((dto) => ShipmentModel.fromJson(_shipmentDtoToMap(dto)))
+        .toList();
 
-      final List<ApiVehicleModel> vehicles = vehicleDtos
-          .map((dto) => ApiVehicleModel.fromJson(_vehicleDtoToMap(dto)))
-          .toList();
+    final List<ApiVehicleModel> vehicles = vehicleDtos
+        .map((dto) => ApiVehicleModel.fromJson(_vehicleDtoToMap(dto)))
+        .toList();
 
-      final List<TripModel> trips = tripDtos
-          .map((dto) => TripModel.fromJson(_tripDtoToMap(dto)))
-          .toList();
+    final List<TripModel> trips = tripDtos
+        .map((dto) => TripModel.fromJson(_tripDtoToMap(dto)))
+        .toList();
 
-      return FreightState(
-        shipments: shipments,
-        vehicles: vehicles,
-        trips: trips,
-        currentRequesterId: isTransporter ? null : currentUserId,
-        currentPorterId: isTransporter ? currentUserId : null,
-      );
+    return FreightState(
+      shipments: shipments,
+      vehicles: vehicles,
+      trips: trips,
+      currentRequesterId: isTransporter ? null : currentUserId,
+      currentPorterId: isTransporter ? currentUserId : null,
+    );
   }
 
   // ---------------------------------------------------------------------------
@@ -105,70 +109,70 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
   // ---------------------------------------------------------------------------
 
   Map<String, dynamic> _shipmentDtoToMap(ShipmentDto dto) => {
-        'id': dto.id,
-        'shipper_id': dto.shipperId,
-        'pickup_location': dto.pickupLocation,
-        'pickup_latitude': dto.pickupLatitude,
-        'pickup_longitude': dto.pickupLongitude,
-        'destination': dto.destination,
-        'destination_latitude': dto.destinationLatitude,
-        'destination_longitude': dto.destinationLongitude,
-        'goods_type': dto.goodsType,
-        'quantity_kg': dto.quantityKg,
-        'is_perishable': dto.isPerishable,
-        'urgency': dto.urgency,
-        'pickup_time': dto.pickupTime,
-        'delivery_deadline': dto.deliveryDeadline,
-        'vehicle_preference': dto.vehiclePreference,
-        'additional_notes': dto.additionalNotes,
-        'status': dto.status,
-        'created_at': dto.createdAt,
-        'updated_at': dto.updatedAt,
-      };
+    'id': dto.id,
+    'shipper_id': dto.shipperId,
+    'pickup_location': dto.pickupLocation,
+    'pickup_latitude': dto.pickupLatitude,
+    'pickup_longitude': dto.pickupLongitude,
+    'destination': dto.destination,
+    'destination_latitude': dto.destinationLatitude,
+    'destination_longitude': dto.destinationLongitude,
+    'goods_type': dto.goodsType,
+    'quantity_kg': dto.quantityKg,
+    'is_perishable': dto.isPerishable,
+    'urgency': dto.urgency,
+    'pickup_time': dto.pickupTime,
+    'delivery_deadline': dto.deliveryDeadline,
+    'vehicle_preference': dto.vehiclePreference,
+    'additional_notes': dto.additionalNotes,
+    'status': dto.status,
+    'created_at': dto.createdAt,
+    'updated_at': dto.updatedAt,
+  };
 
   Map<String, dynamic> _vehicleDtoToMap(VehicleDto dto) => {
-        'id': dto.id,
-        'transporter_id': dto.transporterId,
-        'vehicle_name': dto.vehicleName,
-        'vehicle_type': dto.vehicleType,
-        'capacity_kg': dto.capacityKg,
-        'capacity_m3': dto.capacityM3,
-        'fuel_type': dto.fuelType,
-        'dimensions': dto.dimensions,
-        'status': dto.status,
-        'current_location_name': dto.currentLocationName,
-        'current_latitude': dto.currentLatitude,
-        'current_longitude': dto.currentLongitude,
-        'available_from': dto.availableFrom,
-        'available_until': dto.availableUntil,
-        'max_trip_duration_hours': dto.maxTripDurationHours,
-        'return_available_from': dto.returnAvailableFrom,
-        'cargo_restrictions': dto.cargoRestrictions,
-        'created_at': dto.createdAt,
-        'updated_at': dto.updatedAt,
-      };
+    'id': dto.id,
+    'transporter_id': dto.transporterId,
+    'vehicle_name': dto.vehicleName,
+    'vehicle_type': dto.vehicleType,
+    'capacity_kg': dto.capacityKg,
+    'capacity_m3': dto.capacityM3,
+    'fuel_type': dto.fuelType,
+    'dimensions': dto.dimensions,
+    'status': dto.status,
+    'current_location_name': dto.currentLocationName,
+    'current_latitude': dto.currentLatitude,
+    'current_longitude': dto.currentLongitude,
+    'available_from': dto.availableFrom,
+    'available_until': dto.availableUntil,
+    'max_trip_duration_hours': dto.maxTripDurationHours,
+    'return_available_from': dto.returnAvailableFrom,
+    'cargo_restrictions': dto.cargoRestrictions,
+    'created_at': dto.createdAt,
+    'updated_at': dto.updatedAt,
+  };
 
   Map<String, dynamic> _tripDtoToMap(TripDto dto) => {
-        'id': dto.id,
-        'vehicle_id': dto.vehicleId,
-        'optimization_run_id': null,
-        'status': dto.status,
-        'description': null,
-        'distance_km': dto.totalDistanceKm,
-        'estimated_duration_hours': dto.estimatedDurationHours,
-        'estimated_total_cost': dto.estimatedTotalCost,
-        'actual_total_cost': dto.actualTotalCost,
-        'total_cargo_kg': dto.totalCargoKg,
-        'proposed_at': dto.proposedAt,
-        'accepted_at': dto.acceptedAt,
-        'started_at': dto.startedAt,
-        'completed_at': dto.completedAt,
-        'created_at': dto.createdAt,
-        'updated_at': dto.updatedAt,
-        'trip_stops': dto.stops,
-        'trip_orders': dto.orders,
-        'vehicle': dto.vehicle,
-      };
+    'id': dto.id,
+    'vehicle_id': dto.vehicleId,
+    'optimization_run_id': null,
+    'status': dto.status,
+    'description': null,
+    'distance_km': dto.totalDistanceKm,
+    'estimated_duration_hours': dto.estimatedDurationHours,
+    'estimated_total_cost': dto.estimatedTotalCost,
+    'actual_total_cost': dto.actualTotalCost,
+    'total_cargo_kg': dto.totalCargoKg,
+    'proposed_at': dto.proposedAt,
+    'accepted_at': dto.acceptedAt,
+    'started_at': dto.startedAt,
+    'completed_at': dto.completedAt,
+    'created_at': dto.createdAt,
+    'updated_at': dto.updatedAt,
+    'trip_stops': dto.stops,
+    'trip_orders': dto.orders,
+    'vehicle': dto.vehicle,
+  };
 
   // ---------------------------------------------------------------------------
   // Public API
@@ -315,30 +319,14 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
   // Operations without a backend endpoint throw explicitly instead of
   // returning a placeholder success value.
 
-  /// Accept an available load opportunity (porter flow).
-  /// Returns a trip ID string (empty if the load is no longer available).
-  Future<String> acceptOpportunity(String shipmentId) async {
-    await _ensureReady();
-    final availableVehicle = state.valueOrNull?.vehicles
-        .where((v) => v.status == 'available')
-        .firstOrNull;
-    if (availableVehicle == null) {
-      throw StateError('Add an available vehicle before accepting a shipment.');
-    }
-    final trip = await _tripsRepo.createTrip({
-      'vehicle_id': availableVehicle.id,
-      'shipment_ids': <String>[shipmentId],
-    });
-    await refresh();
-    return trip.id;
-  }
-
   /// Run self-healing re-optimisation for a trip.
   ///
   /// The backend has no re-optimisation endpoint; failing loudly is preferable
   /// to rendering a success banner for an operation that never happened.
   Future<Trip?> selfHealTrip(String tripId) async {
-    throw UnsupportedError('Trip re-optimisation is not available on this server.');
+    throw UnsupportedError(
+      'Trip re-optimisation is not available on this server.',
+    );
   }
 
   /// Cancel an active trip.
@@ -400,13 +388,12 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
   }) async {
     await _ensureReady();
     final repo = ProfileApi(apiClient: ref.read(apiClientProvider));
-    await repo.updateProfile({
-      'full_name': ?name,
-      'phone': ?phone,
-    });
+    await repo.updateProfile({'full_name': ?name, 'phone': ?phone});
     await ref.read(authControllerProvider.notifier).refreshProfile();
     final vehicles = state.valueOrNull?.vehicles ?? const <ApiVehicleModel>[];
-    if (vehicleType != null && registrationNumber != null && capacityKg != null) {
+    if (vehicleType != null &&
+        registrationNumber != null &&
+        capacityKg != null) {
       final payload = <String, dynamic>{
         'vehicle_name': registrationNumber,
         'vehicle_type': vehicleType.name,
@@ -430,32 +417,41 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
   void markNotificationRead(String notificationId) {
     final FreightState? current = state.valueOrNull;
     if (current == null) return;
-    state = AsyncData<FreightState>(current.copyWith(
-      notifications: current.notifications
-          .map((notification) => notification.id == notificationId
-              ? notification.copyWith(isRead: true)
-              : notification)
-          .toList(),
-    ));
+    state = AsyncData<FreightState>(
+      current.copyWith(
+        notifications: current.notifications
+            .map(
+              (notification) => notification.id == notificationId
+                  ? notification.copyWith(isRead: true)
+                  : notification,
+            )
+            .toList(),
+      ),
+    );
   }
 
   /// Mark all notifications for a role as read in local state.
   void markAllNotificationsRead(UserRole role) {
     final FreightState? current = state.valueOrNull;
     if (current == null) return;
-    state = AsyncData<FreightState>(current.copyWith(
-      notifications: current.notifications
-          .map((notification) => notification.role == role
-              ? notification.copyWith(isRead: true)
-              : notification)
-          .toList(),
-    ));
+    state = AsyncData<FreightState>(
+      current.copyWith(
+        notifications: current.notifications
+            .map(
+              (notification) => notification.role == role
+                  ? notification.copyWith(isRead: true)
+                  : notification,
+            )
+            .toList(),
+      ),
+    );
   }
 
   /// Update the porter's journey plan.
-  Future<void> updateJourney(JourneyPlan plan) async {
+  Future<String> updateJourney(JourneyPlan plan) async {
     await _ensureReady();
     final vehicles = state.valueOrNull?.vehicles ?? const <ApiVehicleModel>[];
+    final DateTime availableFrom = plan.departure.toUtc();
     final payload = <String, dynamic>{
       'vehicle_name': plan.registrationNumber,
       'vehicle_type': plan.vehicleType.name,
@@ -465,15 +461,45 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
       'current_location_name': plan.from.shortLabel,
       'current_latitude': plan.from.latitude,
       'current_longitude': plan.from.longitude,
-      'available_from': plan.departure.toIso8601String(),
-      'max_trip_duration_hours': plan.directDurationMin / 60,
+      'available_from': availableFrom.toIso8601String(),
+      'available_until': availableFrom
+          .add(Duration(minutes: plan.maxDurationMin))
+          .toIso8601String(),
+      'max_trip_duration_hours': plan.maxDurationMin / 60,
       'cargo_restrictions': <String>[],
     };
     if (vehicles.isEmpty) {
-      await createVehicle(payload);
-    } else {
-      await updateVehicle(vehicles.first.id, payload);
+      return createVehicle(payload);
     }
+    final List<ApiVehicleModel> registeredVehicles = vehicles
+        .where(
+          (ApiVehicleModel vehicle) =>
+              vehicle.vehicleName?.trim().toUpperCase() ==
+              plan.registrationNumber.trim().toUpperCase(),
+        )
+        .toList();
+    if (registeredVehicles.length > 1) {
+      throw StateError('More than one vehicle uses this registration number.');
+    }
+    final ApiVehicleModel? registered = registeredVehicles.firstOrNull;
+    if (registered != null && registered.status != 'available') {
+      throw StateError('The registered vehicle is not available.');
+    }
+    final List<ApiVehicleModel> availableVehicles = vehicles
+        .where((ApiVehicleModel vehicle) => vehicle.status == 'available')
+        .toList();
+    if (registered == null && availableVehicles.length > 1) {
+      throw StateError(
+        'Enter the registration number of the available vehicle.',
+      );
+    }
+    final ApiVehicleModel? vehicle =
+        registered ?? availableVehicles.firstOrNull;
+    if (vehicle == null) {
+      throw StateError('Add an available vehicle before saving a journey.');
+    }
+    await updateVehicle(vehicle.id, payload);
+    return vehicle.id;
   }
 
   /// Confirm a route change/reroute for a trip.
@@ -546,9 +572,15 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
   /// The backend gathers all eligible pending shipments and available
   /// vehicles, runs the engine, and persists PROPOSED trips (never
   /// confirmed). Callers must refresh() to see the new proposals.
-  Future<OptimizationRunResult> runOptimization({int? seed}) async {
+  Future<OptimizationRunResult> runOptimization({
+    int? seed,
+    List<String>? vehicleIds,
+  }) async {
     await _ensureReady();
-    final result = await _optimizationRepo.runOptimization(seed: seed);
+    final result = await _optimizationRepo.runOptimization(
+      seed: seed,
+      vehicleIds: vehicleIds,
+    );
     await refresh();
     return result;
   }
@@ -576,7 +608,8 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
 
   /// Trigger server-side re-optimization after a disruption.
   Future<ReoptimizeResult?> reoptimize(
-      List<Map<String, dynamic>> disruptions) async {
+    List<Map<String, dynamic>> disruptions,
+  ) async {
     await _ensureReady();
     return _optimizationRepo.reoptimize(disruptions);
   }
@@ -590,8 +623,7 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
   /// revalidates and extends the proposed trip. Returns the updated trip id.
   Future<String> acceptReturnLoad(String tripId, String shipmentId) async {
     await _ensureReady();
-    final result =
-        await _optimizationRepo.acceptReturnLoad(tripId, shipmentId);
+    final result = await _optimizationRepo.acceptReturnLoad(tripId, shipmentId);
     await refresh();
     return result['trip_id'] as String? ?? tripId;
   }

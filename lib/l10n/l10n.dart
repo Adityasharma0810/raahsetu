@@ -13,9 +13,9 @@ export 'app_localizations.dart';
 /// Material/Cupertino delegates for Kannada, Hindi, and English.
 const List<LocalizationsDelegate<dynamic>> appLocalizationsDelegates =
     <LocalizationsDelegate<dynamic>>[
-  AppLocalizations.delegate,
-  ...mui.GlobalMaterialLocalizations.delegates,
-];
+      AppLocalizations.delegate,
+      ...mui.GlobalMaterialLocalizations.delegates,
+    ];
 
 /// Localization helpers used across the app.
 ///
@@ -71,19 +71,19 @@ extension LocalizedAppLocation on AppLocation {
 
 extension LocalizedRequestStatus on RequestStatus {
   String localizedLabel(AppLocalizations l10n) => switch (this) {
-        RequestStatus.waiting => l10n.statusWaiting,
-        RequestStatus.pooling => l10n.statusPooling,
-        RequestStatus.matched => l10n.statusMatched,
-        RequestStatus.inTransit => l10n.statusInTransit,
-        RequestStatus.delivered => l10n.statusDelivered,
-        RequestStatus.cancelled => l10n.statusCancelled,
-      };
+    RequestStatus.waiting => l10n.statusWaiting,
+    RequestStatus.pooling => l10n.statusPooling,
+    RequestStatus.matched => l10n.statusMatched,
+    RequestStatus.inTransit => l10n.statusInTransit,
+    RequestStatus.delivered => l10n.statusDelivered,
+    RequestStatus.cancelled => l10n.statusCancelled,
+  };
 }
 
 RequestStatus requestStatusFromApi(String? raw) {
   return switch ((raw ?? '').toLowerCase()) {
     'pooling' || 'pooled' || 'shared' => RequestStatus.pooling,
-    'matched' || 'assigned' || 'accepted' => RequestStatus.matched,
+    'matched' || 'assigned' || 'accepted' || 'booked' => RequestStatus.matched,
     'in_transit' || 'in transit' || 'dispatched' => RequestStatus.inTransit,
     'delivered' || 'completed' => RequestStatus.delivered,
     'cancelled' || 'canceled' => RequestStatus.cancelled,
@@ -93,48 +93,48 @@ RequestStatus requestStatusFromApi(String? raw) {
 
 extension LocalizedUrgency on Urgency {
   String localizedLabel(AppLocalizations l10n) => switch (this) {
-        Urgency.standard => l10n.urgencyStandard,
-        Urgency.priority => l10n.urgencyPriority,
-        Urgency.critical => l10n.urgencyCritical,
-      };
+    Urgency.standard => l10n.urgencyStandard,
+    Urgency.priority => l10n.urgencyPriority,
+    Urgency.critical => l10n.urgencyCritical,
+  };
 }
 
 extension LocalizedCargoCategory on CargoCategory {
   String localizedLabel(AppLocalizations l10n) => switch (this) {
-        CargoCategory.agricultural => l10n.categoryFarm,
-        CargoCategory.rawMaterial => l10n.categoryBuilding,
-        CargoCategory.industrial => l10n.categoryBuilding,
-        CargoCategory.fertiliser => l10n.categoryFarm,
-        CargoCategory.construction => l10n.categoryBuilding,
-        CargoCategory.packaged => l10n.categoryPackaged,
-        CargoCategory.consumer => l10n.categoryPackaged,
-        CargoCategory.other => l10n.categoryOther,
-      };
+    CargoCategory.agricultural => l10n.categoryFarm,
+    CargoCategory.rawMaterial => l10n.categoryBuilding,
+    CargoCategory.industrial => l10n.categoryBuilding,
+    CargoCategory.fertiliser => l10n.categoryFarm,
+    CargoCategory.construction => l10n.categoryBuilding,
+    CargoCategory.packaged => l10n.categoryPackaged,
+    CargoCategory.consumer => l10n.categoryPackaged,
+    CargoCategory.other => l10n.categoryOther,
+  };
 }
 
 extension LocalizedWeightUnit on WeightUnit {
   String localizedLabel(AppLocalizations l10n) => switch (this) {
-        WeightUnit.kilograms => l10n.unitKilograms,
-        WeightUnit.quintals => l10n.unitQuintals,
-        WeightUnit.tonnes => l10n.unitTonnes,
-        WeightUnit.packages => l10n.unitPackages,
-        WeightUnit.cubicMetres => l10n.unitCubicMetres,
-      };
+    WeightUnit.kilograms => l10n.unitKilograms,
+    WeightUnit.quintals => l10n.unitQuintals,
+    WeightUnit.tonnes => l10n.unitTonnes,
+    WeightUnit.packages => l10n.unitPackages,
+    WeightUnit.cubicMetres => l10n.unitCubicMetres,
+  };
 
   String localizedShortLabel(AppLocalizations l10n) => switch (this) {
-        WeightUnit.kilograms => l10n.unitKgShort,
-        WeightUnit.quintals => l10n.unitQuintalShort,
-        WeightUnit.tonnes => l10n.unitTonneShort,
-        WeightUnit.packages => l10n.unitPackageShort,
-        WeightUnit.cubicMetres => l10n.unitCubicShort,
-      };
+    WeightUnit.kilograms => l10n.unitKgShort,
+    WeightUnit.quintals => l10n.unitQuintalShort,
+    WeightUnit.tonnes => l10n.unitTonneShort,
+    WeightUnit.packages => l10n.unitPackageShort,
+    WeightUnit.cubicMetres => l10n.unitCubicShort,
+  };
 }
 
 extension LocalizedTripStatus on TripStatus {
   String localizedLabel(AppLocalizations l10n) => switch (this) {
-        TripStatus.upcoming => l10n.statusWaiting,
-        TripStatus.inProgress => l10n.statusInTransit,
-        TripStatus.completed => l10n.statusDelivered,
-        TripStatus.cancelled => l10n.statusCancelled,
-      };
+    TripStatus.upcoming => l10n.statusWaiting,
+    TripStatus.inProgress => l10n.statusInTransit,
+    TripStatus.completed => l10n.statusDelivered,
+    TripStatus.cancelled => l10n.statusCancelled,
+  };
 }

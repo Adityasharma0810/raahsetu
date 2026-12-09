@@ -7279,7 +7279,7 @@ abstract class AppLocalizations {
   /// No description provided for @js_bannerMsg.
   ///
   /// In en, this message translates to:
-  /// **'Your route, start time, truck size and extra distance limit are used to find loads along your way.'**
+  /// **'The optimizer uses your starting point, departure time, and vehicle capacity to suggest feasible multi-load trips.'**
   String get js_bannerMsg;
 
   /// No description provided for @js_routeSection.
@@ -7291,7 +7291,7 @@ abstract class AppLocalizations {
   /// No description provided for @js_routeSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Where the journey starts and ends'**
+  /// **'The destination helps estimate your trip-time limit'**
   String get js_routeSubtitle;
 
   /// No description provided for @js_startLocation.
@@ -7513,7 +7513,7 @@ abstract class AppLocalizations {
   /// No description provided for @js_saveNote.
   ///
   /// In en, this message translates to:
-  /// **'Saving updates your trip plan for future load suggestions.'**
+  /// **'Saving runs the optimizer and shows proposed trips. Shipments are booked only after you accept a trip.'**
   String get js_saveNote;
 
   /// No description provided for @js_saving.
@@ -7525,7 +7525,7 @@ abstract class AppLocalizations {
   /// No description provided for @js_findRoute.
   ///
   /// In en, this message translates to:
-  /// **'Find Loads on Route'**
+  /// **'Save route and find loads'**
   String get js_findRoute;
 
   /// No description provided for @js_saveOnly.

@@ -4123,13 +4123,14 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get js_bannerMsg =>
-      'आपके रास्ते के लोड खोजने के लिए आपका मार्ग, समय, ट्रक आकार और अतिरिक्त दूरी सीमा उपयोग की जाती है।';
+      'ऑप्टिमाइज़र आपके शुरुआती स्थान, प्रस्थान समय और वाहन क्षमता के आधार पर व्यवहार्य मल्टी-लोड यात्राएँ सुझाता है।';
 
   @override
   String get js_routeSection => 'मार्ग';
 
   @override
-  String get js_routeSubtitle => 'यात्रा कहां से शुरू और समाप्त होती है';
+  String get js_routeSubtitle =>
+      'गंतव्य से यात्रा की समय-सीमा का अनुमान लगाया जाता है';
 
   @override
   String get js_startLocation => 'शुरुआती स्थान';
@@ -4250,13 +4251,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get js_saveNote =>
-      'सहेजने से भविष्य के लोड सुझावों के लिए आपकी यात्रा योजना अपडेट हो जाती है।';
+      'सहेजने पर ऑप्टिमाइज़र प्रस्तावित यात्राएँ दिखाता है। लोड केवल यात्रा स्वीकार करने के बाद बुक होते हैं।';
 
   @override
   String get js_saving => 'सहेजा जा रहा है…';
 
   @override
-  String get js_findRoute => 'मार्ग पर लोड खोजें';
+  String get js_findRoute => 'मार्ग सहेजें और लोड खोजें';
 
   @override
   String get js_saveOnly => 'केवल यात्रा सहेजें';

@@ -1,5 +1,4 @@
-// Journey plan used by the porter journey setup and optimiser screens.
-// Not yet persisted to the backend; kept locally in the provider state.
+// Journey plan used by the porter journey setup and optimizer screens.
 
 import 'app_location.dart';
 import 'vehicle_model.dart';
@@ -14,11 +13,9 @@ class JourneyPlan {
     required this.capacityKg,
     required this.capacityM3,
     required this.fuelType,
-    required this.preferredRoute,
     required this.cargoCompatibility,
     required this.directDistanceKm,
     required this.directDurationMin,
-    required this.maxDetourKm,
     this.bookedWeightKg = 0,
     this.bookedVolumeM3 = 0,
   });
@@ -31,11 +28,9 @@ class JourneyPlan {
   final double capacityKg;
   final double capacityM3;
   final String fuelType;
-  final String preferredRoute;
   final String cargoCompatibility;
   final double directDistanceKm;
   final int directDurationMin;
-  final int maxDetourKm;
   final double bookedWeightKg;
   final double bookedVolumeM3;
 
@@ -59,11 +54,9 @@ class JourneyPlan {
     double? capacityKg,
     double? capacityM3,
     String? fuelType,
-    String? preferredRoute,
     String? cargoCompatibility,
     double? directDistanceKm,
     int? directDurationMin,
-    int? maxDetourKm,
     double? bookedWeightKg,
     double? bookedVolumeM3,
   }) {
@@ -76,11 +69,9 @@ class JourneyPlan {
       capacityKg: capacityKg ?? this.capacityKg,
       capacityM3: capacityM3 ?? this.capacityM3,
       fuelType: fuelType ?? this.fuelType,
-      preferredRoute: preferredRoute ?? this.preferredRoute,
       cargoCompatibility: cargoCompatibility ?? this.cargoCompatibility,
       directDistanceKm: directDistanceKm ?? this.directDistanceKm,
       directDurationMin: directDurationMin ?? this.directDurationMin,
-      maxDetourKm: maxDetourKm ?? this.maxDetourKm,
       bookedWeightKg: bookedWeightKg ?? this.bookedWeightKg,
       bookedVolumeM3: bookedVolumeM3 ?? this.bookedVolumeM3,
     );

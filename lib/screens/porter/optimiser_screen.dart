@@ -12,52 +12,27 @@ import '../../widgets/route_map.dart';
 import '../../widgets/pickers.dart';
 import '../../l10n/l10n.dart';
 
-final _proposalDetailProvider = FutureProvider.autoDispose.family<TripProposalDetail, String>(
-  (ref, tripId) => ref.watch(freightProvider.notifier).getProposalDetail(tripId),
-);
+final _proposalDetailProvider = FutureProvider.autoDispose
+    .family<TripProposalDetail, String>(
+      (ref, tripId) =>
+          ref.watch(freightProvider.notifier).getProposalDetail(tripId),
+    );
 
-/// Route planning screen: triggers the server-side QISA optimization and
-/// displays the resulting trip proposals with route sequences, cost
-/// allocations and unassigned shipments (with reasons).
+/// Displays server-generated QISA trip proposals with route sequences, cost
+/// allocations and reasons for shipments the optimizer could not assign.
 ///
 /// Proposals are never confirmed here: acceptance happens explicitly from
 /// the trip proposal card and only for the owning transporter.
 class OptimiserScreen extends ConsumerStatefulWidget {
-  const OptimiserScreen({super.key});
+  const OptimiserScreen({super.key, this.lastRun});
+
+  final OptimizationRunResult? lastRun;
 
   @override
   ConsumerState<OptimiserScreen> createState() => _OptimiserScreenState();
 }
 
 class _OptimiserScreenState extends ConsumerState<OptimiserScreen> {
-  bool _running = false;
-  OptimizationRunResult? _lastRun;
-  String? _error;
-
-  Future<void> _runOptimization() async {
-    setState(() {
-      _running = true;
-      _error = null;
-    });
-    try {
-      final OptimizationRunResult result =
-          await ref.read(freightProvider.notifier).runOptimization();
-      if (mounted) {
-        setState(() {
-          _lastRun = result;
-          _running = false;
-        });
-      }
-    } catch (error) {
-      if (mounted) {
-        setState(() {
-          _error = '$error';
-          _running = false;
-        });
-      }
-    }
-  }
-
   Future<void> _accept(String tripId) async {
     try {
       await ref.read(freightProvider.notifier).acceptProposal(tripId);
@@ -82,7 +57,9 @@ class _OptimiserScreenState extends ConsumerState<OptimiserScreen> {
 
   Future<void> _reject(String tripId) async {
     try {
-      await ref.read(freightProvider.notifier).rejectProposal(
+      await ref
+          .read(freightProvider.notifier)
+          .rejectProposal(
             tripId,
             reason: 'Rejected from route planning screen',
           );
@@ -126,73 +103,50 @@ class _OptimiserScreenState extends ConsumerState<OptimiserScreen> {
             ),
             const SizedBox(height: 4),
             Text(
-              'Combines compatible pending shipments onto available vehicles '
-              'with optimized pickup and delivery sequences. Proposals are '
-              'created — nothing is confirmed automatically.',
+              'Suggested routes are generated when you save your journey. '
+              'Review the stops and loads, then accept or reject the proposal. '
+              'Accepting books its shipments; delivery is shown only after the trip is completed. Live GPS is not connected.',
               style: text.bodySmall?.copyWith(color: AppColors.textSecondary),
             ),
             const SizedBox(height: 16),
-            if (_running)
-              const Column(
-                children: <Widget>[
-                  CircularProgressIndicator(),
-                  SizedBox(height: 12),
-                  Text(
-                    'Running optimization… '
-                    'combining shipments and sequencing routes.',
-                  ),
-                ],
-              )
-            else
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: _runOptimization,
-                  style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-                  icon: const Icon(Icons.auto_awesome_rounded, size: 19),
-                  label: const Text('Run optimization'),
-                ),
-              ),
-            if (_error != null) ...<Widget>[
-              const SizedBox(height: 12),
-              _Banner(
-                icon: Icons.error_outline_rounded,
-                text: 'Optimization failed: $_error',
-              ),
-            ],
-            if (_lastRun != null) ...<Widget>[
+            if (widget.lastRun != null) ...<Widget>[
               const SizedBox(height: 16),
-              _RunSummaryCard(result: _lastRun!),
+              _RunSummaryCard(result: widget.lastRun!),
             ],
             const SizedBox(height: 16),
             if (freight.isLoading && state == null)
-              const Center(child: Padding(
-                padding: EdgeInsets.all(24),
-                child: CircularProgressIndicator(),
-              ))
+              const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(24),
+                  child: CircularProgressIndicator(),
+                ),
+              )
             else if (proposals.isEmpty)
               _Banner(
                 icon: Icons.inbox_outlined,
-                text: _lastRun == null
-                    ? 'No open proposals yet. Run optimization to combine '
-                        'pending shipments into efficient trips.'
+                text: widget.lastRun == null
+                    ? 'No open proposals yet. Save your route to request '
+                          'optimized trip suggestions.'
                     : 'No trip proposals were created for the current '
-                        'shipments and vehicles.',
+                          'shipments and vehicles.',
               )
             else
               for (final TripModel trip in proposals)
                 _ProposalCard(
                   trip: trip,
-                  detail: ref.watch(_proposalDetailProvider(trip.id)).valueOrNull,
+                  detail: ref
+                      .watch(_proposalDetailProvider(trip.id))
+                      .valueOrNull,
                   onAccept: () => _accept(trip.id),
                   onReject: () => _reject(trip.id),
                 ),
-            if (_lastRun != null && _lastRun!.unassignedReasons.isNotEmpty) ...<Widget>[
+            if (widget.lastRun != null &&
+                widget.lastRun!.unassignedReasons.isNotEmpty) ...<Widget>[
               const SizedBox(height: 8),
               Text('Unassigned shipments', style: text.titleMedium),
               const SizedBox(height: 4),
               for (final MapEntry<String, String> entry
-                  in _lastRun!.unassignedReasons.entries)
+                  in widget.lastRun!.unassignedReasons.entries)
                 _Banner(
                   icon: Icons.inventory_2_outlined,
                   text: '${_shipmentLabel(state, entry.key)}: ${entry.value}',
@@ -303,24 +257,28 @@ class _ProposalCard extends StatelessWidget {
               const SizedBox(height: 10),
               RouteMap(
                 route: stops
-                    .map((ProposalStop stop) => AppLocation.fromCoordinates(
+                    .map(
+                      (ProposalStop stop) => AppLocation.fromCoordinates(
+                        name: stop.locationName,
+                        lat: stop.latitude,
+                        lng: stop.longitude,
+                      ),
+                    )
+                    .toList(),
+                markers: stops
+                    .map(
+                      (ProposalStop stop) => RouteMarker(
+                        location: AppLocation.fromCoordinates(
                           name: stop.locationName,
                           lat: stop.latitude,
                           lng: stop.longitude,
-                        ))
-                    .toList(),
-                markers: stops
-                    .map((ProposalStop stop) => RouteMarker(
-                          location: AppLocation.fromCoordinates(
-                            name: stop.locationName,
-                            lat: stop.latitude,
-                            lng: stop.longitude,
-                          ),
-                          kind: stop.stopType == 'pickup'
-                              ? RouteMarkerKind.pickup
-                              : RouteMarkerKind.delivery,
-                          label: stop.locationName,
-                        ))
+                        ),
+                        kind: stop.stopType == 'pickup'
+                            ? RouteMarkerKind.pickup
+                            : RouteMarkerKind.delivery,
+                        label: stop.locationName,
+                      ),
+                    )
                     .toList(),
                 height: 180,
               ),
@@ -345,8 +303,10 @@ class _ProposalCard extends StatelessWidget {
                     children: <Widget>[
                       SizedBox(
                         width: 26,
-                        child: Text('${stop.stopSequence}.',
-                            style: text.bodySmall),
+                        child: Text(
+                          '${stop.stopSequence}.',
+                          style: text.bodySmall,
+                        ),
                       ),
                       Icon(
                         stop.stopType == 'pickup'

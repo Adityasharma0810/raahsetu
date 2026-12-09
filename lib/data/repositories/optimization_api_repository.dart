@@ -41,12 +41,17 @@ class OptimizationRunResult {
       algorithmVersion: json['algorithm_version'] as String?,
       status: json['status'] as String? ?? 'unknown',
       tripsCreated: parseInteger(json['trips_created'] ?? 0, 'trips_created'),
-      shipmentsAssigned:
-          parseInteger(json['shipments_assigned'] ?? 0, 'shipments_assigned'),
-      shipmentsUnassigned:
-          parseInteger(json['shipments_unassigned'] ?? 0, 'shipments_unassigned'),
-      unassignedReasons: ((json['unassigned_reasons'] as Map?) ?? const {})
-          .map((key, value) => MapEntry(key.toString(), value?.toString() ?? '')),
+      shipmentsAssigned: parseInteger(
+        json['shipments_assigned'] ?? 0,
+        'shipments_assigned',
+      ),
+      shipmentsUnassigned: parseInteger(
+        json['shipments_unassigned'] ?? 0,
+        'shipments_unassigned',
+      ),
+      unassignedReasons: ((json['unassigned_reasons'] as Map?) ?? const {}).map(
+        (key, value) => MapEntry(key.toString(), value?.toString() ?? ''),
+      ),
       objectiveScore: json['objective_score'] == null
           ? null
           : parseDouble(json['objective_score'], 'objective_score'),
@@ -157,9 +162,14 @@ class TripProposalDetail {
       stops: ((json['stops'] as List<dynamic>?) ?? const <dynamic>[])
           .map((e) => ProposalStop.fromJson((e as Map).cast<String, dynamic>()))
           .toList(),
-      allocations: ((json['allocations'] as List<dynamic>?) ?? const <dynamic>[])
-          .map((e) => ProposalAllocation.fromJson((e as Map).cast<String, dynamic>()))
-          .toList(),
+      allocations:
+          ((json['allocations'] as List<dynamic>?) ?? const <dynamic>[])
+              .map(
+                (e) => ProposalAllocation.fromJson(
+                  (e as Map).cast<String, dynamic>(),
+                ),
+              )
+              .toList(),
       requiresAcceptance: json['requires_acceptance'] as bool? ?? true,
       optimizationRunId: json['optimization_run_id'] as String?,
       totalDistanceKm: json['total_distance_km'] == null
@@ -167,7 +177,10 @@ class TripProposalDetail {
           : parseDouble(json['total_distance_km'], 'total_distance_km'),
       estimatedDurationHours: json['estimated_duration_hours'] == null
           ? null
-          : parseDouble(json['estimated_duration_hours'], 'estimated_duration_hours'),
+          : parseDouble(
+              json['estimated_duration_hours'],
+              'estimated_duration_hours',
+            ),
       estimatedTotalCost: json['estimated_total_cost'] == null
           ? null
           : parseDouble(json['estimated_total_cost'], 'estimated_total_cost'),
@@ -217,14 +230,25 @@ class ReturnLoadProposal {
       requiresTransporterAcceptance:
           json['requires_transporter_acceptance'] as bool? ?? true,
       corridorDeviationKm:
-          parseDouble(json['corridor_deviation_km'], 'corridor_deviation_km') ?? 0,
-      additionalDistanceKm:
-          parseDouble(json['additional_distance_km'], 'additional_distance_km') ?? 0,
-      additionalDurationHours: parseDouble(
-              json['additional_duration_hours'], 'additional_duration_hours') ??
+          parseDouble(json['corridor_deviation_km'], 'corridor_deviation_km') ??
           0,
-      capacityUtilizationAfter: parseDouble(
-              json['capacity_utilization_after'], 'capacity_utilization_after') ??
+      additionalDistanceKm:
+          parseDouble(
+            json['additional_distance_km'],
+            'additional_distance_km',
+          ) ??
+          0,
+      additionalDurationHours:
+          parseDouble(
+            json['additional_duration_hours'],
+            'additional_duration_hours',
+          ) ??
+          0,
+      capacityUtilizationAfter:
+          parseDouble(
+            json['capacity_utilization_after'],
+            'capacity_utilization_after',
+          ) ??
           0,
       estimatedRevenue:
           parseDouble(json['estimated_revenue'], 'estimated_revenue') ?? 0,
@@ -255,27 +279,35 @@ class ReoptimizeResult {
   final List<Map<String, String>> manualConflicts;
 
   factory ReoptimizeResult.fromJson(Map<String, dynamic> json) {
-    final conflicts = ((json['manual_conflicts'] as List<dynamic>?) ?? const <dynamic>[])
-        .map((e) => ((e as Map).cast<String, dynamic>()).map(
-            (key, value) => MapEntry(key, value?.toString() ?? '')))
-        .toList();
+    final conflicts =
+        ((json['manual_conflicts'] as List<dynamic>?) ?? const <dynamic>[])
+            .map(
+              (e) => ((e as Map).cast<String, dynamic>()).map(
+                (key, value) => MapEntry(key, value?.toString() ?? ''),
+              ),
+            )
+            .toList();
     return ReoptimizeResult(
       status: json['status'] as String? ?? 'unknown',
-      affectedTrips: (json['affected_trips'] as List<dynamic>? ?? const <dynamic>[])
-          .map((e) => e.toString())
-          .toList(),
-      protectedTrips: (json['protected_trips'] as List<dynamic>? ?? const <dynamic>[])
-          .map((e) => e.toString())
-          .toList(),
+      affectedTrips:
+          (json['affected_trips'] as List<dynamic>? ?? const <dynamic>[])
+              .map((e) => e.toString())
+              .toList(),
+      protectedTrips:
+          (json['protected_trips'] as List<dynamic>? ?? const <dynamic>[])
+              .map((e) => e.toString())
+              .toList(),
       removedShipments:
           (json['removed_shipments'] as List<dynamic>? ?? const <dynamic>[])
               .map((e) => e.toString())
               .toList(),
-      revisedTripIds: (json['revised_trip_ids'] as List<dynamic>? ?? const <dynamic>[])
-          .map((e) => e.toString())
-          .toList(),
-      unassignedReasons: ((json['unassigned_reasons'] as Map?) ?? const {})
-          .map((key, value) => MapEntry(key.toString(), value?.toString() ?? '')),
+      revisedTripIds:
+          (json['revised_trip_ids'] as List<dynamic>? ?? const <dynamic>[])
+              .map((e) => e.toString())
+              .toList(),
+      unassignedReasons: ((json['unassigned_reasons'] as Map?) ?? const {}).map(
+        (key, value) => MapEntry(key.toString(), value?.toString() ?? ''),
+      ),
       qisaUsed: json['qisa_used'] as bool? ?? false,
       manualConflicts: conflicts,
     );
@@ -291,16 +323,20 @@ class OptimizationApiRepository {
       jsonDecode(body) as Map<String, dynamic>;
 
   /// POST /api/optimization/runs — triggers QISA on the server.
-  Future<OptimizationRunResult> runOptimization({int? seed}) async {
+  Future<OptimizationRunResult> runOptimization({
+    int? seed,
+    List<String>? vehicleIds,
+  }) async {
     final res = await apiClient.post(
       '/api/optimization/runs',
-      body: seed == null ? <String, dynamic>{} : <String, dynamic>{'seed': seed},
+      body: <String, dynamic>{'seed': ?seed, 'vehicle_ids': ?vehicleIds},
     );
     if (res.statusCode >= 200 && res.statusCode < 300) {
       return OptimizationRunResult.fromJson(_decode(res.body));
     }
     throw Exception(
-        'Failed to run optimization: ${res.statusCode} ${res.body}');
+      'Failed to run optimization: ${res.statusCode} ${res.body}',
+    );
   }
 
   /// GET /api/optimization/proposals/{id} — proposal detail with stops and
@@ -311,17 +347,18 @@ class OptimizationApiRepository {
       return TripProposalDetail.fromJson(_decode(res.body));
     }
     throw Exception(
-        'Failed to load proposal $tripId: ${res.statusCode} ${res.body}');
+      'Failed to load proposal $tripId: ${res.statusCode} ${res.body}',
+    );
   }
 
   /// PATCH /api/optimization/proposals/{id}/accept — transporter only,
   /// revalidated server-side.
   Future<void> acceptProposal(String tripId) async {
-    final res =
-        await apiClient.patch('/api/optimization/proposals/$tripId/accept');
+    final res = await apiClient.patch(
+      '/api/optimization/proposals/$tripId/accept',
+    );
     if (res.statusCode >= 200 && res.statusCode < 300) return;
-    throw Exception(
-        'Failed to accept proposal: ${res.statusCode} ${res.body}');
+    throw Exception('Failed to accept proposal: ${res.statusCode} ${res.body}');
   }
 
   /// PATCH /api/optimization/proposals/{id}/reject — releases shipments and
@@ -332,13 +369,13 @@ class OptimizationApiRepository {
       body: reason == null ? null : <String, dynamic>{'reason': reason},
     );
     if (res.statusCode >= 200 && res.statusCode < 300) return;
-    throw Exception(
-        'Failed to reject proposal: ${res.statusCode} ${res.body}');
+    throw Exception('Failed to reject proposal: ${res.statusCode} ${res.body}');
   }
 
   /// POST /api/optimization/reoptimize — disruption handling.
   Future<ReoptimizeResult> reoptimize(
-      List<Map<String, dynamic>> disruptions) async {
+    List<Map<String, dynamic>> disruptions,
+  ) async {
     final res = await apiClient.post(
       '/api/optimization/reoptimize',
       body: <String, dynamic>{'disruptions': disruptions},
@@ -346,8 +383,7 @@ class OptimizationApiRepository {
     if (res.statusCode >= 200 && res.statusCode < 300) {
       return ReoptimizeResult.fromJson(_decode(res.body));
     }
-    throw Exception(
-        'Failed to re-optimize: ${res.statusCode} ${res.body}');
+    throw Exception('Failed to re-optimize: ${res.statusCode} ${res.body}');
   }
 
   /// GET /api/optimization/return-loads — proposals only.
@@ -360,13 +396,16 @@ class OptimizationApiRepository {
           .toList();
     }
     throw Exception(
-        'Failed to load return loads: ${res.statusCode} ${res.body}');
+      'Failed to load return loads: ${res.statusCode} ${res.body}',
+    );
   }
 
   /// PATCH /api/optimization/return-loads/{trip}/{shipment}/accept — explicit
   /// transporter acceptance; the only path that assigns a return load.
   Future<Map<String, dynamic>> acceptReturnLoad(
-      String tripId, String shipmentId) async {
+    String tripId,
+    String shipmentId,
+  ) async {
     final res = await apiClient.patch(
       '/api/optimization/return-loads/$tripId/$shipmentId/accept',
     );
@@ -374,7 +413,8 @@ class OptimizationApiRepository {
       return _decode(res.body);
     }
     throw Exception(
-        'Failed to accept return load: ${res.statusCode} ${res.body}');
+      'Failed to accept return load: ${res.statusCode} ${res.body}',
+    );
   }
 
   /// PATCH /api/optimization/return-loads/{trip}/{shipment}/reject — explicit
@@ -385,6 +425,7 @@ class OptimizationApiRepository {
     );
     if (res.statusCode >= 200 && res.statusCode < 300) return;
     throw Exception(
-        'Failed to dismiss return load: ${res.statusCode} ${res.body}');
+      'Failed to dismiss return load: ${res.statusCode} ${res.body}',
+    );
   }
 }

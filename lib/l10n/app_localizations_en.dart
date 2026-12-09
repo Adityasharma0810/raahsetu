@@ -4112,13 +4112,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get js_bannerMsg =>
-      'Your route, start time, truck size and extra distance limit are used to find loads along your way.';
+      'The optimizer uses your starting point, departure time, and vehicle capacity to suggest feasible multi-load trips.';
 
   @override
   String get js_routeSection => 'Route';
 
   @override
-  String get js_routeSubtitle => 'Where the journey starts and ends';
+  String get js_routeSubtitle =>
+      'The destination helps estimate your trip-time limit';
 
   @override
   String get js_startLocation => 'Start place';
@@ -4240,13 +4241,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get js_saveNote =>
-      'Saving updates your trip plan for future load suggestions.';
+      'Saving runs the optimizer and shows proposed trips. Shipments are booked only after you accept a trip.';
 
   @override
   String get js_saving => 'Saving…';
 
   @override
-  String get js_findRoute => 'Find Loads on Route';
+  String get js_findRoute => 'Save route and find loads';
 
   @override
   String get js_saveOnly => 'Save journey only';
