@@ -75,9 +75,7 @@ class FreightState {
 
   /// Get pending notifications for a role
   List<AppNotification> notificationsFor(UserRole role) {
-    return notifications
-        .where((AppNotification n) => n.role == role)
-        .toList()
+    return notifications.where((AppNotification n) => n.role == role).toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
   }
 
@@ -86,27 +84,31 @@ class FreightState {
 
   /// Find a user by ID (shipper or transporter)
   UserModel? userById(String id) {
-    final UserModel? fromShippers = shippers
-        .cast<UserModel?>()
-        .firstWhere((UserModel? u) => u?.id == id, orElse: () => null);
+    final UserModel? fromShippers = shippers.cast<UserModel?>().firstWhere(
+      (UserModel? u) => u?.id == id,
+      orElse: () => null,
+    );
     if (fromShippers != null) return fromShippers;
-    return transporters
-        .cast<UserModel?>()
-        .firstWhere((UserModel? u) => u?.id == id, orElse: () => null);
+    return transporters.cast<UserModel?>().firstWhere(
+      (UserModel? u) => u?.id == id,
+      orElse: () => null,
+    );
   }
 
   /// Find a shipment by ID
   ShipmentModel? shipmentById(String id) {
-    return shipments
-        .cast<ShipmentModel?>()
-        .firstWhere((ShipmentModel? s) => s?.id == id, orElse: () => null);
+    return shipments.cast<ShipmentModel?>().firstWhere(
+      (ShipmentModel? s) => s?.id == id,
+      orElse: () => null,
+    );
   }
 
   /// Find a trip by ID
   TripModel? tripById(String id) {
-    return trips
-        .cast<TripModel?>()
-        .firstWhere((TripModel? t) => t?.id == id, orElse: () => null);
+    return trips.cast<TripModel?>().firstWhere(
+      (TripModel? t) => t?.id == id,
+      orElse: () => null,
+    );
   }
 
   FreightState copyWith({
@@ -209,15 +211,23 @@ class ShipmentModel {
       id: json['id'] as String,
       shipperId: json['shipper_id'] as String,
       pickupLocation: json['pickup_location'] as String,
-      pickupLatitude:
-          parseDoubleRequired(json['pickup_latitude'], 'pickup_latitude'),
-      pickupLongitude:
-          parseDoubleRequired(json['pickup_longitude'], 'pickup_longitude'),
+      pickupLatitude: parseDoubleRequired(
+        json['pickup_latitude'],
+        'pickup_latitude',
+      ),
+      pickupLongitude: parseDoubleRequired(
+        json['pickup_longitude'],
+        'pickup_longitude',
+      ),
       destination: json['destination'] as String,
-      destinationLatitude:
-          parseDoubleRequired(json['destination_latitude'], 'destination_latitude'),
+      destinationLatitude: parseDoubleRequired(
+        json['destination_latitude'],
+        'destination_latitude',
+      ),
       destinationLongitude: parseDoubleRequired(
-          json['destination_longitude'], 'destination_longitude'),
+        json['destination_longitude'],
+        'destination_longitude',
+      ),
       goodsType: json['goods_type'] as String,
       quantityKg: parseDoubleRequired(json['quantity_kg'], 'quantity_kg'),
       isPerishable: json['is_perishable'] as bool?,
@@ -274,6 +284,9 @@ class ApiVehicleModel {
   final String? currentLocationName;
   final double? currentLatitude;
   final double? currentLongitude;
+  final String? routeDestinationName;
+  final double? routeDestinationLatitude;
+  final double? routeDestinationLongitude;
   final String? availableFrom;
   final String? availableUntil;
   final double? maxTripDurationHours;
@@ -295,6 +308,9 @@ class ApiVehicleModel {
     this.currentLocationName,
     this.currentLatitude,
     this.currentLongitude,
+    this.routeDestinationName,
+    this.routeDestinationLatitude,
+    this.routeDestinationLongitude,
     this.availableFrom,
     this.availableUntil,
     this.maxTripDurationHours,
@@ -316,13 +332,29 @@ class ApiVehicleModel {
       dimensions: json['dimensions'] as String?,
       status: json['status'] as String?,
       currentLocationName: json['current_location_name'] as String?,
-      currentLatitude: parseDouble(json['current_latitude'], 'current_latitude'),
-      currentLongitude:
-          parseDouble(json['current_longitude'], 'current_longitude'),
+      currentLatitude: parseDouble(
+        json['current_latitude'],
+        'current_latitude',
+      ),
+      currentLongitude: parseDouble(
+        json['current_longitude'],
+        'current_longitude',
+      ),
+      routeDestinationName: json['route_destination_name'] as String?,
+      routeDestinationLatitude: parseDouble(
+        json['route_destination_latitude'],
+        'route_destination_latitude',
+      ),
+      routeDestinationLongitude: parseDouble(
+        json['route_destination_longitude'],
+        'route_destination_longitude',
+      ),
       availableFrom: json['available_from'] as String?,
       availableUntil: json['available_until'] as String?,
-      maxTripDurationHours:
-          parseDouble(json['max_trip_duration_hours'], 'max_trip_duration_hours'),
+      maxTripDurationHours: parseDouble(
+        json['max_trip_duration_hours'],
+        'max_trip_duration_hours',
+      ),
       returnAvailableFrom: json['return_available_from'] as String?,
       cargoRestrictions: json['cargo_restrictions'],
       createdAt: json['created_at'] as String?,
@@ -387,13 +419,21 @@ class TripModel {
       status: json['status'] as String? ?? 'proposed',
       description: json['description'] as String?,
       distanceKm: parseDouble(
-          json['total_distance_km'] ?? json['distance_km'], 'total_distance_km'),
-      estimatedDurationHours:
-          parseDouble(json['estimated_duration_hours'], 'estimated_duration_hours'),
-      estimatedTotalCost:
-          parseDouble(json['estimated_total_cost'], 'estimated_total_cost'),
-      actualTotalCost:
-          parseDouble(json['actual_total_cost'], 'actual_total_cost'),
+        json['total_distance_km'] ?? json['distance_km'],
+        'total_distance_km',
+      ),
+      estimatedDurationHours: parseDouble(
+        json['estimated_duration_hours'],
+        'estimated_duration_hours',
+      ),
+      estimatedTotalCost: parseDouble(
+        json['estimated_total_cost'],
+        'estimated_total_cost',
+      ),
+      actualTotalCost: parseDouble(
+        json['actual_total_cost'],
+        'actual_total_cost',
+      ),
       totalCargoKg: parseDouble(json['total_cargo_kg'], 'total_cargo_kg'),
       proposedAt: json['proposed_at'] as String?,
       acceptedAt: json['accepted_at'] as String?,
@@ -481,8 +521,10 @@ class PorterApiProfile {
       lastSeen: parseDateTime(json['last_seen'], 'last_seen'),
       joinedAt: parseDateTime(json['joined_at'], 'joined_at'),
       todayEarnings: parseDouble(json['today_earnings'], 'today_earnings'),
-      completedTrips:
-          parseInteger(json['completed_trips'] ?? 0, 'completed_trips'),
+      completedTrips: parseInteger(
+        json['completed_trips'] ?? 0,
+        'completed_trips',
+      ),
     );
   }
 }
@@ -502,13 +544,13 @@ enum RequestStatus {
   cancelled;
 
   String get label => switch (this) {
-        RequestStatus.waiting => 'Waiting',
-        RequestStatus.pooling => 'Pooling',
-        RequestStatus.matched => 'Matched',
-        RequestStatus.inTransit => 'In transit',
-        RequestStatus.delivered => 'Delivered',
-        RequestStatus.cancelled => 'Cancelled',
-      };
+    RequestStatus.waiting => 'Waiting',
+    RequestStatus.pooling => 'Pooling',
+    RequestStatus.matched => 'Matched',
+    RequestStatus.inTransit => 'In transit',
+    RequestStatus.delivered => 'Delivered',
+    RequestStatus.cancelled => 'Cancelled',
+  };
 
   bool get isActive =>
       this == RequestStatus.waiting ||

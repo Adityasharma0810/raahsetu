@@ -23,8 +23,8 @@ Sequencing strategy (fully deterministic, no randomness):
 
 Distance semantics (with the Phase 1 provider abstraction — Haversine is an
 estimate, never assumed to be road distance):
-  total_route_distance_km = repositioning + loaded_travel + empty_travel(intra)
-  return_to_base_km is reported separately and is NOT in the route total.
+  total_route_distance_km = repositioning + shipment legs + final route leg
+  when the vehicle has a saved destination.
 
 Output is convertible to the existing ``trip_stops`` persistence structure
 without any database-model change (see ``trip_stop_rows``).
@@ -81,6 +81,8 @@ class TripRoutePlan:
     deadline_slack_hours: Mapping[str, float]  # per shipment: deadline - arrival
     start_time: datetime
     end_time: datetime
+    route_origin: GeoPoint | None = None
+    route_destination: GeoPoint | None = None
     planned_arrivals: Mapping[tuple[str, StopKind], datetime] = field(default_factory=dict)
 
     @property
@@ -127,6 +129,22 @@ class TripRoutePlan:
             "peak_load_kg": str(self.peak_load_kg),
             "capacity_utilization": self.capacity_utilization,
             "min_deadline_slack_hours": self.min_deadline_slack_hours,
+            "route_origin": (
+                {
+                    "latitude": self.route_origin.latitude,
+                    "longitude": self.route_origin.longitude,
+                }
+                if self.route_origin is not None
+                else None
+            ),
+            "route_destination": (
+                {
+                    "latitude": self.route_destination.latitude,
+                    "longitude": self.route_destination.longitude,
+                }
+                if self.route_destination is not None
+                else None
+            ),
         }
 
 
@@ -349,12 +367,15 @@ class RouteOptimizer:
 
         repositioning_km = 0.0
         return_to_base_km = 0.0
+        route_origin = vehicle.current_position
+        route_destination = vehicle.route_destination
         if vehicle.current_position is not None:
             repositioning_km = self.provider.distance_km(
                 vehicle.current_position, stops[0].location
             )
+            final_position = vehicle.route_destination or vehicle.current_position
             return_to_base_km = self.provider.distance_km(
-                stops[-1].location, vehicle.current_position
+                stops[-1].location, final_position
             )
 
         loaded_travel_km = 0.0
@@ -367,6 +388,10 @@ class RouteOptimizer:
             else:
                 empty_travel_km += leg_distance
             previous = stops[index].location
+        if route_destination is not None:
+            empty_travel_km += self.provider.distance_km(
+                stops[-1].location, route_destination
+            )
 
         travel_hours = (
             repositioning_km / self.config.operations.average_speed_kmh
@@ -400,5 +425,7 @@ class RouteOptimizer:
             "deadline_slack_hours": deadline_slack,
             "start_time": schedule.start_time,
             "end_time": schedule.end_time,
+            "route_origin": route_origin,
+            "route_destination": route_destination,
             "planned_arrivals": dict(schedule.arrival),
         }

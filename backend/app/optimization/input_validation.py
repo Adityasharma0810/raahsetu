@@ -215,6 +215,28 @@ def parse_vehicle(data: Mapping[str, Any], errors: list[str]) -> Vehicle | None:
         )
         if current_position is None:
             ok = False
+    route_destination = None
+    if (
+        data.get("route_destination_latitude") is not None
+        or data.get("route_destination_longitude") is not None
+    ):
+        route_destination = parse_latitude_longitude(
+            data.get("route_destination_latitude"),
+            data.get("route_destination_longitude"),
+            f"{prefix}.route_destination",
+            errors,
+        )
+        if route_destination is None:
+            ok = False
+    route_destination_name = data.get("route_destination_name")
+    if route_destination_name is not None and (
+        not isinstance(route_destination_name, str) or not route_destination_name.strip()
+    ):
+        _err(errors, f"{prefix}: route_destination_name must be a non-empty string.")
+        ok = False
+    if route_destination is not None and current_position is None:
+        _err(errors, f"{prefix}: route destination requires a current route origin.")
+        ok = False
 
     if not ok or capacity is None or vehicle_id is None:
         return None
@@ -225,6 +247,8 @@ def parse_vehicle(data: Mapping[str, Any], errors: list[str]) -> Vehicle | None:
         capacity_kg=capacity,
         status=status,
         current_position=current_position,
+        route_destination=route_destination,
+        route_destination_name=route_destination_name,
         available_from=available_from,
         available_until=available_until,
         max_trip_duration_hours=max_duration,

@@ -76,10 +76,20 @@ class FakeApiClient extends ApiClient {
   @override
   Future<http.Response> post(String path, {Object? body}) async {
     calls.add('POST $path');
-    if (path != '/api/shipments') throw StateError('Unexpected POST $path');
     final Map<String, dynamic> payload = body is String
         ? jsonDecode(body) as Map<String, dynamic>
         : Map<String, dynamic>.from(body! as Map);
+    if (path == '/api/vehicles') {
+      final Map<String, dynamic> created = <String, dynamic>{
+        ...payload,
+        'id': 'vehicle-${vehicles.length + 1}',
+        'transporter_id': 'user-1',
+        'status': 'available',
+      };
+      vehicles.add(created);
+      return _json(created, 201);
+    }
+    if (path != '/api/shipments') throw StateError('Unexpected POST $path');
     final Map<String, dynamic> created = _shipment('SH-1', 'pending')
       ..addAll(payload);
     created['id'] = 'SH-1';
@@ -309,7 +319,78 @@ void main() {
       ),
     );
     expect(savedVehicle['max_trip_duration_hours'], plan.maxDurationMin / 60);
+    expect(savedVehicle['route_destination_name'], 'Devanahalli');
+    expect(savedVehicle['route_destination_latitude'], plan.to.latitude);
+    expect(savedVehicle['route_destination_longitude'], plan.to.longitude);
   });
+
+  test(
+    'journey save creates a vehicle for a new registration number',
+    () async {
+      final FakeApiClient api = FakeApiClient()
+        ..vehicles.addAll(<Map<String, dynamic>>[
+          <String, dynamic>{
+            'id': 'vehicle-1',
+            'transporter_id': 'user-1',
+            'vehicle_name': 'KA-01-1111',
+            'vehicle_type': 'miniTruck',
+            'capacity_kg': 2000,
+            'status': 'available',
+          },
+          <String, dynamic>{
+            'id': 'vehicle-2',
+            'transporter_id': 'user-1',
+            'vehicle_name': 'KA-01-2222',
+            'vehicle_type': 'miniTruck',
+            'capacity_kg': 2000,
+            'status': 'available',
+          },
+        ]);
+      final ProviderContainer container = ProviderContainer(
+        overrides: <Override>[
+          apiClientProvider.overrideWithValue(api),
+          authControllerProvider.overrideWith(
+            FakeTransporterAuthController.new,
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await container.read(freightProvider.future);
+      final JourneyPlan plan = JourneyPlan(
+        from: AppLocation.fromCoordinates(
+          name: 'Hoskote',
+          lat: 13.1,
+          lng: 77.82,
+        ),
+        to: AppLocation.fromCoordinates(
+          name: 'Doddaballapur',
+          lat: 13.3,
+          lng: 77.5,
+        ),
+        departure: DateTime.utc(2026, 12, 10, 2, 30),
+        vehicleType: VehicleType.miniTruck,
+        registrationNumber: 'KA-01-1232',
+        capacityKg: 5000,
+        capacityM3: 10,
+        fuelType: 'Diesel',
+        cargoCompatibility: 'Any',
+        directDistanceKm: 49,
+        directDurationMin: 81,
+      );
+
+      final String vehicleId = await container
+          .read(freightProvider.notifier)
+          .updateJourney(plan);
+
+      expect(vehicleId, 'vehicle-3');
+      expect(api.calls, contains('POST /api/vehicles'));
+      expect(api.calls, isNot(contains('PATCH /api/vehicles/vehicle-1')));
+      expect(api.calls, isNot(contains('PATCH /api/vehicles/vehicle-2')));
+      expect(api.vehicles.last['vehicle_name'], 'KA-01-1232');
+      expect(api.vehicles.last['route_destination_name'], 'Doddaballapur');
+    },
+  );
 
   test('porter trips use real stop locations returned by the API', () {
     final TripModel model = TripModel.fromJson(<String, dynamic>{

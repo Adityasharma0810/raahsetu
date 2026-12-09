@@ -7,7 +7,7 @@ from decimal import Decimal
 import pytest
 
 from app.optimization.configuration import EngineConfig, NormalizationScales, ObjectiveWeights
-from app.optimization.data_models import Solution
+from app.optimization.data_models import Solution, StopKind
 from app.optimization.objective import ENERGY_COMPONENTS, ObjectiveFunction
 from fixtures import T0, make_assignment, make_checker, make_shipment, make_vehicle
 
@@ -98,6 +98,48 @@ class TestComponents:
         # Single-shipment route: loaded distance == direct distance -> detour 0.
         assert raws["detour_km"] == pytest.approx(0.0, abs=1e-9)
 
+    def test_estimated_profit_increases_when_shipment_is_pooled(self):
+        first = make_shipment(
+            "first",
+            pickup=(12.0, 77.0),
+            destination=(12.0, 77.2),
+            quantity_kg="100",
+            deadline_hours=24,
+        )
+        second = make_shipment(
+            "second",
+            pickup=(12.0, 77.0),
+            destination=(12.0, 77.2),
+            quantity_kg="100",
+            deadline_hours=24,
+        )
+        vehicle = make_vehicle(
+            capacity_kg="1000", position=None, max_trip_duration_hours=None
+        )
+        objective, _ = make_objective(first, second, vehicles=[vehicle])
+        single = Solution(trips={"v1": make_assignment("v1", first)})
+        pooled = Solution(
+            trips={
+                "v1": make_assignment(
+                    "v1",
+                    first,
+                    second,
+                    order=[
+                        ("first", StopKind.pickup),
+                        ("second", StopKind.pickup),
+                        ("first", StopKind.delivery),
+                        ("second", StopKind.delivery),
+                    ],
+                )
+            }
+        )
+        single_profit = objective.evaluate(single).raw_map()["estimated_profit"]
+        pooled_profit = objective.evaluate(pooled).raw_map()["estimated_profit"]
+        assert pooled_profit > single_profit
+        assert (
+            objective.evaluate(pooled).contribution_map()["estimated_profit"] < 0
+        )
+
 
 class TestWeightingAndNormalization:
     def test_contribution_equals_weight_times_raw_over_scale(self):
@@ -107,7 +149,8 @@ class TestWeightingAndNormalization:
         )
         solution = Solution(trips={"v1": make_assignment("v1", shipment)})
         for component in objective.evaluate(solution).components:
-            expected = component.weight * component.raw / component.scale
+            direction = -1.0 if component.name == "estimated_profit" else 1.0
+            expected = direction * component.weight * component.raw / component.scale
             assert component.contribution == pytest.approx(expected)
 
     def test_total_is_sum_of_contributions(self):

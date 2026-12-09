@@ -116,6 +116,9 @@ def vehicle_payload(row: ORMVehicle) -> dict[str, Any]:
         "status": row.status.value if row.status else "available",
         "current_latitude": position[0] if position else None,
         "current_longitude": position[1] if position else None,
+        "route_destination_name": row.route_destination_name,
+        "route_destination_latitude": row.route_destination_latitude,
+        "route_destination_longitude": row.route_destination_longitude,
         "available_from": row.available_from.isoformat() if row.available_from else None,
         "available_until": row.available_until.isoformat() if row.available_until else None,
         "max_trip_duration_hours": str(row.max_trip_duration_hours) if row.max_trip_duration_hours else None,
@@ -172,6 +175,22 @@ def _load_eligible_rows(db: Session, transporter_id, shipment_ids, vehicle_ids, 
         vehicle_query = vehicle_query.with_for_update()
         shipment_query = shipment_query.with_for_update()
     vehicles = list(db.scalars(vehicle_query).all())
+    active_trip_query = select(Trip).where(
+        Trip.vehicle_id.in_([vehicle.id for vehicle in vehicles]),
+        Trip.status.in_(
+            (TripStatus.proposed, TripStatus.accepted, TripStatus.in_transit)
+        ),
+    )
+    if lock:
+        active_trip_query = active_trip_query.with_for_update()
+    active_trip_rows = list(db.scalars(active_trip_query).all())
+    active_vehicle_ids = {
+        trip.vehicle_id
+        for trip in active_trip_rows
+        if trip.status
+        in {TripStatus.proposed, TripStatus.accepted, TripStatus.in_transit}
+    }
+    vehicles = [vehicle for vehicle in vehicles if vehicle.id not in active_vehicle_ids]
     shipments = list(db.scalars(shipment_query).all())
     # In-transaction recheck: rows may have changed between SELECT snapshots.
     vehicles = [v for v in vehicles if v.status == VehicleStatus.available]
@@ -405,6 +424,30 @@ def run_optimization(
     return run, response
 
 
+def auto_optimize_after_shipment(requested_by: UUID) -> None:
+    """Rebuild open trip proposals after a new pending shipment is published."""
+    from app.db.database import SessionLocal
+
+    db = SessionLocal()
+    try:
+        _, response = run_optimization(db, requested_by=requested_by)
+        db.commit()
+        logger.info(
+            "Auto-optimization after shipment creation completed: run=%s, trips=%s, assigned=%s",
+            response["id"],
+            response["trips_created"],
+            response["shipments_assigned"],
+        )
+    except OptimizationConflictError as exc:
+        db.rollback()
+        logger.warning("Auto-optimization skipped because state changed concurrently: %s", exc)
+    except Exception:
+        db.rollback()
+        logger.exception("Auto-optimization after shipment creation failed")
+    finally:
+        db.close()
+
+
 def _solve(problem: Problem, config: EngineConfig, distance_provider=None):
     checker = ConstraintChecker(
         problem, config=config,
@@ -568,44 +611,43 @@ def _supersede_vehicle_proposals(
     vehicle_ids: set[UUID] | None,
     requested_by: UUID,
 ) -> None:
-    """Release open proposals for the selected vehicle before rebuilding its route."""
-    if transporter_id is None or vehicle_ids is None or not vehicle_ids:
+    """Release open proposals in the selected fleet scope before rebuilding routes."""
+    if vehicle_ids == set():
         return
 
+    vehicle_query = select(ORMVehicle).where(ORMVehicle.status == VehicleStatus.available)
+    if transporter_id is not None:
+        vehicle_query = vehicle_query.where(ORMVehicle.transporter_id == transporter_id)
+    if vehicle_ids is not None:
+        vehicle_query = vehicle_query.where(ORMVehicle.id.in_(vehicle_ids))
     vehicles = list(
-        db.scalars(
-            select(ORMVehicle)
-            .where(
-                ORMVehicle.id.in_(vehicle_ids),
-                ORMVehicle.transporter_id == transporter_id,
-                ORMVehicle.status == VehicleStatus.available,
-            )
-            .order_by(ORMVehicle.id)
-            .with_for_update()
-        ).all()
+        db.scalars(vehicle_query.order_by(ORMVehicle.id).with_for_update()).all()
     )
     owned_vehicle_ids = {
         vehicle.id
         for vehicle in vehicles
-        if vehicle.id in vehicle_ids
-        and vehicle.transporter_id == transporter_id
+        if (vehicle_ids is None or vehicle.id in vehicle_ids)
+        and (transporter_id is None or vehicle.transporter_id == transporter_id)
         and vehicle.status == VehicleStatus.available
     }
-    if owned_vehicle_ids != vehicle_ids:
+    if vehicle_ids is not None and owned_vehicle_ids != vehicle_ids:
+        return
+    if not owned_vehicle_ids:
         return
 
-    vehicle_names = {
-        vehicle.vehicle_name.strip().upper()
-        for vehicle in vehicles
-        if vehicle.id in owned_vehicle_ids and vehicle.vehicle_name
-    }
+    vehicle_names_by_transporter: dict[UUID, set[str]] = {}
+    for vehicle in vehicles:
+        if vehicle.id in owned_vehicle_ids and vehicle.vehicle_name:
+            vehicle_names_by_transporter.setdefault(vehicle.transporter_id, set()).add(
+                vehicle.vehicle_name.strip().upper()
+            )
     proposal_vehicle_ids = set(owned_vehicle_ids)
-    if vehicle_names:
+    for owner_id, vehicle_names in vehicle_names_by_transporter.items():
         duplicate_vehicle_rows = list(
             db.scalars(
                 select(ORMVehicle)
                 .where(
-                    ORMVehicle.transporter_id == transporter_id,
+                    ORMVehicle.transporter_id == owner_id,
                     func.upper(func.trim(ORMVehicle.vehicle_name)).in_(vehicle_names),
                 )
                 .order_by(ORMVehicle.id)
@@ -615,7 +657,7 @@ def _supersede_vehicle_proposals(
         proposal_vehicle_ids.update(
             vehicle.id
             for vehicle in duplicate_vehicle_rows
-            if vehicle.transporter_id == transporter_id
+            if vehicle.transporter_id == owner_id
             and vehicle.vehicle_name
             and vehicle.vehicle_name.strip().upper() in vehicle_names
         )
@@ -964,6 +1006,7 @@ def build_proposal_detail(db: Session, trip: Trip) -> dict:
         if orders
         else []
     )
+    vehicle = db.get(ORMVehicle, trip.vehicle_id)
     allocation_by_order = {a.trip_order_id: a for a in allocations}
     return {
         "trip_id": str(trip.id),
@@ -990,6 +1033,28 @@ def build_proposal_detail(db: Session, trip: Trip) -> dict:
         "estimated_total_cost": float(trip.estimated_total_cost) if trip.estimated_total_cost is not None else None,
         "total_cargo_kg": float(trip.total_cargo_kg) if trip.total_cargo_kg is not None else None,
         "requires_acceptance": (trip.status == TripStatus.proposed),
+        "route_origin": (
+            {
+                "name": vehicle.current_location_name or "Route start",
+                "latitude": vehicle.current_latitude,
+                "longitude": vehicle.current_longitude,
+            }
+            if vehicle is not None
+            and vehicle.current_latitude is not None
+            and vehicle.current_longitude is not None
+            else None
+        ),
+        "route_destination": (
+            {
+                "name": vehicle.route_destination_name or "Route destination",
+                "latitude": vehicle.route_destination_latitude,
+                "longitude": vehicle.route_destination_longitude,
+            }
+            if vehicle is not None
+            and vehicle.route_destination_latitude is not None
+            and vehicle.route_destination_longitude is not None
+            else None
+        ),
         "stops": [
             {
                 "shipment_id": str(stop.shipment_id),

@@ -118,6 +118,8 @@ class Vehicle:
     capacity_kg: Decimal
     status: str = "available"
     current_position: GeoPoint | None = None
+    route_destination: GeoPoint | None = None
+    route_destination_name: str | None = None
     available_from: datetime | None = None
     available_until: datetime | None = None
     max_trip_duration_hours: Decimal | None = None
@@ -131,6 +133,10 @@ class Vehicle:
         _require_finite_positive(self.capacity_kg, "capacity_kg")
         if self.status not in {"available", "unavailable", "on_trip", "maintenance"}:
             raise ValueError(f"Unknown vehicle status {self.status!r}.")
+        if self.route_destination is not None and self.current_position is None:
+            raise ValueError("route_destination requires current_position.")
+        if self.route_destination_name is not None and not self.route_destination_name.strip():
+            raise ValueError("route_destination_name must be non-empty when provided.")
         if self.available_from is not None:
             _require_aware(self.available_from, "available_from")
         if self.available_until is not None:
@@ -310,6 +316,7 @@ class ObjectiveComponents:
     underutilization: float = 0.0
     waiting_hours: float = 0.0
     detour_km: float = 0.0
+    estimated_profit: float = 0.0
 
     def as_dict(self) -> dict[str, float]:
         return {
@@ -322,4 +329,5 @@ class ObjectiveComponents:
             "underutilization": self.underutilization,
             "waiting_hours": self.waiting_hours,
             "detour_km": self.detour_km,
+            "estimated_profit": self.estimated_profit,
         }

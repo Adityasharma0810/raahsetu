@@ -109,10 +109,21 @@ class TestParseShipment:
 class TestParseVehicle:
     def test_valid_roundtrip(self):
         errors: list[str] = []
-        vehicle = parse_vehicle(vehicle_dict(), errors)
+        vehicle = parse_vehicle(
+            vehicle_dict(
+                current_latitude=12.0,
+                current_longitude=77.0,
+                route_destination_name="Devanahalli",
+                route_destination_latitude=13.0,
+                route_destination_longitude=77.7,
+            ),
+            errors,
+        )
         assert errors == []
         assert vehicle.capacity_kg == Decimal("1000")
         assert vehicle.cargo_restrictions == ("no_hazmat",)
+        assert vehicle.route_destination.latitude == 13.0
+        assert vehicle.route_destination_name == "Devanahalli"
 
     def test_missing_capacity_rejected(self):
         errors: list[str] = []
@@ -128,6 +139,29 @@ class TestParseVehicle:
         errors: list[str] = []
         parse_vehicle(vehicle_dict(current_latitude=12.0), errors)
         assert any("current_longitude" in e for e in errors)
+
+    def test_route_destination_requires_route_origin(self):
+        errors: list[str] = []
+        parse_vehicle(
+            vehicle_dict(
+                route_destination_latitude=13.0,
+                route_destination_longitude=77.7,
+            ),
+            errors,
+        )
+        assert any("route destination requires" in error for error in errors)
+
+    def test_partial_route_destination_coordinates_rejected(self):
+        errors: list[str] = []
+        parse_vehicle(
+            vehicle_dict(
+                current_latitude=12.0,
+                current_longitude=77.0,
+                route_destination_latitude=13.0,
+            ),
+            errors,
+        )
+        assert any("route_destination_longitude" in error for error in errors)
 
     def test_invalid_restriction_type_rejected(self):
         errors: list[str] = []

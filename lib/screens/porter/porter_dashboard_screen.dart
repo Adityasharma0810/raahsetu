@@ -19,6 +19,7 @@ class PorterDashboardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(porterTripSyncProvider);
     final freight = ref.watch(freightProvider);
     final List<TripModel> upcomingTrips = ref.watch(
       porterUpcomingTripsProvider,

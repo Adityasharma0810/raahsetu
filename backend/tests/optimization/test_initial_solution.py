@@ -78,6 +78,7 @@ class TestFeasibility:
         vehicle = make_vehicle(
             capacity_kg="1000",
             position=(12.0, 77.0),
+            route_destination=(12.0, 77.4),
             available_until_offset_hours=4.2,
             max_trip_duration_hours="2.2",
         )

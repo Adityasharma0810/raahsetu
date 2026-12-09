@@ -79,6 +79,10 @@ CONSTRAINT_DELIVERY_AFTER_DEADLINE = "delivery_after_deadline"
 CONSTRAINT_PICKUP_AFTER_WINDOW = "pickup_after_window"
 CONSTRAINT_TRIP_DURATION = "trip_duration_exceeded"
 CONSTRAINT_MAX_EN_ROUTE_STOPS = "max_en_route_stops_exceeded"
+CONSTRAINT_MAX_TRIP_STOPS = "max_trip_stops_exceeded"
+CONSTRAINT_MAX_TRIP_SHIPMENTS = "max_trip_shipments_exceeded"
+CONSTRAINT_ROUTE_CORRIDOR = "route_corridor_exceeded"
+CONSTRAINT_ROUTE_DIRECTION = "route_direction_reversed"
 CONSTRAINT_UNKNOWN_REFERENCE = "unknown_reference"
 CONSTRAINT_EMPTY_TRIP = "empty_trip"
 CONSTRAINT_STOP_MISMATCH = "stop_location_mismatch"
@@ -186,6 +190,12 @@ def simulate_route(
             current_time += service
         position = stop.location
 
+    if vehicle.route_destination is not None:
+        total_distance += provider.distance_km(position, vehicle.route_destination)
+        current_time += timedelta(
+            hours=provider.travel_time_hours(position, vehicle.route_destination)
+        )
+
     return RouteSchedule(
         vehicle_id=vehicle.id,
         start_time=start_time,
@@ -198,13 +208,38 @@ def simulate_route(
     )
 
 
-def service_visit_count(assignment: VehicleAssignment) -> int:
-    """Count consecutive groups of actions at the same physical location."""
+def _physical_visit_locations(assignment: VehicleAssignment) -> list[GeoPoint]:
     stops = assignment.stop_sequence
-    return sum(
-        1
+    return [
+        stop.location
         for index, stop in enumerate(stops)
         if index + 1 == len(stops) or stop.location != stops[index + 1].location
+    ]
+
+
+def service_visit_count(assignment: VehicleAssignment) -> int:
+    """Count consecutive groups of actions at the same physical location."""
+    return len(_physical_visit_locations(assignment))
+
+
+def en_route_visit_count(assignment: VehicleAssignment, vehicle: Vehicle) -> int:
+    """Count physical service visits other than the saved route endpoints."""
+    locations = _physical_visit_locations(assignment)
+    if vehicle.current_position is None or vehicle.route_destination is None:
+        return max(0, len(locations) - 2)
+    endpoints = {vehicle.current_position, vehicle.route_destination}
+    return sum(location not in endpoints for location in locations)
+
+
+def route_origin_service_visit_count(
+    assignment: VehicleAssignment, vehicle: Vehicle
+) -> int:
+    """Count service visits at the saved origin, which are not en-route stops."""
+    if vehicle.current_position is None or vehicle.route_destination is None:
+        return 0
+    return sum(
+        location == vehicle.current_position
+        for location in _physical_visit_locations(assignment)
     )
 
 
@@ -319,6 +354,28 @@ class ConstraintChecker:
                 )
             )
             return tuple(violations)
+        if len(assignment.shipment_ids) > self.config.max_shipments_per_trip:
+            violations.append(
+                Violation(
+                    constraint=CONSTRAINT_MAX_TRIP_SHIPMENTS,
+                    message=(
+                        f"Trip has {len(assignment.shipment_ids)} shipments; the maximum is "
+                        f"{self.config.max_shipments_per_trip}."
+                    ),
+                    vehicle_id=vehicle_id,
+                )
+            )
+        if len(assignment.stop_sequence) > self.config.max_stops_per_trip:
+            violations.append(
+                Violation(
+                    constraint=CONSTRAINT_MAX_TRIP_STOPS,
+                    message=(
+                        f"Trip has {len(assignment.stop_sequence)} shipment stops; the maximum is "
+                        f"{self.config.max_stops_per_trip}."
+                    ),
+                    vehicle_id=vehicle_id,
+                )
+            )
 
         shipments: dict[str, Shipment] = {}
         for shipment_id in assignment.shipment_ids:
@@ -424,6 +481,51 @@ class ConstraintChecker:
                     )
                 )
 
+        if vehicle.current_position is not None and vehicle.route_destination is not None:
+            from app.optimization.route_corridor import (
+                corridor_deviation_km,
+                corridor_samples,
+                route_progress,
+            )
+
+            samples = corridor_samples(
+                vehicle.current_position,
+                vehicle.route_destination,
+                self.config.operations.route_corridor_samples,
+            )
+            previous_progress = float("-inf")
+            for stop in assignment.stop_sequence:
+                deviation = corridor_deviation_km(stop.location, samples, self.provider)
+                if deviation > self.config.operations.max_route_deviation_km:
+                    violations.append(
+                        Violation(
+                            constraint=CONSTRAINT_ROUTE_CORRIDOR,
+                            message=(
+                                f"Shipment {stop.shipment_id} {stop.kind.value} is "
+                                f"{deviation:.1f} km from the saved route corridor "
+                                f"(maximum {self.config.operations.max_route_deviation_km:.1f} km)."
+                            ),
+                            vehicle_id=vehicle_id,
+                            shipment_id=stop.shipment_id,
+                        )
+                    )
+                progress = route_progress(
+                    stop.location, vehicle.current_position, vehicle.route_destination
+                )
+                if progress + 1e-9 < previous_progress:
+                    violations.append(
+                        Violation(
+                            constraint=CONSTRAINT_ROUTE_DIRECTION,
+                            message=(
+                                f"Trip stops reverse the saved route direction at "
+                                f"shipment {stop.shipment_id}."
+                            ),
+                            vehicle_id=vehicle_id,
+                            shipment_id=stop.shipment_id,
+                        )
+                    )
+                previous_progress = max(previous_progress, progress)
+
         # C3/C4(per-stop)/C9/C11: the timeline simulation.
         violations.extend(self._check_schedule(vehicle, assignment, shipments))
         return tuple(violations)
@@ -483,7 +585,7 @@ class ConstraintChecker:
                 )
             )
 
-        en_route_stops = max(0, service_visit_count(assignment) - 2)
+        en_route_stops = en_route_visit_count(assignment, vehicle)
         if en_route_stops > self.config.operations.max_en_route_stops:
             violations.append(
                 Violation(
@@ -536,8 +638,15 @@ class ConstraintChecker:
                 * self.config.operations.en_route_stop_extension_minutes,
                 self.config.operations.max_en_route_extension_minutes,
             )
+            # The saved-route duration limit covers driving slack, not handling
+            # at the origin; origin service is separate from en-route allowance.
+            origin_service_minutes = (
+                route_origin_service_visit_count(assignment, vehicle)
+                * self.config.operations.loading_unloading_minutes
+            )
             maximum_duration_hours = vehicle.max_trip_duration_hours + (
-                Decimal(extra_duration_minutes) / Decimal(60)
+                Decimal(extra_duration_minutes + origin_service_minutes)
+                / Decimal(60)
             )
             if duration_hours > maximum_duration_hours:
                 violations.append(

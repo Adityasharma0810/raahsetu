@@ -179,6 +179,36 @@ class TestOptimizationRun:
         assert all(order.assignment_status.value == "released" for order in orders)
         assert all(shipment.status == ShipmentStatus.pending for shipment in shipments)
 
+    def test_global_refresh_releases_open_proposals_across_transporters(self, db_session):
+        first_transporter = make_profile_row(UserRole.transporter, uuid4())
+        second_transporter = make_profile_row(UserRole.transporter, uuid4())
+        first_vehicle = make_vehicle_row(first_transporter.id)
+        second_vehicle = make_vehicle_row(second_transporter.id)
+        shipments = [
+            make_shipment_row(first_transporter.id, status=ShipmentStatus.proposed),
+            make_shipment_row(second_transporter.id, status=ShipmentStatus.proposed),
+        ]
+        trips = [
+            make_trip_row(first_vehicle.id),
+            make_trip_row(second_vehicle.id),
+        ]
+        orders = [
+            make_trip_order_row(trip.id, shipment.id)
+            for trip, shipment in zip(trips, shipments)
+        ]
+        db_session.set_scalars("vehicles", [first_vehicle, second_vehicle])
+        db_session.set_scalars("trips", trips)
+        db_session.set_scalars("trip_orders", orders)
+        db_session.set_scalars("shipments", shipments)
+
+        optimization_service._supersede_vehicle_proposals(
+            db_session, None, None, first_transporter.id
+        )
+
+        assert all(trip.status == TripStatus.rejected for trip in trips)
+        assert all(order.assignment_status.value == "released" for order in orders)
+        assert all(shipment.status == ShipmentStatus.pending for shipment in shipments)
+
     def test_unassigned_shipments_reported_with_reasons(self, client, db_session, enable_dev_auth):
         transporter = make_profile_row(UserRole.transporter, uuid4())
         db_session.set_get(type(transporter), transporter.id, transporter)
@@ -201,6 +231,22 @@ class TestOptimizationRun:
         response = client.post(OPTIMIZATION_RUNS_URL, json={}, headers=auth_headers(transporter.id))
         assert response.status_code == 201
         assert response.json()["trips_created"] == 0
+
+    def test_run_does_not_assign_a_vehicle_with_an_accepted_trip(
+        self, client, db_session, enable_dev_auth
+    ):
+        transporter, vehicles, shipments = world(db_session)
+        accepted_trip = make_trip_row(vehicles[0].id, status=TripStatus.accepted)
+        db_session.set_scalars("trips", [accepted_trip])
+
+        response = client.post(
+            OPTIMIZATION_RUNS_URL, json={}, headers=auth_headers(transporter.id)
+        )
+
+        assert response.status_code == 201, response.text
+        assert response.json()["trips_created"] == 0
+        assert response.json()["shipments_unassigned"] == len(shipments)
+        assert all(shipment.status == ShipmentStatus.pending for shipment in shipments)
 
     def test_shipper_cannot_start_run(self, client, db_session, enable_dev_auth):
         shipper = make_profile_row(UserRole.shipper, uuid4())

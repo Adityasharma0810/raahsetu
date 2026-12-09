@@ -19,6 +19,9 @@ class VehicleCreate(BaseModel):
     current_location_name: Optional[str] = None
     current_latitude: Optional[float] = None
     current_longitude: Optional[float] = None
+    route_destination_name: Optional[str] = None
+    route_destination_latitude: Optional[float] = None
+    route_destination_longitude: Optional[float] = None
     available_from: Optional[datetime] = None
     available_until: Optional[datetime] = None
     return_available_from: Optional[datetime] = None
@@ -36,6 +39,9 @@ class VehicleUpdate(BaseModel):
     current_location_name: Optional[str] = None
     current_latitude: Optional[float] = None
     current_longitude: Optional[float] = None
+    route_destination_name: Optional[str] = None
+    route_destination_latitude: Optional[float] = None
+    route_destination_longitude: Optional[float] = None
     available_from: Optional[datetime] = None
     available_until: Optional[datetime] = None
     return_available_from: Optional[datetime] = None
@@ -58,6 +64,9 @@ class VehicleResponse(BaseModel):
     current_location_name: Optional[str] = None
     current_latitude: Optional[float] = None
     current_longitude: Optional[float] = None
+    route_destination_name: Optional[str] = None
+    route_destination_latitude: Optional[float] = None
+    route_destination_longitude: Optional[float] = None
     available_from: Optional[datetime] = None
     available_until: Optional[datetime] = None
     max_trip_duration_hours: Optional[DecimalNumber] = None

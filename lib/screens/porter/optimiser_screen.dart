@@ -8,6 +8,7 @@ import '../../data/repositories/optimization_api_repository.dart';
 import '../../models/freight_state.dart';
 import '../../providers/freight_provider.dart';
 import '../../models/app_location.dart';
+import '../../providers/porter_provider.dart';
 import '../../widgets/route_map.dart';
 import '../../widgets/pickers.dart';
 import '../../l10n/l10n.dart';
@@ -83,6 +84,7 @@ class _OptimiserScreenState extends ConsumerState<OptimiserScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(porterTripSyncProvider);
     final l10n = context.l10n;
     final AsyncValue<FreightState> freight = ref.watch(freightProvider);
     final TextTheme text = Theme.of(context).textTheme;
@@ -232,6 +234,55 @@ class _ProposalCard extends StatelessWidget {
               in detail?.shipments ?? const <ProposalShipment>[])
             shipment.shipmentId: shipment,
         };
+    final List<AppLocation> routePoints = <AppLocation>[];
+    final List<RouteMarker> routeMarkers = <RouteMarker>[];
+    final AppLocation? routeOrigin = detail?.routeOrigin;
+    final AppLocation? routeDestination = detail?.routeDestination;
+    if (routeOrigin != null) {
+      routePoints.add(routeOrigin);
+      routeMarkers.add(
+        RouteMarker(
+          location: routeOrigin,
+          kind: RouteMarkerKind.start,
+          label: routeOrigin.name,
+        ),
+      );
+    }
+    for (final ProposalStop stop in stops) {
+      final AppLocation location = AppLocation.fromCoordinates(
+        name: stop.locationName,
+        lat: stop.latitude,
+        lng: stop.longitude,
+      );
+      if (routePoints.isEmpty ||
+          routePoints.last.latitude != location.latitude ||
+          routePoints.last.longitude != location.longitude) {
+        routePoints.add(location);
+      }
+      routeMarkers.add(
+        RouteMarker(
+          location: location,
+          kind: stop.stopType == 'pickup'
+              ? RouteMarkerKind.pickup
+              : RouteMarkerKind.delivery,
+          label: stop.locationName,
+        ),
+      );
+    }
+    if (routeDestination != null) {
+      if (routePoints.isEmpty ||
+          routePoints.last.latitude != routeDestination.latitude ||
+          routePoints.last.longitude != routeDestination.longitude) {
+        routePoints.add(routeDestination);
+      }
+      routeMarkers.add(
+        RouteMarker(
+          location: routeDestination,
+          kind: RouteMarkerKind.end,
+          label: routeDestination.name,
+        ),
+      );
+    }
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
@@ -259,34 +310,12 @@ class _ProposalCard extends StatelessWidget {
               '${_utilizationLabel()}',
               style: text.bodySmall?.copyWith(color: AppColors.textSecondary),
             ),
-            if (stops.length >= 2) ...<Widget>[
+            if (routePoints.length >= 2) ...<Widget>[
               const SizedBox(height: 10),
               RouteMap(
                 showBadge: false,
-                route: stops
-                    .map(
-                      (ProposalStop stop) => AppLocation.fromCoordinates(
-                        name: stop.locationName,
-                        lat: stop.latitude,
-                        lng: stop.longitude,
-                      ),
-                    )
-                    .toList(),
-                markers: stops
-                    .map(
-                      (ProposalStop stop) => RouteMarker(
-                        location: AppLocation.fromCoordinates(
-                          name: stop.locationName,
-                          lat: stop.latitude,
-                          lng: stop.longitude,
-                        ),
-                        kind: stop.stopType == 'pickup'
-                            ? RouteMarkerKind.pickup
-                            : RouteMarkerKind.delivery,
-                        label: stop.locationName,
-                      ),
-                    )
-                    .toList(),
+                route: routePoints,
+                markers: routeMarkers,
                 height: 180,
               ),
               const SizedBox(height: 2),

@@ -11,17 +11,27 @@ from dataclasses import replace
 from datetime import timedelta
 from decimal import Decimal
 
+import pytest
+
 from app.optimization.constraints import (
+    ConstraintChecker,
     CONSTRAINT_AVAILABILITY_WINDOW,
     CONSTRAINT_CAPACITY_AT_STOP,
     CONSTRAINT_CAPACITY_TOTAL,
     CONSTRAINT_DELIVERY_AFTER_DEADLINE,
     CONSTRAINT_EXPIRED_DEADLINE,
+    CONSTRAINT_MAX_TRIP_SHIPMENTS,
+    CONSTRAINT_MAX_TRIP_STOPS,
     CONSTRAINT_PICKUP_AFTER_WINDOW,
+    CONSTRAINT_ROUTE_CORRIDOR,
+    CONSTRAINT_ROUTE_DIRECTION,
     CONSTRAINT_TRIP_DURATION,
     simulate_route,
 )
-from app.optimization.data_models import GeoPoint, Solution, StopKind
+from app.optimization.configuration import EngineConfig
+from app.optimization.data_models import GeoPoint, Problem, Solution, StopKind
+from app.optimization.distance_matrix import HaversineProvider
+from app.optimization.initial_solution import build_initial_solution
 from fixtures import T0, make_assignment, make_checker, make_shipment, make_vehicle
 
 TRAVEL_PER_DEGREE_H = 111.195 / 40.0  # 2.779875 h
@@ -225,6 +235,173 @@ class TestTripDuration:
         vehicle = make_vehicle(position=None, max_trip_duration_hours=None)
         checker = make_checker(shipment, vehicles=[vehicle])
         assert checker.check_assignment("v1", make_assignment("v1", shipment)) == ()
+
+
+class TestSavedRouteCorridor:
+    def test_intermediate_load_along_saved_route_is_feasible(self):
+        shipment = make_shipment(
+            "middle",
+            pickup=(12.0, 77.2),
+            destination=(12.0, 77.4),
+            deadline_hours=12,
+        )
+        vehicle = make_vehicle(
+            position=(12.0, 77.0),
+            route_destination=(12.0, 77.4),
+            max_trip_duration_hours=None,
+        )
+        checker = make_checker(shipment, vehicles=[vehicle])
+        assert checker.check_assignment("v1", make_assignment("v1", shipment)) == ()
+
+    def test_load_outside_saved_route_corridor_is_rejected(self):
+        shipment = make_shipment(
+            "off-route",
+            pickup=(13.0, 77.2),
+            destination=(12.0, 77.4),
+            deadline_hours=24,
+        )
+        vehicle = make_vehicle(
+            position=(12.0, 77.0),
+            route_destination=(12.0, 77.4),
+            max_trip_duration_hours=None,
+        )
+        checker = make_checker(shipment, vehicles=[vehicle])
+        violations = checker.check_assignment("v1", make_assignment("v1", shipment))
+        assert any(v.constraint == CONSTRAINT_ROUTE_CORRIDOR for v in violations)
+
+    def test_stops_cannot_reverse_saved_route_direction(self):
+        first = make_shipment(
+            "first", pickup=(12.0, 77.0), destination=(12.0, 77.4), deadline_hours=24
+        )
+        second = make_shipment(
+            "second", pickup=(12.0, 77.2), destination=(12.0, 77.4), deadline_hours=24
+        )
+        vehicle = make_vehicle(
+            position=(12.0, 77.0),
+            route_destination=(12.0, 77.4),
+            max_trip_duration_hours=None,
+        )
+        checker = make_checker(first, second, vehicles=[vehicle])
+        assignment = make_assignment(
+            "v1",
+            first,
+            second,
+            order=[
+                ("first", StopKind.pickup),
+                ("first", StopKind.delivery),
+                ("second", StopKind.pickup),
+                ("second", StopKind.delivery),
+            ],
+        )
+        violations = checker.check_assignment("v1", assignment)
+        assert any(v.constraint == CONSTRAINT_ROUTE_DIRECTION for v in violations)
+
+    def test_route_origin_and_en_route_loads_fit_stop_time_allowance(self):
+        origin = (13.1, 77.82)
+        en_route = (13.1931, 77.719)
+        destination = (13.3, 77.5)
+        first = make_shipment(
+            "origin-load",
+            pickup=origin,
+            destination=destination,
+            quantity_kg="1200",
+            deadline_hours=24,
+        )
+        second = make_shipment(
+            "en-route-load",
+            pickup=en_route,
+            destination=destination,
+            quantity_kg="800",
+            deadline_hours=24,
+        )
+        vehicle = make_vehicle(
+            position=origin,
+            route_destination=destination,
+            capacity_kg="5000",
+            max_trip_duration_hours="2.025",
+            available_until_offset_hours=5,
+        )
+        problem = Problem(
+            shipments=(first, second),
+            vehicles=(vehicle,),
+            reference_time=T0,
+        )
+        checker = ConstraintChecker(problem, distance_provider=HaversineProvider())
+        assignment = make_assignment(
+            "v1",
+            first,
+            second,
+            order=[
+                ("origin-load", StopKind.pickup),
+                ("en-route-load", StopKind.pickup),
+                ("origin-load", StopKind.delivery),
+                ("en-route-load", StopKind.delivery),
+            ],
+        )
+
+        assert checker.check_assignment("v1", assignment) == ()
+        initial = build_initial_solution(problem, checker=checker)
+        assert initial.assigned_count == 2
+        assert set(initial.solution.assigned_shipment_ids()) == {
+            "origin-load",
+            "en-route-load",
+        }
+
+    def test_saved_destination_is_included_in_trip_schedule(self):
+        shipment = make_shipment(
+            "middle",
+            pickup=(12.0, 77.2),
+            destination=(12.0, 77.3),
+            deadline_hours=24,
+        )
+        vehicle = make_vehicle(
+            position=(12.0, 77.0),
+            route_destination=(12.0, 77.4),
+            max_trip_duration_hours=None,
+        )
+        checker = make_checker(shipment, vehicles=[vehicle])
+        plan = make_assignment("v1", shipment)
+        schedule = simulate_route(
+            assignment=plan,
+            vehicle=vehicle,
+            shipments={shipment.id: shipment},
+            provider=checker.provider,
+            config=checker.config,
+            start_time=T0,
+        )
+        assert schedule.total_distance_km == pytest.approx(
+            0.4 * 111.195, abs=1e-6
+        )
+
+
+class TestTripStopLimits:
+    def test_trip_stop_limit_is_enforced(self):
+        first = make_shipment("first", deadline_hours=24)
+        second = make_shipment("second", deadline_hours=24)
+        checker = make_checker(
+            first,
+            second,
+            vehicles=[make_vehicle(position=None, max_trip_duration_hours=None)],
+        )
+        checker.config = EngineConfig(max_stops_per_trip=2)
+        violations = checker.check_assignment(
+            "v1", make_assignment("v1", first, second)
+        )
+        assert any(v.constraint == CONSTRAINT_MAX_TRIP_STOPS for v in violations)
+
+    def test_trip_shipment_limit_is_enforced(self):
+        first = make_shipment("first", deadline_hours=24)
+        second = make_shipment("second", deadline_hours=24)
+        checker = make_checker(
+            first,
+            second,
+            vehicles=[make_vehicle(position=None, max_trip_duration_hours=None)],
+        )
+        checker.config = EngineConfig(max_shipments_per_trip=1)
+        violations = checker.check_assignment(
+            "v1", make_assignment("v1", first, second)
+        )
+        assert any(v.constraint == CONSTRAINT_MAX_TRIP_SHIPMENTS for v in violations)
 
 
 class TestRepositioning:

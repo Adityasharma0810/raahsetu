@@ -462,6 +462,9 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
       'current_location_name': plan.from.shortLabel,
       'current_latitude': plan.from.latitude,
       'current_longitude': plan.from.longitude,
+      'route_destination_name': plan.to.shortLabel,
+      'route_destination_latitude': plan.to.latitude,
+      'route_destination_longitude': plan.to.longitude,
       'available_from': availableFrom.toIso8601String(),
       'available_until': availableFrom
           .add(Duration(minutes: plan.maxAvailabilityDurationMin))
@@ -486,21 +489,11 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
       throw StateError('The registered vehicle is not available.');
     }
     final ApiVehicleModel? registered = availableMatches.firstOrNull;
-    final List<ApiVehicleModel> availableVehicles = vehicles
-        .where((ApiVehicleModel vehicle) => vehicle.status == 'available')
-        .toList();
-    if (registered == null && availableVehicles.length > 1) {
-      throw StateError(
-        'Enter the registration number of the available vehicle.',
-      );
+    if (registered == null) {
+      return createVehicle(payload);
     }
-    final ApiVehicleModel? vehicle =
-        registered ?? availableVehicles.firstOrNull;
-    if (vehicle == null) {
-      throw StateError('Add an available vehicle before saving a journey.');
-    }
-    await updateVehicle(vehicle.id, payload);
-    return vehicle.id;
+    await updateVehicle(registered.id, payload);
+    return registered.id;
   }
 
   /// Confirm a route change/reroute for a trip.

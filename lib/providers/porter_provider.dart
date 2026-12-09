@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/json_parsing.dart';
@@ -27,6 +30,48 @@ T? _firstOrNull<T>(Iterable<T> items) {
 FreightState _freightStateSync(Ref ref) {
   return ref.watch(freightProvider).valueOrNull ?? const FreightState();
 }
+
+final porterTripSyncProvider = Provider.autoDispose<void>((Ref ref) {
+  final profile = ref.watch(authControllerProvider).valueOrNull;
+  if (profile?.role != UserRole.porter) return;
+
+  bool disposed = false;
+  bool refreshing = false;
+  bool refreshErrorReported = false;
+
+  Future<void> refreshTrips() async {
+    if (disposed || refreshing) return;
+    refreshing = true;
+    try {
+      await ref.read(freightProvider.notifier).refresh();
+      refreshErrorReported = false;
+    } catch (error, stack) {
+      if (!refreshErrorReported) {
+        FlutterError.reportError(
+          FlutterErrorDetails(
+            exception: error,
+            stack: stack,
+            library: 'porter trip sync',
+            context: ErrorDescription(
+              'while refreshing trip proposals in the background',
+            ),
+          ),
+        );
+        refreshErrorReported = true;
+      }
+    } finally {
+      refreshing = false;
+    }
+  }
+
+  final Timer timer = Timer.periodic(const Duration(seconds: 10), (_) {
+    unawaited(refreshTrips());
+  });
+  ref.onDispose(() {
+    disposed = true;
+    timer.cancel();
+  });
+});
 
 /// The default journey plan used until a porter saves one via journey setup.
 JourneyPlan kDefaultJourneyPlan = JourneyPlan(

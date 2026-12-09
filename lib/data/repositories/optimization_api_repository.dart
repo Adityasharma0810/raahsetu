@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../../core/api/api_client.dart';
 import '../../core/json_parsing.dart';
+import '../../models/app_location.dart';
 
 /// DTOs and repository for the Phase 9 optimization API
 /// (`/api/optimization/*`). Pure transport layer: no optimization logic
@@ -163,6 +164,8 @@ class TripProposalDetail {
     this.estimatedDurationHours,
     this.estimatedTotalCost,
     this.totalCargoKg,
+    this.routeOrigin,
+    this.routeDestination,
   });
 
   final String tripId;
@@ -178,6 +181,8 @@ class TripProposalDetail {
   final double? estimatedDurationHours;
   final double? estimatedTotalCost;
   final double? totalCargoKg;
+  final AppLocation? routeOrigin;
+  final AppLocation? routeDestination;
 
   factory TripProposalDetail.fromJson(Map<String, dynamic> json) {
     return TripProposalDetail(
@@ -221,8 +226,20 @@ class TripProposalDetail {
       totalCargoKg: json['total_cargo_kg'] == null
           ? null
           : parseDouble(json['total_cargo_kg'], 'total_cargo_kg'),
+      routeOrigin: _proposalRouteEndpoint(json['route_origin']),
+      routeDestination: _proposalRouteEndpoint(json['route_destination']),
     );
   }
+}
+
+AppLocation? _proposalRouteEndpoint(Object? value) {
+  if (value is! Map) return null;
+  final Map<String, dynamic> json = value.cast<String, dynamic>();
+  return AppLocation.fromCoordinates(
+    name: json['name'] as String? ?? 'Route',
+    lat: parseDoubleRequired(json['latitude'], 'latitude'),
+    lng: parseDoubleRequired(json['longitude'], 'longitude'),
+  );
 }
 
 class ReturnLoadProposal {

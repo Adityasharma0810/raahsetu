@@ -16,6 +16,8 @@ Implements H(sigma) = sum_k w_k * (component_k / scale_k):
   waiting_hours           vehicle waiting at pickup stops (hours)
   detour_km               max(0, loaded route distance - initial
                           repositioning - sum of direct shipment distances)
+  estimated_profit        rate-card estimated revenue minus trip operating
+                          cost (currency units; a proxy, not a quoted fare)
 
 ``vehicle_fixed_cost`` is reported as raw information for cost allocation
 (Phase 6) but deliberately carries no energy weight: "number of vehicles
@@ -28,6 +30,7 @@ ConstraintChecker first. Deterministic for a fixed input.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from decimal import Decimal
 
 from app.optimization.configuration import DEFAULT_CONFIG, EngineConfig
 from app.optimization.constraints import simulate_route
@@ -44,6 +47,7 @@ ENERGY_COMPONENTS: tuple[tuple[str, str, str], ...] = (
     ("underutilization", "underutilization", "underutilization"),
     ("waiting_hours", "waiting_hours", "waiting_hours"),
     ("detour_km", "detour_km", "detour_km"),
+    ("estimated_profit", "estimated_profit", "estimated_profit"),
 )
 
 
@@ -115,7 +119,8 @@ class ObjectiveFunction:
             value = getattr(raw, name)
             weight = getattr(self.config.weights, weight_attr)
             scale = getattr(self.config.scales, scale_attr)
-            contribution = weight * (value / scale)
+            direction = -1.0 if name == "estimated_profit" else 1.0
+            contribution = direction * weight * (value / scale)
             components.append(
                 NormalizedComponent(
                     name=name, raw=value, scale=scale, weight=weight, contribution=contribution
@@ -134,6 +139,8 @@ class ObjectiveFunction:
         empty_return_km = 0.0
         direct_km = 0.0
         unused_fractions: list[float] = []
+        estimated_revenue = 0.0
+        estimated_operating_cost = 0.0
 
         shipments = self.problem.shipment_map
         for vehicle_id, assignment in solution.trips.items():
@@ -162,8 +169,9 @@ class ObjectiveFunction:
                 reposition_km += self.provider.distance_km(
                     vehicle.current_position, first_stop.location
                 )
+                final_position = vehicle.route_destination or vehicle.current_position
                 empty_return_km += self.provider.distance_km(
-                    last_stop.location, vehicle.current_position
+                    last_stop.location, final_position
                 )
             for (shipment_id, kind), arrival in schedule.arrival.items():
                 if kind is StopKind.delivery:
@@ -174,7 +182,21 @@ class ObjectiveFunction:
                         ).total_seconds() / 3600.0
             for shipment_id in assignment.shipment_ids:
                 shipment = shipments[shipment_id]
-                direct_km += self.provider.distance_km(shipment.pickup, shipment.destination)
+                shipment_distance = self.provider.distance_km(
+                    shipment.pickup, shipment.destination
+                )
+                direct_km += shipment_distance
+                rate = self.config.per_km_rate(vehicle.vehicle_type)
+                standalone_estimate = (
+                    self.config.costs.fixed_cost_per_trip
+                    + rate * Decimal(str(shipment_distance))
+                ) * self.config.costs.standalone_estimate_multiplier
+                estimated_revenue += float(standalone_estimate)
+            estimated_operating_cost += float(
+                self.config.costs.fixed_cost_per_trip
+                + self.config.per_km_rate(vehicle.vehicle_type)
+                * Decimal(str(schedule.total_distance_km))
+            )
 
         vehicle_count = float(len(solution.trips))
         fixed_cost = float(self.config.costs.fixed_cost_per_trip) * vehicle_count
@@ -192,6 +214,7 @@ class ObjectiveFunction:
             underutilization=underutilization,
             waiting_hours=total_waiting_hours,
             detour_km=detour,
+            estimated_profit=estimated_revenue - estimated_operating_cost,
         )
 
     def _trip_start(self, vehicle):

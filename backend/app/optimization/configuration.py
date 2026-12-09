@@ -27,6 +27,7 @@ class ObjectiveWeights:
     underutilization: float = 10.0  # per used vehicle per unit of unused capacity fraction (0..1)
     waiting_hours: float = 20.0  # per hour of vehicle waiting at stops
     detour_km: float = 0.5  # per km of route length beyond the sum of direct shipment distances
+    estimated_profit: float = 3.0  # per normalized rate-card estimated net profit
 
 
 @dataclass(frozen=True)
@@ -38,6 +39,8 @@ class OperationsConfig:
     max_en_route_stops: int = 3  # additional physical visits beyond the route endpoints
     en_route_stop_extension_minutes: int = 30  # added trip-time allowance per en-route stop
     max_en_route_extension_minutes: int = 120  # total added trip-time allowance
+    max_route_deviation_km: float = 30.0  # maximum distance from a saved route corridor
+    route_corridor_samples: int = 16
     max_waiting_minutes: int = 90  # waiting counted in the objective is capped at this, minutes
     road_circuity_factor: float = 1.25  # haversine-to-road-distance multiplier (straight line is NOT road distance)
 
@@ -93,6 +96,7 @@ class NormalizationScales:
     underutilization: unused-capacity fraction scale (1.0 keeps 0..1 range)
     waiting_hours:    characteristic waiting time, hours
     detour_km:        characteristic detour distance, km
+    estimated_profit:   rate-card estimated net profit, currency units
     """
 
     distance_km: float = 100.0
@@ -103,6 +107,7 @@ class NormalizationScales:
     underutilization: float = 1.0
     waiting_hours: float = 2.0
     detour_km: float = 50.0
+    estimated_profit: float = 1000.0
 
 
 @dataclass(frozen=True)
@@ -205,6 +210,10 @@ class EngineConfig:
             raise ValueError("en_route_stop_extension_minutes must be >= 0.")
         if o.max_en_route_extension_minutes < 0:
             raise ValueError("max_en_route_extension_minutes must be >= 0.")
+        if o.max_route_deviation_km < 0:
+            raise ValueError("max_route_deviation_km must be >= 0.")
+        if o.route_corridor_samples < 1:
+            raise ValueError("route_corridor_samples must be >= 1.")
         if o.road_circuity_factor < 1:
             raise ValueError("road_circuity_factor must be >= 1 (road distance >= straight line).")
         if self.max_shipments_per_trip < 1 or self.max_stops_per_trip < 2:

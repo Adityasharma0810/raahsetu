@@ -19,11 +19,11 @@ enum _TripFilter {
   cancelled;
 
   String localizedLabel(AppLocalizations l10n) => switch (this) {
-        _TripFilter.all => l10n.trips_filterAll,
-        _TripFilter.active => l10n.trips_filterActive,
-        _TripFilter.completed => l10n.trips_filterCompleted,
-        _TripFilter.cancelled => l10n.trips_filterCancelled,
-      };
+    _TripFilter.all => l10n.trips_filterAll,
+    _TripFilter.active => l10n.trips_filterActive,
+    _TripFilter.completed => l10n.trips_filterCompleted,
+    _TripFilter.cancelled => l10n.trips_filterCancelled,
+  };
 
   bool matches(TripModel trip) {
     switch (this) {
@@ -61,18 +61,23 @@ class _PorterTripsScreenState extends ConsumerState<PorterTripsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(porterTripSyncProvider);
     final l10n = context.l10n;
     final List<TripModel> all = ref.watch(porterTripsProvider);
-    final List<TripModel> visible =
-        all.where(_filter.matches).toList(growable: false);
+    final List<TripModel> visible = all
+        .where(_filter.matches)
+        .toList(growable: false);
     final int active = all
-        .where((TripModel t) =>
-            t.status == 'proposed' ||
-            t.status == 'accepted' ||
-            t.status == 'in_transit')
+        .where(
+          (TripModel t) =>
+              t.status == 'proposed' ||
+              t.status == 'accepted' ||
+              t.status == 'in_transit',
+        )
         .length;
-    final int completed =
-        all.where((TripModel t) => t.status == 'completed').length;
+    final int completed = all
+        .where((TripModel t) => t.status == 'completed')
+        .length;
     final TextTheme text = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -193,11 +198,7 @@ class _PorterTripsScreenState extends ConsumerState<PorterTripsScreen> {
 }
 
 class _TripModelCard extends StatelessWidget {
-  const _TripModelCard({
-    required this.trip,
-    this.onTap,
-    this.onSelfHeal,
-  });
+  const _TripModelCard({required this.trip, this.onTap, this.onSelfHeal});
 
   final TripModel trip;
   final VoidCallback? onTap;
@@ -269,9 +270,7 @@ class _TripModelCard extends StatelessWidget {
                   formatTripRouteTitle(l10n, trip.stops),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: text.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: text.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                 ),
               ),
               const SizedBox(width: 8),
@@ -292,8 +291,7 @@ class _TripModelCard extends StatelessWidget {
               trip.description!,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: text.bodySmall
-                  ?.copyWith(color: AppColors.textSecondary),
+              style: text.bodySmall?.copyWith(color: AppColors.textSecondary),
             ),
           ],
           const SizedBox(height: 8),
@@ -314,8 +312,7 @@ class _TripModelCard extends StatelessWidget {
               if (trip.estimatedTotalCost != null)
                 _InfoChip(
                   icon: Icons.currency_rupee_rounded,
-                  label:
-                      '\u20B9${trip.estimatedTotalCost!.toStringAsFixed(0)}',
+                  label: '\u20B9${trip.estimatedTotalCost!.toStringAsFixed(0)}',
                 ),
             ],
           ),

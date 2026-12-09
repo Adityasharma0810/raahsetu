@@ -191,4 +191,5 @@ class TestObjectiveComponents:
             "underutilization",
             "waiting_hours",
             "detour_km",
+            "estimated_profit",
         }
