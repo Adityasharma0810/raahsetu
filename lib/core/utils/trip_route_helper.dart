@@ -6,7 +6,7 @@ import 'locations.dart';
 /// Matches [rawName] against known [Locations.all] and returns its localized
 /// display name; otherwise returns [rawName] trimmed.
 String localizeLocationName(AppLocalizations l10n, String rawName) {
-  final String trimmed = rawName.trim();
+  final String trimmed = normalizeLocationLabel(rawName);
   if (trimmed.isEmpty) return trimmed;
   final String lower = trimmed.toLowerCase();
   final String head = trimmed.split(',').first.trim().toLowerCase();
@@ -46,7 +46,9 @@ int _parseSequence(Object? raw) {
 
   for (final Map<String, dynamic> stop in stops) {
     final String type = (stop['stop_type'] as String? ?? '').trim().toLowerCase();
-    final String name = (stop['location_name'] as String? ?? '').trim();
+    final String name = normalizeLocationLabel(
+      stop['location_name'] as String? ?? '',
+    );
     if (name.isEmpty) continue;
     final int seq = _parseSequence(stop['stop_sequence']);
 

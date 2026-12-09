@@ -173,6 +173,18 @@ FreightRequestDraft _draft() {
 }
 
 void main() {
+  test('coordinate locations remove repeated city labels', () {
+    final AppLocation location = AppLocation.fromCoordinates(
+      name: 'Hoskote, Hoskote',
+      lat: 13.07,
+      lng: 77.8,
+    );
+
+    expect(location.name, 'Hoskote');
+    expect(location.town, 'Hoskote');
+    expect(location.shortLabel, 'Hoskote');
+  });
+
   testWidgets('requester views refresh when a shipment is accepted', (
     WidgetTester tester,
   ) async {

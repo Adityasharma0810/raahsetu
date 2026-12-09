@@ -8,6 +8,7 @@ import '../../core/utils/formatters.dart';
 import '../../core/utils/phone_actions.dart';
 import '../../core/utils/trip_route_helper.dart';
 import '../../core/api/error_mapper.dart';
+import '../../data/repositories/optimization_api_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../models/app_location.dart';
 import '../../models/trip_model.dart';
@@ -17,6 +18,12 @@ import '../../widgets/common.dart';
 import '../../widgets/pickers.dart';
 import '../../widgets/route_map.dart';
 import '../../widgets/timeline.dart';
+
+final _tripProposalDetailProvider = FutureProvider.autoDispose
+    .family<TripProposalDetail, String>(
+      (ref, tripId) =>
+          ref.watch(freightProvider.notifier).getProposalDetail(tripId),
+    );
 
 class PorterTripDetailScreen extends ConsumerWidget {
   const PorterTripDetailScreen({super.key, required this.tripId});
@@ -115,6 +122,9 @@ class PorterTripDetailScreen extends ConsumerWidget {
     final TextTheme text = Theme.of(context).textTheme;
     final bool active = trip.status.isActive;
     final List<AppLocation> route = _route(trip);
+    final AsyncValue<TripProposalDetail> cargoDetail = ref.watch(
+      _tripProposalDetailProvider(tripId),
+    );
     final List<RouteMarker> markers = <RouteMarker>[
       for (final TripStop stop in trip.stops)
         RouteMarker(
@@ -416,11 +426,27 @@ class PorterTripDetailScreen extends ConsumerWidget {
             subtitle: l10n.tripDetail_cargoListSubtitle,
           ),
           const SizedBox(height: 9),
-          EmptyState(
-            icon: Icons.inventory_2_outlined,
-            title: l10n.tripDetail_noCargoAttached,
-            message: l10n.tripDetail_noCargoAttachedMsg,
-            compact: true,
+          cargoDetail.when(
+            loading: () => const Padding(
+              padding: EdgeInsets.all(20),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+            error: (Object error, StackTrace _) => InfoBanner(
+              title: l10n.errorGeneric,
+              message: friendlyErrorMessage(l10n, error),
+              tone: BannerTone.error,
+              actionLabel: l10n.retry,
+              onAction: () =>
+                  ref.invalidate(_tripProposalDetailProvider(tripId)),
+            ),
+            data: (TripProposalDetail detail) => detail.shipments.isEmpty
+                ? EmptyState(
+                    icon: Icons.inventory_2_outlined,
+                    title: l10n.tripDetail_noCargoAttached,
+                    message: l10n.tripDetail_noCargoAttachedMsg,
+                    compact: true,
+                  )
+                : TripCargoList(shipments: detail.shipments),
           ),
           if (trip.notes.isNotEmpty) ...<Widget>[
             const SizedBox(height: 12),
@@ -517,6 +543,61 @@ class PorterTripDetailScreen extends ConsumerWidget {
           const SizedBox(height: 8),
         ],
       ),
+    );
+  }
+}
+
+class TripCargoList extends StatelessWidget {
+  const TripCargoList({super.key, required this.shipments});
+
+  final List<ProposalShipment> shipments;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme text = Theme.of(context).textTheme;
+    return Column(
+      children: <Widget>[
+        for (final ProposalShipment shipment in shipments)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: AppCard(
+              key: ValueKey<String>(shipment.shipmentId),
+              padding: const EdgeInsets.all(13),
+              elevated: false,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      const Icon(
+                        Icons.inventory_2_outlined,
+                        size: 18,
+                        color: AppColors.primary,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(shipment.goodsType, style: text.titleSmall),
+                      ),
+                      Text(
+                        formatWeight(shipment.quantityKg),
+                        style: text.labelMedium?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '${shipment.pickupLocation} → ${shipment.destination}',
+                    style: text.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

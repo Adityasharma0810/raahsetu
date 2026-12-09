@@ -70,7 +70,7 @@ void main() {
               'shipment_id': 'shipment-1',
               'goods_type': 'mango',
               'quantity_kg': 250,
-              'pickup_location': 'Hosakote',
+              'pickup_location': 'Hoskote, Hoskote',
               'destination': 'Devanahalli',
             },
             <String, dynamic>{
@@ -90,6 +90,7 @@ void main() {
       expect(detail.shipments, hasLength(2));
       expect(detail.shipments.first.goodsType, 'mango');
       expect(detail.shipments.first.quantityKg, 250);
+      expect(detail.shipments.first.pickupLocation, 'Hoskote');
       expect(detail.shipments.last.goodsType, 'tomatoes');
       expect(detail.shipments.last.quantityKg, 125.5);
     },

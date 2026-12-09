@@ -1,4 +1,5 @@
 import '../core/json_parsing.dart';
+import 'app_location.dart';
 import 'notification_model.dart';
 import 'user_model.dart';
 
@@ -210,7 +211,7 @@ class ShipmentModel {
     return ShipmentModel(
       id: json['id'] as String,
       shipperId: json['shipper_id'] as String,
-      pickupLocation: json['pickup_location'] as String,
+      pickupLocation: normalizeLocationLabel(json['pickup_location'] as String),
       pickupLatitude: parseDoubleRequired(
         json['pickup_latitude'],
         'pickup_latitude',
@@ -219,7 +220,7 @@ class ShipmentModel {
         json['pickup_longitude'],
         'pickup_longitude',
       ),
-      destination: json['destination'] as String,
+      destination: normalizeLocationLabel(json['destination'] as String),
       destinationLatitude: parseDoubleRequired(
         json['destination_latitude'],
         'destination_latitude',

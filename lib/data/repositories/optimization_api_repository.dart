@@ -88,7 +88,9 @@ class ProposalStop {
       shipmentId: json['shipment_id'] as String,
       stopType: json['stop_type'] as String? ?? 'pickup',
       stopSequence: parseInteger(json['stop_sequence'] ?? 0, 'stop_sequence'),
-      locationName: json['location_name'] as String? ?? '',
+      locationName: normalizeLocationLabel(
+        json['location_name'] as String? ?? '',
+      ),
       latitude: parseDouble(json['latitude'], 'latitude') ?? 0,
       longitude: parseDouble(json['longitude'], 'longitude') ?? 0,
       plannedArrival: json['planned_arrival'] as String?,
@@ -143,8 +145,8 @@ class ProposalShipment {
       shipmentId: json['shipment_id'] as String,
       goodsType: json['goods_type'] as String,
       quantityKg: parseDoubleRequired(json['quantity_kg'], 'quantity_kg'),
-      pickupLocation: json['pickup_location'] as String,
-      destination: json['destination'] as String,
+      pickupLocation: normalizeLocationLabel(json['pickup_location'] as String),
+      destination: normalizeLocationLabel(json['destination'] as String),
     );
   }
 }

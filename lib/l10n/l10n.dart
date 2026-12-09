@@ -56,16 +56,21 @@ extension LocalizedAppLocation on AppLocation {
       'peenya' => l10n.locationPeenya,
       'bidadi' => l10n.locationBidadi,
       'magadi' => l10n.locationMagadi,
-      _ => name,
+      _ => normalizeLocationLabel(name),
     };
   }
 
   /// Display label with the town kept for disambiguation, matching the
   /// previous `shortLabel` format but with localized place names.
   String localizedShortLabel(AppLocalizations l10n) {
-    final String localized = localizedName(l10n);
-    if (localized == town) return localized;
-    return '$localized, $town';
+    final String localized = normalizeLocationLabel(localizedName(l10n));
+    final String displayName = normalizeLocationLabel(name);
+    final String displayTown = normalizeLocationLabel(town);
+    if (displayName.toLowerCase() == displayTown.toLowerCase() ||
+        localized.toLowerCase() == displayTown.toLowerCase()) {
+      return localized;
+    }
+    return '$localized, $displayTown';
   }
 }
 

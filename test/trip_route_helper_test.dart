@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:raahsetu/app/theme.dart';
 import 'package:raahsetu/core/api/api_client.dart';
 import 'package:raahsetu/core/api/api_providers.dart';
+import 'package:raahsetu/core/utils/locations.dart';
 import 'package:raahsetu/core/utils/trip_route_helper.dart';
 import 'package:raahsetu/l10n/l10n.dart';
 import 'package:raahsetu/providers/auth_provider.dart';
@@ -162,6 +163,23 @@ void main() {
     expect(formatTripRouteTitle(kn, stops), '${kn.locationTumakuru} → Kolar Mandi');
     expect(formatTripRouteTitle(en, const <Map<String, dynamic>>[]), 'Trip');
     expect(formatTripRouteTitle(kn, const <Map<String, dynamic>>[]), kn.tripFallbackLabel);
+    expect(Locations.hoskote.localizedShortLabel(kn), kn.locationHoskote);
+
+    expect(
+      formatTripRouteTitle(en, <Map<String, dynamic>>[
+        <String, dynamic>{
+          'stop_type': 'pickup',
+          'stop_sequence': 1,
+          'location_name': 'Hoskote, Hoskote',
+        },
+        <String, dynamic>{
+          'stop_type': 'delivery',
+          'stop_sequence': 2,
+          'location_name': 'Doddaballapur, Doddaballapur',
+        },
+      ]),
+      'Hoskote → Doddaballapur',
+    );
   });
 
   for (final String lang in <String>['en', 'kn', 'hi']) {
