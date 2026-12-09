@@ -1,14 +1,21 @@
 """Contract tests for POST /api/shipments (the Requester publish flow)."""
 
+from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
 import pytest
 
 from app.models.enums import UserRole
 from app.models.profile import Profile, ShipperProfile
-from fakes import profile as make_profile, shipper_profile as make_shipper_profile
+from app.models.shipment import Shipment
+from fakes import (
+    profile as make_profile,
+    shipment as make_shipment,
+    shipper_profile as make_shipper_profile,
+)
 
 USER_ID = UUID("00000000-0000-0000-0000-0000000000aa")
+_FUTURE = datetime.now(timezone.utc)
 
 BODY = {
     "pickup_location": "Tumakuru",
@@ -22,8 +29,8 @@ BODY = {
     "is_perishable": False,
     # This is the exact value the Flutter UI sent before the fix.
     "urgency": "standard",
-    "pickup_time": "2026-12-01T09:00:00Z",
-    "delivery_deadline": "2026-12-02T09:00:00Z",
+    "pickup_time": (_FUTURE + timedelta(hours=1)).isoformat(),
+    "delivery_deadline": (_FUTURE + timedelta(days=1)).isoformat(),
     "vehicle_preference": "Any available vehicle",
     "additional_notes": "",
 }
@@ -112,6 +119,56 @@ def test_create_shipment_rejects_deadline_not_after_pickup(
     assert response.status_code == 422
     assert response.json() == {"detail": "delivery_deadline must be after pickup_time."}
     assert db_session.commits == 0
+
+
+def test_create_shipment_rejects_expired_deadline(client, db_session, headers):
+    setup_profile(db_session)
+    now = datetime.now(timezone.utc)
+    pickup = now - timedelta(days=2)
+    deadline = now - timedelta(days=1)
+
+    response = client.post(
+        "/api/shipments",
+        headers=headers,
+        json=dict(
+            BODY,
+            pickup_time=pickup.isoformat(),
+            delivery_deadline=deadline.isoformat(),
+        ),
+    )
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": "delivery_deadline must be in the future."}
+    assert db_session.commits == 0
+
+
+def test_update_shipment_can_reschedule_expired_pending_shipment(
+    client, db_session, headers
+):
+    setup_profile(db_session)
+    now = datetime.now(timezone.utc)
+    shipment = make_shipment(USER_ID)
+    shipment.pickup_time = now - timedelta(days=2)
+    shipment.delivery_deadline = now - timedelta(days=1)
+    db_session.set(Shipment, shipment)
+
+    pickup = now + timedelta(hours=1)
+    deadline = now + timedelta(days=1)
+    response = client.patch(
+        f"/api/shipments/{shipment.id}",
+        headers=headers,
+        json={
+            "pickup_time": pickup.isoformat(),
+            "delivery_deadline": deadline.isoformat(),
+        },
+    )
+
+    assert response.status_code == 200, response.text
+    returned_deadline = datetime.fromisoformat(
+        response.json()["delivery_deadline"].replace("Z", "+00:00")
+    )
+    assert returned_deadline == deadline
+    assert db_session.commits == 1
 
 
 @pytest.mark.parametrize("quantity", [0, -1])

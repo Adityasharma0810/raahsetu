@@ -56,6 +56,8 @@ def _validate_schedule(pickup: datetime | None, window_end: datetime | None, dea
     deadline = deadline.replace(tzinfo=deadline.tzinfo or timezone.utc)
     if deadline <= pickup:
         raise HTTPException(status_code=422, detail="delivery_deadline must be after pickup_time.")
+    if deadline <= datetime.now(timezone.utc):
+        raise HTTPException(status_code=422, detail="delivery_deadline must be in the future.")
     if window_end is not None:
         window_end = window_end.replace(tzinfo=window_end.tzinfo or timezone.utc)
         if not pickup <= window_end <= deadline:
