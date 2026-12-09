@@ -1,356 +1,192 @@
-# RaahSetu 🚚
+# RaahSetu
 
-**Connecting Every Load. Completing Every Journey.**
+RaahSetu is an Android-first freight app for farmers, businesses, and vehicle owners. Senders post shipments with pickup windows and delivery deadlines. Drivers register vehicles, find loads, plan shared trips, and update delivery progress from the same app.
 
-RaahSetu is a Flutter app for rural freight. It has two sides in one app:
+| Role | What you can do |
+| --- | --- |
+| **Sender** (Requester) | Create, edit, and cancel shipments, review bookings, and follow trip status. |
+| **Driver** (Porter) | Manage vehicles, browse and claim eligible loads, review optimized trip proposals, find return cargo, and start or complete trips. |
 
-| Side | Who uses it | What they do |
-|---|---|---|
-| **Requester** | farmers, traders, shops, warehouses, small factories — anyone with goods | post a freight request, review transporters, track delivery, see a transparent price |
-| **Porter** | truck / tempo / tractor owners | find loads, claim a trip with one of their vehicles, update trip status, see earnings |
+Flutter uses Riverpod for app state and Supabase Auth for sign-in. The FastAPI backend verifies Supabase tokens and stores profiles, vehicles, shipments, bookings, trips, and optimization results in PostgreSQL. The app interface supports English, Hindi, and Kannada.
 
-Core data (profiles, vehicles, shipments, trips and bookings) comes from the
-FastAPI backend in `backend/`. Supabase supplies live sign-in/sign-up.
-Pricing, route optimisation, live GPS, pooling and return-load suggestions are
-still illustrative/local. An optional Lyzr-powered assistant ("Saathi") can
-answer questions, fill the post-request form and propose actions for the user
-to confirm — see [Connect the AI assistant](#-connect-the-ai-assistant-lyzr).
+[Local setup](#local-setup) · [Route optimization](#route-optimization) · [Saathi assistant](#saathi-assistant) · [Tests](#tests) · [Troubleshooting](#troubleshooting)
 
----
+## Local setup
 
-## Configure the app first (required)
+You’ll need Flutter with Dart **3.14 or later in the 3.x series**, JDK **17**, the Android SDK and platform tools, and an Android emulator or a phone with USB debugging enabled. The backend setup below uses Python **3.12** and a Supabase project with a reachable PostgreSQL database. Check your Android tooling with the commands below.
 
-Flutter **compiles** build-time settings into the APK. The app cannot read
-`.env` or `.json` files at runtime, so a build made without Supabase values
-will always show "Supabase not configured" on the phone.
+~~~bash
+flutter doctor -v
+flutter doctor --android-licenses
+~~~
 
-From the repo root:
+### 1. Configure the backend
 
-```bash
-cp env.example.json env.json
-```
+From the repository root, create a virtual environment and install the Python dependencies. Copy the example environment file on first setup. Reuse your existing `.env` on subsequent runs.
 
-Edit `env.json` (it is git-ignored — never commit it):
+**Windows PowerShell**
 
-| Key | Value |
-|---|---|
-| `API_BASE_URL` | `http://localhost:8000` for a USB-connected phone, `http://10.0.2.2:8000` for the Android emulator, or your computer's LAN IP for Wi-Fi |
-| `SUPABASE_URL` | your project URL, e.g. `https://<project-ref>.supabase.co`. It must be the **same project** the backend uses |
-| `SUPABASE_ANON_KEY` | the Supabase **anon / publishable** key (`sb_publishable_...`) |
-
-> **Never put a `service_role` key, database password, or JWT signing secret
-> in `env.json`.** Those belong only in the backend's local `backend/.env`.
-> The launcher scripts refuse to build if `env.json` mentions `service_role`.
-> In debug builds the app logs only whether each value is set, never its value.
-
----
-
-## 🚀 Start it with ONE command
-
-**On Windows (PowerShell):**
-
-```powershell
-.\start.ps1
-```
-
-**On Linux / macOS / Git Bash:**
-
-```bash
-./start.sh
-```
-
-The script checks Flutter, installs packages, and launches the app. It **fails
-with a clear message if `env.json` is missing**, telling you to copy
-`env.example.json`. Build/run modes pass `--dart-define-from-file=env.json`.
-
-### Other commands
-
-| Command | What it does |
-|---|---|
-| `.\start.ps1` / `./start.sh` | run the app on a phone/emulator |
-| `.\start.ps1 apk` / `./start.sh apk` | build the installable debug APK |
-| `.\start.ps1 test` / `./start.sh test` | run the Flutter test suite (does not need `env.json`) |
-
-After an APK build the file is at
-`build/app/outputs/flutter-apk/app-debug.apk`.
-
-### First time only
-
-1. Flutter SDK 3.50+ → <https://docs.flutter.dev/get-started/install>
-2. Android Studio → <https://developer.android.com/studio>
-3. Run `flutter doctor` and `flutter doctor --android-licenses`
-
-The exact toolchain and package versions are in **`requirements.txt`**.
-
----
-
-## 📱 Real phone over USB
-
-Use these steps when the phone is connected with USB debugging enabled.
-`adb reverse` makes `localhost:8000` on the phone reach the backend on your
-computer.
-
-**Terminal 1 — backend (from the repo root):**
-
-```bash
-adb reverse tcp:8000 tcp:8000
-cd backend && .venv_macos/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
-```
-
-Keep `API_BASE_URL=http://localhost:8000` in `env.json` for this setup.
-(On macOS/Linux you may use your own venv path instead of `.venv_macos`.)
-
-**Terminal 2 — build and install (from the repo root):**
-
-```bash
-flutter build apk --debug --target-platform android-arm64 --dart-define-from-file=env.json
-adb install -r build/app/outputs/flutter-apk/app-debug.apk
-```
-
-Any change to `env.json` requires a rebuild — the values are baked into the
-APK. The simpler `./start.sh apk` / `.\start.ps1 apk` commands do the same
-build with a different Android target selection.
-
----
-
-## 🧰 Project map
-
-```
-raahsetu/
-├── env.example.json          ← copy to env.json and fill in (git-ignored)
-├── start.sh / start.ps1 / start.bat ← one-command launcher
-├── requirements.txt          ← toolchain + package versions
-├── pubspec.yaml              ← Flutter package list
-├── backend/                  ← FastAPI + PostgreSQL API
-├── docs/lyzr/                ← Lyzr prompts, tool spec, evals and setup guide
-├── test/                     ← widget + API-backed provider tests
-└── lib/
-    ├── main.dart             ← app entry point, Supabase init, config error screen
-    ├── core/config/          ← build-time AppConfig
-    ├── core/constants/       ← API base URL, colours, spacing, formatters
-    ├── features/assistant/   ← Saathi chat sheet, voice, form patch, UI actions
-    ├── models/               ← data shapes (request, trip, porter, …)
-    ├── data/repositories/    ← typed HTTP clients for the backend API
-    ├── providers/            ← Riverpod state shared by both dashboards
-    ├── screens/
-    │   ├── requester/
-    │   ├── porter/
-    │   ├── shared/
-    │   └── splash/ welcome/
-    └── widgets/              ← reusable cards, charts and map painter
-```
-
-Both dashboards read the same Riverpod state. A requester's published shipment
-is fetched from `GET /api/shipments`; a porter's claim creates a trip through
-`POST /api/trips`. There is no in-memory fake backend in the app.
-
----
-
-## 🧪 Tests & quality checks
-
-```bash
-flutter analyze --no-pub
-flutter test
-cd backend && .venv_macos/bin/python -m pytest tests -v
-```
-
-Golden screenshots are compared only with
-`flutter test --dart-define=GOLDEN_COMPARE=true`; plain `flutter test` renders
-every screen at 360 px and 412 px without pixel comparison. Regenerate them
-with `flutter test test/golden_screens_test.dart --update-goldens`.
-
----
-
-## ⚠️ What is still simulated
-
-- **Distances, ETAs, prices and earnings** — local formulas, labelled illustrative
-- **Live tracking and road deviations** — local UI animations/scenarios
-- **Quantum optimiser (QCG-DPD)** — scripted animation, no solver contacted
-- **Direct porter assignment, re-optimisation, pooling, return-load suggestions** —
-  no backend endpoint exists; the app now fails loudly instead of claiming success
-- **Calls, SMS, payments, receipts** — demo dialogs only
-
-Notification read state is kept locally; there is no notification persistence
-endpoint yet.
-
----
-
-## Full-stack development
-
-### Backend setup
-
-**Windows (PowerShell):**
-
-```powershell
-cd backend
+~~~powershell
+Set-Location backend
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 Copy-Item .env.example .env
-# Edit .env: set DATABASE_URL and SUPABASE_URL.
-.\.venv\Scripts\python.exe manage_db.py
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-```
+~~~
 
-**macOS/Linux/Git Bash:**
+**macOS or Linux**
 
-```bash
+~~~bash
 cd backend
 python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
+.venv/bin/python -m pip install -r requirements.txt
 cp .env.example .env
-# Edit .env: set DATABASE_URL and SUPABASE_URL.
-python manage_db.py
-python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-```
+~~~
 
-`backend/.env.example` documents every supported setting, including
-`SUPABASE_URL`, `SUPABASE_JWKS_URL`, `SUPABASE_JWT_ISSUER`, the JWT secret and
-audience, `AUTH_DEV_MODE`, and `CORS_ALLOWED_ORIGINS`. `AUTH_DEV_MODE=true`
-bypasses JWT verification via `X-Dev-User-Id`; it is for local development only
-and the server refuses to start with it when `APP_ENV=production`. With no
-`CORS_ALLOWED_ORIGINS`, localhost is allowed in development and no cross-origin
-requests are allowed in production.
+Set the following values in `backend/.env`.
 
-### Frontend build
+| Setting | Value |
+| --- | --- |
+| `DATABASE_URL` | Your PostgreSQL connection string. Use the `postgresql+psycopg://` scheme with the host, port, and username shown by Supabase Connect. |
+| `SUPABASE_URL` | The Supabase project URL. Use the same project in the Flutter configuration. |
+| `AUTH_DEV_MODE` | Keep `false` for normal app sign-in. |
 
-```bash
-cp env.example.json env.json   # once; then fill in the three values
+See the [backend environment template](backend/.env.example) for optional JWT, CORS, and assistant settings. Keep database credentials and signing secrets in the backend environment.
+
+### 2. Initialize the schema and start the API
+
+Run these commands from `backend/`. Run `manage_db.py` when setting up a fresh database or installing the SuperFlow callbacks. For a database with existing data, review the script and back up the database before updating its schema.
+
+**Windows PowerShell**
+
+~~~powershell
+.\.venv\Scripts\python.exe manage_db.py
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+~~~
+
+**macOS or Linux**
+
+~~~bash
+.venv/bin/python manage_db.py
+.venv/bin/python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+~~~
+
+| Local endpoint | Purpose |
+| --- | --- |
+| [/health](http://localhost:8000/health) | Checks that the API is responding. |
+| [/health/db](http://localhost:8000/health/db) | Checks that the backend can connect to PostgreSQL. Look for `"database":"connected"`. |
+| [/docs](http://localhost:8000/docs) | Opens the interactive OpenAPI documentation. |
+
+### 3. Configure and launch Flutter
+
+In a second terminal at the repository root, copy [`env.example.json`](env.example.json) to `env.json` using `Copy-Item env.example.json env.json` on PowerShell or `cp env.example.json env.json` on macOS or Linux.
+
+| Key | Value |
+| --- | --- |
+| `SUPABASE_URL` | The same Supabase project URL as `backend/.env`. |
+| `SUPABASE_ANON_KEY` | The project’s publishable or legacy anon key. |
+| `API_BASE_URL` | The backend address the device can reach. See the options below. |
+
+| Android setup | `API_BASE_URL` | Connection |
+| --- | --- | --- |
+| Emulator or USB phone with ADB forwarding | `http://localhost:8000` | Run `adb reverse tcp:8000 tcp:8000`. If multiple devices are connected, add `-s DEVICE_SERIAL` after `adb`. |
+| Android Studio emulator using the host alias | `http://10.0.2.2:8000` | The emulator sends requests to the host’s loopback interface. |
+| Phone on the same Wi-Fi network | `http://YOUR_COMPUTER_LAN_IP:8000` | Start Uvicorn with `--host 0.0.0.0` and allow port 8000 on your development network. |
+
+The build embeds these values in the app. Use the publishable or anon key in `env.json` and keep service-role keys, database credentials, JWT secrets, and Lyzr credentials in `backend/.env`. Rebuild after changing `env.json`.
+
+| Task | PowerShell | macOS or Linux |
+| --- | --- | --- |
+| Run the app | `.\start.ps1` | `bash ./start.sh` |
+| Build a debug APK | `.\start.ps1 apk` | `bash ./start.sh apk` |
+| Run Flutter tests | `.\start.ps1 test` | `bash ./start.sh test` |
+
+Windows Command Prompt users can run `start.bat` with the same arguments. The launchers run `flutter pub get` and pass `--dart-define-from-file=env.json` when building or running the app. You can also run Flutter directly.
+
+~~~bash
 flutter pub get
 flutter run --dart-define-from-file=env.json
-# or: flutter build apk --debug --dart-define-from-file=env.json
-```
+~~~
 
-Plain `flutter run` without the file still builds, but the app will show the
-configuration error screen. Never use the service-role key, database password
-or JWT signing secret in `env.json`.
+The debug APK is written to `build/app/outputs/flutter-apk/app-debug.apk`. Install it on the connected device with `adb install -r build/app/outputs/flutter-apk/app-debug.apk`.
 
-### Without the backend / Supabase
+## Route optimization
 
-Core API-backed screens require a running backend and will surface errors when
-it is unavailable. Without Supabase credentials, live sign-in/sign-up is
-unavailable; for local API work, start the backend with `AUTH_DEV_MODE=true`
-and send `X-Dev-User-Id` from a client that can set headers.
+The driver’s **Route Optimizer** runs a quantum-inspired simulated annealing engine in the backend. It groups compatible pending shipments onto available vehicles, applies capacity and time-window constraints, and schedules each pickup before its delivery. It can also reoptimize affected proposals and find return cargo for eligible trips.
 
----
+Running the optimizer creates trip proposals for the driver to review and accept or reject. Each proposal includes the vehicle, load, stop sequence, and estimated cost. The engine allocates estimated trip cost in proportion to each shipment’s weight multiplied by the distance it rides on the trip. The rounded allocations add up to the trip total.
 
-## 🤖 Connect the AI assistant (Lyzr)
+- `POST /api/optimization/preview` evaluates selected shipment and vehicle IDs without saving proposals.
+- `POST /api/optimization/runs` runs the optimizer and stores proposals. You can supply shipment and vehicle IDs to limit the run.
+- `GET /api/optimization/proposals/{trip_id}` returns the stop sequence and estimated cost allocations.
 
-The "Saathi" assistant is a thin client: Flutter talks only to the FastAPI
-backend, and the backend talks to Lyzr with a server-side API key. **The Lyzr
-key never ships in the app or `env.json`.** The agent can read data, fill the
-post-request form and *propose* actions; only the backend writes, after the
-user taps **Confirm**.
+See the [Flutter integration guide](backend/docs/optimization/PHASE11_FLUTTER_INTEGRATION.md) and the [cost allocator](backend/app/optimization/cost_allocator.py) for details.
 
-The complete reference is [`docs/lyzr/README.md`](docs/lyzr/README.md).
-Short version:
+## Saathi assistant
 
-### 1. Get Lyzr credentials
+Saathi accepts typed and spoken requests from signed-in users. It can answer questions about accessible records, open relevant screens, and fill supported shipment form fields. Android speech recognition and text-to-speech use the selected language and the device’s installed language support.
 
-1. Sign in at <https://studio.lyzr.ai/>.
-2. Open your workspace → **Settings / API keys** → create and copy an API key.
-3. You will create two agents in step 5 and copy their **agent IDs** from each
-   agent's **Deploy / Agent API** tab (the cURL shows `"agent_id"`).
+The `voice-tool-call` SuperFlow routes requests by account role.
 
-### 2. Configure the backend
+| Role | Supported actions |
+| --- | --- |
+| Sender | Create and cancel shipments. |
+| Driver | Register vehicles, claim loads, run route optimization, and start or complete trips. |
 
-Generate the shared secret Lyzr will use to call your tool gateway:
+Named HTTP Request nodes send action arguments to role-scoped Supabase callbacks with a short-lived ticket. The backend checks the callback and account permissions before showing a confirmation. The user can confirm in the app or say the confirmation word in the selected language.
 
-```bash
-python -c "import secrets; print(secrets.token_urlsafe(48))"
-```
+For a deployment that uses the saved SuperFlow, configure the following settings in `backend/.env`.
 
-Add these to `backend/.env` — **never** to `env.json`:
-
-```env
+~~~dotenv
 ASSISTANT_ENABLED=true
 ASSISTANT_WRITES_ENABLED=true
-LYZR_API_KEY=<from Lyzr Studio>
-LYZR_BASE_URL=https://agent-prod.studio.lyzr.ai
-LYZR_REQUESTER_AGENT_ID=<filled in step 5>
-LYZR_PORTER_AGENT_ID=<filled in step 5>
-LYZR_AGENT_TOOL_KEY=<the generated secret>
-```
+LYZR_API_KEY=<workspace-api-key>
+LYZR_REQUESTER_AGENT_ID=<sender-agent-id>
+LYZR_PORTER_AGENT_ID=<driver-agent-id>
+LYZR_SUPERFLOW_ID=<deployed-workflow-id>
+LYZR_SUPERFLOW_TOOLS_ENABLED=true
+~~~
 
-Create the assistant tables and restart the backend:
+Run `manage_db.py` against the Supabase database used by the workflow, then restart the API. The app shows Saathi when the signed-in `GET /api/assistant/health` reports `enabled: true`. Set `ASSISTANT_WRITES_ENABLED=false` for read-only assistance.
 
-```bash
-cd backend
-# Use the same Python environment as the backend setup above
-# (Windows: .\.venv\Scripts\python.exe, macOS/Linux: .venv/bin/python).
-python manage_db.py      # creates assistant_sessions, _pending_actions, _audit
-python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-```
+See the [Saathi setup guide](docs/lyzr/README.md) for the workflow, callbacks, and direct-agent configuration.
 
-On Supabase, also run `docs/lyzr/sql/enable_rls.sql` once.
+## Demo features
 
-### 3. Give Lyzr a public URL
+Live GPS movement and road deviations are simulated. The app’s standalone price and earnings screens show illustrative estimates. Calls, SMS, payments, and receipts are demo interactions. Notification read state is stored on the device.
 
-Lyzr runs in the cloud and cannot call `localhost`. While developing, expose
-the backend with a tunnel:
+## Project layout
 
-```bash
-ngrok http 8000
-# or: cloudflared tunnel --url http://localhost:8000
-```
+| Path | Contents |
+| --- | --- |
+| [`lib/`](lib/) | Flutter screens, Riverpod providers, API repositories, localization, and the Saathi interface. |
+| [`backend/app/api/routes/`](backend/app/api/routes/) | FastAPI routes for profiles, shipments, vehicles, bookings, trips, optimization, and the assistant. |
+| [`backend/app/optimization/`](backend/app/optimization/) | Assignment, route planning, constraints, cost allocation, and return-load logic. |
+| [`backend/app/assistant/`](backend/app/assistant/) and [`backend/migrations/`](backend/migrations/) | Lyzr integration, action validation, and the Supabase callback migration. |
+| [`test/`](test/) and [`backend/tests/`](backend/tests/) | Flutter and Python tests. |
+| [`docs/lyzr/`](docs/lyzr/) and [`backend/docs/optimization/`](backend/docs/optimization/) | Assistant and optimization references. |
 
-Copy the HTTPS URL (no trailing slash).
+## Tests
 
-### 4. Add the tool gateway in Lyzr
+Run these checks from the repository root.
 
-1. Edit `docs/lyzr/openapi/agent_tools.yaml` and replace
-   `https://YOUR-BACKEND-HOST` with your public URL.
-2. Studio → **Tools → Add Custom Tool → OpenAPI** → paste/upload the file.
-3. Authentication: **API key**, header `X-Agent-Key`, value =
-   `LYZR_AGENT_TOOL_KEY`.
-4. Save, then test `get_profile` with a real `lyzr_session_id`. Create a
-   session from the app first, then read the id:
-   ```sql
-   select lyzr_session_id from assistant_sessions order by created_at desc limit 1;
-   ```
+~~~bash
+flutter pub get
+flutter analyze
+flutter test
+~~~
 
-### 5. Create the two agents
+Golden-image comparison is opt-in with `flutter test --dart-define=GOLDEN_COMPARE=true`.
 
-| Agent | Instructions | Tools to attach |
-|---|---|---|
-| `raahsetu_requester_v1` | `docs/lyzr/prompts/requester.md` + `docs/lyzr/prompts/_context_block.md` | `get_profile`, `resolve_location`, `get_price_estimate`, `list_my_shipments`, `get_shipment`, `propose_create_shipment`, `escalate_to_human` |
-| `raahsetu_porter_v1` | `docs/lyzr/prompts/porter.md` + `docs/lyzr/prompts/_context_block.md` | `get_profile`, `resolve_location`, `get_price_estimate`, `list_vehicles`, `list_available_loads`, `list_my_trips`, `propose_claim_load`, `escalate_to_human` |
+From `backend/`, run `.\.venv\Scripts\python.exe -m pytest -q` on Windows or `.venv/bin/python -m pytest -q` on macOS or Linux. The backend route tests mock database sessions. A syntactically valid `DATABASE_URL` is required at import time.
 
-Attach `docs/lyzr/output_schema.json` as the response schema if Studio supports
-it. Deploy both agents, put their IDs in `backend/.env`, and restart the
-backend.
+## Troubleshooting
 
-### 6. Verify
-
-```bash
-# With AUTH_DEV_MODE=true and a real profile UUID:
-curl -H "X-Dev-User-Id: <profile-uuid>" http://localhost:8000/api/assistant/health
-# expected: {"enabled":true,"writes_enabled":true}
-```
-
-The **Saathi** button appears only when this returns `enabled: true`. Run the
-playground cases in `docs/lyzr/evals/cases.md` before enabling it for users.
-
-> The assistant is off by default. `ASSISTANT_ENABLED=false` hides it;
-> `ASSISTANT_WRITES_ENABLED=false` keeps read-only help but blocks proposals
-> and confirmations. In-app voice uses the phone's speech recognition and TTS;
-> the Lyzr telephony voice agent is **not** connected, because a phone call has
-> no signed-in app user to authorize tool calls.
-
----
-
-## 🛠 Troubleshooting
-
-| Symptom | Fix |
-|---|---|
-| "Supabase not configured" after install | The APK was built without the values. Put them in `env.json` and rebuild with `--dart-define-from-file=env.json`, then reinstall. |
-| 401 from the backend on every request | `SUPABASE_URL` in the app's `env.json` and in `backend/.env` must point to the **same Supabase project**; otherwise the JWT audience/issuer will not match. |
-| No requests reaching the backend from a USB phone | Run `adb reverse tcp:8000 tcp:8000` and keep `API_BASE_URL=http://localhost:8000` in `env.json`. |
-| "Email not confirmed" on login | Confirm the user in Supabase Auth, or disable email confirmation in Supabase Auth settings for local testing. |
-| Launcher says `env.json is missing` | Copy `env.example.json` to `env.json` in the repo root and fill in the values. |
-| Launcher rejects `env.json` | It contains `service_role`; use only the anon/publishable key. |
-| Saathi button never appears | `/api/assistant/health` returns `enabled: false`. Set `ASSISTANT_ENABLED=true`, `LYZR_API_KEY` and the agent ID for that role in `backend/.env`, then restart the backend. |
-| Assistant returns 502 / 504 | Lyzr rejected the API key or agent ID, or the request timed out. Check the backend log, then test the agent directly with the cURL from `docs/lyzr/README.md`. |
-| Lyzr tool call returns 401 | The custom tool's `X-Agent-Key` does not match `LYZR_AGENT_TOOL_KEY`. |
-| Lyzr tool call returns 404 | The agent omitted `lyzr_session_id`, or the session is older than `ASSISTANT_SESSION_MAX_IDLE_MINUTES` (6 hours). |
-| Lyzr cannot reach the tools | The OpenAPI `servers.url` still points at localhost, or the tunnel URL changed. Update the custom tool in Studio. |
+| Symptom | Check |
+| --- | --- |
+| The app reports **Connection refused** | Open `/health` on the host, check the device’s `API_BASE_URL`, and verify ADB forwarding with `adb reverse --list` if the app uses `localhost`. |
+| `/health/db` returns 503 | Check the connection string, credentials, and network access to the configured PostgreSQL endpoint. |
+| Sign-in works but the app reports **No profile created** | Complete sender or driver onboarding. If saving the profile fails, check the backend and database health and inspect the response to `POST /api/profiles`. |
+| The API returns 401 after sign-in | Check that both configurations point to the same Supabase project, then sign in again to refresh the token. |
+| The app reports **Supabase not configured** | Fill in `env.json`, rebuild with `--dart-define-from-file=env.json`, and reinstall if using an APK. |
+| Kotlin reports **Could not close incremental caches** on Windows | Stop the Gradle daemons from `android/` with `.\gradlew.bat --stop`, then run `flutter clean` and `flutter pub get` from the repository root before rebuilding. The project disables Kotlin incremental compilation for cross-drive plugin paths. |
+| Saathi is missing or cannot prepare an action | Check the signed-in assistant health endpoint, the agent IDs, the live workflow version, and whether the callback migration is installed. |

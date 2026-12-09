@@ -1,0 +1,43 @@
+{
+  "generated_at": "2026-12-09T06:27:31.557Z",
+  "presence": [
+    {
+      "agent_id": "copilot-cli:6831e38f",
+      "kind": "copilot-cli",
+      "owner": null,
+      "summary": "Start complete backend without code changes",
+      "status": "active",
+      "reported_status": "active",
+      "execution_status": "executing",
+      "liveness": "live",
+      "last_seen": "2026-12-09T06:27:31.557Z",
+      "age_seconds": 0,
+      "heartbeat_at": "2026-12-09T06:27:31.554Z",
+      "heartbeat_liveness": "live",
+      "heartbeat_age_seconds": 0,
+      "activity_at": "2026-12-09T06:27:31.557Z",
+      "activity_age_seconds": 0,
+      "summary_updated_at": "2026-12-09T06:27:31.554Z",
+      "summary_age_seconds": 0
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "raahsetu-backend-start",
+      "title": "Start complete backend without code changes",
+      "status": "active",
+      "agent": "copilot-cli",
+      "agent_id": "copilot-cli:6831e38f",
+      "assigned_agent_id": null,
+      "version": 1,
+      "updated_at": "2026-12-09T06:27:31.555Z",
+      "lease_expires_at": null,
+      "owner": null,
+      "branch": null,
+      "parent_task_id": null,
+      "modules": [],
+      "domains": [],
+      "expected_files": []
+    }
+  ]
+}
