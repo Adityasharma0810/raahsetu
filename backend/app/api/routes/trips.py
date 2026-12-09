@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from decimal import Decimal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -13,7 +14,7 @@ from app.models.profile import Profile
 from app.models.shipment import Shipment
 from app.models.trip import Trip, TripOrder, TripStatusHistory, TripStop
 from app.models.vehicle import Vehicle
-from app.schemas.trip import TripCreate, TripResponse
+from app.schemas.trip import TripCreate, TripRerouteRequest, TripResponse
 
 router = APIRouter(prefix="/api/trips", tags=["trips"])
 
@@ -81,6 +82,43 @@ def create_trip(
     except IntegrityError as exc:
         db.rollback()
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="A shipment or vehicle was assigned concurrently.") from exc
+    except Exception:
+        db.rollback()
+        raise
+    db.refresh(trip)
+    return trip
+
+
+@router.patch("/{trip_id}/reroute", response_model=TripResponse)
+def reroute_trip(
+    trip_id: UUID,
+    payload: TripRerouteRequest,
+    db: Session = Depends(get_db),
+    current_profile: Profile = Depends(get_current_profile),
+):
+    trip = _get_trip_or_404(db, trip_id, lock=True)
+    _require_trip_manage_permission(db, current_profile, trip)
+    if trip.status not in {TripStatus.accepted, TripStatus.in_transit}:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Only accepted or in_transit trips can be rerouted.",
+        )
+    base_km = (
+        Decimal(str(trip.total_distance_km))
+        if trip.total_distance_km is not None
+        else Decimal("0")
+    )
+    base_hours = (
+        Decimal(str(trip.estimated_duration_hours))
+        if trip.estimated_duration_hours is not None
+        else Decimal("0")
+    )
+    extra_hours = Decimal(payload.additional_minutes) / Decimal(60)
+    trip.total_distance_km = base_km + payload.additional_km
+    trip.estimated_duration_hours = (base_hours + extra_hours).quantize(Decimal("0.01"))
+    trip.updated_at = datetime.now(timezone.utc)
+    try:
+        db.commit()
     except Exception:
         db.rollback()
         raise

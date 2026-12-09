@@ -18,6 +18,12 @@ class TripCreate(BaseModel):
     estimated_total_cost: Decimal | None = Field(default=None, ge=0)
 
 
+class TripRerouteRequest(BaseModel):
+    additional_km: Decimal = Field(default=Decimal("0"), ge=0)
+    additional_minutes: int = Field(default=0, ge=0)
+    reason: Optional[str] = Field(default=None, max_length=200)
+
+
 class TripStopResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/utils/phone_actions.dart';
+import '../../core/utils/trip_route_helper.dart';
 import '../../core/api/error_mapper.dart';
 import '../../l10n/l10n.dart';
 import '../../models/trip_model.dart';
@@ -26,6 +28,7 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
   String _reason = 'Traffic';
   bool _acknowledged = false;
   bool _resolving = false;
+  String? _errorMessage;
 
   static const List<String> _reasons = <String>[
     'Traffic',
@@ -45,17 +48,30 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
 
   Future<void> _acceptDetour(Trip trip) async {
     final l10n = context.l10n;
-    setState(() => _resolving = true);
+    setState(() {
+      _resolving = true;
+      _errorMessage = null;
+    });
     try {
       await ref.read(freightProvider.notifier).confirmReroute(
             trip.id,
             additionalKm: 4.2,
             additionalMinutes: 18,
+            reason: _reason,
           );
     } catch (error) {
       if (mounted) {
-        setState(() => _resolving = false);
-        showAppSnackBar(context, friendlyErrorMessage(l10n, error));
+        final String msg = friendlyErrorMessage(l10n, error);
+        setState(() {
+          _resolving = false;
+          _errorMessage = msg;
+        });
+        showAppSnackBar(
+          context,
+          msg,
+          icon: Icons.error_outline_rounded,
+          iconColor: AppColors.error,
+        );
       }
       return;
     }
@@ -64,13 +80,11 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
       _resolving = false;
       _acknowledged = true;
     });
-    if (!mounted) return;
     showAppSnackBar(
       context,
-      l10n.dev_detourAccepted(trip.id),
+      l10n.dev_detourAccepted(tripRouteTitleFromTrip(l10n, trip)),
       icon: Icons.alt_route_rounded,
     );
-    context.pop();
   }
 
   void _returnToRoute() {
@@ -146,7 +160,7 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
                         Text(
                           l10n.dev_detectedDetails(
                             formatTime(DateTime.now()),
-                            trip.id,
+                            tripRouteTitleFromTrip(l10n, trip),
                           ),
                           style: text.bodySmall?.copyWith(
                             color: AppColors.textSecondary,
@@ -165,10 +179,10 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
               elevated: false,
               child: Row(
                 children: <Widget>[
-                  const AvatarCircle(
-                    name: 'Porter',
-                    initials: 'P',
+                  const IconBubble(
+                    icon: Icons.route_rounded,
                     size: 42,
+                    iconSize: 20,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -180,7 +194,10 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
                           style: text.titleSmall?.copyWith(fontSize: 13.5),
                         ),
                         Text(
-                          l10n.dev_tripStatusLine(trip.id, trip.status.label),
+                          l10n.dev_tripStatusLine(
+                            tripRouteTitleFromTrip(l10n, trip),
+                            trip.status.label,
+                          ),
                           style: text.labelSmall?.copyWith(
                             color: AppColors.textSecondary,
                             fontSize: 10.5,
@@ -217,6 +234,16 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
               icon: Icons.info_outline_rounded,
             ),
             const SizedBox(height: 16),
+            if (_errorMessage != null) ...<Widget>[
+              InfoBanner(
+                message: _errorMessage!,
+                tone: BannerTone.error,
+                icon: Icons.error_outline_rounded,
+                actionLabel: l10n.retry,
+                onAction: () => _acceptDetour(trip),
+              ),
+              const SizedBox(height: 12),
+            ],
             if (!_acknowledged) ...<Widget>[
               FilledButton.icon(
                 onPressed: () => _returnToRoute(),
@@ -239,12 +266,14 @@ class _DeviationAlertScreenState extends ConsumerState<DeviationAlertScreen> {
               ),
               const SizedBox(height: 8),
               TextButton.icon(
-                onPressed: () => showAppSnackBar(
+                onPressed: () => shareOnWhatsApp(
                   context,
-                  l10n.dev_alertSent,
-                  icon: Icons.sms_outlined,
+                  message: l10n.dev_delayWhatsappMessage(
+                    tripRouteTitleFromTrip(l10n, trip),
+                    _reasonLabel(l10n, _reason),
+                  ),
                 ),
-                icon: const Icon(Icons.sms_outlined, size: 18),
+                icon: const Icon(Icons.share_outlined, size: 18),
                 label: Text(l10n.dev_sendAlert),
               ),
             ] else ...<Widget>[

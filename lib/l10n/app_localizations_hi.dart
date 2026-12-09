@@ -834,26 +834,25 @@ class AppLocalizationsHi extends AppLocalizations {
       'मार्ग विचलन अलर्ट के लिए सक्रिय यात्रा चाहिए। चुनने के लिए मेरी यात्राएं पर वापस जाएं।';
 
   @override
-  String get porterHome_driverDeviationAlert => 'ड्राइवर मार्ग विचलन अलर्ट';
+  String get porterHome_driverDeviationAlert =>
+      'आप योजना वाले मार्ग से हट गए हैं';
 
   @override
   String get porterHome_tripDetails => 'यात्रा विवरण';
 
   @override
-  String get porterHome_driverOffRoute =>
-      'ड्राइवर नियोजित मार्ग से 4.2 किमी दूर है';
+  String get porterHome_driverOffRoute => 'आप योजना वाले मार्ग से हट गए हैं';
 
   @override
-  String porterHome_deviationDetectedMessage(String time, String tripId) {
-    return '$time पर नेलमंगला के पास पाया गया। अनुमानित देरी: 18 मिनट। यात्रा $tripId।';
-  }
+  String get porterHome_deviationDetectedMessage =>
+      'मार्ग बदलाव का पता चला। अतिरिक्त दूरी और समय अनुमानित हैं।';
 
   @override
-  String get porterHome_assignedDriver => 'नियुक्त ड्राइवर';
+  String get porterHome_assignedDriver => 'आपकी यात्रा';
 
   @override
-  String porterHome_tripStatusLine(String tripId, String status) {
-    return 'यात्रा $tripId • $status';
+  String porterHome_tripStatusLine(String route, String status) {
+    return '$route • $status';
   }
 
   @override
@@ -870,47 +869,47 @@ class AppLocalizationsHi extends AppLocalizations {
   String get porterHome_reasonRoadClosure => 'सड़क बंद';
 
   @override
-  String get porterHome_reasonDriverError => 'ड्राइवर की गलती';
+  String get porterHome_reasonDriverError => 'गलत मोड़';
 
   @override
-  String get porterHome_reasonUnknown => 'अज्ञात';
+  String get porterHome_reasonUnknown => 'अन्य';
 
   @override
   String get porterHome_deviationBannerMessage =>
-      'जब तक आप ड्राइवर को योजना पर वापस नहीं भेजते या डिटेर स्वीकार नहीं करते, ड्राइवर मौजूदा सड़क पर ही रहता है। डिटेर पक्का करने से यात्रा की दूरी और अवधि अपडेट होती है।';
+      'आप योजना वाले मार्ग पर वापस जा सकते हैं या नया मार्ग ले सकते हैं। नया मार्ग लेने से आपकी यात्रा की दूरी और समय अनुमान अपडेट हो जाता है।';
 
   @override
-  String get porterHome_instructDriverToReturn =>
-      'ड्राइवर को वापस लौटने का निर्देश दें';
+  String get porterHome_instructDriverToReturn => 'मार्ग पर वापस जाएं';
 
   @override
-  String get porterHome_recordingDetour => 'डिटेर दर्ज हो रहा है...';
+  String get porterHome_recordingDetour => 'नया मार्ग सेव हो रहा है...';
 
   @override
-  String get porterHome_acceptDetour => 'डिटेर स्वीकार करें और फिर से रूट करें';
+  String get porterHome_acceptDetour => 'नया मार्ग लें';
 
   @override
-  String get porterHome_alertSentToDriver => 'ड्राइवर को अलर्ट भेज दिया गया।';
+  String get porterHome_alertSentToDriver =>
+      'भेजने वाले के साथ शेयर करने के लिए अपडेट तैयार है।';
 
   @override
-  String get porterHome_sendAlertToDriver => 'ड्राइवर को अलर्ट भेजें';
+  String get porterHome_sendAlertToDriver =>
+      'देरी के बारे में भेजने वाले को बताएं';
 
   @override
-  String get porterHome_deviationHandled => 'मार्ग विचलन संभाला गया';
+  String get porterHome_deviationHandled => 'यात्रा अपडेट की गई';
 
   @override
   String get porterHome_deviationHandledMessage =>
-      'अलर्ट स्वीकार कर लिया गया है और यात्रा नवीनतम निर्देश दिखाती है। वैकल्पिक कॉरिडोर देखने के लिए रूट नियंत्रण खोलें।';
+      'आपकी यात्रा की दूरी और समय अनुमान अपडेट हो गए हैं। नई योजना देखने के लिए रूट व्यू खोलें।';
 
   @override
-  String get porterHome_openRouteControl => 'रूट नियंत्रण खोलें';
+  String get porterHome_openRouteControl => 'रूट व्यू खोलें';
 
   @override
   String get porterHome_backToTrip => 'यात्रा पर वापस जाएं';
 
   @override
-  String get porterHome_noLiveTracking =>
-      'लाइव ड्राइवर ट्रैकिंग, SMS या फ़ोन सेवा जुड़ी नहीं है।';
+  String get porterHome_noLiveTracking => 'लाइव जीपीएस ट्रैकिंग जुड़ी नहीं है।';
 
   @override
   String porterHome_updateRouteFailed(String error) {
@@ -918,13 +917,13 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String porterHome_detourAccepted(String tripId) {
-    return 'डिटेर स्वीकार हुआ • +4.2 किमी, +18 मिनट $tripId पर दर्ज किए गए।';
+  String porterHome_detourAccepted(String route) {
+    return 'नया मार्ग सेव हो गया है $route के लिए।';
   }
 
   @override
   String get porterHome_navigationNotConnected =>
-      'लाइव ड्राइवर नेविगेशन जुड़ा नहीं है।';
+      'लाइव जीपीएस नेविगेशन अभी जुड़ा नहीं है। सड़क के संकेतों या मैप का पालन करें।';
 
   @override
   String get porterHome_shipmentHidden => 'इस सत्र के लिए शिपमेंट छिपाया गया।';
@@ -3658,7 +3657,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get dev_title => 'मार्ग चेतावनी';
 
   @override
-  String get dev_headerTitle => 'ड्राइवर मार्ग चेतावनी';
+  String get dev_headerTitle => 'मार्ग चेतावनी';
 
   @override
   String get dev_tripNotFound => 'ट्रिप नहीं मिली';
@@ -3671,26 +3670,26 @@ class AppLocalizationsHi extends AppLocalizations {
   String get dev_tripDetails => 'ट्रिप का विवरण';
 
   @override
-  String get dev_offRouteHeading => 'ड्राइवर तय मार्ग से 4.2 किमी दूर है';
+  String get dev_offRouteHeading => 'आप तय मार्ग से बाहर हैं';
 
   @override
   String dev_detectedDetails(String time, String tripId) {
-    return 'नेलमंगला के पास $time बजे पता चला। अनुमानित देरी: 18 मिनट। ट्रिप $tripId।';
+    return '$time बजे अपडेट • $tripId';
   }
 
   @override
-  String get dev_assignedDriver => 'नियुक्त ड्राइवर';
+  String get dev_assignedDriver => 'आपकी ट्रिप';
 
   @override
   String dev_tripStatusLine(String tripId, String status) {
-    return 'ट्रिप $tripId • $status';
+    return '$tripId • $status';
   }
 
   @override
-  String get dev_reportedReason => 'रिपोर्ट किया गया कारण';
+  String get dev_reportedReason => 'आपने मार्ग क्यों छोड़ा?';
 
   @override
-  String get dev_reasonSubtitle => 'ट्रिप मार्ग समीक्षा में उपयोग किया जाता है';
+  String get dev_reasonSubtitle => 'कारण चुनें ताकि भेजने वाले को पता रहे।';
 
   @override
   String get dev_reasonTraffic => 'ट्रैफ़िक';
@@ -3699,46 +3698,46 @@ class AppLocalizationsHi extends AppLocalizations {
   String get dev_reasonRoadClosure => 'सड़क बंद';
 
   @override
-  String get dev_reasonDriverError => 'ड्राइवर की गलती';
+  String get dev_reasonDriverError => 'गलत मोड़';
 
   @override
-  String get dev_reasonUnknown => 'अज्ञात';
+  String get dev_reasonUnknown => 'अन्य';
 
   @override
   String get dev_infoMessage =>
-      'जब तक आप उन्हें वापस आने के लिए नहीं कहते या नया मार्ग स्वीकार नहीं करते, ड्राइवर वर्तमान सड़क पर रहता है। पुष्टि करने से ट्रिप की दूरी और समय अपडेट हो जाता है।';
+      'आप तय मार्ग पर लौट सकते हैं या नया मार्ग चुन सकते हैं। नया मार्ग चुनने से आपकी ट्रिप की अनुमानित दूरी और समय अपडेट हो जाता है।';
 
   @override
-  String get dev_instructReturn => 'ड्राइवर से वापस आने को कहें';
+  String get dev_instructReturn => 'तय मार्ग पर लौटें';
 
   @override
   String get dev_recordingDetour => 'नया मार्ग सहेजा जा रहा है...';
 
   @override
-  String get dev_acceptDetour => 'नया मार्ग स्वीकार करें';
+  String get dev_acceptDetour => 'नया मार्ग चुनें';
 
   @override
-  String get dev_alertSent => 'ड्राइवर को चेतावनी भेजी गई।';
+  String get dev_alertSent => 'भेजने वाले के साथ साझा करने के लिए तैयार।';
 
   @override
-  String get dev_sendAlert => 'ड्राइवर को चेतावनी भेजें';
+  String get dev_sendAlert => 'भेजने वाले को देरी की सूचना दें';
 
   @override
-  String get dev_handledTitle => 'मार्ग चेतावनी संभाली गई';
+  String get dev_handledTitle => 'मार्ग अपडेट हो गया';
 
   @override
   String get dev_handledMessage =>
-      'चेतावनी दर्ज कर ली गई है और ट्रिप अपडेट हो गई है। वैकल्पिक मार्ग देखने के लिए मार्ग नियंत्रण खोलें।';
+      'आपकी ट्रिप की अनुमानित दूरी और समय अपडेट हो गया है। नया प्लान देखने के लिए मार्ग व्यू खोलें।';
 
   @override
-  String get dev_openRouteControl => 'मार्ग नियंत्रण खोलें';
+  String get dev_openRouteControl => 'मार्ग व्यू खोलें';
 
   @override
   String get dev_backToTrip => 'ट्रिप पर वापस जाएं';
 
   @override
   String dev_detourAccepted(String tripId) {
-    return 'नया मार्ग सहेजा गया • $tripId पर +4.2 किमी, +18 मिनट दर्ज।';
+    return '$tripId के लिए नया मार्ग सहेजा गया।';
   }
 
   @override
@@ -3747,11 +3746,11 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get dev_liveNavNotConnected => 'लाइव ड्राइवर नेविगेशन जुड़ा नहीं है।';
+  String get dev_liveNavNotConnected =>
+      'लाइव GPS नेविगेशन अभी जुड़ा नहीं है। सड़क संकेतों या मानचित्र का पालन करें।';
 
   @override
-  String get dev_noLiveTrackingNote =>
-      'लाइव ड्राइवर ट्रैकिंग, SMS या फ़ोन सेवा अभी जुड़ी नहीं है।';
+  String get dev_noLiveTrackingNote => 'लाइव GPS ट्रैकिंग अभी जुड़ी नहीं है।';
 
   @override
   String get findLoads_eyebrow => 'लोड बोर्ड';
@@ -4280,21 +4279,21 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get rc_incidentRoadBlockDesc =>
-      'पेड़ गिरने और सड़क कार्य के कारण दोड्डबल्लापुर क्रॉस-रोड बंद है। मार्ग नेलमंगला से होकर जाता है।';
+      'यदि आपके मार्ग की सड़क बंद है और वैकल्पिक रास्ता चाहिए तो इसे चुनें।';
 
   @override
   String get rc_incidentDriver => 'वाहन समस्या';
 
   @override
   String get rc_incidentDriverDesc =>
-      'नेलमंगला के पास वाहन समस्या की सूचना मिली है। हैंडओवर और नए मार्ग की आवश्यकता है।';
+      'यदि आपके वाहन में कोई समस्या है और धीमा या सुरक्षित मार्ग चाहिए तो इसे चुनें।';
 
   @override
   String get rc_incidentBridge => 'पुल बंद';
 
   @override
   String get rc_incidentBridgeDesc =>
-      'मार्ग पर एक पुलिया बंद है। एकमात्र वैकल्पिक मार्ग समय सीमा से अधिक समय लेता है।';
+      'मार्ग पर एक पुल बंद है। वैकल्पिक मार्ग में तय समय से अधिक लग सकता है।';
 
   @override
   String get rc_rerouted => 'मार्ग बदला गया';
@@ -4306,26 +4305,25 @@ class AppLocalizationsHi extends AppLocalizations {
   String get rc_monitoring => 'सक्रिय';
 
   @override
-  String get rc_monitoringOn => 'मार्ग निगरानी चालू है';
+  String get rc_monitoringOn => 'मार्ग जांच';
 
   @override
   String get rc_monitoringDesc =>
-      'नए मार्ग की पुष्टि करने से पहले देखें कि सड़क अवरोध, वाहन समस्या या बंद पुल आपकी यात्रा को कैसे प्रभावित करता है।';
+      'देखें कि सड़क अवरोध, वाहन समस्या या बंद पुल आपकी अनुमानित दूरी और समय को कैसे बदलता है।';
 
   @override
   String get rc_checkIssue => 'मार्ग समस्या जांचें';
 
   @override
-  String get rc_checkIssueSub =>
-      'देखें कि प्रत्येक समस्या आपकी यात्रा को कैसे प्रभावित करती है';
+  String get rc_checkIssueSub => 'अपनी ट्रिप पर अनुमानित प्रभाव देखें';
 
   @override
   String rc_altSummary(String km, int min) {
-    return '+$km किमी • +$min मिनट वैकल्पिक मार्ग';
+    return 'अनुमानित +$km किमी • +$min मिनट वैकल्पिक मार्ग';
   }
 
   @override
-  String get rc_openAlert => 'ड्राइवर मार्ग चेतावनी खोलें';
+  String get rc_openAlert => 'मार्ग चेतावनी खोलें';
 
   @override
   String rc_detected(String label) {
@@ -4580,4 +4578,27 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get mapTapTownHint =>
       'पिकअप और ड्रॉप चुनने के लिए मानचित्र या नीचे किसी शहर पर टैप करें।';
+
+  @override
+  String get errorNotFound =>
+      'यह ट्रिप नहीं मिली। कृपया रीफ़्रेश करें और फिर से कोशिश करें।';
+
+  @override
+  String get errorConflict =>
+      'यह ट्रिप अभी अपडेट नहीं हो सकती। इसकी स्थिति जांचें और फिर से कोशिश करें।';
+
+  @override
+  String get errorInvalidInput =>
+      'कृपया दर्ज किए गए नंबर जांचें और फिर से कोशिश करें।';
+
+  @override
+  String get tripFallbackLabel => 'ट्रिप';
+
+  @override
+  String get tripDetail_tripIdLabel => 'ट्रिप ID';
+
+  @override
+  String dev_delayWhatsappMessage(String route, String reason) {
+    return '$route के लिए RaahSetu अपडेट: $reason के कारण देरी हुई है।';
+  }
 }

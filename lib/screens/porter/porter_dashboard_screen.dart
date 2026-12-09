@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/utils/trip_route_helper.dart';
 import '../../core/api/error_mapper.dart';
 import '../../l10n/l10n.dart';
 import '../../models/freight_state.dart';
@@ -411,7 +412,13 @@ class _PorterHero extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Text(l10n.porterHome_viewAllTrips),
+                      Flexible(
+                        child: Text(
+                          l10n.porterHome_viewAllTrips,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                       const SizedBox(width: 4),
                       const Icon(Icons.arrow_forward_rounded, size: 14),
                     ],
@@ -436,6 +443,7 @@ class _TripSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextTheme text = Theme.of(context).textTheme;
     final l10n = context.l10n;
+    final String routeTitle = formatTripRouteTitle(l10n, trip.stops);
     return AppCard(
       onTap: onTap,
       elevated: false,
@@ -443,22 +451,22 @@ class _TripSummaryCard extends StatelessWidget {
       child: Row(
         children: <Widget>[
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  trip.id,
-                  style: text.titleSmall,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  l10n.porterHome_tripStatus(trip.status),
-                  style: text.bodySmall
-                      ?.copyWith(color: AppColors.textSecondary),
-                ),
-              ],
+            child: Text(
+              routeTitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text.titleSmall,
             ),
           ),
+          const SizedBox(width: 8),
+          Flexible(
+            flex: 0,
+            child: SoftChip(
+              label: localizedTripStatus(l10n, trip.status),
+              dense: true,
+            ),
+          ),
+          const SizedBox(width: 4),
           const Icon(
             Icons.chevron_right_rounded,
             color: AppColors.textMuted,
