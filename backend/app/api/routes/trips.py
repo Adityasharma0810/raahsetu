@@ -250,6 +250,9 @@ def accept_trip(
     old_status = trip.status
     trip.status = TripStatus.accepted
     trip.accepted_at = datetime.now(timezone.utc)
+    for order in trip.trip_orders:
+        order.assignment_status = AssignmentStatus.accepted
+        order.shipment.status = ShipmentStatus.booked
     db.add(TripStatusHistory(trip_id=trip.id, old_status=old_status, new_status=TripStatus.accepted, changed_by=current_profile.id))
     try:
         db.commit()

@@ -649,6 +649,10 @@ def accept_trip_proposal(db: Session, trip: Trip, profile: Profile) -> Trip:
     old_status = trip.status
     trip.status = TripStatus.accepted
     trip.accepted_at = datetime.now(timezone.utc)
+    orders_by_shipment = {order.shipment_id: order for order in order_rows}
+    for shipment in shipment_rows:
+        shipment.status = ShipmentStatus.booked
+        orders_by_shipment[shipment.id].assignment_status = AssignmentStatus.accepted
     db.add(
         TripStatusHistory(
             trip_id=trip.id, old_status=old_status,

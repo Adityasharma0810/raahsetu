@@ -240,6 +240,8 @@ class TestProposalAcceptReject:
         assert response.status_code == 200, response.text
         assert trip_row.status == TripStatus.accepted
         assert trip_row.accepted_at is not None
+        assert shipment_row.status == ShipmentStatus.booked
+        assert order.assignment_status.value == "accepted"
         assert any(type(row).__name__ == "TripStatusHistory" for row in db_session.added)
 
     def test_transporter_cannot_accept_other_vehicle(self, client, db_session, enable_dev_auth):

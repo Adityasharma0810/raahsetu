@@ -96,6 +96,28 @@ class TestVehicleRestriction:
             make_shipment(vehicle_preference="Refrigerated"), vehicle
         ).ok
 
+    @pytest.mark.parametrize(
+        "preference",
+        ["Any", "Any available vehicle", "any_available_vehicle"],
+    )
+    def test_any_vehicle_preference_allows_registered_vehicle_types(self, preference):
+        assert check_vehicle_restriction(
+            make_shipment(vehicle_preference=preference),
+            make_vehicle(vehicle_type="miniTruck"),
+        ).ok
+
+    def test_vehicle_preference_matches_ui_label_and_api_value(self):
+        assert check_vehicle_restriction(
+            make_shipment(vehicle_preference="Mini truck"),
+            make_vehicle(vehicle_type="miniTruck"),
+        ).ok
+
+    def test_five_tonne_ui_preference_matches_truck(self):
+        assert check_vehicle_restriction(
+            make_shipment(vehicle_preference="5-tonne truck"),
+            make_vehicle(vehicle_type="truck"),
+        ).ok
+
     def test_restriction_unknown_token_is_ignored(self):
         vehicle = make_vehicle(cargo_restrictions=("custom_rule",))
         assert check_vehicle_restriction(make_shipment(), vehicle).ok

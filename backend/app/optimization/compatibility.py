@@ -111,10 +111,22 @@ def check_vehicle_restriction(shipment: Shipment, vehicle: Vehicle) -> Compatibi
                 f"{sorted(tags & forbidden)} of shipment {shipment.id}"
             )
     if shipment.vehicle_preference is not None:
-        preferred = shipment.vehicle_preference.strip().lower()
-        if preferred and preferred != vehicle.vehicle_type.strip().lower():
+        preferred = _normalized_vehicle_type(shipment.vehicle_preference)
+        actual = _normalized_vehicle_type(vehicle.vehicle_type)
+        if preferred is not None and preferred != actual:
             return CompatibilityResult.incompatible(
-                f"shipment {shipment.id} requires vehicle type '{preferred}', "
+                f"shipment {shipment.id} requires vehicle type "
+                f"'{shipment.vehicle_preference.strip().lower()}', "
                 f"vehicle {vehicle.id} is '{vehicle.vehicle_type}'"
             )
     return CompatibilityResult(ok=True)
+
+
+def _normalized_vehicle_type(value: str) -> str | None:
+    """Canonicalize UI labels and API values before comparing vehicle types."""
+    token = "".join(character for character in value.casefold() if character.isalnum())
+    if token in {"", "any", "anyavailable", "anyavailablevehicle"}:
+        return None
+    return {
+        "5tonnetruck": "truck",
+    }.get(token, token)
