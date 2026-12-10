@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -9,10 +9,9 @@ from app.api.deps import get_current_profile
 from app.db.database import get_db
 from app.models.enums import AssignmentStatus, ShipmentStatus
 from app.models.profile import Profile, ShipperProfile
-from app.models.supporting import CancellationRecord
 from app.models.shipment import Shipment
+from app.models.supporting import CancellationRecord
 from app.models.trip import TripOrder
-from app.optimization import service as optimization_service
 from app.schemas.shipment import ShipmentCreate, ShipmentResponse, ShipmentUpdate
 
 router = APIRouter(prefix="/api/shipments", tags=["shipments"])
@@ -101,7 +100,6 @@ def create_shipment(
     payload: ShipmentCreate,
     db: Session = Depends(get_db),
     current_profile: Profile = Depends(get_current_profile),
-    background_tasks: BackgroundTasks = None,
 ):
     _require_shipper_profile(db, current_profile)
 
@@ -124,17 +122,11 @@ def create_shipment(
         delivery_deadline=payload.delivery_deadline,
         vehicle_preference=payload.vehicle_preference,
         additional_notes=payload.additional_notes,
+        status=ShipmentStatus.pending,
     )
     db.add(shipment)
     _commit(db)
     db.refresh(shipment)
-    if background_tasks is None:
-        optimization_service.auto_optimize_after_shipment(current_profile.id)
-    else:
-        background_tasks.add_task(
-            optimization_service.auto_optimize_after_shipment,
-            current_profile.id,
-        )
     return shipment
 
 

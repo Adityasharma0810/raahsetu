@@ -41,13 +41,6 @@ def headers(enable_dev_auth):
     return {"X-Dev-User-Id": str(USER_ID)}
 
 
-@pytest.fixture(autouse=True)
-def disable_background_optimization(monkeypatch):
-    from app.optimization import service
-
-    monkeypatch.setattr(service, "auto_optimize_after_shipment", lambda _requested_by: None)
-
-
 def setup_profile(db, role=UserRole.shipper, *, with_shipper_profile=True):
     db.set_get(Profile, USER_ID, make_profile(role, USER_ID))
     db.set_get(
@@ -80,20 +73,23 @@ def test_create_shipment_accepts_ui_urgency_values(
     assert db_session.rollbacks == 0
 
 
-def test_create_shipment_schedules_route_reoptimization(
+def test_create_shipment_remains_pending_until_transporter_saves_route(
     client, db_session, headers, monkeypatch
 ):
     setup_profile(db_session)
-    scheduled = []
+
+    def unexpected_optimization(*args, **kwargs):
+        pytest.fail("Shipment creation must not optimize across transporter fleets.")
+
     monkeypatch.setattr(
-        "app.optimization.service.auto_optimize_after_shipment",
-        lambda requested_by: scheduled.append(requested_by),
+        "app.optimization.service.run_optimization",
+        unexpected_optimization,
     )
 
     response = client.post("/api/shipments", headers=headers, json=BODY)
 
     assert response.status_code == 201, response.text
-    assert scheduled == [USER_ID]
+    assert response.json()["status"] == "pending"
 
 
 def test_create_shipment_requires_auth(client):

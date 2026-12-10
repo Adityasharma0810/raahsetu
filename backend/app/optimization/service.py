@@ -25,7 +25,6 @@ are never written by this module.
 
 from __future__ import annotations
 
-import logging
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any, Mapping
@@ -64,8 +63,6 @@ from app.optimization.reoptimization import (
 from app.optimization.return_load_optimizer import ReturnJourneyPlan, ReturnLoadOptimizer
 from app.optimization.route_optimizer import RouteOptimizer
 from app.optimization.simulated_annealing import QISAResult, quantum_inspired_anneal
-
-logger = logging.getLogger("raahsetu")
 
 _ADVISORY_LOCK_KEY = 732_911  # fixed app-level key for optimization runs
 _LOCK_TIMEOUT_SECONDS = 300.0
@@ -436,30 +433,6 @@ def run_optimization(
         reasons=reasons,
     )
     return run, response
-
-
-def auto_optimize_after_shipment(requested_by: UUID) -> None:
-    """Rebuild open trip proposals after a new pending shipment is published."""
-    from app.db.database import SessionLocal
-
-    db = SessionLocal()
-    try:
-        _, response = run_optimization(db, requested_by=requested_by)
-        db.commit()
-        logger.info(
-            "Auto-optimization after shipment creation completed: run=%s, trips=%s, assigned=%s",
-            response["id"],
-            response["trips_created"],
-            response["shipments_assigned"],
-        )
-    except OptimizationConflictError as exc:
-        db.rollback()
-        logger.warning("Auto-optimization skipped because state changed concurrently: %s", exc)
-    except Exception:
-        db.rollback()
-        logger.exception("Auto-optimization after shipment creation failed")
-    finally:
-        db.close()
 
 
 def _solve(problem: Problem, config: EngineConfig, distance_provider=None):

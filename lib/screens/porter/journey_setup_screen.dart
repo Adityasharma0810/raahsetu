@@ -186,13 +186,11 @@ class _JourneySetupScreenState extends ConsumerState<JourneySetupScreen> {
           directDurationMin: duration,
         );
     try {
-      final String vehicleId = await ref
-          .read(freightProvider.notifier)
-          .updateJourney(plan);
+      await ref.read(freightProvider.notifier).updateJourney(plan);
       ref.read(journeyPlanProvider.notifier).state = plan;
       final result = await ref
           .read(freightProvider.notifier)
-          .runOptimization(vehicleIds: <String>[vehicleId]);
+          .runOptimization();
       if (!mounted) return;
       setState(() => _saving = false);
       showAppSnackBar(
