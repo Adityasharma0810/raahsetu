@@ -4010,6 +4010,40 @@ class AppLocalizationsKn extends AppLocalizations {
   String get tripDetail_stopSequence => 'ನಿಲುಗಡೆ ಕ್ರಮ';
 
   @override
+  String get tripDetail_outboundTab => 'ಹೊರಹೋಗುವ ಪ್ರಯಾಣ';
+
+  @override
+  String get tripDetail_returnJourneyTab => 'ನಿಮ್ಮ ಹಿಂದಿರುಗುವ ಪ್ರಯಾಣ';
+
+  @override
+  String get tripDetail_returnJourneyEmpty =>
+      'ಈಗ ಲಾಭದಾಯಕ ಹಿಂದಿರುಗುವ ಲೋಡ್ ಮಾರ್ಗ ಲಭ್ಯವಿಲ್ಲ.';
+
+  @override
+  String get tripDetail_returnJourneyOptional =>
+      'ಈ ಹಿಂದಿರುಗುವ ಮಾರ್ಗ ಐಚ್ಛಿಕವಾಗಿದೆ. ಸಂಪೂರ್ಣ ಪ್ರಸ್ತಾವನೆಯನ್ನು ಒಪ್ಪಿದ ನಂತರವೇ ಲೋಡ್‌ಗಳನ್ನು ನಿಯೋಜಿಸಲಾಗುತ್ತದೆ.';
+
+  @override
+  String get tripDetail_returnJourneyAdded =>
+      'ಹಿಂದಿರುಗುವ ಲೋಡ್‌ಗಳನ್ನು ಈ ಪ್ರಯಾಣಕ್ಕೆ ಸೇರಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get tripDetail_returnJourneyAccept => 'ಹಿಂದಿರುಗುವ ಪ್ರಯಾಣವನ್ನು ಒಪ್ಪಿ';
+
+  @override
+  String get tripDetail_returnJourneyProfit => 'ಅಂದಾಜು ಹಿಂದಿರುಗುವ ಲಾಭ';
+
+  @override
+  String get tripDetail_returnJourneyStops =>
+      'ಆಪ್ಟಿಮೈಸ್ ಮಾಡಿದ ಹಿಂದಿರುಗುವ ನಿಲುಗಡೆಗಳು';
+
+  @override
+  String get tripDetail_pickupStop => 'ಪಿಕಪ್';
+
+  @override
+  String get tripDetail_deliveryStop => 'ಡೆಲಿವರಿ';
+
+  @override
   String get tripDetail_stopSequenceSubtitle => 'ತಲುಪಿಸುವ ಮುನ್ನ ಪಿಕಪ್‌ಗಳು';
 
   @override

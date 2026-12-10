@@ -176,8 +176,12 @@ Trip tripFromApi(TripModel model) {
       requestId: raw['shipment_id'] as String?,
       scheduledAt: parseDateTime(raw['planned_arrival'], 'planned_arrival'),
       completed: raw['completed'] as bool? ?? false,
+      isReturnLeg: raw['is_return_leg'] as bool? ?? false,
     );
   }).toList()..sort((a, b) => a.sequence.compareTo(b.sequence));
+  final List<TripStop> outboundStops = stops
+      .where((TripStop stop) => !stop.isReturnLeg)
+      .toList();
   final locationFallback = AppLocation.fromCoordinates(
     name: '',
     lat: 0,
@@ -187,8 +191,10 @@ Trip tripFromApi(TripModel model) {
   return Trip(
     id: model.id,
     porterId: model.vehicleId,
-    start: stops.isEmpty ? locationFallback : stops.first.location,
-    end: stops.isEmpty ? locationFallback : stops.last.location,
+    start: outboundStops.isEmpty
+        ? locationFallback
+        : outboundStops.first.location,
+    end: outboundStops.isEmpty ? locationFallback : outboundStops.last.location,
     requestIds: model.orders
         .map((order) => order['shipment_id'] as String? ?? '')
         .where((id) => id.isNotEmpty)

@@ -32,13 +32,14 @@ Pure Python: no FastAPI, no SQLAlchemy, no database access.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from datetime import datetime
 from decimal import Decimal
 
 from app.optimization.configuration import DEFAULT_CONFIG, EngineConfig
 from app.optimization.constraints import ConstraintChecker
 from app.optimization.cost_allocator import CostAllocator
-from app.optimization.data_models import GeoPoint, Problem, Shipment, Solution
+from app.optimization.data_models import GeoPoint, Problem, Shipment, Solution, Vehicle
 from app.optimization.distance_matrix import CachedDistanceMatrix, DistanceProvider, HaversineProvider
 from app.optimization.route_optimizer import RouteOptimizer, TripRoutePlan
 
@@ -119,6 +120,18 @@ class ReturnLoadMatches:
     rejected: tuple[tuple[str, str], ...] = ()  # (shipment_id, reason)
 
 
+@dataclass(frozen=True)
+class ReturnJourneyPlan:
+    """Best feasible multi-shipment route from the outbound destination home."""
+
+    shipment_ids: tuple[str, ...]
+    route: TripRoutePlan
+    estimated_revenue: Decimal
+    estimated_operating_cost: Decimal
+    estimated_profit: Decimal
+    corridor_deviation_km: float
+
+
 class ReturnLoadOptimizer:
     """Stateless matcher: call again whenever trips, shipments or routes change."""
 
@@ -169,7 +182,168 @@ class ReturnLoadOptimizer:
         proposals.sort(key=lambda p: (p.score.total, p.vehicle_id, p.shipment_id))
         return ReturnLoadMatches(proposals=tuple(proposals), rejected=tuple(rejected))
 
+    def optimize_return_journey(
+        self,
+        vehicle_id: str,
+        candidates: tuple[Shipment, ...],
+        *,
+        origin: GeoPoint,
+        destination: GeoPoint,
+        start_time: datetime,
+        max_duration_hours: Decimal | None,
+    ) -> ReturnJourneyPlan | None:
+        """Find a profitable bundle of pending shipments for a distinct return leg.
+
+        A bounded beam search evaluates full route plans through the normal
+        route optimizer and feasibility oracle. The vehicle's return leg starts
+        at the outbound destination and ends at its saved home position.
+        """
+        base_vehicle = self.problem.vehicle_map.get(vehicle_id)
+        if base_vehicle is None:
+            raise ValueError(f"Unknown vehicle {vehicle_id}.")
+        return_vehicle = replace(
+            base_vehicle,
+            current_position=origin,
+            route_destination=destination,
+            available_from=start_time,
+            max_trip_duration_hours=max_duration_hours,
+        )
+        return_problem = replace(
+            self.problem,
+            vehicles=tuple(
+                return_vehicle if vehicle.id == vehicle_id else vehicle
+                for vehicle in self.problem.vehicles
+            ),
+        )
+        checker = ConstraintChecker(
+            return_problem,
+            config=self.config,
+            distance_provider=self.provider,
+        )
+        optimizer = RouteOptimizer(
+            return_problem,
+            config=self.config,
+            checker=checker,
+            distance_provider=self.provider,
+            max_improvement_rounds=4,
+        )
+        samples = self._corridor_samples(destination, origin)
+        eligible: list[tuple[float, Shipment]] = []
+        for shipment in candidates:
+            if shipment.status != "pending" or checker.check_shipment_eligibility(shipment):
+                continue
+            pickup_deviation = self._deviation_km(shipment.pickup, samples)
+            delivery_deviation = self._deviation_km(shipment.destination, samples)
+            if (
+                pickup_deviation > self.return_config.max_pickup_deviation_km
+                or delivery_deviation > self.return_config.max_delivery_deviation_km
+                or self._corridor_progress(shipment.pickup, origin, destination)
+                > self._corridor_progress(shipment.destination, origin, destination)
+            ):
+                continue
+            eligible.append((pickup_deviation + delivery_deviation, shipment))
+
+        eligible.sort(key=lambda item: (item[0], item[1].id))
+        # A bounded candidate set keeps request-time route optimization predictable.
+        eligible = eligible[:32]
+        if not eligible:
+            return None
+
+        vehicle = return_problem.vehicle_map[vehicle_id]
+        rate = self.config.per_km_rate(vehicle.vehicle_type)
+        beam: list[tuple[tuple[int, ...], TripRoutePlan, Decimal, Decimal, Decimal, float]] = []
+        best: tuple[tuple[str, ...], TripRoutePlan, Decimal, Decimal, Decimal, float] | None = None
+        beam_width = 12
+        max_loads = min(self.config.max_shipments_per_trip, 8)
+
+        for _depth in range(max_loads):
+            expanded: dict[tuple[int, ...], tuple[tuple[int, ...], TripRoutePlan, Decimal, Decimal, Decimal, float]] = {}
+            parents = beam or [((), None, Decimal(0), Decimal(0), Decimal(0), 0.0)]
+            for indices, *_ in parents:
+                first_candidate = indices[-1] + 1 if indices else 0
+                for index in range(first_candidate, len(eligible)):
+                    next_indices = (*indices, index)
+                    shipment_ids = tuple(eligible[i][1].id for i in next_indices)
+                    route = optimizer.optimize_trip(vehicle_id, shipment_ids)
+                    if not route.feasible:
+                        continue
+                    revenue = sum(
+                        (
+                            self.config.costs.fixed_cost_per_trip
+                            + rate * Decimal(str(
+                                self.provider.distance_km(
+                                    return_problem.shipment_map[sid].pickup,
+                                    return_problem.shipment_map[sid].destination,
+                                )
+                            ))
+                        )
+                        * self.config.costs.standalone_estimate_multiplier
+                        for sid in shipment_ids
+                    )
+                    operating_cost = (
+                        self.config.costs.fixed_cost_per_trip
+                        + rate * Decimal(str(route.total_route_distance_km))
+                    )
+                    profit = revenue - operating_cost
+                    deviation = sum(eligible[i][0] for i in next_indices)
+                    state = (
+                        next_indices,
+                        route,
+                        revenue,
+                        operating_cost,
+                        profit,
+                        deviation,
+                    )
+                    expanded[next_indices] = state
+                    if profit > 0 and (
+                        best is None
+                        or (profit, len(shipment_ids), -route.total_route_distance_km, shipment_ids)
+                        > (best[4], len(best[0]), -best[1].total_route_distance_km, best[0])
+                    ):
+                        best = (
+                            shipment_ids,
+                            route,
+                            revenue,
+                            operating_cost,
+                            profit,
+                            deviation,
+                        )
+            if not expanded:
+                break
+            beam = sorted(
+                expanded.values(),
+                key=lambda state: (
+                    -state[4],
+                    -len(state[0]),
+                    state[1].total_route_distance_km,
+                    tuple(eligible[i][1].id for i in state[0]),
+                ),
+            )[:beam_width]
+
+        if best is None:
+            return None
+        return ReturnJourneyPlan(
+            shipment_ids=best[0],
+            route=best[1],
+            estimated_revenue=best[2].quantize(Decimal("0.01")),
+            estimated_operating_cost=best[3].quantize(Decimal("0.01")),
+            estimated_profit=best[4].quantize(Decimal("0.01")),
+            corridor_deviation_km=round(best[5], 3),
+        )
+
     # --------------------------------------------------------------- internals
+
+    @staticmethod
+    def _corridor_progress(point: GeoPoint, start: GeoPoint, end: GeoPoint) -> float:
+        latitude_delta = end.latitude - start.latitude
+        longitude_delta = end.longitude - start.longitude
+        length_squared = latitude_delta**2 + longitude_delta**2
+        if length_squared == 0:
+            return 0.0
+        return (
+            (point.latitude - start.latitude) * latitude_delta
+            + (point.longitude - start.longitude) * longitude_delta
+        ) / length_squared
 
     def _corridor_samples(self, start: GeoPoint, end: GeoPoint) -> list[GeoPoint]:
         """Linearly interpolated points from end (t=0) to start (t=1)."""

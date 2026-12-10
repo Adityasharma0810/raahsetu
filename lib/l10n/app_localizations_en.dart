@@ -3970,6 +3970,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripDetail_stopSequence => 'Stop order';
 
   @override
+  String get tripDetail_outboundTab => 'Outbound';
+
+  @override
+  String get tripDetail_returnJourneyTab => 'Your return journey';
+
+  @override
+  String get tripDetail_returnJourneyEmpty =>
+      'No profitable return-load route is available right now.';
+
+  @override
+  String get tripDetail_returnJourneyOptional =>
+      'This return route is optional. Loads are assigned only after you accept the complete proposal.';
+
+  @override
+  String get tripDetail_returnJourneyAdded =>
+      'Return loads are attached to this trip.';
+
+  @override
+  String get tripDetail_returnJourneyAccept => 'Accept return journey';
+
+  @override
+  String get tripDetail_returnJourneyProfit => 'Estimated return profit';
+
+  @override
+  String get tripDetail_returnJourneyStops => 'Optimized return stops';
+
+  @override
+  String get tripDetail_pickupStop => 'Pickup';
+
+  @override
+  String get tripDetail_deliveryStop => 'Delivery';
+
+  @override
   String get tripDetail_stopSequenceSubtitle => 'Pick-ups before drop-offs';
 
   @override

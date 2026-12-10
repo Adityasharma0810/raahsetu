@@ -40,6 +40,7 @@ from app.schemas.optimization import (
     OptimizationPreviewRequest,
     OptimizationRunRequest,
     ReoptimizeRequest,
+    ReturnJourneyAcceptance,
     ReturnLoadDecision,
 )
 
@@ -253,6 +254,62 @@ def reoptimize(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Re-optimization failed. The incident was logged.",
         )
+    return response
+
+
+@router.get("/return-journeys/{trip_id}")
+def get_return_journey(
+    trip_id: UUID,
+    db: Session = Depends(get_db),
+    current_profile: Profile = Depends(get_current_profile),
+):
+    _require_roles(current_profile, "transporter")
+    try:
+        trip = service.get_trip_or_404(db, trip_id)
+        return service.get_return_journey_proposal(db, trip, current_profile)
+    except LookupError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc))
+    except StaleProposalError as exc:
+        raise _conflict(exc)
+    except Exception:
+        logger.exception("Return journey optimization failed")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Return journey optimization failed. The incident was logged.",
+        )
+
+
+@router.post("/return-journeys/{trip_id}/accept")
+def accept_return_journey(
+    trip_id: UUID,
+    payload: ReturnJourneyAcceptance,
+    db: Session = Depends(get_db),
+    current_profile: Profile = Depends(get_current_profile),
+):
+    _require_roles(current_profile, "transporter")
+    try:
+        trip = service.get_trip_or_404(db, trip_id)
+        response = service.accept_return_journey(
+            db, trip, current_profile, payload.shipment_ids
+        )
+        db.commit()
+    except StaleProposalError as exc:
+        db.rollback()
+        raise _conflict(exc)
+    except LookupError as exc:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc))
+    except IntegrityError:
+        db.rollback()
+        raise _conflict("A return shipment was assigned concurrently; retry.")
+    except Exception:
+        db.rollback()
+        logger.exception("Return journey acceptance failed")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Return journey acceptance failed. The incident was logged.",
+        )
+    db.refresh(trip)
     return response
 
 

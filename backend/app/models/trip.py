@@ -82,6 +82,7 @@ class TripOrder(Base):
         nullable=True,
         server_default="proposed",
     )
+    is_return_leg: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="false")
     created_at: Mapped[Optional[datetime]] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=True
     )
@@ -118,6 +119,7 @@ class TripStop(Base):
     planned_arrival: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     actual_arrival: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     completed: Mapped[Optional[bool]] = mapped_column(Boolean, nullable=True, server_default="false")
+    is_return_leg: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="false")
     created_at: Mapped[Optional[datetime]] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=True
     )

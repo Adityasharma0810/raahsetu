@@ -86,6 +86,38 @@ class TestCorridorMatching:
         assert not any(p.shipment_id == "rev" for p in matches.proposals)
         assert any(sid == "rev" for sid, _ in matches.rejected)
 
+    def test_return_journey_combines_en_route_shipments_in_order(self):
+        first = make_shipment(
+            "return-first",
+            pickup=(14.0, 79.0),
+            destination=(13.0, 78.0),
+            quantity_kg="200",
+            deadline_hours=LONG,
+        )
+        second = make_shipment(
+            "return-second",
+            pickup=(13.05, 78.05),
+            destination=(12.0, 77.0),
+            quantity_kg="250",
+            deadline_hours=LONG,
+        )
+        optimizer, checker, _ = base_scenario(first, second)
+
+        journey = optimizer.optimize_return_journey(
+            "v1",
+            (checker.problem.shipment_map[first.id], checker.problem.shipment_map[second.id]),
+            origin=checker.problem.shipment_map["orig"].destination,
+            destination=checker.problem.shipment_map["orig"].pickup,
+            start_time=T0,
+            max_duration_hours=Decimal("30"),
+        )
+
+        assert journey is not None
+        assert set(journey.shipment_ids) == {"return-first", "return-second"}
+        assert journey.estimated_profit > 0
+        assert journey.route.stop_sequence
+        assert journey.route.route_destination == checker.problem.shipment_map["orig"].pickup
+
 
 class TestFeasibilityFilters:
     def test_insufficient_remaining_capacity(self):

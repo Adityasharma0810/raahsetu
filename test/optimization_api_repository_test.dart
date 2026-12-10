@@ -130,6 +130,95 @@ void main() {
     expect(proposal.estimatedRevenue, 512.25);
   });
 
+  test('return journey parses its ordered, accepted route manifest', () {
+    final ReturnJourneyProposal proposal = ReturnJourneyProposal.fromJson(
+      <String, dynamic>{
+        'trip_id': 'trip-1',
+        'vehicle_id': 'vehicle-1',
+        'status': 'accepted',
+        'requires_transporter_acceptance': false,
+        'shipment_ids': <String>['shipment-1', 'shipment-2'],
+        'origin': <String, dynamic>{
+          'name': 'Devanahalli',
+          'latitude': 13.25,
+          'longitude': 77.71,
+        },
+        'destination': <String, dynamic>{
+          'name': 'Hoskote',
+          'latitude': 13.07,
+          'longitude': 77.8,
+        },
+        'shipments': <Map<String, dynamic>>[
+          <String, dynamic>{
+            'shipment_id': 'shipment-1',
+            'goods_type': 'milk',
+            'quantity_kg': 250,
+            'pickup_location': 'Devanahalli',
+            'destination': 'Hoskote',
+          },
+          <String, dynamic>{
+            'shipment_id': 'shipment-2',
+            'goods_type': 'marigold',
+            'quantity_kg': 125,
+            'pickup_location': 'Doddaballapur',
+            'destination': 'Hoskote',
+          },
+        ],
+        'stops': <Map<String, dynamic>>[
+          <String, dynamic>{
+            'shipment_id': 'shipment-1',
+            'stop_type': 'pickup',
+            'stop_sequence': 1,
+            'location_name': 'Devanahalli',
+            'latitude': 13.25,
+            'longitude': 77.71,
+          },
+          <String, dynamic>{
+            'shipment_id': 'shipment-2',
+            'stop_type': 'pickup',
+            'stop_sequence': 2,
+            'location_name': 'Doddaballapur',
+            'latitude': 13.29,
+            'longitude': 77.54,
+          },
+          <String, dynamic>{
+            'shipment_id': 'shipment-2',
+            'stop_type': 'delivery',
+            'stop_sequence': 3,
+            'location_name': 'Hoskote',
+            'latitude': 13.07,
+            'longitude': 77.8,
+          },
+          <String, dynamic>{
+            'shipment_id': 'shipment-1',
+            'stop_type': 'delivery',
+            'stop_sequence': 4,
+            'location_name': 'Hoskote',
+            'latitude': 13.07,
+            'longitude': 77.8,
+          },
+        ],
+      },
+    );
+
+    expect(proposal.status, 'accepted');
+    expect(proposal.requiresAcceptance, isFalse);
+    expect(proposal.origin?.name, 'Devanahalli');
+    expect(proposal.destination?.name, 'Hoskote');
+    expect(proposal.shipments.map((ProposalShipment s) => s.goodsType), [
+      'milk',
+      'marigold',
+    ]);
+    expect(proposal.stops.map((ReturnJourneyStop stop) => stop.sequence), [
+      1,
+      2,
+      3,
+      4,
+    ]);
+    expect(proposal.stops[1].stopType, 'pickup');
+    expect(proposal.stops.last.stopType, 'delivery');
+  });
+
   test('reoptimize result parses (shape from Phase 8 engine contract)', () {
     final ReoptimizeResult result = ReoptimizeResult.fromJson(<String, dynamic>{
       'status': 'completed',

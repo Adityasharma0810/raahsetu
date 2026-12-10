@@ -89,6 +89,13 @@ python -m pytest tests -v
 
 Route tests use a fake session; they do not require a live database.
 
+## Return journey schema
+
+Before deploying the return-journey optimization endpoints, apply
+[`migrations/add_return_leg_markers.sql`](migrations/add_return_leg_markers.sql)
+to the existing Supabase database. It adds leg markers to `trip_orders` and
+`trip_stops`; `manage_db.py` does not apply migrations to an existing database.
+
 ## Run the server
 From the `backend/` directory (with venv activated):
 

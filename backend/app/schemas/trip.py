@@ -38,6 +38,7 @@ class TripStopResponse(BaseModel):
     planned_arrival: Optional[datetime] = None
     actual_arrival: Optional[datetime] = None
     completed: Optional[bool] = None
+    is_return_leg: bool = False
     created_at: Optional[datetime] = None
 
 
@@ -48,6 +49,7 @@ class TripOrderResponse(BaseModel):
     trip_id: UUID
     shipment_id: UUID
     assignment_status: Optional[AssignmentStatus] = None
+    is_return_leg: bool = False
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
 

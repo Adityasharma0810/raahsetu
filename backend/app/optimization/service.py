@@ -52,7 +52,7 @@ from app.models.vehicle import Vehicle as ORMVehicle
 from app.optimization.configuration import DEFAULT_CONFIG, EngineConfig
 from app.optimization.constraints import ConstraintChecker
 from app.optimization.cost_allocator import CostAllocator
-from app.optimization.data_models import Problem, Solution
+from app.optimization.data_models import GeoPoint, Problem, Solution
 from app.optimization.distance_matrix import DeterministicTestProvider, HaversineProvider
 from app.optimization.initial_solution import build_initial_solution
 from app.optimization.input_validation import parse_problem
@@ -61,7 +61,7 @@ from app.optimization.reoptimization import (
     ReoptimizationEngine,
     ReoptimizationRequest,
 )
-from app.optimization.return_load_optimizer import ReturnLoadOptimizer
+from app.optimization.return_load_optimizer import ReturnJourneyPlan, ReturnLoadOptimizer
 from app.optimization.route_optimizer import RouteOptimizer
 from app.optimization.simulated_annealing import QISAResult, quantum_inspired_anneal
 
@@ -262,6 +262,20 @@ def load_reoptimization_state(
     trips = list(
         db.scalars(select(Trip).where(Trip.status == TripStatus.proposed).order_by(Trip.id)).all()
     )
+    proposed_trip_ids = {trip.id for trip in trips}
+    proposed_orders = list(
+        db.scalars(
+            select(TripOrder).where(TripOrder.trip_id.in_(proposed_trip_ids))
+        ).all()
+    ) if proposed_trip_ids else []
+    return_trip_ids = {
+        order.trip_id
+        for order in proposed_orders
+        if bool(getattr(order, "is_return_leg", False))
+    }
+    # A return-extended trip is a fixed round trip, not an outbound proposal
+    # that the outbound optimizer may dissolve or reorder.
+    trips = [trip for trip in trips if trip.id not in return_trip_ids]
 
     in_proposed_trips: set[str] = set()
     trip_stops_by_trip: dict[UUID, list[TripStop]] = {}
@@ -692,6 +706,14 @@ def _supersede_vehicle_proposals(
         ).all()
     )
     orders = [order for order in orders if order.trip_id in trips_by_id]
+    return_trip_ids = {
+        order.trip_id
+        for order in orders
+        if bool(getattr(order, "is_return_leg", False))
+    }
+    trips = [trip for trip in trips if trip.id not in return_trip_ids]
+    trips_by_id = {trip.id: trip for trip in trips}
+    orders = [order for order in orders if order.trip_id in trips_by_id]
     shipment_ids = {order.shipment_id for order in orders}
     shipments = (
         list(
@@ -818,19 +840,95 @@ def accept_trip_proposal(db: Session, trip: Trip, profile: Profile) -> Trip:
             )
     # Shipments committed to THIS trip are validated for feasibility, not
     # eligibility (they are 'proposed', committed here pending acceptance).
-    problem, checker, _optimizer = _mini_problem(shipment_rows, vehicle, status_override="pending")
     stops = list(
         db.scalars(
             select(TripStop).where(TripStop.trip_id == trip.id).order_by(TripStop.stop_sequence)
         ).all()
     )
-    violations = checker.check_assignment(
-        str(vehicle.id), _assignment_of(trip.vehicle_id, stops, problem)
-    )
-    if violations:
-        raise StaleProposalError(
-            "Proposal is no longer feasible: " + violations[0].message
+    return_order_ids = {
+        order.shipment_id
+        for order in order_rows
+        if bool(getattr(order, "is_return_leg", False))
+    }
+    if not return_order_ids:
+        problem, checker, _optimizer = _mini_problem(
+            shipment_rows, vehicle, status_override="pending"
         )
+        violations = checker.check_assignment(
+            str(vehicle.id), _assignment_of(trip.vehicle_id, stops, problem)
+        )
+        if violations:
+            raise StaleProposalError(
+                "Proposal is no longer feasible: " + violations[0].message
+            )
+    else:
+        outbound_rows = [row for row in shipment_rows if row.id not in return_order_ids]
+        return_rows = [row for row in shipment_rows if row.id in return_order_ids]
+        outbound_stops = [stop for stop in stops if not bool(getattr(stop, "is_return_leg", False))]
+        return_stops = [stop for stop in stops if bool(getattr(stop, "is_return_leg", False))]
+        outbound_problem, outbound_checker, outbound_optimizer = _mini_problem(
+            outbound_rows, vehicle, status_override="pending"
+        )
+        outbound_plan = outbound_optimizer.optimize_trip(
+            str(vehicle.id), tuple(str(row.id) for row in outbound_rows)
+        )
+        if not outbound_plan.feasible:
+            raise StaleProposalError("The outbound part of this trip is no longer feasible.")
+        outbound_violations = outbound_checker.check_assignment(
+            str(vehicle.id),
+            _assignment_of(trip.vehicle_id, outbound_stops, outbound_problem),
+        )
+        if outbound_violations:
+            raise StaleProposalError(
+                "The outbound part of this trip is no longer feasible: "
+                + outbound_violations[0].message
+            )
+
+        if (
+            vehicle.current_latitude is None
+            or vehicle.current_longitude is None
+            or vehicle.route_destination_latitude is None
+            or vehicle.route_destination_longitude is None
+        ):
+            raise StaleProposalError("Saved route endpoints are required for the return leg.")
+        return_vehicle_payload = vehicle_payload(vehicle)
+        return_vehicle_payload.update(
+            {
+                "status": "available",
+                "current_latitude": vehicle.route_destination_latitude,
+                "current_longitude": vehicle.route_destination_longitude,
+                "route_destination_latitude": vehicle.current_latitude,
+                "route_destination_longitude": vehicle.current_longitude,
+                "available_from": outbound_plan.end_time.isoformat(),
+            }
+        )
+        if vehicle.max_trip_duration_hours is not None:
+            remaining_duration = Decimal(vehicle.max_trip_duration_hours) - Decimal(
+                str(outbound_plan.total_duration_hours)
+            )
+            if remaining_duration <= 0:
+                raise StaleProposalError("The trip has no remaining time for a return leg.")
+            return_vehicle_payload["max_trip_duration_hours"] = str(remaining_duration)
+        return_problem = parse_problem(
+            {
+                "shipments": [
+                    shipment_payload(row, status_override="pending")
+                    for row in return_rows
+                ],
+                "vehicles": [return_vehicle_payload],
+                "reference_time": datetime.now(timezone.utc).isoformat(),
+            }
+        )
+        return_checker = ConstraintChecker(return_problem)
+        return_violations = return_checker.check_assignment(
+            str(vehicle.id),
+            _assignment_of(trip.vehicle_id, return_stops, return_problem),
+        )
+        if return_violations:
+            raise StaleProposalError(
+                "The return part of this trip is no longer feasible: "
+                + return_violations[0].message
+            )
     old_status = trip.status
     trip.status = TripStatus.accepted
     trip.accepted_at = datetime.now(timezone.utc)
@@ -988,6 +1086,10 @@ def build_proposal_detail(db: Session, trip: Trip) -> dict:
         db.scalars(select(TripOrder).where(TripOrder.trip_id == trip.id)).all()
     )
     shipment_ids = {order.shipment_id for order in orders}
+    return_leg_by_shipment = {
+        order.shipment_id: bool(getattr(order, "is_return_leg", False))
+        for order in orders
+    }
     shipments = (
         list(
             db.scalars(
@@ -1021,6 +1123,7 @@ def build_proposal_detail(db: Session, trip: Trip) -> dict:
                 "quantity_kg": float(shipment.quantity_kg),
                 "pickup_location": shipment.pickup_location,
                 "destination": shipment.destination,
+                "is_return_leg": return_leg_by_shipment.get(shipment.id, False),
             }
             for shipment in sorted(shipments, key=lambda row: str(row.id))
         ],
@@ -1064,6 +1167,7 @@ def build_proposal_detail(db: Session, trip: Trip) -> dict:
                 "latitude": stop.latitude,
                 "longitude": stop.longitude,
                 "planned_arrival": stop.planned_arrival.isoformat() if stop.planned_arrival else None,
+                "is_return_leg": bool(getattr(stop, "is_return_leg", False)),
             }
             for stop in stops
         ],
@@ -1312,6 +1416,385 @@ def list_return_load_proposals(db: Session, profile: Profile, trip_id: UUID | No
             }
         )
     return out
+
+
+def _return_journey_for_trip(
+    db: Session,
+    trip: Trip,
+    profile: Profile,
+) -> tuple[dict[str, Any], ReturnJourneyPlan | None] | None:
+    if trip.status not in {TripStatus.proposed, TripStatus.accepted}:
+        return None
+    vehicle = db.get(ORMVehicle, trip.vehicle_id)
+    if (
+        vehicle is None
+        or (
+            profile.role.value == "transporter"
+            and vehicle.transporter_id != profile.id
+        )
+    ):
+        raise LookupError("Trip not found for this transporter.")
+
+    orders = list(
+        db.scalars(select(TripOrder).where(TripOrder.trip_id == trip.id)).all()
+    )
+    return_orders = [order for order in orders if bool(getattr(order, "is_return_leg", False))]
+    if return_orders:
+        return_stops = list(
+            db.scalars(
+                select(TripStop)
+                .where(
+                    TripStop.trip_id == trip.id,
+                    TripStop.is_return_leg.is_(True),
+                )
+                .order_by(TripStop.stop_sequence)
+            ).all()
+        )
+        return_shipment_ids = {order.shipment_id for order in return_orders}
+        return_shipments = list(
+            db.scalars(
+                select(ORMAShipment).where(ORMAShipment.id.in_(return_shipment_ids))
+            ).all()
+        )
+        return_plan = {
+            "trip_id": str(trip.id),
+            "vehicle_id": str(vehicle.id),
+            "status": "accepted" if trip.status == TripStatus.accepted else "proposed",
+            "requires_transporter_acceptance": False,
+            "origin": {
+                "name": vehicle.route_destination_name or "Trip destination",
+                "latitude": vehicle.route_destination_latitude,
+                "longitude": vehicle.route_destination_longitude,
+            },
+            "destination": {
+                "name": vehicle.current_location_name or "Home",
+                "latitude": vehicle.current_latitude,
+                "longitude": vehicle.current_longitude,
+            },
+            "shipment_ids": sorted(str(sid) for sid in return_shipment_ids),
+            "shipments": [
+                {
+                    "shipment_id": str(shipment.id),
+                    "goods_type": shipment.goods_type,
+                    "quantity_kg": float(shipment.quantity_kg),
+                    "pickup_location": shipment.pickup_location,
+                    "destination": shipment.destination,
+                }
+                for shipment in return_shipments
+            ],
+            "stops": [
+                {
+                    "shipment_id": str(stop.shipment_id),
+                    "stop_type": stop.stop_type.value,
+                    "stop_sequence": sequence,
+                    "location_name": stop.location_name,
+                    "latitude": stop.latitude,
+                    "longitude": stop.longitude,
+                    "planned_arrival": (
+                        stop.planned_arrival.isoformat() if stop.planned_arrival else None
+                    ),
+                }
+                for sequence, stop in enumerate(return_stops, start=1)
+            ],
+            "estimated_distance_km": None,
+            "estimated_duration_hours": None,
+            "estimated_revenue": None,
+            "estimated_operating_cost": None,
+            "estimated_profit": None,
+            "corridor_deviation_km": None,
+        }
+        return return_plan, None
+
+    outbound_orders = [order for order in orders if order not in return_orders]
+    if not outbound_orders:
+        return None
+    outbound_ids = {order.shipment_id for order in outbound_orders}
+    outbound_rows = list(
+        db.scalars(
+            select(ORMAShipment).where(ORMAShipment.id.in_(outbound_ids))
+        ).all()
+    )
+    if len(outbound_rows) != len(outbound_ids):
+        raise StaleProposalError("The outbound trip's shipments are no longer available.")
+
+    if (
+        vehicle.current_latitude is None
+        or vehicle.current_longitude is None
+    ):
+        return None
+    home = GeoPoint(float(vehicle.current_latitude), float(vehicle.current_longitude))
+    destination = None
+    if (
+        vehicle.route_destination_latitude is not None
+        and vehicle.route_destination_longitude is not None
+    ):
+        destination = GeoPoint(
+            float(vehicle.route_destination_latitude),
+            float(vehicle.route_destination_longitude),
+        )
+    else:
+        outbound_stops = list(
+            db.scalars(
+                select(TripStop)
+                .where(
+                    TripStop.trip_id == trip.id,
+                    TripStop.is_return_leg.is_(False),
+                    TripStop.stop_type == StopType.delivery,
+                )
+                .order_by(TripStop.stop_sequence.desc())
+            ).all()
+        )
+        if outbound_stops:
+            destination = GeoPoint(
+                float(outbound_stops[0].latitude),
+                float(outbound_stops[0].longitude),
+            )
+    if destination is None:
+        return None
+
+    pending_rows = list(
+        db.scalars(
+            select(ORMAShipment).where(ORMAShipment.status == ShipmentStatus.pending)
+        ).all()
+    )
+    active_assignment_rows = list(
+        db.scalars(
+            select(TripOrder)
+            .join(Trip, Trip.id == TripOrder.trip_id)
+            .where(
+                Trip.status.in_(
+                    (TripStatus.proposed, TripStatus.accepted, TripStatus.in_transit)
+                )
+            )
+        ).all()
+    )
+    already_assigned = {
+        order.shipment_id
+        for order in active_assignment_rows
+        if order.trip_id != trip.id
+    }
+    candidates = [
+        row for row in pending_rows
+        if row.id not in already_assigned and row.id not in outbound_ids
+    ]
+    all_rows = {row.id: row for row in outbound_rows}
+    all_rows.update({row.id: row for row in candidates})
+
+    engine_vehicle = vehicle_payload(vehicle)
+    engine_vehicle["status"] = "available"
+    payload = {
+        "shipments": [
+            shipment_payload(row, status_override="pending")
+            for row in all_rows.values()
+        ],
+        "vehicles": [engine_vehicle],
+        "reference_time": datetime.now(timezone.utc).isoformat(),
+    }
+    problem = parse_problem(payload)
+    checker = ConstraintChecker(problem)
+    outbound_optimizer = RouteOptimizer(problem, checker=checker)
+    outbound_plan = outbound_optimizer.optimize_trip(
+        str(vehicle.id), tuple(sorted(str(sid) for sid in outbound_ids))
+    )
+    if not outbound_plan.feasible:
+        raise StaleProposalError("The outbound trip is no longer feasible.")
+
+    return_start = outbound_plan.end_time
+    if vehicle.return_available_from and vehicle.return_available_from > return_start:
+        return_start = vehicle.return_available_from
+    max_duration = None
+    if vehicle.max_trip_duration_hours is not None:
+        remaining = Decimal(vehicle.max_trip_duration_hours) - Decimal(
+            str(outbound_plan.total_duration_hours)
+        )
+        if remaining <= 0:
+            return None
+        max_duration = remaining
+
+    optimizer = ReturnLoadOptimizer(
+        problem,
+        checker=checker,
+        distance_provider=self_provider(problem),
+    )
+    journey = optimizer.optimize_return_journey(
+        str(vehicle.id),
+        tuple(problem.shipment_map[str(row.id)] for row in candidates),
+        origin=destination,
+        destination=home,
+        start_time=return_start,
+        max_duration_hours=max_duration,
+    )
+    if journey is None:
+        return None
+
+    shipment_map = {str(row.id): row for row in candidates}
+    return (
+        {
+            "proposal_id": (
+                f"return-journey:{trip.id}:"
+                + ",".join(journey.shipment_ids)
+            ),
+            "trip_id": str(trip.id),
+            "vehicle_id": str(vehicle.id),
+            "status": "proposed",
+            "requires_transporter_acceptance": True,
+            "origin": {
+                "name": vehicle.route_destination_name or "Trip destination",
+                "latitude": destination.latitude,
+                "longitude": destination.longitude,
+            },
+            "destination": {
+                "name": vehicle.current_location_name or "Home",
+                "latitude": home.latitude,
+                "longitude": home.longitude,
+            },
+            "shipment_ids": list(journey.shipment_ids),
+            "shipments": [
+                {
+                    "shipment_id": shipment_id,
+                    "goods_type": shipment_map[shipment_id].goods_type,
+                    "quantity_kg": float(shipment_map[shipment_id].quantity_kg),
+                    "pickup_location": shipment_map[shipment_id].pickup_location,
+                    "destination": shipment_map[shipment_id].destination,
+                }
+                for shipment_id in journey.shipment_ids
+            ],
+            "stops": [
+                {
+                    "shipment_id": stop.shipment_id,
+                    "stop_type": stop.kind.value,
+                    "stop_sequence": sequence,
+                    "location_name": stop.location_name,
+                    "latitude": stop.location.latitude,
+                    "longitude": stop.location.longitude,
+                    "planned_arrival": (
+                        journey.route.planned_arrivals[stop.key].isoformat()
+                        if stop.key in journey.route.planned_arrivals
+                        else None
+                    ),
+                }
+                for sequence, stop in enumerate(journey.route.stop_sequence, start=1)
+            ],
+            "estimated_distance_km": round(journey.route.total_route_distance_km, 3),
+            "estimated_duration_hours": round(journey.route.total_duration_hours, 3),
+            "estimated_revenue": float(journey.estimated_revenue),
+            "estimated_operating_cost": float(journey.estimated_operating_cost),
+            "estimated_profit": float(journey.estimated_profit),
+            "corridor_deviation_km": journey.corridor_deviation_km,
+        },
+        journey,
+    )
+
+
+def get_return_journey_proposal(
+    db: Session,
+    trip: Trip,
+    profile: Profile,
+) -> dict | None:
+    result = _return_journey_for_trip(db, trip, profile)
+    return result[0] if result is not None else None
+
+
+def accept_return_journey(
+    db: Session,
+    trip: Trip,
+    profile: Profile,
+    shipment_ids: list[UUID],
+) -> dict:
+    if trip.status not in {TripStatus.proposed, TripStatus.accepted}:
+        raise StaleProposalError("This trip can no longer accept a return journey.")
+    vehicle = _vehicle_for_update(db, trip.vehicle_id)
+    if vehicle is None or vehicle.transporter_id != profile.id:
+        raise LookupError("Trip not found for this transporter.")
+    if len(set(shipment_ids)) != len(shipment_ids):
+        raise StaleProposalError("Return shipment IDs must be unique.")
+
+    orders = list(
+        db.scalars(select(TripOrder).where(TripOrder.trip_id == trip.id)).all()
+    )
+    if any(bool(getattr(order, "is_return_leg", False)) for order in orders):
+        raise StaleProposalError("A return journey has already been accepted for this trip.")
+    shipment_rows = list(
+        db.scalars(
+            select(ORMAShipment)
+            .where(ORMAShipment.id.in_(shipment_ids))
+            .order_by(ORMAShipment.id)
+            .with_for_update()
+        ).all()
+    )
+    if len(shipment_rows) != len(shipment_ids) or any(
+        row.status != ShipmentStatus.pending for row in shipment_rows
+    ):
+        raise StaleProposalError("One or more return shipments are no longer available.")
+
+    proposal = _return_journey_for_trip(db, trip, profile)
+    if proposal is None:
+        raise StaleProposalError("No feasible return journey is currently available.")
+    proposal_data, journey = proposal
+    if set(proposal_data["shipment_ids"]) != {str(sid) for sid in shipment_ids}:
+        raise StaleProposalError("The optimized return proposal changed; refresh and try again.")
+
+    original_stops = list(
+        db.scalars(
+            select(TripStop)
+            .where(TripStop.trip_id == trip.id)
+            .order_by(TripStop.stop_sequence)
+        ).all()
+    )
+    next_sequence = max((stop.stop_sequence for stop in original_stops), default=0) + 1
+    existing_trip_shipments = trip_shipment_rows(db, trip)
+    shipment_by_id = {str(row.id): row for row in shipment_rows}
+    accepted_status = trip.status == TripStatus.accepted
+    shipment_status = ShipmentStatus.booked if accepted_status else ShipmentStatus.proposed
+    assignment_status = (
+        AssignmentStatus.accepted if accepted_status else AssignmentStatus.proposed
+    )
+    for shipment_id in journey.shipment_ids:
+        row = shipment_by_id[shipment_id]
+        row.status = shipment_status
+        db.add(
+            TripOrder(
+                trip_id=trip.id,
+                shipment_id=row.id,
+                assignment_status=assignment_status,
+                is_return_leg=True,
+            )
+        )
+    for row in journey.route.trip_stop_rows(trip_id=trip.id):
+        db.add(
+            TripStop(
+                trip_id=trip.id,
+                shipment_id=shipment_by_id[row["shipment_id"]].id,
+                stop_type=StopType(row["stop_type"]),
+                stop_sequence=next_sequence + row["stop_sequence"] - 1,
+                location_name=row["location_name"],
+                latitude=row["latitude"],
+                longitude=row["longitude"],
+                planned_arrival=row["planned_arrival"],
+                is_return_leg=True,
+            )
+        )
+
+    original_distance = float(trip.total_distance_km or 0)
+    original_duration = float(trip.estimated_duration_hours or 0)
+    trip.total_distance_km = Decimal(
+        str(round(original_distance + journey.route.total_route_distance_km, 3))
+    )
+    trip.estimated_duration_hours = Decimal(
+        str(round(original_duration + journey.route.total_duration_hours, 3))
+    )
+    trip.estimated_total_cost = Decimal(str(trip.estimated_total_cost or 0)) + journey.estimated_operating_cost
+    outbound_weight = sum(
+        (row.quantity_kg for row in existing_trip_shipments),
+        Decimal(0),
+    )
+    trip.total_cargo_kg = max(outbound_weight, journey.route.peak_load_kg)
+    return {
+        "trip_id": str(trip.id),
+        "status": "return_journey_accepted",
+        "shipment_ids": list(journey.shipment_ids),
+        "requires_shipper_booking": not accepted_status,
+    }
 
 
 def accept_return_load(db: Session, trip: Trip, profile: Profile, shipment_id: UUID) -> dict:

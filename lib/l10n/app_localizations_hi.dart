@@ -3982,6 +3982,39 @@ class AppLocalizationsHi extends AppLocalizations {
   String get tripDetail_stopSequence => 'स्टॉप क्रम';
 
   @override
+  String get tripDetail_outboundTab => 'जाने की यात्रा';
+
+  @override
+  String get tripDetail_returnJourneyTab => 'आपकी वापसी यात्रा';
+
+  @override
+  String get tripDetail_returnJourneyEmpty =>
+      'अभी कोई लाभदायक वापसी-लोड मार्ग उपलब्ध नहीं है।';
+
+  @override
+  String get tripDetail_returnJourneyOptional =>
+      'यह वापसी मार्ग वैकल्पिक है। पूरी योजना स्वीकार करने के बाद ही लोड असाइन होंगे।';
+
+  @override
+  String get tripDetail_returnJourneyAdded =>
+      'वापसी के लोड इस यात्रा में जोड़ दिए गए हैं।';
+
+  @override
+  String get tripDetail_returnJourneyAccept => 'वापसी यात्रा स्वीकार करें';
+
+  @override
+  String get tripDetail_returnJourneyProfit => 'अनुमानित वापसी लाभ';
+
+  @override
+  String get tripDetail_returnJourneyStops => 'अनुकूलित वापसी स्टॉप';
+
+  @override
+  String get tripDetail_pickupStop => 'पिकअप';
+
+  @override
+  String get tripDetail_deliveryStop => 'डिलीवरी';
+
+  @override
   String get tripDetail_stopSequenceSubtitle => 'डिलीवरी से पहले पिकअप';
 
   @override

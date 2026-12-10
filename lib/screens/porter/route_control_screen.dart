@@ -29,16 +29,16 @@ enum _Incident {
   final int extraMin;
 
   String localizedLabel(AppLocalizations l10n) => switch (this) {
-        _Incident.blockage => l10n.rc_incidentRoadBlock,
-        _Incident.failure => l10n.rc_incidentDriver,
-        _Incident.collapse => l10n.rc_incidentBridge,
-      };
+    _Incident.blockage => l10n.rc_incidentRoadBlock,
+    _Incident.failure => l10n.rc_incidentDriver,
+    _Incident.collapse => l10n.rc_incidentBridge,
+  };
 
   String localizedMessage(AppLocalizations l10n) => switch (this) {
-        _Incident.blockage => l10n.rc_incidentRoadBlockDesc,
-        _Incident.failure => l10n.rc_incidentDriverDesc,
-        _Incident.collapse => l10n.rc_incidentBridgeDesc,
-      };
+    _Incident.blockage => l10n.rc_incidentRoadBlockDesc,
+    _Incident.failure => l10n.rc_incidentDriverDesc,
+    _Incident.collapse => l10n.rc_incidentBridgeDesc,
+  };
 }
 
 class RouteControlScreen extends ConsumerStatefulWidget {
@@ -64,7 +64,9 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
       _errorMessage = null;
     });
     try {
-      await ref.read(freightProvider.notifier).confirmReroute(
+      await ref
+          .read(freightProvider.notifier)
+          .confirmReroute(
             trip.id,
             additionalKm: _incident.extraKm,
             additionalMinutes: _incident.extraMin,
@@ -131,10 +133,13 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
       );
     }
     final TextTheme text = Theme.of(context).textTheme;
+    final bool hasReturnLeg = trip.stops.any(
+      (TripStop stop) => stop.isReturnLeg,
+    );
     final List<AppLocation> route = MockGeo.uniqueLocations(<AppLocation>[
       trip.start,
       ...trip.stops.map((TripStop stop) => stop.location),
-      trip.end,
+      hasReturnLeg ? trip.start : trip.end,
     ]);
     final List<AppLocation> alternative = MockGeo.uniqueLocations(<AppLocation>[
       trip.start,
@@ -231,10 +236,10 @@ class _RouteControlScreenState extends ConsumerState<RouteControlScreen> {
                     label: stop.location.town,
                   ),
                 RouteMarker(
-                  location: trip.end,
+                  location: hasReturnLeg ? trip.start : trip.end,
                   kind: RouteMarkerKind.end,
-                  code: 'B',
-                  label: trip.end.town,
+                  code: hasReturnLeg ? 'A' : 'B',
+                  label: hasReturnLeg ? trip.start.town : trip.end.town,
                 ),
               ],
               height: 220,

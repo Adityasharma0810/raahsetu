@@ -29,6 +29,7 @@ class TripStop {
     this.scheduledAt,
     this.completed = false,
     this.loads = const <String>[],
+    this.isReturnLeg = false,
   });
 
   final String id;
@@ -44,6 +45,7 @@ class TripStop {
   /// Multiple requests can be handled at one stop (e.g. two deliveries at
   /// the same mandi).
   final List<String> loads;
+  final bool isReturnLeg;
 
   TripStop copyWith({
     int? sequence,
@@ -62,6 +64,7 @@ class TripStop {
       scheduledAt: scheduledAt ?? this.scheduledAt,
       completed: completed ?? this.completed,
       loads: loads,
+      isReturnLeg: isReturnLeg,
     );
   }
 }

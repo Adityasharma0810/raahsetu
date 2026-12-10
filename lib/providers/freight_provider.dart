@@ -584,6 +584,19 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
     return _optimizationRepo.getProposalDetail(tripId);
   }
 
+  Future<ReturnJourneyProposal?> getReturnJourney(String tripId) {
+    return _optimizationRepo.getReturnJourney(tripId);
+  }
+
+  Future<void> acceptReturnJourney(
+    String tripId,
+    List<String> shipmentIds,
+  ) async {
+    await _ensureReady();
+    await _optimizationRepo.acceptReturnJourney(tripId, shipmentIds);
+    await refresh();
+  }
+
   /// Accept a proposed trip through the optimization endpoints, which
   /// revalidate feasibility and current state server-side before accepting.
   Future<void> acceptProposal(String tripId) async {

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
+from types import SimpleNamespace
 from uuid import UUID, uuid4
 
 import pytest
@@ -525,6 +526,114 @@ class TestProposalAcceptReject:
             "quantity_kg": 250.0,
             "pickup_location": "Hosakote",
             "destination": "Devanahalli",
+            "is_return_leg": False,
         }
         assert body["allocations"][0]["estimated_amount"] == 123.45
         assert body["allocations"][0]["final_amount"] is None  # confirmed stays separate
+
+
+class TestReturnJourneyAcceptance:
+    def test_return_journey_is_persisted_as_a_distinct_leg_on_the_trip(
+        self, client, db_session, enable_dev_auth, monkeypatch
+    ):
+        transporter = make_profile_row(UserRole.transporter, uuid4())
+        db_session.set_get(type(transporter), transporter.id, transporter)
+        vehicle = make_vehicle_row(transporter.id)
+        trip = make_trip_row(vehicle.id)
+        outbound_shipment = make_shipment_row(
+            transporter.id, quantity_kg=Decimal("100")
+        )
+        return_shipment = make_shipment_row(
+            transporter.id, quantity_kg=Decimal("80")
+        )
+        outbound_order = make_trip_order_row(trip.id, outbound_shipment.id)
+        outbound_stops = [
+            make_trip_stop_row(
+                trip.id, outbound_shipment.id, StopType.pickup, 1
+            ),
+            make_trip_stop_row(
+                trip.id, outbound_shipment.id, StopType.delivery, 2
+            ),
+        ]
+        return_stop_rows = [
+            {
+                "shipment_id": str(return_shipment.id),
+                "stop_type": "pickup",
+                "stop_sequence": 1,
+                "location_name": "Return pickup",
+                "latitude": 13.0,
+                "longitude": 78.0,
+                "planned_arrival": None,
+            },
+            {
+                "shipment_id": str(return_shipment.id),
+                "stop_type": "delivery",
+                "stop_sequence": 2,
+                "location_name": "Home",
+                "latitude": 12.0,
+                "longitude": 77.0,
+                "planned_arrival": None,
+            },
+        ]
+        route = SimpleNamespace(
+            peak_load_kg=Decimal("80"),
+            total_route_distance_km=40.0,
+            total_duration_hours=2.0,
+            trip_stop_rows=lambda trip_id: return_stop_rows,
+        )
+        journey = SimpleNamespace(
+            shipment_ids=(str(return_shipment.id),),
+            route=route,
+            estimated_operating_cost=Decimal("1000"),
+        )
+
+        db_session.set_get(Trip, trip.id, trip)
+        db_session.set(vehicle.__class__, vehicle)
+        db_session.set_scalars("trip_orders", [outbound_order])
+        db_session.set_scalars("trip_stops", outbound_stops)
+        db_session.set_scalars("shipments", [return_shipment])
+        monkeypatch.setattr(
+            optimization_service,
+            "_return_journey_for_trip",
+            lambda *_args: (
+                {"shipment_ids": [str(return_shipment.id)]},
+                journey,
+            ),
+        )
+        monkeypatch.setattr(
+            optimization_service,
+            "trip_shipment_rows",
+            lambda *_args: [outbound_shipment],
+        )
+
+        response = client.post(
+            f"/api/optimization/return-journeys/{trip.id}/accept",
+            json={"shipment_ids": [str(return_shipment.id)]},
+            headers=auth_headers(transporter.id),
+        )
+
+        assert response.status_code == 200, response.text
+        assert response.json() == {
+            "trip_id": str(trip.id),
+            "status": "return_journey_accepted",
+            "shipment_ids": [str(return_shipment.id)],
+            "requires_shipper_booking": True,
+        }
+        added_order = next(
+            row
+            for row in db_session.added
+            if isinstance(row, TripOrder) and row.is_return_leg
+        )
+        added_stops = [
+            row
+            for row in db_session.added
+            if isinstance(row, TripStop) and row.is_return_leg
+        ]
+        assert added_order.trip_id == trip.id
+        assert added_order.shipment_id == return_shipment.id
+        assert [row.stop_sequence for row in added_stops] == [3, 4]
+        assert all(row.trip_id == trip.id for row in added_stops)
+        assert return_shipment.status == ShipmentStatus.proposed
+        assert trip.total_distance_km == Decimal("40.0")
+        assert trip.estimated_duration_hours == Decimal("2.0")
+        assert trip.total_cargo_kg == Decimal("100")

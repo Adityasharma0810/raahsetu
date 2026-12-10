@@ -7030,6 +7030,66 @@ abstract class AppLocalizations {
   /// **'Stop order'**
   String get tripDetail_stopSequence;
 
+  /// No description provided for @tripDetail_outboundTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Outbound'**
+  String get tripDetail_outboundTab;
+
+  /// No description provided for @tripDetail_returnJourneyTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Your return journey'**
+  String get tripDetail_returnJourneyTab;
+
+  /// No description provided for @tripDetail_returnJourneyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No profitable return-load route is available right now.'**
+  String get tripDetail_returnJourneyEmpty;
+
+  /// No description provided for @tripDetail_returnJourneyOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'This return route is optional. Loads are assigned only after you accept the complete proposal.'**
+  String get tripDetail_returnJourneyOptional;
+
+  /// No description provided for @tripDetail_returnJourneyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Return loads are attached to this trip.'**
+  String get tripDetail_returnJourneyAdded;
+
+  /// No description provided for @tripDetail_returnJourneyAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept return journey'**
+  String get tripDetail_returnJourneyAccept;
+
+  /// No description provided for @tripDetail_returnJourneyProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated return profit'**
+  String get tripDetail_returnJourneyProfit;
+
+  /// No description provided for @tripDetail_returnJourneyStops.
+  ///
+  /// In en, this message translates to:
+  /// **'Optimized return stops'**
+  String get tripDetail_returnJourneyStops;
+
+  /// No description provided for @tripDetail_pickupStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup'**
+  String get tripDetail_pickupStop;
+
+  /// No description provided for @tripDetail_deliveryStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get tripDetail_deliveryStop;
+
   /// No description provided for @tripDetail_stopSequenceSubtitle.
   ///
   /// In en, this message translates to:

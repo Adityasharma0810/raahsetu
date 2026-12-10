@@ -132,6 +132,7 @@ class ProposalShipment {
     required this.quantityKg,
     required this.pickupLocation,
     required this.destination,
+    this.isReturnLeg = false,
   });
 
   final String shipmentId;
@@ -139,6 +140,7 @@ class ProposalShipment {
   final double quantityKg;
   final String pickupLocation;
   final String destination;
+  final bool isReturnLeg;
 
   factory ProposalShipment.fromJson(Map<String, dynamic> json) {
     return ProposalShipment(
@@ -147,6 +149,7 @@ class ProposalShipment {
       quantityKg: parseDoubleRequired(json['quantity_kg'], 'quantity_kg'),
       pickupLocation: normalizeLocationLabel(json['pickup_location'] as String),
       destination: normalizeLocationLabel(json['destination'] as String),
+      isReturnLeg: json['is_return_leg'] as bool? ?? false,
     );
   }
 }
@@ -310,6 +313,129 @@ class ReturnLoadProposal {
   }
 }
 
+class ReturnJourneyStop {
+  const ReturnJourneyStop({
+    required this.shipmentId,
+    required this.stopType,
+    required this.sequence,
+    required this.location,
+    this.plannedArrival,
+  });
+
+  final String shipmentId;
+  final String stopType;
+  final int sequence;
+  final AppLocation location;
+  final DateTime? plannedArrival;
+
+  factory ReturnJourneyStop.fromJson(Map<String, dynamic> json) {
+    return ReturnJourneyStop(
+      shipmentId: json['shipment_id'] as String,
+      stopType: json['stop_type'] as String,
+      sequence: parseInteger(json['stop_sequence'] ?? 0, 'stop_sequence'),
+      location: AppLocation.fromCoordinates(
+        name: normalizeLocationLabel(json['location_name'] as String? ?? ''),
+        lat: parseDoubleRequired(json['latitude'], 'latitude'),
+        lng: parseDoubleRequired(json['longitude'], 'longitude'),
+      ),
+      plannedArrival: parseDateTime(json['planned_arrival'], 'planned_arrival'),
+    );
+  }
+}
+
+class ReturnJourneyProposal {
+  const ReturnJourneyProposal({
+    required this.tripId,
+    required this.vehicleId,
+    required this.status,
+    required this.requiresAcceptance,
+    required this.shipmentIds,
+    required this.shipments,
+    required this.stops,
+    this.origin,
+    this.destination,
+    this.estimatedDistanceKm,
+    this.estimatedDurationHours,
+    this.estimatedRevenue,
+    this.estimatedOperatingCost,
+    this.estimatedProfit,
+  });
+
+  final String tripId;
+  final String vehicleId;
+  final String status;
+  final bool requiresAcceptance;
+  final List<String> shipmentIds;
+  final List<ProposalShipment> shipments;
+  final List<ReturnJourneyStop> stops;
+  final AppLocation? origin;
+  final AppLocation? destination;
+  final double? estimatedDistanceKm;
+  final double? estimatedDurationHours;
+  final double? estimatedRevenue;
+  final double? estimatedOperatingCost;
+  final double? estimatedProfit;
+
+  factory ReturnJourneyProposal.fromJson(Map<String, dynamic> json) {
+    AppLocation? locationFromJson(Object? raw) {
+      if (raw is! Map) return null;
+      final Map<String, dynamic> location = raw.cast<String, dynamic>();
+      return AppLocation.fromCoordinates(
+        name: normalizeLocationLabel(location['name'] as String? ?? ''),
+        lat: parseDoubleRequired(location['latitude'], 'latitude'),
+        lng: parseDoubleRequired(location['longitude'], 'longitude'),
+      );
+    }
+
+    return ReturnJourneyProposal(
+      tripId: json['trip_id'] as String,
+      vehicleId: json['vehicle_id'] as String,
+      status: json['status'] as String? ?? 'proposed',
+      requiresAcceptance:
+          json['requires_transporter_acceptance'] as bool? ?? false,
+      shipmentIds: (json['shipment_ids'] as List<dynamic>? ?? const <dynamic>[])
+          .map((Object? id) => id.toString())
+          .toList(),
+      shipments: (json['shipments'] as List<dynamic>? ?? const <dynamic>[])
+          .map(
+            (Object? item) => ProposalShipment.fromJson(
+              (item as Map).cast<String, dynamic>(),
+            ),
+          )
+          .toList(),
+      stops: (json['stops'] as List<dynamic>? ?? const <dynamic>[])
+          .map(
+            (Object? item) => ReturnJourneyStop.fromJson(
+              (item as Map).cast<String, dynamic>(),
+            ),
+          )
+          .toList(),
+      origin: locationFromJson(json['origin']),
+      destination: locationFromJson(json['destination']),
+      estimatedDistanceKm: parseDouble(
+        json['estimated_distance_km'],
+        'estimated_distance_km',
+      ),
+      estimatedDurationHours: parseDouble(
+        json['estimated_duration_hours'],
+        'estimated_duration_hours',
+      ),
+      estimatedRevenue: parseDouble(
+        json['estimated_revenue'],
+        'estimated_revenue',
+      ),
+      estimatedOperatingCost: parseDouble(
+        json['estimated_operating_cost'],
+        'estimated_operating_cost',
+      ),
+      estimatedProfit: parseDouble(
+        json['estimated_profit'],
+        'estimated_profit',
+      ),
+    );
+  }
+}
+
 class ReoptimizeResult {
   const ReoptimizeResult({
     required this.status,
@@ -450,6 +576,39 @@ class OptimizationApiRepository {
     }
     throw Exception(
       'Failed to load return loads: ${res.statusCode} ${res.body}',
+    );
+  }
+
+  /// GET /api/optimization/return-journeys/{trip_id}; null when no profitable
+  /// feasible return bundle is available.
+  Future<ReturnJourneyProposal?> getReturnJourney(String tripId) async {
+    final res = await apiClient.get(
+      '/api/optimization/return-journeys/$tripId',
+    );
+    if (res.statusCode >= 200 && res.statusCode < 300) {
+      final Object? body = jsonDecode(res.body);
+      if (body == null) return null;
+      return ReturnJourneyProposal.fromJson(
+        (body as Map).cast<String, dynamic>(),
+      );
+    }
+    throw Exception(
+      'Failed to load return journey: ${res.statusCode} ${res.body}',
+    );
+  }
+
+  /// POST /api/optimization/return-journeys/{trip_id}/accept.
+  Future<void> acceptReturnJourney(
+    String tripId,
+    List<String> shipmentIds,
+  ) async {
+    final res = await apiClient.post(
+      '/api/optimization/return-journeys/$tripId/accept',
+      body: <String, dynamic>{'shipment_ids': shipmentIds},
+    );
+    if (res.statusCode >= 200 && res.statusCode < 300) return;
+    throw Exception(
+      'Failed to accept return journey: ${res.statusCode} ${res.body}',
     );
   }
 

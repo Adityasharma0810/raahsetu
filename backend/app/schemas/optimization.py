@@ -119,3 +119,7 @@ class ReturnLoadProposalOut(BaseModel):
 
 class ReturnLoadDecision(BaseModel):
     reason: Optional[str] = None
+
+
+class ReturnJourneyAcceptance(BaseModel):
+    shipment_ids: list[UUID] = Field(min_length=1, max_length=8)
