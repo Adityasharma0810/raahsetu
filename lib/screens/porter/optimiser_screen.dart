@@ -34,7 +34,15 @@ class OptimiserScreen extends ConsumerStatefulWidget {
 }
 
 class _OptimiserScreenState extends ConsumerState<OptimiserScreen> {
+  String? _decidingTrip;
+  bool _accepting = false;
+
   Future<void> _accept(String tripId) async {
+    if (_decidingTrip != null) return;
+    setState(() {
+      _decidingTrip = tripId;
+      _accepting = true;
+    });
     try {
       await ref.read(freightProvider.notifier).acceptProposal(tripId);
       if (mounted) {
@@ -53,10 +61,17 @@ class _OptimiserScreenState extends ConsumerState<OptimiserScreen> {
           icon: Icons.info_outline_rounded,
         );
       }
+    } finally {
+      if (mounted) setState(() => _decidingTrip = null);
     }
   }
 
   Future<void> _reject(String tripId) async {
+    if (_decidingTrip != null) return;
+    setState(() {
+      _decidingTrip = tripId;
+      _accepting = false;
+    });
     try {
       await ref
           .read(freightProvider.notifier)
@@ -79,6 +94,8 @@ class _OptimiserScreenState extends ConsumerState<OptimiserScreen> {
           icon: Icons.info_outline_rounded,
         );
       }
+    } finally {
+      if (mounted) setState(() => _decidingTrip = null);
     }
   }
 
@@ -139,8 +156,14 @@ class _OptimiserScreenState extends ConsumerState<OptimiserScreen> {
                   detail: ref
                       .watch(_proposalDetailProvider(trip.id))
                       .valueOrNull,
-                  onAccept: () => _accept(trip.id),
-                  onReject: () => _reject(trip.id),
+                  onAccept: _decidingTrip == null
+                      ? () => _accept(trip.id)
+                      : null,
+                  onReject: _decidingTrip == null
+                      ? () => _reject(trip.id)
+                      : null,
+                  accepting: _decidingTrip == trip.id && _accepting,
+                  rejecting: _decidingTrip == trip.id && !_accepting,
                 ),
             if (widget.lastRun != null &&
                 widget.lastRun!.unassignedReasons.isNotEmpty) ...<Widget>[
@@ -217,12 +240,16 @@ class _ProposalCard extends StatelessWidget {
     required this.detail,
     required this.onAccept,
     required this.onReject,
+    required this.accepting,
+    required this.rejecting,
   });
 
   final TripModel trip;
   final TripProposalDetail? detail;
-  final VoidCallback onAccept;
-  final VoidCallback onReject;
+  final VoidCallback? onAccept;
+  final VoidCallback? onReject;
+  final bool accepting;
+  final bool rejecting;
 
   @override
   Widget build(BuildContext context) {
@@ -450,15 +477,20 @@ class _ProposalCard extends StatelessWidget {
                   child: OutlinedButton.icon(
                     onPressed: onReject,
                     icon: const Icon(Icons.close_rounded, size: 18),
-                    label: const Text('Reject'),
+                    label: Text(rejecting ? 'Rejecting…' : 'Reject'),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: FilledButton.icon(
                     onPressed: onAccept,
-                    icon: const Icon(Icons.check_rounded, size: 18),
-                    label: const Text('Accept'),
+                    icon: accepting
+                        ? const SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.check_rounded, size: 18),
+                    label: Text(accepting ? 'Accepting…' : 'Accept'),
                   ),
                 ),
               ],

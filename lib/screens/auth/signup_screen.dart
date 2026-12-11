@@ -6,6 +6,7 @@ import '../../core/constants/app_colors.dart';
 import '../../l10n/l10n.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/app_logo.dart';
+import 'email_auth_feedback.dart';
 
 class SignupScreen extends ConsumerStatefulWidget {
   const SignupScreen({super.key});
@@ -29,26 +30,38 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   }
 
   Future<void> _submit() async {
+    final l10n = context.l10n;
+    final email = _emailCtrl.text.trim();
+    final password = _passCtrl.text;
+    final validationError =
+        validateEmail(email, l10n) ??
+        (password.runes.length < 6 ? l10n.authPasswordTooShort : null);
+    if (validationError != null) {
+      setState(() {
+        _error = validationError;
+        _message = null;
+      });
+      return;
+    }
+    FocusScope.of(context).unfocus();
     setState(() {
       _loading = true;
       _error = null;
       _message = null;
     });
     try {
-      final hasSession =
-          await ref.read(authControllerProvider.notifier).signUpWithEmail(
-            _emailCtrl.text.trim(),
-            _passCtrl.text,
-          );
+      final hasSession = await ref
+          .read(authControllerProvider.notifier)
+          .signUpWithEmail(email, password);
       if (!mounted) return;
       if (hasSession) {
         context.go('/splash');
         return;
       }
-      setState(() => _message = context.l10n.accountCreated);
+      setState(() => _message = l10n.authConfirmEmail);
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = e.toString());
+      setState(() => _error = emailAuthError(e, l10n));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -72,31 +85,56 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                   const SizedBox(height: 32),
                   Text(l10n.createAccount, style: text.headlineSmall),
                   const SizedBox(height: 8),
-                  Text(l10n.createAccountSubtitle, style: text.bodyMedium?.copyWith(color: AppColors.textSecondary)),
+                  Text(
+                    l10n.createAccountSubtitle,
+                    style: text.bodyMedium?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
                   const SizedBox(height: 24),
                   TextField(
                     controller: _emailCtrl,
                     keyboardType: TextInputType.emailAddress,
-                    decoration: InputDecoration(labelText: l10n.email, border: const OutlineInputBorder()),
+                    decoration: InputDecoration(
+                      labelText: l10n.email,
+                      border: const OutlineInputBorder(),
+                    ),
                   ),
                   const SizedBox(height: 16),
                   TextField(
                     controller: _passCtrl,
                     obscureText: true,
-                    decoration: InputDecoration(labelText: l10n.passwordMin, border: const OutlineInputBorder()),
+                    decoration: InputDecoration(
+                      labelText: l10n.passwordMin,
+                      border: const OutlineInputBorder(),
+                    ),
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: 12),
-                    Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                    Text(
+                      _error!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
                   ],
                   if (_message != null) ...[
                     const SizedBox(height: 12),
-                    Text(_message!, style: const TextStyle(color: AppColors.primary)),
+                    Text(
+                      _message!,
+                      style: const TextStyle(color: AppColors.primary),
+                    ),
                   ],
                   const SizedBox(height: 24),
                   FilledButton(
                     onPressed: _loading ? null : _submit,
-                    child: _loading ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(l10n.signUp),
+                    child: _loading
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(l10n.signUp),
                   ),
                   const SizedBox(height: 16),
                   TextButton(

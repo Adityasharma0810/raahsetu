@@ -11,13 +11,21 @@ import 'package:raahsetu/core/api/api_providers.dart';
 import 'package:raahsetu/core/utils/locations.dart';
 import 'package:raahsetu/core/utils/trip_route_helper.dart';
 import 'package:raahsetu/l10n/l10n.dart';
+import 'package:raahsetu/models/user_model.dart';
 import 'package:raahsetu/providers/auth_provider.dart';
 import 'package:raahsetu/screens/porter/porter_dashboard_screen.dart';
 import 'package:raahsetu/screens/porter/porter_trips_screen.dart';
 
-import 'publish_request_test.dart';
-
 const String _testUuid = 'a1b2c3d4-e5f6-7890-abcd-ef1234567890';
+
+class _DriverAuthController extends AuthController {
+  @override
+  Future<AppProfile?> build() async => AppProfile(
+    id: 'driver-1',
+    fullName: 'Test Driver',
+    role: UserRole.porter,
+  );
+}
 
 class _TripCardsFakeApiClient extends ApiClient {
   static http.Response _json(Object body, int status) => http.Response(
@@ -30,6 +38,7 @@ class _TripCardsFakeApiClient extends ApiClient {
   Future<http.Response> get(String path, {Map<String, String>? query}) async {
     switch (path) {
       case '/api/shipments':
+      case '/api/vehicles':
         return _json(<dynamic>[], 200);
       case '/api/trips':
         return _json(<Map<String, dynamic>>[
@@ -73,6 +82,20 @@ class _TripCardsFakeApiClient extends ApiClient {
 }
 
 void main() {
+  test('return stops keep the outbound trip title endpoints', () {
+    final endpoints = tripRouteEndpoints([
+      {'stop_type': 'pickup', 'stop_sequence': 1, 'location_name': 'Hoskote'},
+      {'stop_type': 'delivery', 'stop_sequence': 2, 'location_name': 'Tumakuru'},
+      {
+        'stop_type': 'delivery',
+        'stop_sequence': 4,
+        'location_name': 'Hoskote',
+        'is_return_leg': true,
+      },
+    ]);
+    expect(endpoints, (start: 'Hoskote', end: 'Tumakuru'));
+  });
+
   test('tripRouteEndpoints handles normal, unsorted, missing, and empty stops', () {
     // Normal
     final normal = tripRouteEndpoints(<Map<String, dynamic>>[
@@ -200,7 +223,7 @@ void main() {
           ProviderScope(
             overrides: <Override>[
               apiClientProvider.overrideWithValue(_TripCardsFakeApiClient()),
-              authControllerProvider.overrideWith(FakeAuthController.new),
+              authControllerProvider.overrideWith(_DriverAuthController.new),
             ],
             child: MaterialApp(
               theme: AppTheme.light,
@@ -217,7 +240,11 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        await tester.drag(find.byType(ListView), const Offset(0, -480));
+        await tester.scrollUntilVisible(
+          find.text(expectedRoute),
+          180,
+          scrollable: find.byType(Scrollable).first,
+        );
         await tester.pumpAndSettle();
 
         expect(find.text(expectedRoute), findsWidgets);
@@ -228,7 +255,7 @@ void main() {
           ProviderScope(
             overrides: <Override>[
               apiClientProvider.overrideWithValue(_TripCardsFakeApiClient()),
-              authControllerProvider.overrideWith(FakeAuthController.new),
+              authControllerProvider.overrideWith(_DriverAuthController.new),
             ],
             child: MaterialApp(
               theme: AppTheme.light,
@@ -245,7 +272,11 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        await tester.drag(find.byType(ListView), const Offset(0, -480));
+        await tester.scrollUntilVisible(
+          find.text(expectedRoute),
+          180,
+          scrollable: find.byType(Scrollable).first,
+        );
         await tester.pumpAndSettle();
 
         expect(find.text(expectedRoute), findsWidgets);

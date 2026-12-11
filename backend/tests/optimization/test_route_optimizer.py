@@ -182,6 +182,22 @@ class TestTimeBudgets:
 
 
 class TestLocalSearch:
+    def test_refinement_preserves_a_feasible_optimized_stop_order(self):
+        s1 = make_shipment("s1", destination=(12.1, 77.0), deadline_hours=2)
+        s2 = make_shipment(
+            "s2", destination=(12.2, 77.0), pickup_offset_hours=4, deadline_hours=LONG
+        )
+        vehicle = make_vehicle(position=(12.0, 77.0), max_trip_duration_hours=None)
+        optimizer, _ = optimizer_for(s1, s2, vehicles=[vehicle], max_improvement_rounds=0)
+        assignment = make_assignment("v1", s1, s2)
+
+        # Both heuristics wait for s2's pickup before delivering time-sensitive s1.
+        assert not optimizer.optimize_trip("v1", assignment.shipment_ids).feasible
+        plan = optimizer.optimize_solution(Solution(trips={"v1": assignment}))["v1"]
+
+        assert plan.feasible
+        assert plan.stop_sequence == assignment.stop_sequence
+
     def test_improvement_over_block_start(self):
         # A geometry where the block sequence (P1,P2,D1,D2) is clearly worse
         # than the interleaved nearest-neighbour order.

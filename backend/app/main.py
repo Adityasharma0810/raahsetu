@@ -1,8 +1,10 @@
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import OperationalError, TimeoutError as DatabaseTimeoutError
 
 from app.api.routes.health import router as health_router
 from app.api.routes.profiles import router as profiles_router
@@ -79,6 +81,15 @@ def create_app() -> FastAPI:
     application.include_router(optimization_router)
     # Called by Lyzr with X-Agent-Key; kept out of the public /docs schema.
     application.include_router(agent_tools_router, include_in_schema=False)
+
+    @application.exception_handler(OperationalError)
+    @application.exception_handler(DatabaseTimeoutError)
+    async def database_unavailable(_: Request, error: Exception):
+        logger.warning("Database operation unavailable", exc_info=error)
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content={"detail": "The database is temporarily unavailable. Please retry."},
+        )
 
     @application.get("/")
     def root():

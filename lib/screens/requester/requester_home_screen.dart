@@ -24,6 +24,9 @@ class RequesterHomeScreen extends ConsumerWidget {
     final freight = ref.watch(freightProvider);
     final List<ShipmentModel> shipments =
         freight.valueOrNull?.shipments ?? const [];
+    final ShipmentModel? activeShipment = shipments
+        .where((shipment) => shipment.statusEnum.isActive)
+        .firstOrNull;
     final ({int active, int completed, int saved}) metrics = _calculateMetrics(
       shipments,
     );
@@ -37,8 +40,9 @@ class RequesterHomeScreen extends ConsumerWidget {
           onRefresh: () async {
             try {
               await ref.read(freightProvider.notifier).refresh();
-              if (context.mounted)
+              if (context.mounted) {
                 showAppSnackBar(context, l10n.reqHome_dashboardRefreshed);
+              }
             } catch (error) {
               if (context.mounted) {
                 showAppSnackBar(context, friendlyErrorMessage(l10n, error));
@@ -163,14 +167,11 @@ class RequesterHomeScreen extends ConsumerWidget {
                 actionLabel: metrics.active > 0 ? l10n.reqHome_track : null,
               ),
               const SizedBox(height: 10),
-              metrics.active > 0
+              activeShipment != null
                   ? _ActiveShipmentCard(
-                      shipment: shipments.isNotEmpty ? shipments.first : null,
-                      onDetails: shipments.isNotEmpty
-                          ? () => context.push(
-                              '/requester/request/${shipments.first.id}',
-                            )
-                          : () {},
+                      shipment: activeShipment,
+                      onDetails: () =>
+                          context.push('/requester/request/${activeShipment.id}'),
                     )
                   : EmptyState(
                       icon: Icons.inventory_2_outlined,
@@ -302,8 +303,7 @@ class RequesterHomeScreen extends ConsumerWidget {
     int saved = 0;
 
     for (final ShipmentModel s in shipments) {
-      if (s.statusEnum == ShipmentStatus.in_transit ||
-          s.statusEnum == ShipmentStatus.booked) {
+      if (s.statusEnum.isActive) {
         active++;
       }
       if (s.statusEnum == ShipmentStatus.delivered) {

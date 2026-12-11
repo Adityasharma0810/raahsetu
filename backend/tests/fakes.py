@@ -128,7 +128,7 @@ class FakeSession:
     def flush(self):
         pass
 
-    def refresh(self, row):
+    def refresh(self, row, *, with_for_update=False):
         pass
 
     def delete(self, row):
@@ -227,6 +227,7 @@ def trip_order(
         trip_id=trip_id,
         shipment_id=shipment_id,
         assignment_status=status,
+        is_return_leg=False,
     )
     if shipment is not None:
         order.shipment = shipment
@@ -241,6 +242,7 @@ def trip_stop(trip_id: UUID, shipment_id: UUID, stop_type, sequence: int) -> Tri
         stop_type=stop_type,
         stop_sequence=sequence,
         location_name="Stop",
+        is_return_leg=False,
         latitude=12.0,
         longitude=77.0,
     )

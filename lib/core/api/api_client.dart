@@ -17,7 +17,12 @@ class ApiClient {
 
   Future<http.Response> get(String path, {Map<String, String>? query}) async {
     final uri = Uri.parse('${ApiConfig.baseUrl}$path').replace(queryParameters: query);
-    final response = await http.get(uri, headers: await _headers());
+    var response = await http.get(uri, headers: await _headers());
+    if (response.statusCode == 503) {
+      // Read requests can recover from a temporary backend connection failure.
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+      response = await http.get(uri, headers: await _headers());
+    }
     _checkAuthError(response);
     return response;
   }

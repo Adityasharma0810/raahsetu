@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/api/api_providers.dart';
@@ -77,11 +79,13 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
     final String currentUserId = profile.id;
     final bool isTransporter = profile.role == UserRole.porter;
 
-    final List<ShipmentDto> shipmentDtos = await _shipmentsRepo.listShipments();
-    final List<VehicleDto> vehicleDtos = isTransporter
-        ? await _vehiclesRepo.listVehicles()
-        : <VehicleDto>[];
-    final List<TripDto> tripDtos = await _tripsRepo.listTrips();
+    final (shipmentDtos, vehicleDtos, tripDtos) = await (
+      _shipmentsRepo.listShipments(),
+      isTransporter
+          ? _vehiclesRepo.listVehicles()
+          : Future.value(<VehicleDto>[]),
+      _tripsRepo.listTrips(),
+    ).wait;
 
     final List<ShipmentModel> shipments = shipmentDtos
         .map((dto) => ShipmentModel.fromJson(_shipmentDtoToMap(dto)))
@@ -592,17 +596,39 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
     String tripId,
     List<String> shipmentIds,
   ) async {
-    await _ensureReady();
     await _optimizationRepo.acceptReturnJourney(tripId, shipmentIds);
-    await refresh();
+    unawaited(_refreshAfterAcceptance());
   }
 
   /// Accept a proposed trip through the optimization endpoints, which
   /// revalidate feasibility and current state server-side before accepting.
   Future<void> acceptProposal(String tripId) async {
-    await _ensureReady();
-    await _optimizationRepo.acceptProposal(tripId);
-    await refresh();
+    final acceptedAt = await _optimizationRepo.acceptProposal(tripId);
+    final current = state.valueOrNull;
+    if (current != null) {
+      state = AsyncData(
+        current.copyWith(
+          trips: [
+            for (final trip in current.trips)
+              if (trip.id == tripId) trip.accepted(acceptedAt) else trip,
+          ],
+        ),
+      );
+    }
+    unawaited(_refreshAfterAcceptance());
+  }
+
+  Future<void> _refreshAfterAcceptance() async {
+    try {
+      await _loadInFlight;
+    } catch (_) {
+      // Retry with a load that starts after the acceptance.
+    }
+    try {
+      await refresh();
+    } catch (_) {
+      // The server already accepted the trip. Keep the cached result visible.
+    }
   }
 
   /// Reject a proposed trip: the backend releases the shipments to pending

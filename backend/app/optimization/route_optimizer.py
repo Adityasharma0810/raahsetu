@@ -179,7 +179,13 @@ class RouteOptimizer:
 
     # ------------------------------------------------------------------ public
 
-    def optimize_trip(self, vehicle_id: str, shipment_ids: tuple[str, ...]) -> TripRoutePlan:
+    def optimize_trip(
+        self,
+        vehicle_id: str,
+        shipment_ids: tuple[str, ...],
+        *,
+        initial_sequence: tuple[RouteStop, ...] | None = None,
+    ) -> TripRoutePlan:
         """Optimize the stop sequence for one vehicle's shipments."""
         vehicle = self.problem.vehicle_map.get(vehicle_id)
         if vehicle is None:
@@ -194,6 +200,8 @@ class RouteOptimizer:
             raise ValueError("optimize_trip requires at least one shipment.")
 
         initial_sequences = self._initial_sequences(vehicle, shipments)
+        if initial_sequence:
+            initial_sequences.append(initial_sequence)
         current = min(initial_sequences, key=lambda seq: self._score(seq, vehicle, shipments))
 
         for _ in range(self.max_improvement_rounds):
@@ -208,25 +216,37 @@ class RouteOptimizer:
                 break
             current = best_candidate
 
-        assignment = self._build_assignment(vehicle_id, current)
+        assignment = VehicleAssignment(vehicle_id, shipment_ids, current)
+        return self.plan_assignment(assignment)
+
+    def plan_assignment(self, assignment: VehicleAssignment) -> TripRoutePlan:
+        """Calculate the schedule and metrics for an existing stop order."""
+        vehicle_id = assignment.vehicle_id
+        vehicle = self.problem.vehicle_map[vehicle_id]
+        shipments = {
+            shipment_id: self.problem.shipment_map[shipment_id]
+            for shipment_id in assignment.shipment_ids
+        }
         violations = self.checker.check_assignment(vehicle_id, assignment)
         metrics = self._metrics(assignment, vehicle, shipments)
         return TripRoutePlan(
             vehicle_id=vehicle_id,
-            shipment_ids=tuple(shipment_ids),
-            stop_sequence=current,
+            shipment_ids=assignment.shipment_ids,
+            stop_sequence=assignment.stop_sequence,
             feasible=not violations,
             violations=violations,
             **metrics,
         )
 
     def optimize_assignment(self, vehicle_id: str, assignment: VehicleAssignment) -> TripRoutePlan:
-        return self.optimize_trip(vehicle_id, assignment.shipment_ids)
+        return self.optimize_trip(
+            vehicle_id, assignment.shipment_ids, initial_sequence=assignment.stop_sequence
+        )
 
     def optimize_solution(self, solution: Solution) -> dict[str, TripRoutePlan]:
         """Optimize every trip of a solution independently."""
         return {
-            vehicle_id: self.optimize_trip(vehicle_id, assignment.shipment_ids)
+            vehicle_id: self.optimize_assignment(vehicle_id, assignment)
             for vehicle_id, assignment in sorted(solution.trips.items())
         }
 

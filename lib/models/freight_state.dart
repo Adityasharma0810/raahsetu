@@ -450,6 +450,34 @@ class TripModel {
     );
   }
 
+  TripModel accepted(String? acceptedAt) => TripModel(
+    id: id,
+    vehicleId: vehicleId,
+    optimizationRunId: optimizationRunId,
+    status: 'accepted',
+    description: description,
+    distanceKm: distanceKm,
+    estimatedDurationHours: estimatedDurationHours,
+    estimatedTotalCost: estimatedTotalCost,
+    actualTotalCost: actualTotalCost,
+    totalCargoKg: totalCargoKg,
+    proposedAt: proposedAt,
+    acceptedAt: acceptedAt,
+    startedAt: startedAt,
+    completedAt: completedAt,
+    createdAt: createdAt,
+    updatedAt: updatedAt,
+    stops: stops,
+    orders: [
+      for (final order in orders)
+        if (order['assignment_status'] == 'proposed')
+          {...order, 'assignment_status': 'accepted'}
+        else
+          order,
+    ],
+    vehicle: vehicle,
+  );
+
   /// Convenience: earnings from cost fields
   double get expectedEarnings => estimatedTotalCost ?? 0;
 }

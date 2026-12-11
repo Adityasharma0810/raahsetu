@@ -341,6 +341,35 @@ class AppLocalizationsKn extends AppLocalizations {
   String get alreadyHaveAccount => 'ಈಗಾಗಲೇ ಖಾತೆ ಇದೆಯೇ? ಸೈನ್ ಇನ್ ಮಾಡಿ';
 
   @override
+  String get authInvalidEmail => 'ಮಾನ್ಯ ಇಮೇಲ್ ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ.';
+
+  @override
+  String get authPasswordRequired => 'ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ.';
+
+  @override
+  String get authPasswordTooShort =>
+      'ಪಾಸ್‌ವರ್ಡ್‌ನಲ್ಲಿ ಕನಿಷ್ಠ 6 ಅಕ್ಷರಗಳನ್ನು ಬಳಸಿ.';
+
+  @override
+  String get authConnectionError =>
+      'ಸೈನ್ ಇನ್ ಸೇವೆಗೆ ಸಂಪರ್ಕಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get authInvalidCredentials => 'ಇಮೇಲ್ ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ತಪ್ಪಾಗಿದೆ.';
+
+  @override
+  String get authConfirmEmail =>
+      'ಇನ್‌ಬಾಕ್ಸ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಇಮೇಲ್ ದೃಢೀಕರಿಸಿ, ನಂತರ ಸೈನ್ ಇನ್ ಮಾಡಿ.';
+
+  @override
+  String get authRateLimit =>
+      'ಹಲವಾರು ಬಾರಿ ಪ್ರಯತ್ನಿಸಲಾಗಿದೆ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get authUnavailable =>
+      'ಸೈನ್ ಇನ್ ಸೇವೆ ಈಗ ಲಭ್ಯವಿಲ್ಲ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
   String get accountCreated =>
       'ಖಾತೆ ತೆರೆಯಲಾಗಿದೆ. ಇಮೇಲ್ ದೃಢೀಕರಣ ಬೇಕಾದರೆ ದೃಢೀಕರಿಸಿ, ನಂತರ ಸೈನ್ ಇನ್ ಮಾಡಿ.';
 

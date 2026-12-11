@@ -5,7 +5,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.api.deps import get_current_profile
 from app.db.database import get_db
@@ -17,6 +17,12 @@ from app.models.vehicle import Vehicle
 from app.schemas.trip import TripCreate, TripRerouteRequest, TripResponse
 
 router = APIRouter(prefix="/api/trips", tags=["trips"])
+
+_TRIP_LIST_RELATIONSHIPS = (
+    joinedload(Trip.vehicle),
+    selectinload(Trip.trip_orders),
+    selectinload(Trip.trip_stops),
+)
 
 
 @router.post("", response_model=TripResponse, status_code=status.HTTP_201_CREATED)
@@ -175,7 +181,7 @@ def list_trips(
     offset: int = Query(default=0, ge=0),
     status_filter: TripStatus | None = Query(default=None, alias="status"),
 ):
-    stmt = select(Trip)
+    stmt = select(Trip).options(*_TRIP_LIST_RELATIONSHIPS)
     if status_filter is not None:
         stmt = stmt.where(Trip.status == status_filter)
     if current_profile.role.value == "admin":
@@ -203,7 +209,7 @@ def list_my_trips(
     offset: int = Query(default=0, ge=0),
     status_filter: TripStatus | None = Query(default=None, alias="status"),
 ):
-    stmt = select(Trip)
+    stmt = select(Trip).options(*_TRIP_LIST_RELATIONSHIPS)
     if status_filter is not None:
         stmt = stmt.where(Trip.status == status_filter)
     if current_profile.role.value == "transporter":

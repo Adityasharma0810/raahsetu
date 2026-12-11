@@ -532,11 +532,14 @@ class OptimizationApiRepository {
 
   /// PATCH /api/optimization/proposals/{id}/accept — transporter only,
   /// revalidated server-side.
-  Future<void> acceptProposal(String tripId) async {
+  Future<String?> acceptProposal(String tripId) async {
     final res = await apiClient.patch(
       '/api/optimization/proposals/$tripId/accept',
     );
-    if (res.statusCode >= 200 && res.statusCode < 300) return;
+    if (res.statusCode >= 200 && res.statusCode < 300) {
+      return (jsonDecode(res.body) as Map<String, dynamic>)['accepted_at']
+          as String?;
+    }
     throw Exception('Failed to accept proposal: ${res.statusCode} ${res.body}');
   }
 

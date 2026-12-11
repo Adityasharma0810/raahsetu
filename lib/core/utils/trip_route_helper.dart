@@ -32,7 +32,7 @@ int _parseSequence(Object? raw) {
 }
 
 /// Extracts the pickup stop with the lowest `stop_sequence` and the delivery
-/// stop with the highest `stop_sequence` from raw API [stops].
+/// stop with the highest `stop_sequence` on the outbound leg.
 ///
 /// Returns `null` if either a pickup or delivery stop with a non-empty
 /// `location_name` is missing.
@@ -45,6 +45,7 @@ int _parseSequence(Object? raw) {
   int? maxDeliverySeq;
 
   for (final Map<String, dynamic> stop in stops) {
+    if (stop['is_return_leg'] == true) continue;
     final String type = (stop['stop_type'] as String? ?? '').trim().toLowerCase();
     final String name = normalizeLocationLabel(
       stop['location_name'] as String? ?? '',

@@ -339,6 +339,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alreadyHaveAccount => 'Already have an account? Sign in';
 
   @override
+  String get authInvalidEmail => 'Enter a valid email address.';
+
+  @override
+  String get authPasswordRequired => 'Enter your password.';
+
+  @override
+  String get authPasswordTooShort =>
+      'Use at least 6 characters for your password.';
+
+  @override
+  String get authConnectionError =>
+      'Could not reach the sign-in service. Check your internet connection and try again.';
+
+  @override
+  String get authInvalidCredentials => 'Email or password is incorrect.';
+
+  @override
+  String get authConfirmEmail =>
+      'Check your inbox to confirm your email, then sign in.';
+
+  @override
+  String get authRateLimit => 'Too many attempts. Wait a moment and try again.';
+
+  @override
+  String get authUnavailable =>
+      'Sign-in is unavailable right now. Try again in a moment.';
+
+  @override
   String get accountCreated =>
       'Account created. If email confirmation is enabled, confirm your email then sign in. Otherwise, continue.';
 

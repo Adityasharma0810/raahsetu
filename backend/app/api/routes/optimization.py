@@ -174,6 +174,10 @@ def accept_proposal(
     try:
         trip = service.get_trip_or_404(db, trip_id)
         service.accept_trip_proposal(db, trip, current_profile)
+        response = {
+            "trip_id": str(trip.id), "status": trip.status.value,
+            "accepted_at": str(trip.accepted_at),
+        }
         db.commit()
     except StaleProposalError as exc:
         db.rollback()
@@ -191,8 +195,7 @@ def accept_proposal(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Acceptance failed. The incident was logged.",
         )
-    db.refresh(trip)
-    return {"trip_id": str(trip.id), "status": trip.status.value, "accepted_at": str(trip.accepted_at)}
+    return response
 
 
 @router.patch("/proposals/{trip_id}/reject")

@@ -338,6 +338,34 @@ class AppLocalizationsHi extends AppLocalizations {
   String get alreadyHaveAccount => 'पहले से खाता है? साइन इन करें';
 
   @override
+  String get authInvalidEmail => 'मान्य ईमेल पता डालें।';
+
+  @override
+  String get authPasswordRequired => 'अपना पासवर्ड डालें।';
+
+  @override
+  String get authPasswordTooShort => 'पासवर्ड में कम से कम 6 अक्षर रखें।';
+
+  @override
+  String get authConnectionError =>
+      'साइन इन सेवा से कनेक्ट नहीं हो सका। इंटरनेट कनेक्शन जाँचें और फिर कोशिश करें।';
+
+  @override
+  String get authInvalidCredentials => 'ईमेल या पासवर्ड गलत है।';
+
+  @override
+  String get authConfirmEmail =>
+      'अपने इनबॉक्स में ईमेल की पुष्टि करें, फिर साइन इन करें।';
+
+  @override
+  String get authRateLimit =>
+      'बहुत ज़्यादा कोशिशें हुईं। कुछ देर बाद फिर कोशिश करें।';
+
+  @override
+  String get authUnavailable =>
+      'साइन इन सेवा अभी उपलब्ध नहीं है। कुछ देर बाद फिर कोशिश करें।';
+
+  @override
   String get accountCreated =>
       'खाता बन गया। ईमेल पुष्टि चालू हो तो पुष्टि करें, फिर साइन इन करें।';
 

@@ -90,6 +90,11 @@ class _ReturnJourneyTabState extends ConsumerState<ReturnJourneyTab> {
                 message: l10n.tripDetail_returnJourneyEmpty,
                 compact: true,
               ),
+              TextButton(
+                onPressed: () =>
+                    ref.invalidate(_returnJourneyProvider(widget.tripId)),
+                child: Text(l10n.retry),
+              ),
             ],
           );
         }

@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:raahsetu/core/api/api_client.dart';
@@ -173,6 +174,26 @@ FreightRequestDraft _draft() {
 }
 
 void main() {
+  test('API retries an unavailable read without replaying writes', () async {
+    var reads = 0;
+    var writes = 0;
+    final transport = MockClient((request) async {
+      if (request.method == 'GET') {
+        reads++;
+        return http.Response('', reads == 1 ? 503 : 200);
+      }
+      writes++;
+      return http.Response('', 503);
+    });
+    await http.runWithClient(() async {
+      final api = ApiClient();
+      expect((await api.get('/api/trips')).statusCode, 200);
+      expect((await api.post('/api/trips')).statusCode, 503);
+    }, () => transport);
+    expect(reads, 2);
+    expect(writes, 1);
+  });
+
   test('coordinate locations remove repeated city labels', () {
     final AppLocation location = AppLocation.fromCoordinates(
       name: 'Hoskote, Hoskote',
